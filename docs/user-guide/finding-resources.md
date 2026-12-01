@@ -54,8 +54,9 @@ These settings also apply to any other view of resources in the Workspace window
 
 This section contains some examples of the query syntax that can be used to find CEDAR artifacts by field name and/or value.
 
-In this section, the term 'field name' refers to the internal name (not displayed label) of fields that 
-are defined for that metadata instance. 
+In this section, the term 'field name' refers to the field's schema name (`schema:name`) or
+preferred label (`skos:prefLabel`). A differing JSON property key and a template's display-label
+override (`_ui.propertyLabels`) are not searchable aliases.
 It does not refer to the metadata attributes for the instance artifact, for example, the assigned Title of the metadata instance.
 Those artifact metadata fields can not yet be searched individually by CEDAR.
 (When a search pattern is entered into CEDAR without a prefixed field name, 
@@ -94,6 +95,10 @@ Examples of queries that will retrieve the instance above:
   `title:Math OR (title:Statistics AND publisher:"New York")`
   
   `Dataset OR disease:CRC`  *searches for Dataset anywhere, OR a field 'disease' with value 'CRC'*
+
+  AND combines matches anywhere in the same metadata instance. For repeated elements,
+  `Disease:CRC AND Tissue:colon` can match when one entry contains CRC and a different entry
+  contains colon; it does not require both values in the same entry.
   
 - Wildcard queries: 
 
@@ -104,6 +109,10 @@ Examples of queries that will retrieve the instance above:
 - URLs: 
 
    - `url:https://catalog.data.gov/dataset/demographic-statistics-by-zip-code-acfc9`
+
+   A full HTTP(S) URL in a field-value query searches for a linked identifier, even when quoted.
+   It does not match that URL stored as literal text. To find literal URL text, search for an
+   ordinary text token from it, for example `Notes:topic_2269`.
    
 - Ontology terms: 
 
