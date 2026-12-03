@@ -76,6 +76,11 @@ including offsets not aligned to the limit. `totalCount` covers the concatenated
 present in multiple sources can appear more than once. Request the next window by adding the
 limit to the previous offset.
 
+For branch sources in integrated retrieval, positive `maxDepth` limits descendants before
+`totalCount` and pagination are calculated. Depth 1 includes children, depth 2 adds grandchildren,
+and omitted or zero depth is unlimited. The branch root is excluded. Depth-limited results keep
+the upstream descendant ordering and combine with other sources under the same offset contract.
+
 **A listing that cannot know its exact total answers `countCapped`.** Some listings cannot afford to
 count every row, or read from a source that does not say how many it holds. Their `totalCount` is then
 the number the listing reached, and the response carries `countCapped: true` and no `last` link. The
