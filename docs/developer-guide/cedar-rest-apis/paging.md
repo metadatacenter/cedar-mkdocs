@@ -93,9 +93,10 @@ arranged list.
 
 Supply raw absolute term IRIs in JSON. Literal `+` and percent escapes such as `%2B` retain their
 identity in integrated search and retrieval; they are not form-decoded. Fully transport-encoded
-identifiers remain accepted and are decoded once for compatibility. Class GET requires the entire
-IRI encoded as one path segment, but the current HTTP connector rejects encoded percent signs;
-IRIs containing literal percent escapes therefore still have a class-GET limitation.
+identifiers remain accepted and are decoded once for compatibility. Class GET and its children and
+descendant routes require the entire IRI encoded once as one path segment. Encode a literal percent
+sign as `%25`: raw `http://raw/CD3%2B` becomes `http%3A%2F%2Fraw%2FCD3%252B`. The read resolves the
+literal `%2B` identifier, preserving its distinction from `http://raw/CD3+`.
 
 **A listing that cannot know its exact total answers `countCapped`.** Some listings cannot afford to
 count every row, or read from a source that does not say how many it holds. Their `totalCount` is then
