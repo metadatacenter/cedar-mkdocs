@@ -6,11 +6,13 @@ import { resolve, dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 import * as steps from './cedar3-term-steps.mjs';
 import { buildPfas, fillPfas } from './cedar3-pfas-steps.mjs';
+import { assertReleaseVersions } from './capture-release.mjs';
 
 const { values } = parseArgs({ options: {
   workspace: { type: 'string', default: 'https://workspace.metadatacenter.orgx' },
   folder: { type: 'string', default: 'CEDAR 3 Controlled Term Tutorial' },
   headed: { type: 'boolean', default: false },
+  release: { type: 'boolean', default: false },
   section: { type: 'string', default: 'all' },
 } });
 if (!['all', 'ontology', 'pfas'].includes(values.section)) {
@@ -45,6 +47,7 @@ const capture = async name => {
     await picker.getByText('reading more…', { exact: true }).waitFor({ state: 'hidden' });
   }
   await page.evaluate(() => document.fonts.ready);
+  if (values.release) console.log(`${name} release versions: ${(await assertReleaseVersions(page)).join(', ')}`);
   await page.screenshot({ path: resolve(staging, `${name}.jpg`), type: 'jpeg',
     quality: 95, animations: 'disabled', caret: 'hide' });
   images.push(`${name}.jpg`);

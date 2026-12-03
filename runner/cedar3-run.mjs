@@ -7,11 +7,13 @@ import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
 import { parseArgs } from 'node:util';
 import * as steps from './cedar3-steps.mjs';
+import { assertReleaseVersions } from './capture-release.mjs';
 
 const { values } = parseArgs({ options: {
   workspace: { type: 'string', default: 'https://workspace.metadatacenter.orgx' },
   folder: { type: 'string', default: 'CEDAR 3 Tutorial' },
   headed: { type: 'boolean', default: false },
+  release: { type: 'boolean', default: false },
 } });
 const base = new URL(values.workspace);
 if (base.protocol !== 'https:') throw new Error('--workspace must use HTTPS.');
@@ -41,6 +43,7 @@ const capture = async (name, target = page) => {
     await picker.getByText('reading more…', { exact: true }).waitFor({ state: 'hidden' });
   }
   await target.evaluate(() => document.fonts.ready);
+  if (values.release) console.log(`${name} release versions: ${(await assertReleaseVersions(target)).join(', ')}`);
   await target.screenshot({ path: resolve(staging, `${name}.jpg`), type: 'jpeg',
     quality: 95, animations: 'disabled', caret: 'hide' });
   images.push(`${name}.jpg`);

@@ -56,7 +56,7 @@ separate from the Workbench login:
 
 ```bash
 CEDAR_BASE=https://workspace.metadatacenter.orgx node auth.mjs
-node cedar3-run.mjs --workspace https://workspace.metadatacenter.orgx
+node cedar3-run.mjs --workspace https://workspace.metadatacenter.orgx --release
 ```
 
 Use `--headed` to watch, and `--folder "CEDAR 3 Tutorial Screenshots"` to choose
@@ -71,8 +71,15 @@ The captures use a 1296×824 viewport at scale 2, light mode, disabled screensho
 animations, and a hidden caret. The runner waits for field cards, search
 results, picker pagination, and successful saves. It uses actual UI actions and live authority
 lookups; it does not seed artifacts, mock results, or change application code.
-The checked-in set was captured from the local Angular stack on 2026-12-03,
-using the freshly built 3.0.0-SNAPSHOT platform.
+The checked-in set was captured from the released **CEDAR 3.0.0** stack on
+2026-12-03. Application sources match their `release-3.0.0` tags on `main`;
+the hosts install their release lockfiles, including **CEE 2.0.40**, **CED 1.0.0**,
+and **CETP 1.0.0**, rather than local development-component overrides.
+
+Use `--release` for documentation release captures. Before every image, it checks
+the actual visible Workspace, CED and CEE version labels, including shadow roots,
+and refuses a prerelease label or a page with no version label. It changes no
+displayed text. Omit the flag when deliberately inspecting a development stack.
 
 Each run stages images under the ignored `failures/cedar3-<timestamp>/` directory.
 Only a complete set replaces the documentation images; a failure preserves the
@@ -89,12 +96,12 @@ OBI classes, and EPA PFAS value sets, including searches and the resulting forms
 
 ```bash
 CEDAR_BASE=https://workspace.metadatacenter.orgx node auth.mjs
-node cedar3-term-run.mjs --folder "CEDAR 3 Controlled Term Screenshots"
+node cedar3-term-run.mjs --release --folder "CEDAR 3 Controlled Term Screenshots"
 # Regenerate only the six PFAS images, retaining the existing ontology images:
-node cedar3-term-run.mjs --section pfas --folder "CEDAR 3 PFAS Screenshots"
+node cedar3-term-run.mjs --release --section pfas --folder "CEDAR 3 PFAS Screenshots"
 ```
 
-It accepts `--workspace`, `--folder`, `--headed`, and `--section` (`all`,
+It accepts `--workspace`, `--folder`, `--headed`, `--release`, and `--section` (`all`,
 `ontology`, or `pfas`), defaults to the local stack, and refuses an existing
 folder name. It retains the synthetic templates and instances for inspection.
 Nothing is published or enabled in OpenView.
@@ -109,9 +116,9 @@ name `PFAS Method 537.1` with the valid property key `PFAS Method 537-1`.
 The runner stages images under `failures/cedar3-term-<timestamp>/` and replaces
 the selected images in `../docs/tutorials/cedar3-term-img/` only after all captures
 for that section succeed (25 for all, 19 for ontology, or 6 for PFAS).
-The checked-in set was refreshed on 2026-12-03 against the same local
-3.0.0-SNAPSHOT stack. Result selectors follow the picker's named buttons inside
-lists, and the detail panels use their current **Ontology details**, **Term
+The checked-in set was refreshed on 2026-12-03 against the same released
+3.0.0 stack with stable component versions and `--release` verification. Result
+selectors follow the picker's named buttons inside lists, and the detail panels use their current **Ontology details**, **Term
 details**, and **Value set details** headings. Failures retain an accessibility
 snapshot beside the failure screenshot to diagnose future selector changes.
 
