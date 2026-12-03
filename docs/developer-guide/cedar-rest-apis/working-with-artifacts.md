@@ -97,9 +97,13 @@ curl -X POST "$CEDAR_API/artifact-validations/instance" \
 ```
 
 Validation catches structural and value errors without creating a repository resource. A completed
-validation returns 200 even when the artifact is invalid: inspect the report's `validates`, `errors`,
-and `warnings` properties. A JSON request may supply both the template and instance as
-`{"schema": <template>, "instance": <instance>}`. YAML requests carry the artifact itself.
+validation returns 200 even when the artifact is invalid: inspect `canSave`, `validates`, `errors`,
+and `warnings` in the report. A JSON request may supply both the template and instance as
+`{"schema": <template>, "instance": <instance>}`. A raw JSON-LD instance can have ordinary fields
+named `schema` or `instance`; they remain part of that document. Only the surrounding composite
+object treats those names as wrapper keys. If the composite omits `schema` or sets it to `null`,
+the enclosed instance's `schema:isBasedOn` selects the stored template. Non-object composite
+schemas or instances are refused with 400. YAML requests carry the artifact itself.
 Once validation passes, store the instance with:
 
 ```bash
