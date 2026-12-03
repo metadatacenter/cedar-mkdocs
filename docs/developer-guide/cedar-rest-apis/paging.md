@@ -77,6 +77,10 @@ monitor's raw log rows, the bridge's ROR and NIH RePORTER searches, integrated s
 1,000-result window and the terminology property hierarchies answer this way. A client reads such a
 listing by following `next` rather than by computing the last page from the total.
 
+Terminology `POST /search` accepts an empty or omitted `query` when `sources` explicitly names the
+vocabularies to browse. Class and branch browsing uses the same snapshot pagination whether the
+current release is indexed, needs fallback, or is pinned. An empty corpus-wide search is refused.
+
 Terminology `POST /search` uses a bounded snapshot window for pinned branch searches and for named
 sources missing their current release in the index. It retains up to 1,000 matching branches per
 source; leaves do not consume this limit. `totalCount` counts the retained branches, and
