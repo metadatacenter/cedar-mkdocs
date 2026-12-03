@@ -91,6 +91,12 @@ the matching results. A term absent from the pinned snapshot is omitted; unavail
 fallback releases return 422 `pinnedVersionUnavailable`. Counts and pages reflect the resulting
 arranged list.
 
+Supply raw absolute term IRIs in JSON. Literal `+` and percent escapes such as `%2B` retain their
+identity in integrated search and retrieval; they are not form-decoded. Fully transport-encoded
+identifiers remain accepted and are decoded once for compatibility. Class GET requires the entire
+IRI encoded as one path segment, but the current HTTP connector rejects encoded percent signs;
+IRIs containing literal percent escapes therefore still have a class-GET limitation.
+
 **A listing that cannot know its exact total answers `countCapped`.** Some listings cannot afford to
 count every row, or read from a source that does not say how many it holds. Their `totalCount` is then
 the number the listing reached, and the response carries `countCapped: true` and no `last` link. The
