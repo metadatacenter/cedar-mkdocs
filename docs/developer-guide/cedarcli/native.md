@@ -125,3 +125,16 @@ cedarcli native stop all
 
 Leave native mode selected during ordinary stop and restart cycles. Clear it only when moving to a
 different deployment mode.
+
+## Proxy connection cache
+
+The native backend nginx upstreams cache active connections and retire them after 15 idle seconds,
+before Dropwizard closes an idle connection at 30 seconds. This prevents a request from racing the
+backend's idle close and receiving a proxy 502. Response-read deadlines for long-running operations
+are unchanged; clients should not retry a mutating POST to hide a connection failure.
+
+For an existing workstation, copy the `keepalive` and `keepalive_timeout` directives from the matching
+backend upstream blocks in `cedar-development/os-mirror/development-macos/opt/homebrew/etc/nginx/cedar/domains/`
+into the installed configuration, preserving local settings. Validate and activate them with
+`sudo nginx -t && sudo nginx -s reload`. The native CLI does not currently install or reload nginx
+configuration. The Docker nginx templates carry the same upstream policy.
