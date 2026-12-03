@@ -77,6 +77,12 @@ monitor's raw log rows, the bridge's ROR and NIH RePORTER searches, integrated s
 1,000-result window and the terminology property hierarchies answer this way. A client reads such a
 listing by following `next` rather than by computing the last page from the total.
 
+Terminology `POST /search` uses a bounded snapshot window for pinned branch searches and for named
+sources missing their current release in the index. It retains up to 1,000 matching branches per
+source; leaves do not consume this limit. `totalCount` counts the retained branches, and
+`countCapped` is true only if a source has additional matching branches. Exactly 1,000 matches in
+one source is an exact count. Page through the retained window with `limit` and `offset`.
+
 **The bridge keys its rows by term IRI.** An authority search returns its rows under `results` as an
 object keyed by each term's IRI, rather than as a list, because the embeddable editor looks a term up
 by its IRI. The envelope beside them is the same.
