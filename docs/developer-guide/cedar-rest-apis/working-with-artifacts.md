@@ -104,6 +104,12 @@ named `schema` or `instance`; they remain part of that document. Only the surrou
 object treats those names as wrapper keys. If the composite omits `schema` or sets it to `null`,
 the enclosed instance's `schema:isBasedOn` selects the stored template. Non-object composite
 schemas or instances are refused with 400. YAML requests carry the artifact itself.
+Declared field and element names such as `schema`, `schemaValue`, `pavilion`, and `schema:custom`
+are legal. Exact metadata keys such as `schema:name` remain reserved. If a template child uses a
+fixed context-prefix name such as `schema`, its property IRI must agree with that namespace's
+existing binding (`http://schema.org/` for `schema`); the artifact libraries preserve the binding
+and reject conflicting mappings. Element contexts retain their existing local scope.
+
 Once validation passes, store the instance with:
 
 ```bash
