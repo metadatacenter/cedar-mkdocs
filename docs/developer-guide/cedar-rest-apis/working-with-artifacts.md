@@ -35,6 +35,19 @@ elements, instances, and folders. Search is permission-scoped: the result contai
 that the account identified by the API key may read, including resources shared directly, through a
 group, or through a folder. The result provides the stable identifiers needed for later requests.
 
+Combine `category_id` with `sharing=shared-with-me` or `sharing=shared-with-everybody`
+to return their intersection. Both `/search` and `/search-deep` apply these filters before sorting,
+pagination and `totalCount`. Omitting `q` and supplying `q=*` produce the same matching set for
+this combination. An unknown category returns an empty list with `totalCount: 0`.
+
+```bash
+curl --get "$CEDAR_API/search" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  --data-urlencode "category_id=<CATEGORY_ID>" \
+  --data-urlencode "sharing=shared-with-everybody" \
+  --data-urlencode "limit=20"
+```
+
 ## Retrieve an Artifact
 
 Retrieve a template by placing its URL-encoded identifier after the `templates` route:
@@ -127,3 +140,12 @@ the responses a missing or stale validator produces.
 
 To change a name, description, or sharing state without replacing the complete artifact, use the
 PATCH routes in [Resource Changes and API Conventions](resource-changes.md).
+
+## Read a Newly Created Draft
+
+`POST /command/create-draft-artifact` creates a draft from a published template, element or field.
+A successful response returns `201 Created`; its `Location` header is the new draft's canonical
+read URL on the resource server. Follow that URL with the same authorization to retrieve the draft.
+The URL uses the artifact's typed route (`templates`, `template-elements` or `template-fields`)
+and encodes its identifier as needed. The retrieved document carries the requested `pav:version`,
+`bibo:status: bibo:draft`, and the source identifier in `pav:previousVersion`.

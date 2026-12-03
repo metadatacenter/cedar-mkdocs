@@ -55,6 +55,11 @@ The terminology catalog routes `GET /bioportal/ontologies`, `GET /bioportal/valu
 `GET /bioportal/vs-collections` return arrays without this paging envelope. Check the operation
 schema before treating an arbitrary collection response as a page.
 
+For `GET /folders/{id}/contents-extract`, `field_names=schema:name,categories` selects the
+name and category identifiers alongside each resource's `@id` and `resourceType`. Every supplied
+paging link preserves `field_names`, filters and sorting, so clients can follow the links without
+rebuilding the query. Omitting `field_names` returns only `@id` and `resourceType` on every page.
+
 ## Variations on the Envelope
 
 Three kinds of listing answer a variation of the envelope, each because of something the listing
