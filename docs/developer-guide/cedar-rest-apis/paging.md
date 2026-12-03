@@ -81,6 +81,11 @@ For branch sources in integrated retrieval, positive `maxDepth` limits descendan
 and omitted or zero depth is unlimited. The branch root is excluded. Depth-limited results keep
 the upstream descendant ordering and combine with other sources under the same offset contract.
 
+Integrated retrieval honors an explicit `version` on each ontology, branch, value-set or class
+source. A release the server cannot serve returns 422 `pinnedVersionUnavailable`, with no fallback
+to latest. A pinned class absent from that release is omitted. Mixing pinned and unpinned sources
+preserves their source order, overlaps and the global offset/count contract.
+
 **A listing that cannot know its exact total answers `countCapped`.** Some listings cannot afford to
 count every row, or read from a source that does not say how many it holds. Their `totalCount` is then
 the number the listing reached, and the response carries `countCapped: true` and no `last` link. The
