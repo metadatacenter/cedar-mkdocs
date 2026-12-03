@@ -1,5 +1,9 @@
 # CEDAR 3 Tutorial
 
+This tutorial uses the [new CEDAR user interface](cedar3/index.md) at
+[workspace.metadatacenter.org](https://workspace.metadatacenter.org). You can
+sign in with your existing CEDAR account.
+
 ## CEDAR and Metadata Standards
 
 Science increasingly expects that research datasets be
@@ -56,19 +60,17 @@ Concretely, you will:
 5. Share the published template on the open web with **OpenView**
 
 You need a CEDAR account and about 30 minutes. If you don't have an account
-yet, see [Accounts and Logging In](https://metadatacenter.readthedocs.io/en/latest/user-guide/accounts-and-logging-in/)
-in the [CEDAR user guide](https://metadatacenter.readthedocs.io/en/latest/user-overview/)
-for how to register and sign in. Everything you create
-lives inside a single folder, so nothing here disturbs the rest of your
-workspace.
+yet, open [workspace.metadatacenter.org](https://workspace.metadatacenter.org)
+and choose **Register** on the sign-in page. Everything you create lives inside
+a single folder, so nothing here disturbs the rest of your workspace.
 
 ---
 
 ## 1. Create a Folder
 
 Open [**workspace.metadatacenter.org**](https://workspace.metadatacenter.org) and sign in.
-CEDAR opens in your [**Workspace**](https://metadatacenter.readthedocs.io/en/latest/user-guide/your-cedar-workspace/) — your home for folders, templates, and
-metadata.
+CEDAR opens in your **Workspace** — your home for folders, templates, and
+metadata instances.
 
 First, create a folder to hold everything you build in this tutorial.
 
@@ -88,7 +90,7 @@ will land in this folder.
 
 ## 2. Design a Study Template
 
-A [**template**](https://metadatacenter.readthedocs.io/en/latest/user-guide/description-of-a-template/)
+A [**template**](../user-guide/description-of-a-template.md)
 is a reusable blueprint that defines the shape of your metadata: which fields
 exist, what type each one is, and any rules about their values. In CEDAR's model
 a template *is* a formal reporting guideline: authoring one is the act of writing
@@ -101,8 +103,7 @@ plain fields with no controlled values yet; that comes in Section 4. For now the
 goal is to learn how a template is assembled in the designer. The steps below walk
 through it.
 
-Inside your folder, click **New → Template**. The CEDAR
-[**Template Designer**](https://metadatacenter.readthedocs.io/en/latest/user-guide/building-basic-templates/) opens.
+Inside your folder, click **New → Template**. The CEDAR **Template Designer** opens.
 
 First, set the **Name** field to `Study`. CEDAR starts the **Version** at `0.0.1`
 and tracks it for you.
@@ -147,7 +148,7 @@ Back in your folder, open the **⋮** menu on the `Study` item and choose
 ![The item menu with the Populate action](cedar3-img/06-populate-menu.jpg)
 
 CEDAR generates a fillable Web form from a template on the fly with the CEDAR
-[**Metadata Editor**](https://metadatacenter.readthedocs.io/en/latest/user-guide/filling-out-metadata/).
+**Metadata Editor**.
 
 Here, it shows the empty form to be filled in.
 
@@ -174,7 +175,7 @@ template it was built from.
 Free text is easy to type but hard to compute over: "Stanford," "Stanford
 University," and "Stanford Univ." mean one thing to a person and three things to
 a machine. Instead of leaving values open, you can bind a field to a
-[**controlled terminology** or an **external authority**](https://metadatacenter.readthedocs.io/en/latest/user-guide/more-fair-templates/),
+[**controlled terminology**](cedar3_term_tutorial.md) or an **external authority**,
 so every value is drawn from a shared, globally resolvable
 namespace. The instance then records both the human-readable label *and* the
 underlying identifier (IRI), so the metadata is unambiguous, interoperable, and
@@ -290,7 +291,7 @@ for others to build on, you **publish** an immutable version. Because CEDAR
 templates are first-class, versioned knowledge artifacts, a published version
 gives a community a fixed reference to standardize on — people can rely on it
 while you keep evolving a new draft without disturbing them. (See
-[Artifact Versioning](https://metadatacenter.readthedocs.io/en/latest/user-guide/artifact-versioning/)
+[CEDAR Versioning Model](../user-guide/advanced-topics/versioning-model/index.md)
 in the CEDAR user guide for a description of the versioning model.)
 
 Here you'll publish version **1.0.0** of your `Clinical Study` template.
@@ -308,7 +309,7 @@ frozen; further edits start a fresh draft, leaving the release intact.
 
 ## 7. Share It on the Web with OpenView
 
-[**OpenView**](https://metadatacenter.readthedocs.io/en/latest/user-guide/sharing-resources/) turns a CEDAR template into a read-only public web page that
+[**OpenView**](../user-guide/openview.md) turns a CEDAR template into a read-only public web page that
 anyone can open with no CEDAR account required. It's the simplest way to point a
 collaborator, a reviewer, or a data repository at your work.
 

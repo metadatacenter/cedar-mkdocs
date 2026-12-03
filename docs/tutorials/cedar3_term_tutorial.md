@@ -1,5 +1,9 @@
 # CEDAR 3 Controlled Term Tutorial
 
+This tutorial uses the [new CEDAR user interface](cedar3/index.md) at
+[workspace.metadatacenter.org](https://workspace.metadatacenter.org). You can
+sign in with your existing CEDAR account.
+
 When you design a template field, you decide what its values are allowed to be,
 and the most valuable thing you can do is tie those values to terms that already
 exist in a shared vocabulary. This tutorial is a close look at how CEDAR lets you
