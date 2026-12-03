@@ -221,3 +221,18 @@ artifact IDs and repository metadata; semantic IDs such as controlled-term value
 Use full YAML for an edit that will be stored again.
 
 CEDAR's REST APIs accept either serialization. Send JSON Schema or JSON-LD with `Content-Type: application/json`, or send YAML with `Content-Type: application/yaml`. Use the corresponding `Accept` header when the response should use the same representation; JSON is the default. See the [CEDAR REST APIs](cedar-rest-apis/index.md) for routes and content negotiation.
+
+## Verify stored-artifact compatibility
+
+The strict readers accept validator-valid stored schemas with open context declarations or children
+omitted from `required`, recording compatibility warnings. A warning does not authorize rewriting
+the stored schema: canonical output can strengthen constraints and must be checked against its
+existing instances.
+
+For an offline snapshot comparison, build the exact Java JAR and TypeScript bundle supplied to
+`cedar-development/ops/cedar_snapshot_read_audit.py`. Run `cedarcli build java` and `npm run build`
+in the TypeScript library before using its root `dist/index.js`. The frontend reactor builds isolated
+packages, so a successful frontend build does not refresh that root bundle. Pass `--java-identity`
+and `--ts-identity` to retain the built source identities, and use `--fail-on-disagreement` to check
+reader, validation and YAML compatibility. The audit records input hashes and changes no deployment
+data.
