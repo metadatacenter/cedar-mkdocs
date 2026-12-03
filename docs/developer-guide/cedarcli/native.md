@@ -24,9 +24,11 @@ microservice restart ensures an already-running stack uses the JARs just built. 
 installation, complete the database, Keycloak and initial-content setup in the installation guide
 before this sequence. The reactor itself starts or restarts the frontends.
 
-Finish any active whole-stack smoke or UI capture before invoking native start, stop, or restart.
-Those native lifecycle commands currently bypass the coordination lock used by the frontend reactor,
-smoke, and capture; restarting during a run can invalidate its evidence.
+Native start, stop and restart share the coordination lock used by frontend deployment,
+whole-stack smoke and UI capture. If another process owns the stack, the command reports its PID
+and waits before changing services. Infrastructure commands participate too, and aggregate
+start/stop keeps the lock across infrastructure and application phases. Reactor calls can reuse
+their own lock. Status, health, watch and logs remain available while the stack is busy.
 
 The profile is required when selecting native mode. Use `develop` on a workstation and `server` on
 a staging or production host. The choice controls the frontend target, TLS verification policy,

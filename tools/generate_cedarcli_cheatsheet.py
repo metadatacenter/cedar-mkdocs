@@ -251,6 +251,7 @@ def draw_sheet(c: canvas.Canvas, cli_version: str) -> None:
         "logs <microservice> [-n LINES]",
         "  [--dropwizard]",
         "watch",
+        ("Lifecycle waits for stack", TEAL),
     ], body_size=6.5)
     panel(c, 2, 1, "docker", [
         "status",
