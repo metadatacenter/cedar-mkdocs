@@ -86,6 +86,11 @@ source. A release the server cannot serve returns 422 `pinnedVersionUnavailable`
 to latest. A pinned class absent from that release is omitted. Mixing pinned and unpinned sources
 preserves their source order, overlaps and the global offset/count contract.
 
+Integrated-search move actions also retain the source's version when looking up a term outside
+the matching results. A term absent from the pinned snapshot is omitted; unavailable or conflicting
+fallback releases return 422 `pinnedVersionUnavailable`. Counts and pages reflect the resulting
+arranged list.
+
 **A listing that cannot know its exact total answers `countCapped`.** Some listings cannot afford to
 count every row, or read from a source that does not say how many it holds. Their `totalCount` is then
 the number the listing reached, and the response carries `countCapped: true` and no `last` link. The
