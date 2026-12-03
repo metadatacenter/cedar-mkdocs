@@ -21,3 +21,18 @@ Select **Authorize**, enter `apiKey <YOUR_API_KEY>`, and then use **Try it out**
 operation. Swagger sends a real request to CEDAR and displays the request, response body, status, and
 headers. For a conditional write, first execute the corresponding `GET`, copy its response `ETag`,
 and enter that complete value in the write operation's `If-Match` field.
+
+## Interpreting Response Schemas
+
+An optional property may be absent; a nullable property may be present with JSON `null`.
+These are different cases. User summaries return timestamps such as `lastUpdatedOnTS` as numbers,
+while reserved summary fields can be null. User preferences, Monitor boards and log rows, and
+terminology catalog metadata also have nullable fields. Preserve these representations when
+validating responses or generating clients; do not coerce a timestamp to a string or replace nulls
+with empty objects or arrays. Error envelopes also contain nullable fields. Their `parameters`
+map can contain scalars, arrays, objects or null; its values are not restricted to objects.
+
+Each server ships its generated OpenAPI JSON and YAML with its application. Development verification
+checks both operation completeness and selected real response bodies against those schemas, with
+non-empty regression fixtures for nested nulls and incorrect types. Completeness alone does not
+prove that a response matches its schema.

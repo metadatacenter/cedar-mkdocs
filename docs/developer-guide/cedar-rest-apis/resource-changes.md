@@ -99,3 +99,19 @@ as an action's `termUri` belong to the model and remain unchanged.
 
 Listings use the shared [limit/offset paging contract](paging.md), including its documented cursor
 and released-client exceptions.
+
+## Request Bodies and Field Types
+
+The inclusion-subgraph query and update operations require a JSON object. A literal JSON `null`
+body is refused with HTTP 400 and the normal JSON error envelope.
+
+Category and group creates and replacements require string values for `schema:name` and
+`schema:description`. Numbers, booleans, arrays and objects are refused with 400 before storage;
+values are not converted to strings. An empty description (`""`) remains valid. Group merge-patch
+updates also require strings when these properties have values: omitting a property preserves it,
+`schema:description: null` removes the description, and a null name is refused. Conditional updates
+still require the current ETag.
+
+On the Messaging service, `POST /messages` accepts `application/json`. A different media type is
+refused with 415, and a literal JSON `null` is refused with 400. `PATCH /messages/{id}` keeps its
+separate `application/merge-patch+json` media type.

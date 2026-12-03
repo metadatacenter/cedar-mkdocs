@@ -1,8 +1,7 @@
 # Paging
 
-A listing can hold more rows than one response should carry, so every CEDAR route that returns a
-listing serves it a page at a time. The resource, artifact, messaging, monitor, bridge and terminology
-servers all page the same way. A client asks for a page by its position, and the response says where
+A listing can hold more rows than one response should carry. Paged listings on the resource,
+artifact, messaging, monitor, bridge and terminology servers use the same envelope. A client asks for a page by its position, and the response says where
 that page sits in the whole listing.
 
 ## Asking for a Page
@@ -11,6 +10,9 @@ A request names its page with two query parameters, or with two body fields on a
 
 - `limit`: how many rows to return, from 1 to 500. A request that sends no limit gets 100.
 - `offset`: how many rows to skip before the page starts. A request that sends no offset gets 0.
+
+Offsets are integers from 0 to 2,147,483,647. An offset beyond the rows in an in-memory job
+listing returns an empty page, including at that upper boundary.
 
 A limit above 500, or a negative offset, is refused with 400. The server does not reduce an oversized
 limit to the maximum, so a client that asks for too much learns it at once rather than reading a short
@@ -44,6 +46,14 @@ The rows themselves sit under a key that names what the listing holds, such as `
 resource server or `collection` on the terminology server. A client walks a listing by following
 `paging.next` until it is absent, or by adding the number of rows it received to `currentOffset` and
 asking again.
+
+The Monitor relays Resource job listings through its own `/jobs` endpoint. Its paging links stay
+on the caller-facing Monitor URL, including HTTPS ingress, and preserve the page query parameters.
+OpenView folder-listing links likewise retain the public HTTPS origin.
+
+The terminology catalog routes `GET /bioportal/ontologies`, `GET /bioportal/value-sets`, and
+`GET /bioportal/vs-collections` return arrays without this paging envelope. Check the operation
+schema before treating an arbitrary collection response as a page.
 
 ## Variations on the Envelope
 
