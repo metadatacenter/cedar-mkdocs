@@ -69,13 +69,15 @@ explicitly instead.
 
 The captures use a 1296×824 viewport at scale 2, light mode, disabled screenshot
 animations, and a hidden caret. The runner waits for field cards, search
-results, and successful saves. It uses actual UI actions and live authority
+results, picker pagination, and successful saves. It uses actual UI actions and live authority
 lookups; it does not seed artifacts, mock results, or change application code.
-The checked-in set was captured from the local Angular stack on 2026-11-03.
+The checked-in set was captured from the local Angular stack on 2026-12-03,
+using the freshly built 3.0.0-SNAPSHOT platform.
 
 Each run stages images under the ignored `failures/cedar3-<timestamp>/` directory.
 Only a complete set replaces the documentation images; a failure preserves the
-previous set and retains a failure screenshot with the partial captures.
+previous set and retains a failure screenshot and accessibility snapshot with
+the partial captures.
 
 ### CEDAR 3 Controlled Term Tutorial
 
@@ -107,6 +109,11 @@ name `PFAS Method 537.1` with the valid property key `PFAS Method 537-1`.
 The runner stages images under `failures/cedar3-term-<timestamp>/` and replaces
 the selected images in `../docs/tutorials/cedar3-term-img/` only after all captures
 for that section succeed (25 for all, 19 for ontology, or 6 for PFAS).
+The checked-in set was refreshed on 2026-12-03 against the same local
+3.0.0-SNAPSHOT stack. Result selectors follow the picker's named buttons inside
+lists, and the detail panels use their current **Ontology details**, **Term
+details**, and **Value set details** headings. Failures retain an accessibility
+snapshot beside the failure screenshot to diagnose future selector changes.
 
 To narrow the broad `organ` search, the steps first search for the ontology's
 name, select UBERON in the Ontologies filter, and then search for `organ`.

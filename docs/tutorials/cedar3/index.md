@@ -1,3 +1,3 @@
 # CEDAR 3
 
-These tutorials apply to CEDAR 3, the upcoming new CEDAR frontend.
+These tutorials cover CEDAR 3's Workspace, Template Designer, and Metadata Editor.

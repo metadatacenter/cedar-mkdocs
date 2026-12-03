@@ -1,6 +1,6 @@
 // Capture the controlled-term tutorial using real UI actions and live terminology.
 import { chromium } from 'playwright';
-import { mkdir, copyFile, access } from 'node:fs/promises';
+import { mkdir, copyFile, access, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -39,6 +39,11 @@ const page = await context.newPage();
 page.setDefaultTimeout(30_000);
 const images = [];
 const capture = async name => {
+  const picker = page.getByRole('dialog', { name: 'Controlled-term constraints', exact: true });
+  if (await picker.isVisible()) {
+    await picker.locator('.working').waitFor({ state: 'hidden' });
+    await picker.getByText('reading more…', { exact: true }).waitFor({ state: 'hidden' });
+  }
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: resolve(staging, `${name}.jpg`), type: 'jpeg',
     quality: 95, animations: 'disabled', caret: 'hide' });
@@ -71,6 +76,8 @@ try {
   console.log(`All ${expected} screenshots saved to ${output}. Templates and instances retained in ${values.folder}.`);
 } catch (error) {
   await page.screenshot({ path: resolve(staging, 'FAILED.jpg') }).catch(() => {});
+  await page.locator('body').ariaSnapshot().then(snapshot =>
+    writeFile(resolve(staging, 'FAILED.aria.yml'), snapshot)).catch(() => {});
   console.error(`Failed in ${section}; partial captures retained at ${staging}.`);
   throw error;
 } finally {

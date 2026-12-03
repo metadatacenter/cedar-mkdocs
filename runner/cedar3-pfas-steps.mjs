@@ -26,15 +26,20 @@ export async function buildPfas(page, capture) {
   for (const [fieldIndex, field] of PFAS.fields.entries()) {
     const dialog = await addControlledField(page, field, capture);
     await search(page, 'PFAS', 'Value sets');
-    await dialog.getByRole('option', { name: /^PFAS — EPA Method 533EPA-PFAS.*25 values$/ }).waitFor();
-    await dialog.getByRole('option', { name: /^PFAS — EPA Method 537\.1EPA-PFAS.*18 values$/ }).waitFor();
-    await dialog.getByRole('option', { name: /^PFAS — Drinking water, combined methods.*29 values$/ }).waitFor();
+    for (const [name, count] of [
+      [/^PFAS — EPA Method 533\s*EPA-PFAS/, 25],
+      [/^PFAS — EPA Method 537\.1\s*EPA-PFAS/, 18],
+      [/^PFAS — Drinking water, combined methods/, 29],
+    ]) {
+      const row = dialog.getByRole('listitem').filter({ has: page.getByRole('button', { name }) });
+      await row.getByText(`${count} values`, { exact: true }).waitFor();
+    }
     if (fieldIndex === 0) await capture('20-pfas-value-sets');
     for (const [index, method] of field.methods.entries()) {
       const label = `PFAS — EPA Method ${method}`;
-      const result = dialog.getByRole('option').filter({ hasText: `${label}EPA-PFAS` });
+      const result = dialog.getByRole('button').filter({ hasText: label }).filter({ hasText: 'EPA-PFAS' });
       await result.click();
-      await dialog.getByRole('heading', { name: 'Selected value set', exact: true }).waitFor();
+      await dialog.getByRole('heading', { name: 'Value set details', exact: true }).waitFor();
       await dialog.getByRole('definition').filter({ hasText: methods[method].url }).waitFor();
       if (fieldIndex === 0) await capture('21-pfas-set-selected');
       await button(dialog, 'Select').click();

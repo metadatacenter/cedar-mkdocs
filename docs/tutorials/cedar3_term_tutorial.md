@@ -14,7 +14,7 @@ means the same thing to everyone and to every program. CEDAR draws terms from
 [BioPortal](https://bioportal.bioontology.org), an open repository of biomedical
 ontologies, and from other sources of controlled vocabularies and value sets.
 
-There are three ways to point a field at BioPortal terms, and they differ in how
+There are three ways to constrain a field with ontology terms, and they differ in how
 much you reuse and how much you assemble yourself. You can bind the field to an
 entire ontology, to a single branch of one, or to a set of individual classes you
 choose one at a time. They run from the most reuse to the most bespoke, and that
@@ -63,6 +63,10 @@ constraint to add. For this field you want a whole ontology.
 
 ![Choosing what to search for in the picker](cedar3-term-img/03-picker-modes.jpg)
 
+Results identify their source, such as BioPortal or OBO Foundry, alongside the
+ontology acronym. They also show source releases, with an **of N** control for
+the release history. Leave the default **latest** selection for this tutorial.
+
 In **Find terms**, search for `Cell Ontology` and choose the **Ontologies** tab.
 Find **Cell Ontology (CL)** among the results. The counts beside the results
 refer to terms matching your search, not to the total size of each ontology. This
@@ -80,8 +84,8 @@ than to some other collection that merely mentions cells.
 
 ![The Cell Ontology, found in BioPortal](cedar3-term-img/04-ontology-search.jpg)
 
-Click the **Cell Ontology** result with the acronym **CL**. The **Selected
-ontology** panel identifies it, and the result expands to show its ontology IRI.
+Click the **Cell Ontology** result with the acronym **CL**. The **Ontology details**
+panel identifies it, and the result expands to show its ontology IRI.
 Click **Select** to add the whole ontology to **Selected terms**, then **Done**
 to apply the constraint to the field.
 
@@ -133,7 +137,7 @@ sample's organ to be.
 ![The search narrowed to Uberon's organ classes](cedar3-term-img/09-organ-scoped.jpg)
 
 Open the **organ** result group and click its **UBERON · Uber Anatomy Ontology**
-entry. The hierarchy opens. Check that **Selected branch** identifies
+entry. The hierarchy opens. Check that **Branch details** identifies
 `UBERON_0000062`, then click **Select** and **Done**.
 
 ![Selecting organ and choosing to take its branch](cedar3-term-img/10-organ-branch.jpg)
@@ -257,7 +261,7 @@ membership count.
 
 ![The PFAS value sets and their membership counts](cedar3-term-img/20-pfas-value-sets.jpg)
 
-Click **PFAS — EPA Method 533** from **EPA-PFAS**. The **Selected value set**
+Click **PFAS — EPA Method 533** from **EPA-PFAS**. The **Value set details**
 panel identifies the list and its EPA source. Click **Select**, then **Done**.
 
 ![Selecting the EPA Method 533 value set](cedar3-term-img/21-pfas-set-selected.jpg)

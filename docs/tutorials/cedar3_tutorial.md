@@ -107,11 +107,11 @@ Inside your folder, click **New → Template**. The CEDAR
 First, set the **Name** field to `Study`. CEDAR starts the **Version** at `0.0.1`
 and tracks it for you.
 
+![The empty Template Designer](cedar3-img/03-template-designer.jpg)
+
 Click **Add field** to open the field chooser. It offers **Text**, **Number**,
 **Temporal**, **Email**, and the other field types, including controlled terms
 and external authorities.
-
-![The empty Template Designer](cedar3-img/03-template-designer.jpg)
 
 Choose **Text** to add your first field and name it `Study Name`. Expand the
 field settings with the chevron below the field. On **Configuration**, set
@@ -226,6 +226,9 @@ will then be a real disease concept with a resolvable identifier, not free text.
 
 ![The controlled-term picker](cedar3-img/13-term-picker.jpg)
 
+Results also show source releases, with an **of N** control for the release
+history. Leave the default **latest** selection for this tutorial.
+
 In **Find terms**, search for `Human Disease Ontology` and choose the
 **Ontologies** results tab. To restrict the next search to that ontology, open
 the **Ontologies** filter button, check **DOID Human Disease Ontology**, and
@@ -235,7 +238,7 @@ click **Apply**.
 
 Replace the search text with `disease` and switch to **Branches**. Open the
 **disease** result, then click its **DOID · Human Disease Ontology** entry to
-show the hierarchy. Check that **Selected branch** identifies `DOID_4`, the root
+show the hierarchy. Check that **Branch details** identifies `DOID_4`, the root
 of the disease hierarchy. This branch allows that class and its descendants,
 rather than every class imported into the ontology. Click **Select**, then
 **Done** to apply the selection to the field.

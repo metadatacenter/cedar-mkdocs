@@ -57,11 +57,11 @@ export async function wholeOntology(page, capture) {
   await dialog.getByRole('button', { name: /^Cell Type in / }).waitFor();
   await capture('03-picker-modes');
   await search(page, TERM.cellType.query, 'Ontologies');
-  const result = dialog.getByRole('option', { name: /^Cell OntologyCL/ });
+  const result = dialog.getByRole('button', { name: /^Cell Ontology\s*CL/ });
   await result.waitFor();
   await capture('04-ontology-search');
   await result.click();
-  await dialog.getByRole('heading', { name: 'Selected ontology', exact: true }).waitFor();
+  await dialog.getByRole('heading', { name: 'Ontology details', exact: true }).waitFor();
   await button(dialog, 'Select').waitFor();
   await capture('05-ontology-selected');
   await applySelection(page, /^Ontology Cell Ontology /);
@@ -82,22 +82,22 @@ export async function organBranch(page, capture) {
   const dialog = await addControlledField(page, TERM.organ.field, capture);
   await search(page, 'organ', 'Terms');
   await dialog.getByRole('button', { name: /^Organ in / }).click();
-  await dialog.getByRole('option', { name: /^ACGT-MO / }).waitFor();
+  await dialog.locator('.children.terms .opens').first().waitFor();
   await capture('07-organ-unscoped');
   // Find the ontology by name before narrowing. A broad query's ontology
   // facets may omit Uberon even when one of its terms is among the results.
   await search(page, 'Uber Anatomy Ontology', 'Ontologies');
-  await dialog.getByRole('option', { name: /Uber Anatomy OntologyUBERON/ }).waitFor();
+  await dialog.getByRole('button', { name: /Uber Anatomy Ontology\s*UBERON/ }).waitFor();
   await filterOntology(page, 'UBERON', capture, '08-organ-scope');
   await search(page, 'organ', 'Branches');
   await button(dialog, 'organ 1 ontology').waitFor();
   await capture('09-organ-scoped');
   await button(dialog, 'organ 1 ontology').click();
-  await dialog.getByRole('option', { name: /^UBERON · Uber Anatomy Ontology/ }).click();
+  await dialog.getByRole('button', { name: /^UBERON\s*· Uber Anatomy Ontology/ }).click();
   await dialog.getByRole('list', { name: 'Hierarchy', exact: true }).waitFor();
   await dialog.getByText('UBERON_0000062', { exact: true }).waitFor();
   await capture('10-organ-branch');
-  await applySelection(page, /^UBERON /);
+  await applySelection(page, /UBERON/);
   await capture('11-organ-constrained');
   await collapseSettings(page);
 }
@@ -107,8 +107,8 @@ export async function addAssayTerm(page, term, index, capture) {
   await search(page, term.query, 'Terms');
   await filterOntology(page, 'OBI');
   await button(dialog, `${term.query} in 1 ontology`).click();
-  await dialog.getByRole('option', { name: /^OBI · Ontology for Biomedical Investigations/ }).click();
-  await dialog.getByRole('heading', { name: 'Selected term', exact: true }).waitFor();
+  await dialog.getByRole('button', { name: /^OBI\s*· Ontology for Biomedical Investigations/ }).click();
+  await dialog.getByRole('heading', { name: 'Term details', exact: true }).waitFor();
   await button(dialog, 'Select').waitFor();
   if (index === 0) await capture('12-assay-search');
   await button(dialog, 'Select').click();
