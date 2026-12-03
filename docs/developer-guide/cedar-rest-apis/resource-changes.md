@@ -100,6 +100,11 @@ as an action's `termUri` belong to the model and remain unchanged.
 Listings use the shared [limit/offset paging contract](paging.md), including its documented cursor
 and released-client exceptions.
 
+For `GET /bioportal/ontologies/{acronym}/classes/{id}`, percent-encode the full term IRI as one
+path segment. An existing locally served class returns 200 with its identifier and label. A term
+absent from a known local ontology returns 404 with the standard CEDAR JSON error body;
+backend and upstream failures retain their distinct error responses.
+
 ## Request Bodies and Field Types
 
 The inclusion-subgraph query and update operations require a JSON object. A literal JSON `null`
