@@ -70,6 +70,12 @@ retrieve, versioned search and property search take their query in a request bod
 a link could carry it in. The rest of the envelope is the same, and a client asks for the next page by
 sending the next offset in a new body.
 
+`POST /bioportal/integrated-retrieve` treats its sources as one ordered concatenation: explicit
+classes, ontologies, branches, then value sets. Offsets and limits apply across source boundaries,
+including offsets not aligned to the limit. `totalCount` covers the concatenated results; a term
+present in multiple sources can appear more than once. Request the next window by adding the
+limit to the previous offset.
+
 **A listing that cannot know its exact total answers `countCapped`.** Some listings cannot afford to
 count every row, or read from a source that does not say how many it holds. Their `totalCount` is then
 the number the listing reached, and the response carries `countCapped: true` and no `last` link. The
