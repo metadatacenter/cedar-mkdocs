@@ -15,7 +15,8 @@ straight to the one you need.
   template by conversation with an AI assistant, using the CEDAR and BioPortal MCP
   servers to resolve terms, assemble the template, and preview it.
 
-The [CEDAR 3](cedar3/index.md) tutorials apply to the upcoming new CEDAR frontend.
+The [CEDAR 3](cedar3/index.md) tutorials cover the new CEDAR user interface at
+[workspace.metadatacenter.org](https://workspace.metadatacenter.org).
 
 - [**CEDAR 3 Tutorial**](cedar3_tutorial.md): work through the same Study and
   Clinical Study examples in CEDAR 3, starting at
