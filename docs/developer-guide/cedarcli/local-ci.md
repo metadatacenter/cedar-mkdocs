@@ -33,7 +33,7 @@ status later.
 
 ## What Local CI Covers
 
-`cedar-development/ops/local-ci.json` names the jobs local CI answers for. For each, it records
+`cedar-development/ops/checks/local-ci.json` names the jobs local CI answers for. For each, it records
 only what must differ on a workstation, with a reason: the publication steps it skips, a Linux-only
 package install, a port that would collide with the native stack. A repository the file does not
 name is one GitHub still answers for.

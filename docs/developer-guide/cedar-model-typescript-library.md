@@ -230,7 +230,7 @@ the stored schema: canonical output can strengthen constraints and must be check
 existing instances.
 
 For an offline snapshot comparison, build the exact Java JAR and TypeScript bundle supplied to
-`cedar-development/ops/cedar_snapshot_read_audit.py`. Run `cedarcli build java` and `npm run build`
+`cedar-development/ops/artifacts/cedar_snapshot_read_audit.py`. Run `cedarcli build java` and `npm run build`
 in the TypeScript library before using its root `dist/index.js`. The frontend reactor builds isolated
 packages, so a successful frontend build does not refresh that root bundle. Pass `--java-identity`
 and `--ts-identity` to retain the built source identities, and use `--fail-on-disagreement` to check

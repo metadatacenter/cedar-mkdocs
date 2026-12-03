@@ -73,7 +73,7 @@ lock, and restages any bundle the consumer serves. The model library and CEE are
 own CI, so for those two the command moves the consumers only once the registry holds the version
 built from the pushed head. `--component <ID>` limits a run to one of `tokens`, `cetp`, `ced`,
 `model`, or `cee`. The components and their consumers are declared in
-`cedar-development/ops/frontend-train.json`.
+`cedar-development/ops/build/frontend-train.json`.
 
 Every repository the command would write must be free of uncommitted tracked changes. By default
 the command commits nothing, and each repository's diff waits for review. When a run moves a pin
@@ -207,7 +207,7 @@ cedarcli publish baselines --refresh
 ```
 
 `--refresh` runs `npm audit` for each stale lock with the estate's Node and npm, then writes the
-lock's new digest and advisory counts into `cedar-development/ops/frontend-train.json`. The printed
+lock's new digest and advisory counts into `cedar-development/ops/build/frontend-train.json`. The printed
 change in counts is the review the baseline records, so read it before committing the file in
 `cedar-development`. `--repository <name>` limits either form to one repository's locks, and `--all`
 lists the current baselines too.
@@ -277,7 +277,7 @@ still installs.
 Update the model alias in CEE's root and visual manifests and regenerate both lockfiles with Node
 24.22.1. Run both installs with `NPM_CONFIG_STRICT_ALLOW_SCRIPTS=true`, review the dependency graphs,
 and update the matching lockfile SHA-256 baselines in
-`cedar-development/ops/frontend-train.json` (including advisory counts if they changed). The local
+`cedar-development/ops/build/frontend-train.json` (including advisory counts if they changed). The local
 train dry-run and the pushed CEE workflow must then pass. Because this is a source correction, start
 a new train rather than resuming an existing immutable ID. During that new train, the isolated CEE
 checkout is wired again to the newly built train model package.
