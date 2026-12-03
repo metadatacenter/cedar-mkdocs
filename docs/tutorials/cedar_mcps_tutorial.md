@@ -119,7 +119,6 @@ a well-formed CEDAR template, rendered as YAML:
 type: template
 name: "Tissue Sample"
 description: "A tissue-sample record whose fields are constrained to ontology terms."
-id: "https://repo.metadatacenter.org/templates/940fa702"
 children:
   - key: "sample-id"
     type: text-field
@@ -140,7 +139,6 @@ children:
       - type: ontology
         sourceAcronym: "CL"
         sourceName: "Cell Ontology"
-        sourceIri: "http://purl.obolibrary.org/obo/cl"
   - key: "organ"
     type: controlled-term-field
     name: "Organ"
@@ -235,8 +233,7 @@ template, validates it, and renders it:
 ```yaml
 type: instance
 name: "Tissue Sample TS-0001"
-id: "https://repo.metadatacenter.org/template-instances/4b2af5ae"
-isBasedOn: "https://repo.metadatacenter.org/templates/940fa702"
+isBasedOn: "https://repo.metadatacenter.org/templates/940fa702-460a-4880-846d-d22cc168ea11"
 children:
   sample-id:
     value: "TS-0001"
@@ -308,8 +305,8 @@ mvn verify                                       # cedar-artifact-rest-mcp
 
 The Maven builds produce fixed client-facing paths under `target/`:
 `cedar-artifact-mcp.jar`, `cedar-cee-mcp.jar`, and `cedar-artifact-rest-mcp.jar`. The artifact and
-CEE servers resolve released `cedar-artifact-library` 2.9.3 from the anonymous-read BMIR Nexus, so
-they need no sibling library checkout. The CEE server also embeds stable CEE 2.0.3 in its JAR; a
+CEE servers resolve released `cedar-artifact-library` 3.0.0 from the anonymous-read BMIR Nexus, so
+they need no sibling library checkout. The CEE server also embeds stable CEE 2.0.30 in its JAR; a
 form session does not need npmjs or a CDN at runtime.
 
 You register the four in your client's MCP configuration once. The shape is the
