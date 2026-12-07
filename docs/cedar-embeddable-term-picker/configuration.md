@@ -7,15 +7,15 @@ service and selection mode before assigning a query.
 
 | Property | Purpose |
 |---|---|
-| `terminologyBaseUrl` | Base URL of the CEDAR terminology service. Set it explicitly. |
+| `terminologyBaseUrl` | Base URL of the CEDAR terminology service, as an absolute `http` or `https` URL or a path such as `/terminology/`. Set it explicitly. |
 | `query` | Search text; assigning it starts or updates the search. |
-| `termTypes` | Enabled categories: `ontology`, `branch`, `class`, `valueSet`, `property`. Omitted enables all five; `[]` enables none. |
+| `termTypes` | Enabled categories: `ontology`, `branch`, `class`, `valueSet`, `property`. When omitted, `constraints` mode enables all five, `constraint` mode all but `property`, and `term` mode `class` alone; `[]` enables none. |
 | `maximumTerms` | Optional positive whole-number limit on table entries. |
 | `constraintSet` | Existing constraints and actions to edit in the table workflow. |
 | `selectionMode` | `constraints`, `constraint`, or `term`; see [Constraints and Selections](selections.md). |
 | `sources` | Vocabulary and release scopes; an empty array searches all sources. |
 | `fieldConstraints` | The allowed values for term-mode default selection; takes precedence over `sources`. |
-| `language` | `en` or `hu`, also available as an HTML attribute. |
+| `language` | `en` or `hu`, also available as an HTML attribute. A tag with a region, such as `hu-HU`, is read by its language. |
 
 Assigning `termTypes` or `maximumTerms` selects the table workflow. Leave both
 unset when using single-term selection. Arrays, objects, and numbers must be
@@ -32,13 +32,42 @@ integrated-search route.
 Without `terminologyBaseUrl`, requests target the page's own origin. This supports
 a development proxy but does not connect an arbitrary host to CEDAR. Set an
 absolute base URL or an absolute URL to your application's same-origin proxy.
+A value that is neither an `http` or `https` URL nor a path, or a URL with
+credentials, a query or a fragment, is reported as a configuration error, and
+the picker sends no request while it stands.
 
 Keep BioPortal and other upstream credentials on the server. A host on a separate
-origin needs appropriate CORS responses. Its content security policy must permit
-requests to the configured service through `connect-src`.
+origin needs appropriate CORS responses. A request the server has not answered
+after 30 seconds ends, and the picker says that the server did not answer.
 
 The service determines which vocabularies and releases are available. A failed
 or unavailable source is not evidence that it contains no matching terms.
+
+## Hosts with a Content Security Policy
+
+A page's Content Security Policy has to admit the picker as well as the host. The
+policy needs the terminology server in `connect-src`, `data:` in `font-src` for
+the fonts the default bundle embeds, and `data:` in `img-src` for the search
+field's clear button.
+
+A policy that refuses inline styles also needs a nonce in `style-src`. The
+picker's styles are `<style>` elements in its shadow root, and the default bundle
+registers its fonts with one more in the document's head. Angular adds the nonce
+to each of them when an element inside the page's `<body>` carries it in an
+`ngCspNonce` attribute. The picker element itself can carry it:
+
+```html
+<cedar-embeddable-term-picker ngCspNonce="NONCE"></cedar-embeddable-term-picker>
+```
+
+`NONCE` stands for the value the policy names. Angular reads the attribute once,
+when the first picker on the page starts, and does not find it on `<body>`
+itself. The picker's own browser tests run it under this policy with nothing
+refused:
+
+```text
+default-src 'none'; script-src 'self'; style-src 'nonce-NONCE'; font-src data:; img-src data:; connect-src 'self'
+```
 
 ## Language
 
@@ -63,10 +92,10 @@ the host element rather than reaching into private selectors:
 cedar-embeddable-term-picker {
   --cetp-color-primary: #0f7686;
   --cetp-color-on-primary: #ffffff;
-  --cetp-color-heading: #0b3938;
+  --cetp-color-heading: #173f3e;
   --cetp-color-text: rgba(0, 0, 0, 0.87);
   --cetp-color-muted: #555555;
-  --cetp-color-surface: #f5f5f5;
+  --cetp-color-surface: #f4f6f6;
   --cetp-color-border: #d7e0df;
   --cetp-color-warning: #b45309;
   --cetp-font-family: 'CEDAR Roboto', 'Helvetica Neue', sans-serif;
@@ -74,7 +103,8 @@ cedar-embeddable-term-picker {
 }
 ```
 
-These ten properties also style the constraint table. Text sizes scale with the
+The values shown are the defaults. These ten properties also style the constraint
+table. Text sizes scale with the
 base font size, and selection tints derive from the primary color. Choose a
 palette that preserves readable contrast and the distinction between ordinary
 results and warnings.
@@ -114,6 +144,8 @@ builds with matching runtime dependencies; it is not the standalone script.
 | Requests go to the host's `/search` | Set `terminologyBaseUrl` to the intended service base. |
 | Search returns 404 | Confirm the deployment supports version-aware search; metadata-entry autocomplete alone is insufficient. |
 | Browser blocks a request | Check HTTPS, CORS, the proxy route, and `connect-src`. |
+| The picker appears unstyled under a strict policy | Give the picker the policy's nonce in `ngCspNonce`, and admit `data:` in `font-src` and `img-src`. |
+| The picker says the server did not answer | The server took longer than 30 seconds. Check the server and any gateway in front of it. |
 | Property lookup fails for one release | Confirm the server holds extracted properties for that snapshot. |
 | Term mode shows a table | Remove `termTypes` and `maximumTerms` assignments and configure a fresh instance in term mode. |
 | No completed-selection event | Listen for `constraintsSelected` after **Done** in table mode, or `selected` in single-selection modes. |

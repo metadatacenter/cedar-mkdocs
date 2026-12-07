@@ -20,7 +20,9 @@ The package contains:
 | `cedar-embeddable-term-picker.host-fonts.js` | An alternative for pages that already register CEDAR fonts. |
 | `cedar-embeddable-term-picker.d.ts` and `search/*.d.ts` | TypeScript declarations for the public API and selection types. |
 | `bundle-manifest.json`, `bundle-manifest.host-fonts.json` | Digests and byte counts for the two bundles. |
+| `integration.mjs`, `integration-manifest.json`, `integration-licenses.txt` | A module for coordinated Angular builds with matching runtime dependencies, its manifest, and the licenses of what it bundles. |
 | `README.md`, `CHANGELOG.md` | Package and release documentation. |
+| `license.txt` | The picker's license. |
 
 Copy `node_modules/cedar-embeddable-term-picker/cedar-embeddable-term-picker.js`
 to `assets/cedar-embeddable-term-picker.js` in your web application's public
