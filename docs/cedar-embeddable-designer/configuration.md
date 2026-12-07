@@ -19,11 +19,14 @@ designer.config = {
 ```
 
 Replace these example addresses with your deployment's service bases. Both keys
-are optional and have no default. Each value must be an `http(s)` URL or a
-root/dot-relative path (unsafe schemes are rejected). CED normalizes a missing
-trailing slash and forwards both endpoints to the embedded CEE preview, CEF
-field controls, and Term Picker. Configuration is accepted once per instance;
-create a new instance for a different configuration.
+are optional and have no default. Each value must be an `http(s)` URL or a path
+from the root or from the page (`/…`, `./…`, `../…`). CED ignores any other
+value and logs a console warning. That includes another scheme such as
+`javascript:`, a protocol-relative `//host`, a URL that carries credentials, and
+a value with a query or fragment. CED ends each accepted value in exactly one
+slash and forwards both endpoints to the embedded CEE preview, CEF field
+controls, and Term Picker. Configuration is accepted once per instance. Create a
+new instance for a different configuration.
 
 | Setting | Used For |
 |---|---|
