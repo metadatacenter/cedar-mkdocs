@@ -24,7 +24,7 @@ the host's original set unchanged.
 
 | Event | Detail | Host Action |
 |---|---|---|
-| `constraintsChanged` | No payload | Invalidate any pending assessment of the earlier draft. |
+| `constraintsChanged` | No payload | Invalidate any pending assessment of the earlier draft. The author's edits raise it; a draft the host sets does not. |
 | `constraintsSelected` | `ControlledTermSet` | Apply the completed set. |
 | `cancelled` | No payload | Close the picker without applying its draft. |
 
@@ -68,8 +68,8 @@ uses the terminology server's integrated-search route to offer values within
 those constraints, honoring branch depths, pinned versions, value sets, and
 exclusions. `fieldConstraints` takes precedence over `sources`.
 
-Leave `termTypes` and `maximumTerms` unset in this mode: assigning either selects
-the table workflow. A `selected` event carries a `SelectedConstraint`, rather
+Leave `termTypes` and `maximumTerms` unset in this mode. Term mode chooses one
+term and never shows the table. A `selected` event carries a `SelectedConstraint`, rather
 than a `ControlledTermSet`. Its `type` identifies the result kind; term results
 carry their identifier and label. The published declarations describe the full
 shape.
@@ -137,6 +137,13 @@ export function configurePicker(
   picker.addEventListener('constraintsSelected', (event) => apply(event.detail));
 }
 ```
+
+`ControlledTermConfig` is one of five constraint types, `OntologyConstraint`,
+`BranchConstraint`, `ClassConstraint`, `ValueSetConstraint` and
+`PropertyConstraint`, and the package exports each of them with
+`ControlledTermVersionRef` and `ConstraintLinks`. A listener added through one
+of the element's typed `addEventListener` overloads can be removed through the
+matching `removeEventListener`.
 
 These are type-only imports. Load the classic JavaScript bundle to register the
 element; the script does not export runtime constructors or helper functions.

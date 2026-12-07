@@ -17,9 +17,11 @@ service and selection mode before assigning a query.
 | `fieldConstraints` | The allowed values for term-mode default selection; takes precedence over `sources`. |
 | `language` | `en` or `hu`, also available as an HTML attribute. A tag with a region, such as `hu-HU`, is read by its language. |
 
-Assigning `termTypes` or `maximumTerms` selects the table workflow. Leave both
-unset when using single-term selection. Arrays, objects, and numbers must be
-properties rather than HTML attributes.
+In `constraint` mode, assigning `termTypes` or `maximumTerms` selects the table
+workflow. Term mode never shows the table, so leave both unset when choosing a
+default term. A `selectionMode` other than the three modes is read as
+`constraints`. Arrays, objects, and numbers must be properties rather than HTML
+attributes.
 
 ## Terminology Service Requirements
 
@@ -126,6 +128,18 @@ Load the classic script once on the client, obtain an element reference, and
 wait for `customElements.whenDefined('cedar-embeddable-term-picker')` before
 assigning properties. Add selection listeners with `addEventListener` and remove
 them when the host view is destroyed.
+
+The picker dispatches each event on its element. No event bubbles or crosses a
+shadow root, so a listener on an ancestor, or on a framework wrapper around the
+element, receives nothing.
+
+Keep the element in the document while it is in use. Angular Elements destroys
+the picker ten milliseconds after its element leaves the document. Attached
+again, the element starts a new picker with default settings and an empty
+draft, and neither the properties set earlier nor the element's attributes
+reach it, so the host sets them again. A move that detaches and reattaches the
+element in one task, such as `appendChild` to another parent, keeps the picker
+as it was.
 
 Angular hosts can use `CUSTOM_ELEMENTS_SCHEMA` and property binding or a view
 reference. React hosts can use a DOM ref and effect. Keep server-side rendering
