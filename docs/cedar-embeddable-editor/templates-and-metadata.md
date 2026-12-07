@@ -113,8 +113,11 @@ representation.
 
 `currentMetadata` is `{}` when no readable artifact is loaded or the instance
 names no template. A preview of an unsaved template can therefore render without
-being saveable. `currentMetadataYaml` is empty when YAML cannot be written,
-including when the instance has no template reference or name.
+being saveable; in that case `dataQualityReport` reports a
+`missingTemplateIdentifier` structural problem (`structurallyValid: false`,
+`canSave: false`, `isValid: false`). `currentMetadataYaml` is empty when YAML
+cannot be written, including when the instance has no template reference or
+name.
 
 ## Save an Instance
 

@@ -28,8 +28,8 @@ standalone elements correctly.
 
 `currentArtifact` returns the complete root artifact as a JavaScript object.
 Selecting a nested field or element does not change the output to that child.
-`artifactChange` carries that same document when an accepted edit can be
-serialized.
+`artifactChange` carries that same document on valid document loads (including
+read-only and published loads) and accepted edits that can be serialized.
 
 The object is CEDAR's JSON Schema representation with JSON-LD annotations.
 There is no `currentArtifactYaml` getter. Hosts needing YAML can use the
@@ -82,7 +82,8 @@ accepted model still holds its previous value.
 
 Listen for `validationChange` to refresh the host's save control. Its detail is
 the report. A pending validation check keeps saving unavailable; a service
-failure must not be interpreted as a successful terminology check.
+failure must not be interpreted as a successful terminology check. On CEFD
+before a field type is selected, both `valid` and `canSave` are `false`.
 
 Each issue includes a `message`, `severity`, `source`, `code`, settings `tab`,
 `setting`, and session-local node/path information. Use the message for display
@@ -109,7 +110,10 @@ designer.validationFindings = [{
 ```
 
 Locations are JSON Pointers into the artifact, including any `properties` and
-`items` segments. Recognized locations join the navigable summary.
+`items` segments—covering fields, elements, property IRIs
+(`/properties/@context/properties/<key>`), repeated element paths (with or
+without `/items`), and standalone multi-valued field paths under `/items`.
+Recognized locations join the navigable summary.
 `revealValidationFinding(location)` returns whether the setting can be revealed;
 an unsupported location stays in the report as an unmapped finding.
 
@@ -151,8 +155,9 @@ so will not overwrite edits made after submission.
 ## Recover Unfinished Work
 
 `captureDraft()` returns a JSON-serializable recovery document that includes
-unfinished controls, pending validation state, the artifact, and its clean
-baseline. It is a recovery snapshot, not a server-saveable CEDAR artifact.
+unfinished controls, pending validation state, `superseded` projection entries,
+the artifact, and its clean baseline. It is a recovery snapshot, not a
+server-saveable CEDAR artifact.
 
 `restoreDraft(draft)` checks the snapshot before replacing the session and throws
 on malformed or incompatible input. The host's current read-only policy still

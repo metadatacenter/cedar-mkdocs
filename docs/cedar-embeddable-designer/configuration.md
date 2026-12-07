@@ -19,14 +19,16 @@ designer.config = {
 ```
 
 Replace these example addresses with your deployment's service bases. Both keys
-are optional and have no default. CED normalizes a missing trailing slash and
-forwards the settings to the relevant embedded components. Configuration is
-accepted once per instance; create a new instance for a different configuration.
+are optional and have no default. Each value must be an `http(s)` URL or a
+root/dot-relative path (unsafe schemes are rejected). CED normalizes a missing
+trailing slash and forwards both endpoints to the embedded CEE preview, CEF
+field controls, and Term Picker. Configuration is accepted once per instance;
+create a new instance for a different configuration.
 
 | Setting | Used For |
 |---|---|
-| `terminologyBaseUrl` | Vocabulary constraints, controlled-term defaults, and their verification. Requires the Term Picker and a compatible version-aware CEDAR terminology service. |
-| `bridgeBaseUrl` | External-authority default lookups through CEF. |
+| `terminologyBaseUrl` | Vocabulary constraints, controlled-term defaults, preview lookups, and their verification. Requires the Term Picker and a compatible version-aware CEDAR terminology service. |
+| `bridgeBaseUrl` | External-authority default and preview lookups through CEE and CEF. |
 
 Load `cedar-embeddable-editor.js` for CEE preview and CEF field controls, and
 `cedar-embeddable-term-picker.js` for vocabulary selection. These sibling
@@ -54,9 +56,11 @@ selecting a language does not fetch a translation file.
 
 ## Read-Only Mode
 
-Set `readOnly = true` for inspection without edits. Navigation, expansion,
-settings inspection, and preview remain available, while `canSave` is false.
-A published root is read-only independently of the host flag.
+Set `readOnly = true` (or the boolean `read-only` HTML attribute on either
+`<cedar-embeddable-designer>` or `<cedar-embeddable-field-designer>`) for
+inspection without edits. Navigation, expansion, settings inspection, and
+preview remain available, while `canSave` is false. A published root is
+read-only independently of the host flag.
 
 Published children inside an editable parent retain their definitions while
 allowing the parent to configure their placement. Descendants of a published
@@ -182,14 +186,20 @@ bindings or a `ViewChild` reference. In React, use a DOM ref and effect for
 property assignment and event listeners. Server-side rendering should leave
 the element unconfigured until the browser has loaded the bundle.
 
-The package provides types without requiring the host to install Angular:
+The package provides types without requiring the host to install Angular and
+augments `HTMLElementTagNameMap` for both `'cedar-embeddable-designer'` and
+`'cedar-embeddable-field-designer'`:
 
 ```typescript
 import type { CedarEmbeddableDesignerElement } from 'cedar-embeddable-designer';
 
 await customElements.whenDefined('cedar-embeddable-designer');
-const designer = document.querySelector('cedar-embeddable-designer') as CedarEmbeddableDesignerElement;
-designer.language = 'en';
+const designer: CedarEmbeddableDesignerElement | null = document.querySelector(
+  'cedar-embeddable-designer',
+);
+if (designer) {
+  designer.language = 'en';
+}
 ```
 
 `integration.mjs` is a separate option for coordinated Angular builds that share

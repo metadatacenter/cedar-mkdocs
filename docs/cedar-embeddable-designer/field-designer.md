@@ -40,13 +40,18 @@ identifiers, attribute-value fields, and static content. The public
 ## Load and Read a Field
 
 `loadArtifact(source)` accepts a JSON object, JSON text, or CEDAR YAML text.
-Invalid input throws without replacing current edits. Successful loads and
-`newArtifact()` reset the dirty baseline.
+Invalid input throws without replacing current edits. The `artifact` property
+accepts the same formats and reports unreadable input to the console without
+throwing, matching CED. Successful loads and `newArtifact()` reset the dirty
+baseline.
 
-Read `currentArtifact` only after checking `validate().canSave`. It is `null`
-before a type is chosen and may throw while a draft is invalid. `artifactChange`
-fires only for a serializable artifact, so the last event alone cannot establish
-whether the current field is ready to save.
+Read `currentArtifact` only after checking `validate().canSave`. Before a field
+type is chosen, `currentArtifact` is `null` and `validationReport` reports
+`valid: false` and `canSave: false`. `currentArtifact` may throw while a draft
+is invalid. `artifactChange` fires on valid loads (including read-only and
+published fields) and accepted edits that can be serialized, while staying quiet
+for drafts that cannot be serialized; the last event alone therefore cannot
+establish whether the current field is ready to save.
 
 CEFD supports the same `validationReport`, `validationChange`, `dirtyChange`,
 `validationFindings`, `validateArtifact`, and recovery methods as CED. See
@@ -60,9 +65,10 @@ defaults, language, and annotations. Requirement, repetition, property IRI, and
 parent display overrides belong to the template or element that places it.
 Those placement controls therefore appear in CED, not in CEFD.
 
-Set `readOnly = true` when the host permits inspection only. Published field
-definitions remain read-only even if the host clears that flag. The host owns
-authentication, fetching, saving, and publication.
+Set `readOnly = true` (or the boolean `read-only` HTML attribute) when the host
+permits inspection only. Published field definitions remain read-only even if
+the host clears that flag. The host owns authentication, fetching, saving, and
+publication.
 
 ## Language and Multiple Instances
 
@@ -71,4 +77,7 @@ has its own document, language, and shadow root, and can coexist with other
 field designers and full designers on the same page.
 
 TypeScript hosts can import `CedarEmbeddableFieldDesignerElement` as a type from
-`cedar-embeddable-designer`; there is no separate CEFD npm package.
+`cedar-embeddable-designer`; there is no separate CEFD npm package. The package
+augments `HTMLElementTagNameMap` for both `'cedar-embeddable-designer'` and
+`'cedar-embeddable-field-designer'`, so `document.querySelector('cedar-embeddable-field-designer')`
+infers the element type directly.

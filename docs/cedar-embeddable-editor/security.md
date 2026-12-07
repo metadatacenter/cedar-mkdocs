@@ -46,7 +46,8 @@ application or come from a repository controlled by the same operators.
 
 Do not enable it when users can select templates from a public library, a
 collaborator, or any other source whose authors do not have permission to deploy
-application code.
+application code. The setting applies only to the editor element on which it is
+configured, so trusted and untrusted editors on the same page remain isolated.
 
 ## Sanitizing by Content Type
 
@@ -77,7 +78,9 @@ The CEE can make requests from four sources:
 | Static template content | Images from author-selected origins and video from `youtube.com`. |
 
 The two CEDAR service URLs and the language-map path have no defaults. Leaving
-them unset prevents those requests. Organizations that must keep lookup queries
+them unset prevents those requests. `terminologyBaseUrl` and `bridgeBaseUrl`
+accept only `http:`, `https:`, or relative paths ending in `/`; unsafe schemes
+are rejected at configuration time. Organizations that must keep lookup queries
 inside their network should use endpoints from their own CEDAR deployment.
 
 The host supplies templates and instances directly; the CEE never fetches a

@@ -76,7 +76,8 @@ values.
 
 ## Service Endpoints
 
-Both base URLs must end in `/`. Neither has a default.
+Both base URLs must be `http(s)` URLs or root/dot-relative paths ending in `/`;
+unsafe schemes are rejected. Neither has a default.
 
 | Key | Type | Default | Purpose |
 |---|---|---|---|
@@ -134,7 +135,8 @@ traces each download attempt through `eventHandler` to aid diagnosis.
 | `required` | boolean | `false` | Mark a standalone CEF as required where the host places it. The CEE reads requirements from its template. |
 
 Only enable `trustTemplateRichText` when template authors are trusted to run code
-in the host application's origin. See [Security](security.md).
+in the host application's origin. The setting is scoped to the individual editor
+element rather than shared across the page. See [Security](security.md).
 
 ## Language Options
 

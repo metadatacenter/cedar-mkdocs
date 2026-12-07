@@ -124,6 +124,11 @@ Reports distinguish three questions:
 - `canSave`: does the applicable save policy permit saving?
 - `isValid`: are the applicable requirements and checks satisfied?
 
+For a loaded, settled document, every `false` flag is backed by at least one
+finding—including document-level structural defects such as a template without
+an `@id` (`missingTemplateIdentifier`) or an instance whose `schema:isBasedOn`
+does not match its template (`templateMismatch`).
+
 For an instance containing `12` in the example above, `structurallyValid` and
 `canSave` can be `true` while `isValid` is `false`. Hosts should use `canSave` for
 the save decision. In the browser, unresolved validation of the current draft

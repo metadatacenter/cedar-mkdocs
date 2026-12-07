@@ -68,6 +68,12 @@ interface CeeDataQualityReport {
 - `isValid` is `true` only when all required fields are populated and
   applicable checks pass, with no problems or pending validation.
 
+Once a form is loaded and `pendingValidation` is not `true`, every `false`
+value on `structurallyValid`, `canSave`, or `isValid` is explained by at least
+one entry in `problems`—including document-level structural issues such as an
+unsaved template that has no `@id` (`missingTemplateIdentifier`) or an instance
+whose `schema:isBasedOn` does not match the template (`templateMismatch`).
+
 The newer members remain optional in the TypeScript interface for compatibility
 with older report producers. Current CEE reports supply the save facts and
 semantic results; `pendingValidation` is present when checks are unresolved.
@@ -154,6 +160,7 @@ to it.
 
 | Area | Codes |
 |---|---|
+| Document and template identity | `templateMismatch`, `missingTemplateIdentifier` |
 | Required fields | `required` |
 | Text | `minLength`, `maxLength`, `regex` |
 | Formats | `email`, `link`, `phoneNumber` |
@@ -165,6 +172,11 @@ to it.
 | Incomplete semantic verification | `semanticNotChecked`, `semanticUnavailable` |
 | Regular-expression execution | `regexEvaluation`, `regexUnavailable` |
 | Repeatable fields and elements | `minItems`, `maxItems` |
+
+Document-level structural problems (`templateMismatch` and
+`missingTemplateIdentifier`) apply to the instance as a whole: they carry
+`path: []`, `category: 'structural'`, `severity: 'error'`, and
+`blocksSave: true`.
 
 ## Checks Included
 
@@ -262,5 +274,8 @@ element with the missing answer. A `minItems` problem shows the
 minimum under the list. Every other problem is shown at its field as soon as the
 form opens.
 
-`reveal` resolves to `false` for a problem in a hidden field, which the form never
-shows. An application can leave such an item as plain text.
+`reveal` resolves to `false` for a document-level problem (`path: []`, such as
+`missingTemplateIdentifier` or `templateMismatch`) or a problem in a hidden
+field, neither of which has a visible control to focus. An application should
+still display those items—for example as plain text—rather than dropping
+problems that `reveal` cannot navigate to.
