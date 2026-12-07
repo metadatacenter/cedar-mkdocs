@@ -88,7 +88,9 @@ supplied; interface language does not translate the underlying vocabulary.
 ## Match the Host's Appearance
 
 The picker renders inside Shadow DOM. Style its supported custom properties on
-the host element rather than reaching into private selectors:
+the host element, or on any ancestor such as a theme container, rather than
+reaching into private selectors. A value on the element wins over an inherited
+one:
 
 ```css
 cedar-embeddable-term-picker {
