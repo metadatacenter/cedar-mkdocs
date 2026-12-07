@@ -93,6 +93,10 @@ Use `readOnlyMode` to display a template or instance without editing controls:
 This allows the same component to render records during authoring and review.
 RADx and HuBMAP use the CEE in this mode for metadata presentation.
 
+Read with no instance, a template states what each field accepts: its permitted
+values, pattern, range, unit, default and terminology sources. An instance shows
+the values it records, and a field it leaves empty appears as an empty box.
+
 Configuration is accepted once. To switch between editable and read-only modes,
 replace the CEE element with a newly configured one.
 
