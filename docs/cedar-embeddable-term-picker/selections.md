@@ -66,7 +66,10 @@ picker.addEventListener('selected', (event) => {
 Here `fieldConstraints` is a `ControlledTermSet` supplied by the host. Search
 uses the terminology server's integrated-search route to offer values within
 those constraints, honoring branch depths, pinned versions, value sets, and
-exclusions. `fieldConstraints` takes precedence over `sources`.
+exclusions. `fieldConstraints` takes precedence over `sources`. A set with no
+constraints leaves the search to `sources`. A set whose constraints the search
+can take none of, such as an ontology with no acronym, is refused as invalid
+rather than searched more widely.
 
 Leave `termTypes` and `maximumTerms` unset in this mode. Term mode chooses one
 term and never shows the table. A `selected` event carries a `SelectedConstraint`, rather
