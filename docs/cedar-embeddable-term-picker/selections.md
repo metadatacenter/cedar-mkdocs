@@ -70,9 +70,10 @@ exclusions. `fieldConstraints` takes precedence over `sources`.
 
 Leave `termTypes` and `maximumTerms` unset in this mode. Term mode chooses one
 term and never shows the table. A `selected` event carries a `SelectedConstraint`, rather
-than a `ControlledTermSet`. Its `type` identifies the result kind; term results
-carry their identifier and label. The published declarations describe the full
-shape.
+than a `ControlledTermSet`. Its `type` identifies the result kind. A term result
+carries its identifier and label, and every result carries the name and IRI of
+its source, as `sourceName` and `sourceIri`, where the terminology server gave
+them. The published declarations describe the full shape.
 
 Before applying a default, the host should verify it against the field's current
 constraints, which may have changed while the picker was open.
