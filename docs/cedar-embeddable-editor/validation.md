@@ -77,8 +77,9 @@ whose `schema:isBasedOn` does not match the template (`templateMismatch`).
 The newer members remain optional in the TypeScript interface for compatibility
 with older report producers. Current CEE reports supply the save facts and
 semantic results; `pendingValidation` is present when checks are unresolved.
-Before the form is ready, the getter can return an empty object; hosts should not
-enable saving until `canSave` is explicitly `true`.
+Before a template is loaded (or after a rejected instance), the getter returns an
+empty report (`problems: []`, `structurallyValid: false`, `canSave: false`,
+`isValid: false`); hosts should not enable saving until `canSave` is explicitly `true`.
 
 A required field is counted once even when it, or an enclosing element, can
 repeat. To satisfy the declaration, it needs at least one populated occurrence

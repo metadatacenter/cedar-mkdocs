@@ -48,7 +48,7 @@ for its output and version handling.
 }
 ```
 
-The base URL must end in `/`. The CEE appends
+The base URL is normalized to end in `/` if omitted. The CEE appends
 `bioportal/integrated-search`; do not include that route in the setting.
 
 There is no default endpoint. If the setting is absent, controlled-term fields

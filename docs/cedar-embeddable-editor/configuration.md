@@ -35,8 +35,9 @@ Create a new element when configuration must change, including switches between
 editing and read-only display. Supplying no configuration is valid and applies
 all defaults.
 
-A value that is not an object, such as `null`, a string, or an array, is rejected
-without consuming the assignment.
+`null` is ignored without error (allowing asynchronous framework bindings to resolve
+before configuration arrives). Any other non-object value, such as a string or an
+array, is rejected with an error without consuming the assignment.
 
 ## Configuration Errors
 
@@ -46,11 +47,15 @@ base URLs are ignored and reported through the console and `eventHandler`:
 ```
 CEE ERROR: Unknown configuration key "readOnlyMod". It has no effect. Did you mean "readOnlyMode"?
 CEE ERROR: Configuration key "readOnlyMode" expects a boolean, but was string. Ignored, and the key reads as unset.
-CEE ERROR: Configuration key "bridgeBaseUrl" must end in a slash, but was "https://bridge.example.org". Ignored, and the key reads as unset.
+CEE ERROR: Configuration key "bridgeBaseUrl" must be an http(s) URL or relative path without credentials, a query or a fragment, but was "javascript:alert(1)". Ignored, and the key reads as unset.
 ```
 
-Other valid keys in the same object still apply. The CEE does not modify an
-invalid URL. A missing service URL is reported once when a field first needs it.
+Other valid keys in the same object still apply. Missing trailing slashes on
+`terminologyBaseUrl`, `bridgeBaseUrl`, and `languageMapPathPrefix` are normalized to
+a single `/`, matching CED and CETP. A missing service URL is reported once when a
+field first needs it. Keys belonging only to the sibling element (`required` and
+`showFieldType` on CEE; `showTemplateDescription`, `showDownloadMenu`,
+`showExpandCollapseAll`, and `wrapFieldNames` on CEF) are reported and ignored.
 
 ## TypeScript Declarations
 
@@ -76,8 +81,9 @@ values.
 
 ## Service Endpoints
 
-Both base URLs must be `http(s)` URLs or root/dot-relative paths ending in `/`;
-unsafe schemes are rejected. Neither has a default.
+Both base URLs must be `http(s)` URLs or root/dot-relative paths without credentials,
+a query, or a fragment; missing trailing slashes are normalized to a single `/`.
+Unsafe schemes are rejected. Neither has a default.
 
 | Key | Type | Default | Purpose |
 |---|---|---|---|

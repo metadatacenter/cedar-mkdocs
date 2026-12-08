@@ -78,8 +78,9 @@ The CEE can make requests from four sources:
 | Static template content | Images from author-selected origins and video from `youtube.com`. |
 
 The two CEDAR service URLs and the language-map path have no defaults. Leaving
-them unset prevents those requests. `terminologyBaseUrl` and `bridgeBaseUrl`
-accept only `http:`, `https:`, or relative paths ending in `/`; unsafe schemes
+them unset prevents those requests. `terminologyBaseUrl`, `bridgeBaseUrl`, and
+`languageMapPathPrefix` accept only `http:`, `https:`, or relative paths without
+credentials, queries, or fragments (trailing slashes are normalized); unsafe schemes
 are rejected at configuration time. Organizations that must keep lookup queries
 inside their network should use endpoints from their own CEDAR deployment.
 

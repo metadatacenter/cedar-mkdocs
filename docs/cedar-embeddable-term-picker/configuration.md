@@ -63,10 +63,10 @@ to each of them when an element inside the page's `<body>` carries it in an
 <cedar-embeddable-term-picker ngCspNonce="NONCE"></cedar-embeddable-term-picker>
 ```
 
-`NONCE` stands for the value the policy names. Angular reads the attribute once,
-when the first picker on the page starts, and does not find it on `<body>`
-itself. The picker's own browser tests run it under this policy with nothing
-refused:
+`NONCE` stands for the value the policy names. The standalone bundle checks
+`ngCspNonce` on `<body>` or any descendant element, then `<meta name="csp-nonce">`,
+and finally the `nonce` attribute on the `<script>` tag that loaded the bundle.
+The picker's own browser tests run it under this policy with nothing refused:
 
 ```text
 default-src 'none'; script-src 'self'; style-src 'nonce-NONCE'; font-src data:; img-src data:; connect-src 'self'
