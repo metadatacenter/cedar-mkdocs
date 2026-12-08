@@ -34,8 +34,9 @@ On the resource API, use these routes:
 
 | Operation | Request | JSON Body |
 | --- | --- | --- |
-| Change a name or description | `PATCH /{collection}/{id}` | `{"schema:name":"New name"}` and/or `schema:description` |
-| Change open access | `PATCH /{collection}/{id}` | `{"isOpen":true}` or `{"isOpen":false}` |
+| Change a name or description | `PATCH /{collection}/{id}` (`application/merge-patch+json`) | `{"schema:name":"New name"}` and/or `schema:description` |
+| Change open access | `PATCH /{collection}/{id}` (`application/merge-patch+json`) | `{"isOpen":true}` or `{"isOpen":false}` |
+| Update category metadata | `PATCH /categories/{id}` (`application/merge-patch+json`) | Any subset of `schema:name`, `schema:description`, `schema:identifier` |
 | Transfer ownership | `PATCH /{collection}/{id}/permissions` | `{"newOwnerId":"<USER_IRI>"}` |
 | Transfer category ownership | `PATCH /categories/{id}/permissions` | `{"newOwnerId":"<USER_IRI>"}` |
 | Set an artifact DOI | `PATCH /{artifact-collection}/{id}/annotations` | `{"doi":"<DOI>"}` |
@@ -51,16 +52,17 @@ For example, after reading a template and retaining its ETag:
 ```bash
 curl -X PATCH "$CEDAR_API/templates/<URL_ENCODED_TEMPLATE_ID>" \
   -H "Authorization: apiKey $CEDAR_API_KEY" \
-  -H "Content-Type: application/json" \
+  -H "Content-Type: application/merge-patch+json" \
   -H 'If-Match: "7"' \
   --data '{"schema:description":"Updated description"}'
 ```
 
-Rename, description, and open-state changes use the artifact or folder ETag. Ownership changes
-use the **permissions** ETag from `GET .../permissions`. Replacing grants still uses
-`PUT .../permissions`; ownership transfer uses PATCH. See [ETag Concurrency](etag-concurrency.md).
-Publication is owner-only. A DOI annotation is immutable once set, and repeating the same DOI is
-idempotent. Their endpoint descriptions specify their individual authorization and response rules.
+Rename, description, open-state, publication, and DOI annotation changes use the artifact or folder
+ETag in `If-Match`. Ownership changes use the **permissions** ETag from `GET .../permissions`.
+Replacing grants still uses `PUT .../permissions`; ownership transfer uses PATCH. See
+[ETag Concurrency](etag-concurrency.md). Publication is owner-only. A DOI annotation is immutable
+once set, and repeating the same DOI is idempotent. Their endpoint descriptions specify their
+individual authorization and response rules.
 
 ## Validation, Conversion, and Drafts
 
@@ -71,7 +73,7 @@ idempotent. Their endpoint descriptions specify their individual authorization a
 | Check a proposed template update | `POST /template-update-checks/{id}` | Proposed template |
 | Publish and create a template draft | `POST /template-drafts/{id}` | `template`, with optional `newFolderName` and `draftId` |
 | Preview the inclusion subgraph | `POST /inclusion-subgraphs/query` | Inclusion query body described in Swagger |
-| Update the inclusion subgraph | `POST /command/update-inclusions-subgraph` | Update body described in Swagger |
+| Update the inclusion subgraph | `POST /command/update-inclusion-subgraph` | Update body described in Swagger |
 
 Conversion of supplied JSON-LD has its own format choices; use an artifact GET with `format=yaml`
 to retrieve stored content as YAML. The replaced `/command/validate`, `/command/convert`,
@@ -112,13 +114,15 @@ backend and upstream failures retain their distinct error responses.
 The inclusion-subgraph query and update operations require a JSON object. A literal JSON `null`
 body is refused with HTTP 400 and the normal JSON error envelope.
 
-Category and group creates and replacements require string values for `schema:name` and
+Folder, category, and group creates and replacements require string values for `schema:name` and
 `schema:description`. Numbers, booleans, arrays and objects are refused with 400 before storage;
-values are not converted to strings. An empty description (`""`) remains valid. Group merge-patch
-updates also require strings when these properties have values: omitting a property preserves it,
+values are not converted to strings. An empty description (`""`) remains valid. Merge-patch
+updates (`application/merge-patch+json`) on folders, artifacts, categories, and groups also require
+strings when these properties have values: omitting a property preserves it,
 `schema:description: null` removes the description, and a null name is refused. Conditional updates
-still require the current ETag.
+require the current ETag in `If-Match`.
 
-On the Messaging service, `POST /messages` accepts `application/json`. A different media type is
-refused with 415, and a literal JSON `null` is refused with 400. `PATCH /messages/{id}` keeps its
-separate `application/merge-patch+json` media type.
+On the Messaging service, `POST /messages` accepts `application/json` and returns `201 Created`
+with `Location` and `ETag`. A different media type is refused with 415, and a literal JSON `null`
+is refused with 400. `PATCH /messages/{id}` requires `application/merge-patch+json` and the
+message's current ETag in `If-Match`.

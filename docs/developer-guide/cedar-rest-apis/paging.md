@@ -1,7 +1,8 @@
 # Paging
 
 A listing can hold more rows than one response should carry. Paged listings on the resource,
-artifact, messaging, monitor, bridge and terminology servers use the same envelope. A client asks for a page by its position, and the response says where
+artifact, group, messaging, monitor, openview, worker, bridge, and terminology servers use the same
+envelope. A client asks for a page by its position, and the response says where
 that page sits in the whole listing.
 
 ## Asking for a Page
@@ -27,10 +28,8 @@ curl "$CEDAR_API/folders/<URL_ENCODED_FOLDER_ID>/contents?limit=20&offset=40" \
 
 CEDAR's terminology and authority routes once accepted a one-based `page` with `pageSize` or
 `page_size`, and the bridge's name search accepted a zero-based `page` with `pageSize`. Those
-parameters are withdrawn. A GET request that sends one is refused with 400, so a client written for
-them stops at once instead of reading the first page again and again. A terminology POST body that
-sends `page` 1 is still served, by its `limit` and `offset`, because published releases of the
-embeddable editor send it. Any other `page` in a body is refused.
+parameters are withdrawn. Any GET query or POST body that sends `page`, `pageSize`, or `page_size`
+is refused with 400, so a client written for them stops at once instead of silently mispaging.
 
 ## Reading the Answer
 
