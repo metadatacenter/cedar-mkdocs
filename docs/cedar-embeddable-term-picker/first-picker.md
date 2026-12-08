@@ -114,7 +114,8 @@ The limit counts table entries across all enabled categories. A whole ontology
 counts as one entry, regardless of its term count. Omitting the limit permits
 any number of entries.
 
-The `language` setting also has a string attribute:
+String settings also have kebab-case HTML attributes (`language`, `query`,
+`selection-mode`, and `terminology-base-url`):
 
 ```html
 <cedar-embeddable-term-picker language="hu"></cedar-embeddable-term-picker>

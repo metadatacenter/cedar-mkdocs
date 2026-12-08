@@ -20,8 +20,9 @@ service and selection mode before assigning a query.
 In `constraint` mode, assigning `termTypes` or `maximumTerms` selects the table
 workflow. Term mode never shows the table, so leave both unset when choosing a
 default term. A `selectionMode` other than the three modes is read as
-`constraints`. Arrays, objects, and numbers must be properties rather than HTML
-attributes.
+`constraints`. String settings (`language`, `query`, `selection-mode`, and
+`terminology-base-url`) are also available as HTML attributes; arrays, objects,
+and numbers must be properties rather than HTML attributes.
 
 ## Terminology Service Requirements
 
