@@ -94,13 +94,14 @@ only `{ kind: 'none' }`.
 
 ## Retrieve Values and Check Validity
 
-Listen for `valueChange` to receive edits as they happen. Its `detail.value` holds
-the typed value, and `detail.valid` indicates whether the current input satisfies
-the field's constraints. Validity changes also produce an event when the normalized
-value has not changed.
+Listen for `valueChange` (non-bubbling, non-composed) to receive edits as they happen.
+Its `detail` carries `value`, `valid`, `structurallyValid`, `pendingValidation`,
+`semanticChecks`, and `problems` (each with a localized `displayMessage`). Validity
+changes also produce an event when the normalized value has not changed, and
+asynchronous checks emit `validationChange`.
 
-To read on demand, use `currentValue` and `currentValueValid`, as the button handler
-above does. Check validity before accepting a value: partially entered input may
+To read on demand, use `currentValue`, `currentValueValid`, `dataQualityReport`, and
+`pendingValidation`. Check validity before accepting a value: partially entered input may
 be invalid even when its normalized value is empty. The CEF does not store values
 or submit them to a service; those actions belong to the host.
 

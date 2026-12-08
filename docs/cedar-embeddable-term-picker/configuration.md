@@ -32,12 +32,14 @@ selection additionally needs the server's property routes and extracted property
 data for the requested snapshots. Constrained default selection uses the
 integrated-search route.
 
-Without `terminologyBaseUrl`, requests target the page's own origin. This supports
-a development proxy but does not connect an arbitrary host to CEDAR. Set an
-absolute base URL or an absolute URL to your application's same-origin proxy.
+Without `terminologyBaseUrl`, the picker fails closed without sending requests to
+the host page's origin, shows an unconfigured-endpoint notice, and emits a
+`diagnostic` warning event. To target a same-origin development or reverse proxy,
+set `terminologyBaseUrl` explicitly to `'/'` (or a path prefix such as
+`'/terminology/'`).
 A value that is neither an `http` or `https` URL nor a path, or a URL with
-credentials, a query or a fragment, is reported as a configuration error, and
-the picker sends no request while it stands.
+credentials, a query or a fragment, is reported as a configuration error, emits a
+`diagnostic` error event, and sends no request while it stands.
 
 Keep BioPortal and other upstream credentials on the server. A host on a separate
 origin needs appropriate CORS responses. A request the server has not answered
@@ -108,8 +110,12 @@ cedar-embeddable-term-picker {
 }
 ```
 
-The values shown are the defaults. These ten properties also style the constraint
-table. Text sizes scale with the
+The values shown are the defaults. Each `--cetp-*` property also falls back to the
+matching shared `--cedar-*` design token (such as `--cedar-color-primary`,
+`--cedar-text-primary`, `--cedar-font-family`) inherited from an ancestor, so a
+host theming CEE, CED, and CETP together can set shared `--cedar-*` variables once
+and override `--cetp-*` only where needed. These ten properties also style the
+constraint table. Text sizes scale with the
 base font size, and selection tints derive from the primary color. Choose a
 palette that preserves readable contrast and the distinction between ordinary
 results and warnings.
@@ -132,9 +138,11 @@ wait for `customElements.whenDefined('cedar-embeddable-term-picker')` before
 assigning properties. Add selection listeners with `addEventListener` and remove
 them when the host view is destroyed.
 
-The picker dispatches each event on its element. No event bubbles or crosses a
-shadow root, so a listener on an ancestor, or on a framework wrapper around the
-element, receives nothing.
+The picker dispatches each event (`constraintsChanged`, `constraintsSelected`,
+`selected`, `cancelled`, and `diagnostic`) on its element. No event bubbles or
+crosses a shadow root, so a listener on an ancestor, or on a framework wrapper
+around the element, receives nothing. Read `picker.validationReport` (`{ valid, issues }`)
+to inspect editable constraint-set validity on demand.
 
 Keep the element in the document while it is in use. Angular Elements destroys
 the picker ten milliseconds after its element leaves the document. Attached
@@ -158,7 +166,7 @@ builds with matching runtime dependencies; it is not the standalone script.
 | Symptom | Check |
 |---|---|
 | Empty custom element | The bundle loaded successfully and the tag registered. Use the classic script, not `integration.mjs`. |
-| Requests go to the host's `/search` | Set `terminologyBaseUrl` to the intended service base. |
+| Search says `terminologyBaseUrl` is not configured | Set `terminologyBaseUrl` to the intended service base (or `'/'` for a same-origin proxy). |
 | Search returns 404 | Confirm the deployment supports version-aware search; metadata-entry autocomplete alone is insufficient. |
 | Browser blocks a request | Check HTTPS, CORS, the proxy route, and `connect-src`. |
 | The picker appears unstyled under a strict policy | Give the picker the policy's nonce in `ngCspNonce`, and admit `data:` in `font-src` and `img-src`. |

@@ -151,8 +151,7 @@ The CEE checks translation sources in this order:
 4. bundled map for `fallbackLanguage`.
 
 Missing or partial maps therefore fall back without preventing the form from
-rendering. `CEE TRACE` messages in the console and `eventHandler` show which maps
-were loaded.
+rendering. Attach `eventHandler.trace` to observe which language maps were loaded.
 
 ### Translation Scope
 

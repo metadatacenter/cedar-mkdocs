@@ -65,7 +65,7 @@ your application's HTTP server:
         ready: () => updateReadiness(cee.dataQualityReport),
         error: (label, value) => console.error(label, value),
       };
-      cee.addEventListener('change', ({ detail }) => updateReadiness(detail.dataQualityReport));
+      cee.addEventListener('metadataChange', ({ detail }) => updateReadiness(detail.dataQualityReport));
       cee.addEventListener('validationChange', ({ detail }) => updateReadiness(detail));
       cee.config = {};
 

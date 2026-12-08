@@ -163,7 +163,8 @@ an operation changes the serialized instance. It does not dispatch for focus,
 blur, page navigation, read-only activity, or a write that leaves the instance
 unchanged.
 
-The package declares the event as `CustomEvent<CeeChangeDetail>`:
+The package declares `metadataChange` (and its deprecated `change` compatibility
+alias) as `CustomEvent<CeeChangeDetail>`. Neither event bubbles or crosses Shadow DOM:
 
 ```typescript
 import type { CeeChangeDetail } from 'cedar-embeddable-editor';
@@ -171,7 +172,7 @@ import type { CeeChangeDetail } from 'cedar-embeddable-editor';
 const cee = document.querySelector('cedar-embeddable-editor');
 if (!cee) throw new Error('CEE element is missing');
 
-cee.addEventListener('change', (event) => {
+cee.addEventListener('metadataChange', (event) => {
   const detail: CeeChangeDetail = event.detail;
   console.log(detail.operation, detail.path, detail.value);
   saveButton.disabled = detail.dataQualityReport.canSave !== true;
@@ -192,12 +193,12 @@ Each event detail contains the state after the operation:
 Repeating-group events also include the legacy `detail.message` value
 `multiInstanceAdded`, `multiInstanceCopied`, or `multiInstanceDeleted`.
 
-Use `dataQualityReport.canSave` for saving. `validity` reflects `isValid`, not
+Use `dataQualityReport.canSave` for saving. `validity` reflects `valid` (`isValid`), not
 the save policy. Also handle `validationChange`, which can change readiness
 without changing the instance; [Validation](validation.md#read-the-report)
 shows both listeners.
 
-Angular can receive the same event with `(change)="onChange($event)"`.
+Angular can receive the same event with `(metadataChange)="onChange($event)"`.
 
 Loading a canonical instance does not produce a change event. The exception is a
 temporal value with more precision than the template permits: the CEE normalizes
@@ -221,14 +222,16 @@ Saving a recovery draft is a separate operation and need not wait for validity.
 
 ## Recover Unfinished Work
 
-`captureDraft()` returns the template, accepted metadata, and unfinished input
-as a JSON-serializable recovery document. It returns `null` when no readable
+`captureDraft()` returns an opaque, JSON-serializable recovery document (`version: 2`,
+carrying serialized `state` and `hasUnfinishedDrafts`) that preserves exact numeric
+precision through `JSON.stringify` and Web Storage. It returns `null` when no readable
 form is loaded or the instance names no template. The result is recovery data,
 not an artifact to submit to a CEDAR write endpoint.
 
 Configure a fresh CEE element and call `restoreDraft(draft)` before assigning
-artifact inputs. It returns `false` without consuming those inputs when the
-draft is malformed or incompatible; a successful restore resumes validation.
+artifact inputs. It throws an `Error` without consuming those inputs when the
+draft is malformed, incompatible, or the element is not connected; a successful
+restore resumes validation.
 The host owns storage, retention, account and deployment isolation, and checks
 for an interrupted save before permitting another write.
 

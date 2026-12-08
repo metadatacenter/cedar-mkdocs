@@ -79,7 +79,8 @@ with older report producers. Current CEE reports supply the save facts and
 semantic results; `pendingValidation` is present when checks are unresolved.
 Before a template is loaded (or after a rejected instance), the getter returns an
 empty report (`problems: []`, `structurallyValid: false`, `canSave: false`,
-`isValid: false`); hosts should not enable saving until `canSave` is explicitly `true`.
+`valid: false`, `isValid: false`); hosts should not enable saving until `canSave`
+is explicitly `true`.
 
 A required field is counted once even when it, or an enclosing element, can
 repeat. To satisfy the declaration, it needs at least one populated occurrence
@@ -87,11 +88,12 @@ in every existing containing element. The selected or visible occurrence does
 not change this count.
 
 Use `canSave` for the save control. A structurally valid answer outside the
-field's range can have `canSave: true` and `isValid: false`. The `validity` member
-of a `change` event reflects `isValid`, so it is not the save decision.
+field's range can have `canSave: true` and `valid: false`. The `validity` member
+of a `metadataChange` event reflects `valid` (`isValid`), so it is not the save decision.
 
-The report is included in the `change` event. Asynchronous validation also emits
-`validationChange`, whose `detail` is the report itself:
+The report is included in the `metadataChange` event (and its deprecated `change`
+alias). Asynchronous validation also emits `validationChange`, whose `detail` is
+the report itself:
 
 ```javascript
 function updateValidation(report) {
@@ -100,7 +102,7 @@ function updateValidation(report) {
 }
 
 updateValidation(cee.dataQualityReport);
-cee.addEventListener('change', ({ detail }) => {
+cee.addEventListener('metadataChange', ({ detail }) => {
   updateValidation(detail.dataQualityReport);
 });
 cee.addEventListener('validationChange', ({ detail }) => {
