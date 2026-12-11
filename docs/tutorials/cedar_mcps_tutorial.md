@@ -209,13 +209,14 @@ YAML is exact but hard to picture. The embeddable-editor server renders the stor
 CEDAR form it describes, opened read-only in your browser. The LLM hands the saved template returned
 by CEDAR to `show_template` and returns a link:
 
-![The Tissue Sample template, rendered by CEE 2.0.3](../img/tutorials/mcps-tutorial-template.png)
+![The Tissue Sample template, rendered by CEE 2.0.46](../img/tutorials/mcps-tutorial-template.png)
 
 Saving comes before previewing for a concrete reason: CEE requires the template's `@id`, because
-every instance must identify the template it came from. The red asterisk marks Sample ID as
-required. Cell Type, Organ, and Assay Type render as ontology-backed pickers, each inviting you to
-"Start typing to filter" its allowed terms. Behind the form is the same template as JSON-LD and JSON
-Schema, the standards-based forms CEDAR speaks natively; the download control offers either one.
+every instance must identify the template it came from. The asterisk marks Sample ID as required.
+Because the preview is read-only, each controlled field shows the constraint it carries rather than
+a term picker: the whole Cell Ontology for Cell Type, the *organ* branch of Uberon for Organ, and
+three OBI classes for Assay Type. The download control saves the template as JSON Schema, the form
+CEDAR stores, or as YAML in its full or compact form.
 
 ## Step 6: Fill an Instance
 
@@ -257,7 +258,7 @@ for. `isBasedOn` links the instance back to the template it was filled from.
 
 Preview it the same way, with `show_instance`:
 
-![The filled Tissue Sample instance, rendered by CEE 2.0.3](../img/tutorials/mcps-tutorial-instance.png)
+![The filled Tissue Sample instance, rendered by CEE 2.0.46](../img/tutorials/mcps-tutorial-instance.png)
 
 Each controlled value shows its label beside the IRI it stands for, and links out to the term.
 That is the whole point. The instance stores *hepatocyte* as `CL_0000182`, not as the loose word
@@ -305,8 +306,8 @@ mvn verify                                       # cedar-artifact-rest-mcp
 
 The Maven builds produce fixed client-facing paths under `target/`:
 `cedar-artifact-mcp.jar`, `cedar-cee-mcp.jar`, and `cedar-artifact-rest-mcp.jar`. The artifact and
-CEE servers resolve released `cedar-artifact-library` 3.0.0 from the anonymous-read BMIR Nexus, so
-they need no sibling library checkout. The CEE server also embeds stable CEE 2.0.30 in its JAR; a
+CEE servers resolve released `cedar-artifact-library` 3.0.6 from the anonymous-read BMIR Nexus, so
+they need no sibling library checkout. The CEE server also embeds stable CEE 2.0.46 in its JAR; a
 form session does not need npmjs or a CDN at runtime.
 
 You register the four in your client's MCP configuration once. The shape is the
