@@ -92,6 +92,15 @@ artifacts against its own meta-schemas and applies model rules, including checks
 and field values. See [CEDAR Artifact Validation Architecture](../developer-guide/cedar-artifact-validation-architecture.md)
 for how these checks affect saving.
 
+Every CEDAR artifact declares Draft 4 in its `$schema` property. Each later draft, up to the
+current [Draft 2020-12](https://json-schema.org/draft/2020-12), gives every keyword CEDAR
+artifacts use the same meaning. CEDAR artifacts use none of the keywords those drafts redefined,
+such as `id`, the array form of `items`, and the boolean forms of `exclusiveMinimum` and
+`exclusiveMaximum`. A move to any of these drafts would therefore change an artifact's `$schema`
+URI and nothing else in it. One difference needs care. From Draft 2019-09 onward, `format` is an
+annotation by default, so a validator must be configured to assert it. Without that setting, it
+does not check the `uri` and `date-time` values that artifacts constrain.
+
 ## Glossary
 
 | Term | Meaning |
