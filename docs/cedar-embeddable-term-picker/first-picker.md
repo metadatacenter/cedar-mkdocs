@@ -6,10 +6,10 @@ constraints in a plain HTML page.
 
 ## Install the Component
 
-Install the stable npm package:
+To reproduce the [CEDAR 3.0.6 integration](../install-overview/index.md), install this package version.
 
 ```shell
-npm install cedar-embeddable-term-picker
+npm install --save-exact cedar-embeddable-term-picker@1.0.9
 ```
 
 The package contains:
@@ -41,6 +41,12 @@ The picker speaks to the **CEDAR terminology server**, rather than directly to
 BioPortal. It needs the version-aware search API, including `POST /search` and
 the associated hierarchy and version routes. An older deployment supporting
 only metadata-entry autocomplete is insufficient.
+
+The example starts with a search across vocabularies. This requires a populated
+versioned store and its search index. The standard BioPortal configuration
+supports metadata entry but cannot run that search. For a local server, see
+[native setup](../install-developer/microservices.md#version-aware-terminology-search)
+or [Docker setup](../install-docker/configuration.md#version-aware-terminology-search).
 
 The example below assumes your application proxies `/terminology/` to that
 service. Configure this route first, or replace `terminologyBaseUrl` with the

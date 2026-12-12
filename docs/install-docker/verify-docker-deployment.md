@@ -15,8 +15,9 @@ frontend-route checks. `MISMATCH` is a failure even when health is green because
 not running the configured image set. `hybrid` mode expects 18 containers and additionally checks
 the seven routes served by native frontend processes.
 
-If the CLI reports that no mode is configured, run `cedarcli mode docker` and try again. If another
-mode is already configured, stop it and run `cedarcli mode --clear` first.
+If no mode is configured, repeat the [catalog, image and mode settings](configuration.md)
+before starting Docker. If another mode is already configured, stop it and run
+`cedarcli mode --clear` first.
 
 ## Open CEDAR in Your Browser
 

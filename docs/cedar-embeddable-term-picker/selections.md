@@ -31,7 +31,11 @@ the host's original set unchanged.
 A `ControlledTermSet` contains `constraints` and `actions`. Preserve both.
 Existing actions for term exclusions and result positions are retained, even
 though this release does not provide controls for authoring those actions or
-reordering constraints.
+reordering constraints. A move changes a term’s position in the results. It
+does not change the order of the vocabulary constraints. Keep `termUri`,
+`sourceUri`, `source` and `type` with each action, and preserve `to` for a move.
+See the [YAML and JSON Schema mapping](../json-schema-spec/yaml-mapping.md#actions-defaults-and-answers)
+when saving the set in a template.
 
 ## Understand Constraint Kinds
 

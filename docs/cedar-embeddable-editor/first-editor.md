@@ -6,10 +6,10 @@ so that each part is visible.
 
 ## Install the Component
 
-Install the stable npm package:
+To reproduce the [CEDAR 3.0.6 integration](../install-overview/index.md), install this package version.
 
 ```shell
-npm install cedar-embeddable-editor
+npm install --save-exact cedar-embeddable-editor@2.0.46
 ```
 
 The package contains:

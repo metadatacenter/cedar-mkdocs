@@ -8,8 +8,8 @@ If you want to run CEDAR without changing its source, use the [Docker Install](.
 instead. Docker starts published application images and requires much less host configuration.
 
 For a new Mac, read the [native infrastructure requirements](../infrastructure-services.md#check-the-locked-service-versions)
-before choosing this path. The current Homebrew catalog cannot recreate all of CEDAR's locked
-server versions. This guide's infrastructure steps require those retained versions; Docker uses
+before choosing this path. Homebrew may offer newer server versions
+than the CLI accepts. If you cannot obtain the required versions, Docker uses
 the already-packaged versions, and [hybrid development](../../developer-guide/cedarcli/hybrid.md)
 keeps frontend development native over that Docker backend.
 

@@ -38,7 +38,7 @@ builds the Maven and npm packages and then verifies the two Java base images
 and 25 runtime images. A clean verifier pulls all 27 images, checks their
 digests and provenance, starts a fresh deployment and runs whole-stack smoke.
 The deployable Docker pointer advances only after verification succeeds.
-`cedarcli publish train-status <TRAIN_ID>` shows that
+`cedarcli publish train-status "$TRAIN_ID"` shows that
 major-stage state and recovery decision without the GitHub matrix noise; add `--watch` for compact
 live Maven, npm, and Docker-matrix progress.
 
@@ -70,10 +70,11 @@ frontend reproduction uses the frontend images already published by the central 
 interactive frontend image build uses compatibility package pins rather than reconstructing the
 train's recorded npm graph.
 
-To run an older verified image train, no build is needed:
+To run an older verified image train, set `TRAIN_ID` to the completed train’s ID
+and start it directly.
 
 ```bash
-cedarcli docker start all --train <TRAIN_ID> --pull missing --timeout 1800
+cedarcli docker start all --train "$TRAIN_ID" --pull missing --timeout 1800
 ```
 
 When rebuilding infrastructure or microservice definitions against an older Maven train, pass the
@@ -82,15 +83,15 @@ the centrally published frontend images whose recorded npm graph was already ver
 start with `--pull never` succeeds only when all 25 runtime images for the selected ID are already
 present locally.
 
-To rebuild Java from checked-out source instead, prepare a complete development checkout rather
-than the three-repository Docker checkout used by the normal installation. In an empty development
-`CEDAR_HOME`, `cedarcli git clone all` retrieves that source estate. Compile it on JDK 17 before
-constructing the images. `--local` stages each checked-out JAR into its Java image. The
+To rebuild Java, use a [full development checkout](../install-developer/overview/index.md#get-the-cedar-source)
+with JDK 17. The normal Docker installation only retrieves the CLI and three
+deployment repositories. Configure Docker mode in the development checkout
+and export both [image prefixes](configuration.md#select-the-cedar-image-repositories)
+in the build shell before constructing images. `--local` stages each checked-out JAR into its Java image. The
 infrastructure and frontend images still come from their Docker definitions and pinned upstream or
 npm inputs; `--local` gives the complete locally constructed set the development tag:
 
 ```bash
-cedarcli git clone all
 cedarcli build java
 cedarcli docker build infra --local
 cedarcli docker build microservices --local
@@ -150,30 +151,23 @@ Status uses the configured mode. In Docker mode the grouped table includes 25 se
 acceptance summary. A healthy container marked `MISMATCH` is not accepted: its running image does
 not match the selected train or local development tag.
 
-If a service is missing, unhealthy, or mismatched, note its grouped section and service name. Each
-section has its own Docker Compose directory:
-
-| Stack | Directory |
-| --- | --- |
-| `infrastructure` | `$CEDAR_HOME/cedar-docker-deploy/cedar-infrastructure` |
-| `microservices` | `$CEDAR_HOME/cedar-docker-deploy/cedar-microservices` |
-| `frontends` | `$CEDAR_HOME/cedar-docker-deploy/cedar-frontend` |
-
-Change to that directory, then inspect the containers and the failing service's logs:
+Use the container name from the status report to inspect a failed service.
+For example, check the Resource server with the following commands.
 
 ```bash
-docker compose ps
-docker compose logs --tail 200 <service>
+docker ps -a --filter name=server-resource
+docker logs --tail 200 server-resource
 ```
 
 ## Optional Administration Tools
 
-Build and start the admin stack only when needed:
+Build and start the admin stack only when needed. Find the active train ID in
+`cedarcli env status`, set `TRAIN_ID` to that ID, and export the same
+[image prefixes](configuration.md#select-the-cedar-image-repositories) in this shell.
 
 ```bash
-cedarcli env status                                  # note the Active image set TRAIN_ID
-cedarcli docker build admin --train <TRAIN_ID>
-cedarcli docker start admin --train <TRAIN_ID> --detach
+cedarcli docker build admin --train "$TRAIN_ID"
+cedarcli docker start admin --train "$TRAIN_ID" --detach
 ```
 
 The four admin images are optional and are not part of the verified 27-image core train. Building

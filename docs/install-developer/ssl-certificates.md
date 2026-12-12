@@ -27,6 +27,11 @@ To renew selected leaf certificates later without replacing the authority:
 cedarcli cert domains cedar workspace designer --force
 ```
 
+For an existing installation, copy the renewed certificates to the
+[nginx certificate directory](infrastructure-services.md#configure-nginx),
+test the configuration with `sudo nginx -t` and reload it with `sudo nginx -s reload`.
+If you renewed the `auth` certificate, restart Keycloak so it reads the new files.
+
 Replacing the CA with `cedarcli cert ca --force` invalidates every certificate it previously
 issued. Regenerate all domain certificates and repeat the trust steps if you deliberately do that.
 

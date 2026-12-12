@@ -9,43 +9,60 @@ values consistently if you changed that file.
 
 ## Check the Locked Service Versions
 
-The infrastructure versions are held separately from the frontend toolchain. Do not use a blanket
-`brew install mysql redis opensearch` or `brew upgrade` to prepare a native CEDAR host: those
-unversioned formulas now select different server releases. The retained native services are
-MongoDB 5.0.31, Redis 7.2.7 and OpenSearch 2.19.1; Neo4j 5.26.0 and Keycloak 22.0.5 are installed
-from explicit distributions below.
+Before installing anything, compare the available packages with the
+[CEDAR 3.0.6 toolchain](https://github.com/metadatacenter/cedar-cli/blob/release-3.0.6/org/metadatacenter/release_support/toolchain.json).
+On `develop`, use the manifest in your checkout. `cedarcli native start infra`
+checks installed server versions before it starts the stack.
 
-The official [MongoDB Homebrew tap](https://github.com/mongodb/homebrew-brew) no longer supplies
-the 5.0 formula. A fresh native installation needs retained formulas/binaries and their matching
-configuration. This guide does not yet provide a reproducible installer for that set. The
-[Docker installation](../install-docker/overview/index.md) provides the packaged infrastructure;
-[hybrid mode](../developer-guide/cedarcli/hybrid.md) supports native frontend development over it.
+| Service | Native version | Installation |
+| --- | --- | --- |
+| MongoDB | 8.0.38 | `mongodb/brew/mongodb-community@8.0` |
+| MySQL | 8.4.x | `mysql@8.4` |
+| Redis | 7.2.7 | `redis` at the pinned version |
+| OpenSearch | 2.19.1 | `opensearch` at the pinned version |
+| Neo4j Community | 5.26.32 | Distribution under `$CEDAR_HOME/neo4j` |
+| Keycloak | 26.8.2 | Distribution under `$CEDAR_HOME/keycloak` |
 
-MySQL also needs an explicit decision on a new native host: Docker uses 8.4.11, while the audited
-native workstation already runs 9.6.0. These are not interchangeable installations, and changing
-an existing database's version is a separate migration. The native service controller currently
-uses the `mysql` formula name.
-
-The remaining steps assume the retained native Homebrew services and their service definitions
-are available. Inspect the installed versions and existing protections first:
+MySQL accepts any 8.4 patch. The other five versions must match exactly. Inspect
+Homebrew’s available versions and the versions already installed.
 
 ```bash
-brew list --versions mongodb-community@5.0 mysql redis opensearch
+brew tap mongodb/brew
+brew info mongodb/brew/mongodb-community@8.0 mysql@8.4 redis opensearch
+brew list --versions mongodb-community@8.0 mysql@8.4 redis opensearch
 brew list --pinned
-brew install nginx
 ```
 
-Once the intended server versions are installed, protect the available formulas with `brew pin`.
-Pinning preserves an installed version; it does not install or downgrade to the required version.
-CEDAR starts and stops the services through `cedarcli native start infra` and
-`cedarcli native stop infra`.
+Use the [MongoDB 8.0 installation instructions](https://www.mongodb.com/docs/v8.0/tutorial/install-mongodb-on-os-x/)
+for the official tap. Homebrew may offer a newer patch even for a versioned formula.
+If a required version is unavailable, use a retained formula or bottle for that version,
+or choose [Docker](../install-docker/overview/index.md) or
+[hybrid development](../developer-guide/cedarcli/hybrid.md) for a packaged backend.
+
+These steps assume a **new workstation with empty data directories**. A change of
+database version on an existing host requires a separate migration. In particular,
+MySQL 8.4 cannot open a data directory written by MySQL 9.
+
+Run the installation command below only if all four available formulas match.
+If you installed retained versions, install nginx separately with `brew install nginx`
+and skip to `brew pin`. Put the versioned binaries on your shell path so the CLI
+checks the same servers that Homebrew starts.
+
+```bash
+brew install mongodb/brew/mongodb-community@8.0 mysql@8.4 redis opensearch nginx
+brew pin mongodb-community@8.0 mysql@8.4 redis opensearch
+export PATH="$(brew --prefix mongodb-community@8.0)/bin:$(brew --prefix mysql@8.4)/bin:$PATH"
+```
+
+Keep the `PATH` setting in your shell profile. Pinning protects an installed
+version. It cannot select an older version during installation.
 
 ## Configure MongoDB
 
 MongoDB stores CEDAR artifacts and metadata instances. Start it temporarily for account creation:
 
 ```bash
-brew services start mongodb-community@5.0
+brew services start mongodb-community@8.0
 mongosh
 ```
 
@@ -80,7 +97,7 @@ security:
 Restart MongoDB and confirm that the CEDAR account can authenticate:
 
 ```bash
-brew services restart mongodb-community@5.0
+brew services restart mongodb-community@8.0
 mongosh --username cedarMongoUser --password changeme --authenticationDatabase cedar cedar
 ```
 
@@ -92,7 +109,7 @@ MySQL stores Keycloak state, application messages, and CEDAR logs. Start it and 
 initial root user:
 
 ```bash
-brew services start mysql
+brew services start mysql@8.4
 mysql -uroot
 ```
 
@@ -150,9 +167,9 @@ community distribution:
 
 ```bash
 cd "$CEDAR_HOME"
-curl -LO https://dist.neo4j.org/neo4j-community-5.26.0-unix.tar.gz
-tar -xzf neo4j-community-5.26.0-unix.tar.gz
-mv neo4j-community-5.26.0 neo4j
+curl -fLO https://dist.neo4j.org/neo4j-community-5.26.32-unix.tar.gz
+tar -xzf neo4j-community-5.26.32-unix.tar.gz
+mv neo4j-community-5.26.32 neo4j
 ```
 
 Enable the bundled APOC procedures and set the development password before the first start:
@@ -166,14 +183,14 @@ printf '\ndbms.security.procedures.unrestricted=algo.*,apoc.*\n' \
 
 ## Install Keycloak
 
-Keycloak provides login and shared browser sessions. The native configuration is currently based
-on Keycloak 22.0.5:
+Keycloak provides login and shared browser sessions. Install Keycloak 26.8.2
+under `$CEDAR_HOME/keycloak` for native development.
 
 ```bash
 cd "$CEDAR_HOME"
-curl -LO https://github.com/keycloak/keycloak/releases/download/22.0.5/keycloak-22.0.5.tar.gz
-tar -xzf keycloak-22.0.5.tar.gz
-mv keycloak-22.0.5 keycloak
+curl -fLO https://github.com/keycloak/keycloak/releases/download/26.8.2/keycloak-26.8.2.tar.gz
+tar -xzf keycloak-26.8.2.tar.gz
+mv keycloak-26.8.2 keycloak
 ```
 
 Copy the supplied CEDAR configuration, realm, and login theme:
@@ -181,8 +198,9 @@ Copy the supplied CEDAR configuration, realm, and login theme:
 ```bash
 cp "$CEDAR_HOME/cedar-development/os-mirror/development-macos/CEDAR_HOME/keycloak/conf/keycloak.conf" \
   "$CEDAR_HOME/keycloak/conf/keycloak.conf"
+mkdir -p "$CEDAR_HOME/keycloak/data/import"
 cp "$CEDAR_HOME/cedar-development/os-mirror/development-macos/CEDAR_HOME/keycloak/keycloak-realm.CEDAR.development.2023-07-05.json" \
-  "$CEDAR_HOME/keycloak/"
+  "$CEDAR_HOME/keycloak/data/import/CEDAR-realm.json"
 mkdir -p "$CEDAR_HOME/keycloak/themes/cedar-03"
 cp -R "$CEDAR_HOME/cedar-development/os-mirror/development-macos/CEDAR_HOME/keycloak/themes/cedar-03/." \
   "$CEDAR_HOME/keycloak/themes/cedar-03/"
@@ -196,28 +214,30 @@ https-certificate-file=${CEDAR_HOME}/CEDAR_CA/certs/auth.metadatacenter.orgx/aut
 https-certificate-key-file=${CEDAR_HOME}/CEDAR_CA/certs/auth.metadatacenter.orgx/auth.metadatacenter.orgx.key
 ```
 
-Load the profile for the one-time direct Keycloak commands, install the CEDAR event listener built
-by `cedarcli build java`, and import the supplied realm:
+Use the native Keycloak distribution even if you also have Docker images. The
+3.0.6 Docker image still uses Keycloak 22.0.4. The CLI checks that the event
+listener built by `cedarcli build java` matches the installed Keycloak major version.
+
+On the first start, [bootstrap the administrator](https://www.keycloak.org/server/bootstrap-admin-recovery)
+and [import the development realm](https://www.keycloak.org/server/importExport)
+together. Keycloak reads `CEDAR-realm.json` from `data/import` and uses the
+bootstrap credentials only when it creates the master realm.
 
 ```bash
 export CEDAR_PROFILE=develop
 source "$CEDAR_HOME/cedar-development/bin/templates/cedar-profile-native.sh"
 export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
 cedarcli dev copy-keycloak-listener
-"$CEDAR_HOME/keycloak/bin/kc.sh" import \
-  --file "$CEDAR_HOME/keycloak/keycloak-realm.CEDAR.development.2023-07-05.json"
+KC_BOOTSTRAP_ADMIN_USERNAME="$CEDAR_KEYCLOAK_ADMIN_USER" \
+KC_BOOTSTRAP_ADMIN_PASSWORD="$CEDAR_KEYCLOAK_ADMIN_PASSWORD" \
+  "$CEDAR_HOME/keycloak/bin/kc.sh" start --import-realm
 ```
 
-Create the initial Keycloak administrator on the first direct start:
-
-```bash
-KEYCLOAK_ADMIN="$CEDAR_KEYCLOAK_ADMIN_USER" \
-KEYCLOAK_ADMIN_PASSWORD="$CEDAR_KEYCLOAK_ADMIN_PASSWORD" \
-  "$CEDAR_HOME/keycloak/bin/kc.sh" start
-```
-
-Wait for Keycloak to finish starting, then stop it with ++ctrl++ + C. Future starts are managed by
-`cedarcli`.
+Wait for the import and startup to finish, then stop Keycloak with Ctrl+C.
+Use `cedarcli` for later starts. Keycloak skips a realm that already exists.
+After starting infrastructure, use `cedarcli dev keycloak-realm --check` to
+compare an existing development realm with the seed. Run `cedarcli dev keycloak-realm`
+to apply the sign-in settings if required.
 
 ## Configure nginx
 
@@ -230,11 +250,12 @@ cp -R "$CEDAR_HOME/cedar-development/os-mirror/development-macos/opt/homebrew/et
 ```
 
 The supplied configuration contains the example path `/Users/cedar-dev/CEDAR`. Replace it with the
-actual `CEDAR_HOME` in every nginx configuration file:
+actual `CEDAR_HOME` and adjust the Homebrew prefix in every nginx configuration file.
 
 ```bash
 find "$(brew --prefix)/etc/nginx" -type f -name '*.conf' \
-  -exec sed -i '' "s|/Users/cedar-dev/CEDAR|$CEDAR_HOME|g" {} +
+  -exec sed -i '' -e "s|/Users/cedar-dev/CEDAR|$CEDAR_HOME|g" \
+  -e "s|/opt/homebrew|$(brew --prefix)|g" {} +
 ```
 
 Install the certificates generated by `cedarcli` over the bundled development copies:
@@ -259,10 +280,12 @@ The one-time configuration is complete. Stop any services started directly durin
 CEDAR take over their normal lifecycle:
 
 ```bash
-brew services stop mongodb-community@5.0
-brew services stop mysql
+brew services stop mongodb-community@8.0
+brew services stop mysql@8.4
+cedarcli env status
 cedarcli native start infra
 cedarcli native status
+cedarcli dev keycloak-realm --check
 ```
 
 The infrastructure section of the status report should show nginx, MongoDB, MySQL, Redis,

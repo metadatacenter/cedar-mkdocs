@@ -1,14 +1,17 @@
 # Overview
-The CEDAR project can be installed in several ways, depending on the planned usage of the system.
 
-The intended install types are in the following table. The highlighted links are installation types that are available today.
+Choose a local installation by the work you plan to do. The examples use
+[CEDAR 3.0.6](../developer-guide/cedarcli/release.md#cedar-3x-release-example)
+as the release baseline.
 
-| Install Type                 | Description |
-| -----------                  | ----------- |
-| [Native for Developer](../install-developer/overview/)         | Installed onto a developer machine. The configuration options can be changed. All components of the system can be changed and recompiled. |
-| Native for Production / Test | Installed onto a test or production server. The configuration options can be changed. |
-| [Docker](../install-docker/overview/)        | Installs the complete application on one machine with fixed local domain names and configurable application settings. |
-| Docker for production        | Installed onto a test or production server. The domain name can be changed, the crucial configuration options can/should be changed. |
+| Installation | When to Use It | What Runs Locally |
+| --- | --- | --- |
+| [Docker](../install-docker/overview/index.md) | Try the full application or work with a verified set of images. | Docker runs the infrastructure, microservices and frontends. |
+| [Native development](../install-developer/overview/index.md) | Build and change CEDAR from source on macOS. | The Mac runs all services and frontends. Check the [server versions](../install-developer/infrastructure-services.md#check-the-locked-service-versions) first. |
+| [Hybrid development](../developer-guide/cedarcli/hybrid.md) | Work on frontends without installing database servers on the Mac. | Docker runs the backend and nginx. Local development servers run the frontends. |
+
+These guides use local hostnames and development credentials. Production deployments
+require their own configuration. Use one mode at a time on a given host.
 
 ## Embed CEDAR in an Existing Application
 
@@ -17,7 +20,9 @@ Component that a host can load into an existing page, independently of a full
 CEDAR installation. The host controls its own authentication, storage, and
 workflow; lookup features use configured CEDAR services.
 
-Choose the component for the workflow your application needs:
+The npm releases have their own versions. The first integration examples use
+the packages selected for CEDAR 3.0.6. You can install them independently of
+the platform.
 
 | Component | When to Use It | First Integration |
 |---|---|---|

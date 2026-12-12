@@ -3,4 +3,4 @@
 # CEDAR Embeddable Editor
 
 The introduction has moved to the
-[CEDAR Embeddable Editor overview](../).
+[CEDAR Embeddable Editor overview](../index.md).

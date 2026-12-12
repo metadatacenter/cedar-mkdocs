@@ -1,8 +1,9 @@
 # Configuration and Appearance
 
-Configure a designer after its custom element is registered and before opening
-or creating a document. Object settings are JavaScript properties, rather than
-string-valued HTML attributes.
+After registration, create the designer and set `config` before adding it to
+the page, as in [Your First Embedded Designer](first-designer.md#add-the-designer-to-a-page).
+This avoids a second configuration attempt on the embedded preview. Assign
+objects through JavaScript properties.
 
 The `config` object is accepted once per element. Other host inputs have their
 own lifetimes: `language`, `readOnly`, and `preferences` can change at runtime,

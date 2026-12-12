@@ -48,9 +48,27 @@ export CEDAR_TERMINOLOGY_STORE_CATALOG=""
 mkdir -p "$CEDAR_HOME/cedar-term"
 ```
 
-The empty terminology-catalog setting tells CEDAR to use the BioPortal endpoint configured in
-`set-env-external.sh`. Aggregate startup checks that a backend container can retrieve Keycloak's
-signing configuration before it reports the deployment ready.
+The empty catalog setting selects BioPortal for ordinary lookups. The CLI saves
+this choice along with the image prefixes when you select Docker mode. To use
+BioPortal, continue with [image repositories](#select-the-cedar-image-repositories).
+
+## Version-Aware Terminology Search
+
+The [embedded term picker](../cedar-embeddable-term-picker/first-picker.md)
+needs a version-aware terminology service. To run one locally, first
+[prepare a populated store](https://github.com/metadatacenter/cedar-development/blob/release-3.0.6/ops/VERSIONING-RUNBOOK.md#serving-the-store)
+in `$CEDAR_HOME/cedar-term`. Include `catalog.sqlite`, its snapshot files and
+`search-index.sqlite` for searches across vocabularies. Compose mounts this
+directory read-only at `/cedar/term`. Select the **container** path before
+setting Docker mode.
+
+```bash
+export CEDAR_TERMINOLOGY_STORE_CATALOG=/cedar/term/catalog.sqlite
+```
+
+The Docker profile already points to `/cedar/term/search-index.sqlite`.
+To change the saved choice later, stop the deployment, clear the mode, repeat
+the catalog and image settings, then select Docker mode and start the stack again.
 
 ## Select the CEDAR Image Repositories
 

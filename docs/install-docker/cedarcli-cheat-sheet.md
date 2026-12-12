@@ -1,13 +1,16 @@
 # CEDAR CLI Cheat Sheet
 
-`cedarcli` is CEDAR's command-line interface for building, publishing, starting, stopping, and
-checking the installation. Make it available and select a persistent deployment mode before the
-first native or Docker operation:
+For a first installation, follow [Get the Installation Tools](cli-and-scripts.md),
+[Configure Your Installation](configuration.md) and [Set Up Local Certificates](local-certificates.md)
+in order. Set the terminology catalog and both image prefixes before selecting
+Docker mode. The CLI records these choices for subsequent shells.
+
+For an existing Docker installation, load the alias and check the saved mode.
 
 ```bash
-export CEDAR_HOME=$HOME/CEDAR_DOCKER
+export CEDAR_HOME="$HOME/CEDAR_DOCKER"
 alias cedarcli='source "$CEDAR_HOME/cedar-cli/cli.sh"'
-cedarcli mode docker
+cedarcli mode
 ```
 
 Mode selection starts nothing. The choices are `native`, `hybrid`, and `docker`. A second selection
@@ -25,29 +28,29 @@ select the environment being inspected.
 
 ```bash
 cedarcli docker validate
-cedarcli docker setup one-time-setup
 cedarcli docker start all --pull missing --timeout 1800
 cedarcli docker status
 cedarcli docker stop all
 ```
 
-`one-time-setup` recreates the private Docker network, so run it only while the stack is stopped.
+`cedarcli docker setup one-time-setup` recreates the private Docker network, so run it only while the stack is stopped.
 The three lower-level setup commands are available separately as
 `cedarcli docker setup create-network`, `create-certificates-volume`, and `copy-certificates` when
-repairing one resource. In normal use, run the aggregate command above.
-Ordinary stop and start operations preserve the named volumes that hold CEDAR data.
+repairing one resource. Ordinary stops and starts preserve the network,
+certificates and named volumes that hold CEDAR data.
 Keep Docker running until stop completes. When the daemon is unavailable, aggregate stop reports one
 error without attempting each stack. `mode --clear --force` clears CLI state only; it does not stop
 or remove Docker resources.
 
 ## Start or Stop One Target
 
-Use a target when you need to operate on less than the complete deployment:
+These are independent examples. Use `--detach` to leave the selected
+target running in the background.
 
 ```bash
-cedarcli docker start infra
-cedarcli docker start keycloak
-cedarcli docker start frontend workspace
+cedarcli docker start infra --detach
+cedarcli docker start keycloak --detach
+cedarcli docker start frontend workspace --detach
 cedarcli docker stop microservice resource
 ```
 
@@ -70,7 +73,7 @@ selection or control how it reaches this machine:
 - `--pull missing` downloads only absent images. This is the normal first-start choice.
 - `--pull always` checks the registry even when a local image is present.
 - `--pull never` requires every selected image to exist locally.
-- `--train <TRAIN_ID>` selects a particular older, completed train.
+- `--train "$TRAIN_ID"` selects a particular older, completed train.
 - `--local` selects locally built development tags rather than a published train.
 
 The timeout covers the complete start, including image downloads. A cold pull is several gigabytes,
@@ -79,7 +82,9 @@ so the example gives it 30 minutes. Later starts normally finish much sooner.
 ## Build Images from Checked-out Source
 
 Most installations do not need to build images. Developers can build the complete local image set
-from checked-out source:
+from a [full source checkout](../install-developer/overview/index.md#get-the-cedar-source).
+Run Docker builds with the [image prefixes](configuration.md#select-the-cedar-image-repositories)
+exported in the build shell.
 
 ```bash
 cedarcli build java
@@ -132,15 +137,20 @@ CEDAR maintainers publish one internally consistent Maven, npm, and Docker set w
 ```bash
 cedarcli publish train --dry-run
 cedarcli publish train
-cedarcli publish train-status <TRAIN_ID>
-cedarcli publish train-status <TRAIN_ID> --watch
-cedarcli publish train --resume <TRAIN_ID> --dry-run
-cedarcli publish train --resume <TRAIN_ID>
 ```
 
-The first command rehearses dispatch without creating state; its displayed ID is prospective and
-not reserved. The real dispatch allocates an
-identifier such as `<NEXT>-dev.YYYYMMDD.HHMM`; operators do not choose it. `train-status` reduces
+Set `TRAIN_ID` to the ID printed by the real dispatch. Use `--resume` only if
+the status reports a recoverable failure.
+
+```bash
+cedarcli publish train-status "$TRAIN_ID"
+cedarcli publish train-status "$TRAIN_ID" --watch
+cedarcli publish train --resume "$TRAIN_ID" --dry-run
+cedarcli publish train --resume "$TRAIN_ID"
+```
+
+`cedarcli publish train --dry-run` rehearses dispatch without reserving an ID.
+The real dispatch allocates an identifier such as `3.0.6-dev.20261211.1429`. `train-status` reduces
 the workflow to its Maven, npm, and Docker stages, names a failed subcheck, and prints whether to
 start a new ID, resume, or do nothing; `--watch` follows compact matrix counts and emits a quiet
 one-minute active-step heartbeat during unchanged stages. Local dry-run also checks CI for each
@@ -153,30 +163,36 @@ Create a new train when newer source commits must be included.
 
 ## Formal Release
 
-A formal release consumes a completed train and requires all six inputs explicitly:
+For a formal release, set `VER` to the unused release version, `NEXT` to the next
+version without the `-SNAPSHOT` suffix, `TRAIN_ID` to a completed train, and
+the three `PUBLIC_*_VERSION` variables to the matching npm releases. See the
+[worked example](../developer-guide/cedarcli/release.md#cedar-3x-release-example).
+Run `plan` first. Use `start` only to publish the release.
 
 ```bash
 cedarcli release plan \
-  --version <VER> \
-  --next-version <NEXT>-SNAPSHOT \
-  --from-train <TRAIN_ID> \
-  --cee-version <PUBLIC_CEE_VERSION> \
-  --ced-version <PUBLIC_CED_VERSION> \
-  --cetp-version <PUBLIC_CETP_VERSION>
+  --version "$VER" \
+  --next-version "$NEXT-SNAPSHOT" \
+  --from-train "$TRAIN_ID" \
+  --cee-version "$PUBLIC_CEE_VERSION" \
+  --ced-version "$PUBLIC_CED_VERSION" \
+  --cetp-version "$PUBLIC_CETP_VERSION"
 
 cedarcli release start \
-  --version <VER> \
-  --next-version <NEXT>-SNAPSHOT \
-  --from-train <TRAIN_ID> \
-  --cee-version <PUBLIC_CEE_VERSION> \
-  --ced-version <PUBLIC_CED_VERSION> \
-  --cetp-version <PUBLIC_CETP_VERSION>
+  --version "$VER" \
+  --next-version "$NEXT-SNAPSHOT" \
+  --from-train "$TRAIN_ID" \
+  --cee-version "$PUBLIC_CEE_VERSION" \
+  --ced-version "$PUBLIC_CED_VERSION" \
+  --cetp-version "$PUBLIC_CETP_VERSION"
 
 cedarcli release status --watch
 cedarcli release resume             # compact, retained task logs
 cedarcli release resume --verbose   # stream raw task output
-cedarcli release abandon --version <VER> --reason "<WHY>"
 ```
+
+To abandon an eligible failed release, set `WHY` to the reason and run
+`cedarcli release abandon --version "$VER" --reason "$WHY"`.
 
 `plan` is the complete read-only release gate. `start` reruns that gate and advances the
 manifest-owned ledger. It requires exact package/version decisions for every npm install script and
@@ -201,35 +217,34 @@ cedarcli ci status --post             # publish each passing record's commit sta
 
 ## Public npm Release
 
-The TypeScript model library, CEE, CED and CETP publish to npmjs on versions of their own:
+The TypeScript model library, CEE, CED and CETP have independent versions.
+Use the [public npm release example](../developer-guide/cedarcli/release.md#releasing-the-public-npm-packages)
+for package names, next development versions and release notes. Run
+`cedarcli release npm plan` with those inputs before publishing. Use the same
+inputs with `cedarcli release npm start` to publish from `main` after green CI.
 
 ```bash
-cedarcli release npm plan model@<VER> cee@<VER> ced@<VER> cetp@<VER> \
-  --next model@<NEXT> --next cee@<NEXT> --next ced@<NEXT> --next cetp@<NEXT> \
-  --notes cee=<NOTES_FILE> --notes ced=<NOTES_FILE> --notes cetp=<NOTES_FILE>
-cedarcli release npm start ...     # the same arguments
 cedarcli release npm status
 cedarcli release npm resume
 ```
 
-`plan` changes nothing. `start` publishes each package from `main` after green CI and returns
-`develop` to development. A run that stops, waiting or failing, continues with `resume`.
+Use `resume` only for a run that stopped while waiting or after a failure.
 
 ## Diagnose a Docker Service
 
 ```bash
 cedarcli docker status
-cd $CEDAR_HOME/cedar-docker-deploy/cedar-microservices
-docker compose ps
-docker compose logs --tail 200 server-resource
+docker ps -a --filter name=server-resource
+docker logs --tail 200 server-resource
 ```
 
 The grouped status table reports Health, Image, Ports, and Restarts for each service. A healthy
 container marked `MISMATCH` is still a failure because it is not running the selected image set.
 The summary reports container readiness, acceptance checks, and the active train or local tag.
 
-If the CLI says no mode is configured, run `cedarcli mode docker`. If another mode is configured,
-stop it, clear it with `cedarcli mode --clear`, and then select Docker mode.
+If the CLI reports no mode, follow [Configure Your Installation](configuration.md)
+to select the catalog and image prefixes before running `cedarcli mode docker`.
+Stop and clear any previous mode first.
 
 ## Cleanup Commands
 

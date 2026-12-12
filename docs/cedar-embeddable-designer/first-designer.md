@@ -5,10 +5,10 @@ reads the resulting template. This example starts a new template in plain HTML.
 
 ## Install the Components
 
-Install the stable packages from npm:
+To reproduce the [CEDAR 3.0.6 integration](../install-overview/index.md), install these package versions.
 
 ```shell
-npm install cedar-embeddable-designer cedar-embeddable-editor cedar-embeddable-term-picker
+npm install --save-exact cedar-embeddable-designer@1.0.8 cedar-embeddable-editor@2.0.46 cedar-embeddable-term-picker@1.0.9
 ```
 
 The CED can run on its own. This example also loads the
@@ -62,20 +62,21 @@ HTTP server:
   <body>
     <h1>Design a metadata template</h1>
     <button id="read-template" type="button" disabled>Read template</button>
-    <cedar-embeddable-designer></cedar-embeddable-designer>
+    <div id="designer-host"></div>
 
     <script src="./assets/cedar-embeddable-term-picker.js"></script>
     <script src="./assets/cedar-embeddable-editor.js"></script>
     <script src="./assets/cedar-embeddable-designer.js"></script>
     <script type="module">
       await customElements.whenDefined('cedar-embeddable-designer');
-      const designer = document.querySelector('cedar-embeddable-designer');
+      const designer = document.createElement('cedar-embeddable-designer');
       const readButton = document.querySelector('#read-template');
 
       designer.config = {};
       designer.addEventListener('validationChange', (event) => {
         readButton.disabled = !event.detail.canSave;
       });
+      document.querySelector('#designer-host').append(designer);
       designer.newArtifact('template');
       readButton.disabled = !designer.canSave;
 
@@ -92,9 +93,11 @@ Give the template a name and add fields using the designer. **Read template**
 becomes available when the current definition can be saved. It prints the
 artifact to the browser console; the example does not write to a repository.
 
-`customElements.whenDefined()` waits for registration. Set `config` before
-opening or creating a document. `newArtifact('template')` creates an empty
-template without the development application's sample fields.
+`customElements.whenDefined()` waits for registration. Create the element,
+assign `config`, and register listeners before appending it to the page.
+This lets the embedded editor initialize its preview with the intended
+settings on the first render. Then call `newArtifact('template')` to start
+an empty template.
 
 The empty configuration is sufficient for basic authoring. Controlled-term and
 external-authority lookups need the services described below.

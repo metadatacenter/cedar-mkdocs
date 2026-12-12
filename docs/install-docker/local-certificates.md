@@ -56,6 +56,10 @@ docker network inspect cedarnet >/dev/null
 docker volume inspect cedar_cert cedar_ca >/dev/null
 ```
 
+When renewing certificates on an existing installation, stop the stacks and run
+`cedarcli docker setup copy-certificates` after generating the new files. Start
+the stacks again so services load the new certificates.
+
 ## Trust the Self-Signed CA
 
 The certificate created above is private to this installation. Trusting its CA prevents certificate
