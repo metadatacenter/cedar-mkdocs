@@ -4,8 +4,10 @@ author: John Graybeal
 # Glossary
 
 <br />
-**artifact**: any of template, element, field, instance. All CEDAR artifacts 
-are specified using the [CEDAR model](../../yaml-spec/cedar-model.md).
+**artifact**: a template, element, field, or instance. The
+[CEDAR model](../../yaml-spec/cedar-model.md) defines these four kinds of artifact.
+The [JSON Schema Specification](../../json-schema-spec/structure.md) describes their
+structure in JSON.
 
 ---
 

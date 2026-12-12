@@ -12,7 +12,8 @@ of the template it follows in `schema:isBasedOn`. Understanding that relationshi
 than memorizing route names: a typical integration first finds a template, retrieves it, creates an
 instance that refers to it, validates the instance, and then stores it.
 
-The API uses CEDAR's native JSON representation by default. It also accepts and returns the
+The API uses [CEDAR's native JSON representation](../../json-schema-spec/index.md)
+by default. It also accepts and returns the
 [CEDAR YAML representation](../../yaml-spec/index.md) when requests use `application/yaml` or
 `application/x-yaml`. Send the desired representation in `Accept` and identify a request body with
 `Content-Type`. The model is the same in either format; choose the representation that fits the

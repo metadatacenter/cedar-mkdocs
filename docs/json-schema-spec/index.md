@@ -104,8 +104,6 @@ for how these checks affect saving.
 
 ## References
 
-* Martin J. O'Connor, Marcos Martínez-Romero, and the CEDAR Team. *CEDAR Template Model
-  V1.6.0*. August 10, 2020.
 * O’Connor MJ, Martínez-Romero M, Egyedi AL, Willrett D, Graybeal J, Musen MA. *An open
   repository model for acquiring knowledge about scientific experiments*. EKAW 2016,
   LNCS 10024, pp. 762–777.

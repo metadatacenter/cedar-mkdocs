@@ -19,7 +19,7 @@ artifacts**: they describe what can be recorded. An
 template, including the identifiers that give controlled terms and external
 references their meaning.
 
-The model supports JSON Schema-based definitions and JSON-LD instances, as well
+The model supports [JSON Schema definitions and JSON-LD instances](../json-schema-spec/index.md), as well
 as a [YAML representation](../yaml-spec/index.md) of the same artifacts. A
 template carries both structural requirements and value constraints. Validation
 must check the definition's own consistency, then check each instance against

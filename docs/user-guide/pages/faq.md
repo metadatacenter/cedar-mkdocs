@@ -54,8 +54,10 @@ We save the metadata as JSON-LD (in a Mongo database). We make it available (to 
 You can also access the metadata via the CEDAR API, in both of these formats, and in a "condensed JSON" format. That last format gets rid of lots of the links in the metadata 
 (including much of the rich semantics).
 
-Detailed information about the metadata form is described as part of the 
-[CEDAR Model YAML Specification](../../yaml-spec/index.md).
+The [JSON Schema Specification](../../json-schema-spec/index.md) describes how
+templates define the structure of JSON-LD metadata and includes a
+[complete example](../../json-schema-spec/semantics.md#a-complete-template-instance).
+The [YAML Specification](../../yaml-spec/index.md) describes the same metadata in YAML.
 
 **Is CEDAR open source, and if so, does it plan to continue to be open source?**
 

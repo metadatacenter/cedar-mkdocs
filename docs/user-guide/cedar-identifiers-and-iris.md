@@ -84,8 +84,9 @@ Not every identifier in a document names a top-level CEDAR resource:
 Element occurrences are parts of their containing metadata instance; their
 identifiers are not the identifiers of reusable element definitions. Likewise,
 a term or user identifier is not an artifact-editing URL. The
-[YAML specification](../yaml-spec/index.md) describes how these references are
-represented.
+[JSON Schema Specification](../json-schema-spec/semantics.md) and
+[YAML Specification](../yaml-spec/index.md) describe how each format represents
+these references.
 
 ## Browser Address URLs in CEDAR
 

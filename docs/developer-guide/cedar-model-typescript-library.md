@@ -185,7 +185,8 @@ The reader facades also expose readers for fields, elements, and instances. Comp
 
 ## Serializing Artifacts
 
-Strict writers serialize schema artifacts as JSON Schema or CEDAR YAML. Instances become JSON-LD or CEDAR YAML:
+Strict writers serialize schema artifacts as [JSON Schema](../json-schema-spec/index.md)
+or CEDAR YAML. Instances become JSON-LD or CEDAR YAML.
 
 ```typescript
 const jsonWriters = CedarWriters.json().getStrict();

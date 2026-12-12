@@ -101,7 +101,7 @@ TemplateInstanceArtifact instance = TemplateInstanceArtifact.builder()
 
 ## Serializing for Upload
 
-An artifact becomes useful once serialized. There are two serializations, JSON and YAML, and the library renders any artifact as either. In JSON, schema artifacts — templates, elements, and fields — take the form of JSON Schema, and instances the form of JSON-LD. YAML is a single, more readable form that covers every artifact type, defined by the [CEDAR Model YAML Specification](../yaml-spec/index.md).
+An artifact becomes useful once serialized. There are two serializations, JSON and YAML, and the library renders any artifact as either. In JSON, schema artifacts — templates, elements, and fields — take the form of JSON Schema, and instances the form of JSON-LD, as described in the [JSON Schema Specification](../json-schema-spec/index.md). YAML is a single, more readable form that covers every artifact type, defined by the [CEDAR Model YAML Specification](../yaml-spec/index.md).
 
 `JsonArtifactRenderer` produces the JSON form, returning a Jackson `ObjectNode`. A schema artifact renders as JSON Schema:
 

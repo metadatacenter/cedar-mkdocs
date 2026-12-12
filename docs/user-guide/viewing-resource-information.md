@@ -220,5 +220,6 @@ In either case, the top line of the artifact in OpenView has a metadata block wi
 By looking in any [raw artifact view](#viewing-resource-as-raw-json),
 you can see the metadata that CEDAR maintains as part of that artifact.
 
-To understand the metadata in more detail, 
-you will need to understand the CEDAR Template Model, as described in the [Description of a Template](description-of-a-template.md).
+For an overview, see [Description of a Template](description-of-a-template.md).
+The [JSON Schema Specification](../json-schema-spec/index.md) explains how to read
+the properties in the raw JSON and JSON-LD views.
