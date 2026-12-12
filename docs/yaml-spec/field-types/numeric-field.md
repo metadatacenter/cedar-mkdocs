@@ -24,3 +24,13 @@ records a unit of measure shown alongside the value, written as a free-text labe
   maxValue: 100
   default: 0
 ```
+
+The bounds are inclusive, must fit the datatype and precision, and must be in
+ascending order or equal. `decimalPlaces` is a nonnegative maximum. For integer
+types omit it or use zero. Specify the datatype explicitly. The Java reader
+uses `xsd:decimal` if it is absent.
+
+A numeric default can be a number or a quoted numeric string. The
+[JSON Schema default](../../json-schema-spec/value-constraints.md#numeric-values)
+is a string. The instance also uses a string, for example `value: "42"` with
+`datatype: xsd:int`. Keep the unit separate.

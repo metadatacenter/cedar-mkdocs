@@ -29,11 +29,17 @@ The settings fall into a few groups.
 | `required` | boolean | optional | A value must be supplied. Default false. |
 | `recommended` | boolean | optional | A value is encouraged but not enforced. |
 
+These settings describe a complete answer. A structurally valid instance can still
+be incomplete. In the [JSON representation](../json-schema-spec/value-constraints.md#general-value-constraints),
+a parent normally requires the child key even when the answer is optional. Static
+and attribute-value fields carry neither setting. Defaults must satisfy the field's
+constraints.
+
 ### Repetition
 
 By default a field collects one value. `multiple` makes it collect a list, and `minItems`
 and `maxItems` bound the length. Checkbox, multi-select list, and attribute-value fields are
-multi-valued by nature and do not use `multiple`, but take the same bounds. An absent
+multi-valued by nature and omit `multiple`. An attribute-value group has a minimum of zero. An absent
 `minItems` means zero, as it does in JSON Schema. The CEDAR libraries write it for every field
 that collects a list, so only a document written by hand leaves it out.
 
@@ -41,7 +47,11 @@ that collects a list, so only a document written by hand leaves it out.
 |-----|-------|----------|---------|
 | `multiple` | boolean | optional | The field accepts a list of values. |
 | `minItems` | integer | optional | Minimum number of values, when the field collects a list. Absent means 0. |
-| `maxItems` | integer | optional | Maximum number of values, when the field collects a list. |
+| `maxItems` | integer | optional | Maximum number of values. Omit for no upper bound. |
+
+The bounds count occurrences. A single-select list can repeat, with one choice
+per occurrence. A multi-select list allows several choices in one control. Both
+use arrays in JSON, distinguished by [`multipleChoice`](../json-schema-spec/value-constraints.md#literal-choices).
 
 ### Property Binding
 
@@ -66,8 +76,11 @@ previous field rather than on a new line.
 | `overrideDescription` | string | optional | A display description for this field in this parent. |
 | `hidden` | boolean | optional | The field is hidden in the form. |
 | `continuePreviousLine` | boolean | optional | Lay the field out on the same line as the previous one. |
+| `valueRecommendation` | boolean | optional | Enable suggestions for text and controlled-term fields. This is independent of `recommended`. |
 
-Static fields additionally carry `width` and `height` here; see [Static Fields](field-types/static-fields.md).
+The three presentation flags default to false. Hiding a field leaves its answer in
+the instance. Omit `continuePreviousLine` on static fields. Images and videos
+additionally carry `width` and `height` here; see [Static Fields](field-types/static-fields.md).
 
 ## Nested and Standalone Fields
 

@@ -10,6 +10,8 @@ instances of data resources. Users typically generate these metadata instances t
 
 This specification describes the **JSON Schema and JSON-LD representation of CEDAR model
 1.6.0**. The [YAML Specification](../yaml-spec/index.md) describes the same model in YAML.
+Use the [YAML and JSON Schema Mapping](yaml-mapping.md) to compare field types,
+constraints, and instance values in the two formats.
 
 ## Template Model
 

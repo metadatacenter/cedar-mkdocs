@@ -92,7 +92,7 @@ alongside `_ui`. Elements can also have these labels.
 | `_content`, `_size` | Supply static content and its display dimensions. |
 
 The boolean flags `hidden`, `continuePreviousLine`, and `valueRecommendationEnabled`
-default to false. Numeric and temporal UI objects omit the recommendation flag.
+default to false. Use the recommendation flag on `textfield` inputs, including controlled terms.
 Hiding a field leaves its schema and its key in the instance unchanged.
 
 ## Static Fields and Page Breaks
@@ -218,4 +218,5 @@ nonblank, unique within the parent, and distinct from declared children and
 [reserved keys](structure.md#child-keys). Each listed name must identify a sibling
 value object in that parent. The group array identifies the source field and preserves
 the order of the attributes. When an attribute is deleted, remove its name, value,
-and context entry together.
+and context entry together. The group key also has [additional reservations](../yaml-spec/field-types/attribute-value-field.md#reserved-keys)
+because the YAML form places groups beside the parent's metadata.

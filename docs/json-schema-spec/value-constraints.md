@@ -37,9 +37,9 @@ satisfy its constraints. See [Validation Architecture](../developer-guide/cedar-
 
 ## String Values
 
-String-based fields may have properties `minLength` and `maxLength` that indicate
+Text fields and text areas may have properties `minLength` and `maxLength` that indicate
 minimum and maximum lengths for strings. Both are nonnegative integers measured in Unicode
-code points. The minimum cannot exceed the maximum. Use `regex` to specify a regular
+code points. The minimum cannot exceed the maximum. Use `regex` on a single-line text field to specify a regular
 expression. For example, a study code may consist of two capital letters and four digits.
 
 ```json
@@ -56,7 +56,7 @@ expression. For example, a study code may consist of two capital letters and fou
 
 ## Literal Choices
 
-The `literals` field constrains the accepted values to one or several string literals.
+Radio buttons, checkboxes, and lists use `literals` to specify the available choices.
 The following example specifies that field values should come only from the values
 “Germany”, “France”, and “UK”.
 
@@ -144,6 +144,8 @@ display and acquisition. The boolean `timezoneEnabled` indicates whether time zo
 information should be acquired and displayed. The field `inputTimeFormat` indicates
 whether a 12-hour or 24-hour clock is used. Possible values are `12h` and `24h`.
 The model drops both settings at year, month, or day granularity.
+For finer units, an omitted `timezoneEnabled` leaves the choice unspecified. An
+explicit `false` disables time zone input.
 
 ```json
 {

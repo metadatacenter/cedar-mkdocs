@@ -215,5 +215,6 @@ nav:
       - json-schema-spec/value-constraints.md
       - json-schema-spec/controlled-terms.md
       - json-schema-spec/rendering.md
+      - json-schema-spec/yaml-mapping.md
 
   - Operations and Management: operations-and-management.md

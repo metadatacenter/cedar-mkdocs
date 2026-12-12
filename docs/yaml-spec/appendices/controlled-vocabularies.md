@@ -27,3 +27,7 @@ and the 25 field-type tokens.
 **`termType`**: `class`, `value`.
 
 **`action`**: `delete`, `move`.
+
+An [action](../field-types/controlled-term-field.md#actions) uses `type: class` or
+`type: value`. A `values` entry for a single member uses `type: class` with
+`termType: class` or `termType: value`.

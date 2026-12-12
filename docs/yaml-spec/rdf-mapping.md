@@ -5,12 +5,10 @@ statements. An instance is not only a document to be stored and validated. It is
 assertion about a thing, and that assertion can be expressed as a graph of
 subject-predicate-object triples, ready to join other Linked Data.
 
-Two pieces of the model carry the semantics that make this possible. Both are declared in the
-schema, not repeated in the instance.
+Two keys carry the semantics that make this possible.
 
-- **`instanceType`**, on a template or element, gives the RDF type asserted on its instances.
-  It becomes the `rdf:type` of the resource the instance describes. An instance or a nested
-  element can also state its own classes under the same key.
+- **`instanceType`** on a template or element lists the permitted classes. On an instance
+  or element occurrence it states the actual classes, each giving an `rdf:type` triple.
 - **`propertyIri`**, on each child, gives the property the child binds to. It becomes the
   predicate that links the resource to the child's value.
 
@@ -18,7 +16,7 @@ The instance supplies the rest. Its `id` is the subject. Each field value is an 
 controlled term or link contributes its IRI, a plain or typed value contributes a literal. A
 nested element contributes a linked resource with its own type and its own triples.
 
-Both `instanceType` and `propertyIri` are IRIs. Any well-formed IRI is accepted, but the
+Use absolute IRIs for classes and properties. The
 mapping is only as useful as the terms chosen. They should be real, resolvable classes and
 properties from shared vocabularies, whether general (such as `schema.org`) or domain-specific
 (such as an OBO ontology), so the resulting graph joins other data that uses the same terms.
@@ -31,6 +29,8 @@ declares an `instanceType` for itself and its element, and a `propertyIri` for e
 ```yaml
 type: template
 name: "Study"
+modelVersion: 1.6.0
+id: "https://repo.metadatacenter.org/templates/7b8977e"
 instanceType: "https://schema.org/MedicalStudy"
 children:
 - key: "study-name"
@@ -60,12 +60,13 @@ children:
 
 ## An Instance
 
-An instance of that template records the values. It carries no property or type bindings of
-its own. Those come from the template it is based on.
+The instance records its classes and values. The template supplies the property
+bindings for its declared children.
 
 ```yaml
 type: instance
 name: "SDY232"
+instanceType: "https://schema.org/MedicalStudy"
 id: "https://repo.metadatacenter.org/template-instances/1f9a2b3"
 isBasedOn: "https://repo.metadatacenter.org/templates/7b8977e"
 children:
@@ -75,6 +76,7 @@ children:
     id: "http://purl.obolibrary.org/obo/DOID_2841"
     label: "asthma"
   contributor:
+    instanceType: "https://schema.org/Person"
     children:
       full-name:
         value: "Ada Lovelace"

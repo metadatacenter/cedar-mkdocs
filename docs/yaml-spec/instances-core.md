@@ -37,7 +37,19 @@ children:
     label: "eyelid disease"
 ```
 
-A field with no value is omitted from `children` entirely.
+Write literal answers as strings, including numbers. For a language-tagged string use
+`value: "Étude"` and `language: "fr"`. A link or external identifier uses `id`.
+A field value cannot supply both `id` and `value`.
+
+In both full and compact YAML the writer omits an unanswered field with no label or
+notation, even if it has a datatype. When producing JSON, supply the template to
+restore property mappings and empty answers. An empty literal has `"@value": null`
+and keeps its datatype for numeric and temporal fields. An empty IRI answer is `{}`.
+See [Representing Template Fields](../json-schema-spec/structure.md#representing-template-fields).
+
+The reader also accepts a nonempty list of datatypes on an answer. Check the field's
+schema before using that form. The generated JSON field schemas allow only one
+datatype per answer.
 
 A controlled term value can carry two further labels drawn from its vocabulary. `prefLabel`
 holds the term's preferred label, the canonical name the vocabulary assigns it, which may
@@ -51,6 +63,11 @@ accession within the vocabulary.
     prefLabel: "eyelid disease"
     notation: "DOID:530"
 ```
+
+The generated [IRI value schema](../json-schema-spec/structure.md#iri-values)
+allows `label` and `notation`. Only include `prefLabel` on an answer when the
+stored schema allows `skos:prefLabel`. A term's preferred label in a vocabulary
+constraint belongs on the field definition.
 
 ## Multiple Values
 
@@ -100,7 +117,7 @@ level. A repeating element holds a list of such entries.
 ## Instance Types
 
 An instance can state the classes it is an instance of, its RDF types. They sit under
-`instanceType`, the key a template uses for the type it asserts on its instances. One class is
+`instanceType`, the key a template uses for its permitted classes. One class is
 written as a string and several as a list, and each is an absolute IRI. In the JSON-LD form they
 are the instance's `@type`.
 
@@ -136,8 +153,9 @@ repository's. An element that states classes and holds no value is still written
 ## Standalone Element Instances
 
 An element instance can also stand on its own, outside any template instance, using
-`type: element-instance`. It carries the same `name`, `id`, and `children` as a nested
-element value, plus the `type` discriminator that lets it stand alone.
+`type: element-instance`. It may carry `id`, `instanceType`, and `children`,
+plus an optional `name`, `description`, and, in full YAML, provenance.
+Only template instances use `isBasedOn`. See the [JSON representation](../json-schema-spec/structure.md#standalone-element-instances).
 
 ```yaml
 type: element-instance

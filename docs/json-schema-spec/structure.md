@@ -138,6 +138,29 @@ Keep the element's `@context` even when it is empty. The reader uses it to disti
 element occurrence from a field value. As with template fields, we do not require that
 element instances contain provenance fields.
 
+### Standalone Element Instances
+
+An element instance can stand alone. Use the element instance reader for this
+document. The writer includes `@context` (possibly empty) and `@id` (possibly
+null). It can also include `@type`, `schema:name`, `schema:description`, and
+creation and modification metadata. Only a template instance uses `schema:isBasedOn`.
+
+```json
+{
+  "@id": null,
+  "@context": {},
+  "schema:name": "Address",
+  "street": { "@value": "450 Serra Mall" },
+  "city": { "@value": "Stanford" }
+}
+```
+
+The [YAML form](../yaml-spec/instances-core.md#standalone-element-instances)
+uses `type: element-instance` and groups `street` and `city` under `children`.
+When converting sparse YAML to JSON, supply the element schema to restore child
+property mappings and empty answers. Likewise use the template to complete a
+template instance.
+
 ### Child Keys
 
 The key under `properties` identifies a child within its parent. The same key appears in

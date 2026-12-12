@@ -7,9 +7,11 @@ YAML carries the complete identity and metadata tree.
 
 ## What an Artifact Requires
 
-Very little has to be written by hand. Every artifact needs a `type` and a `name`. A template
-or element also needs its `children`. An instance also needs `isBasedOn`, the template it
-conforms to. Everything else is optional.
+For a template, element, or field, start with `type` and `name`. List any children
+under `children` and give each one a `key`. Omit an empty sequence. Include the
+settings required by the [field type](field-types/index.md). A template instance
+also identifies its template with `isBasedOn`. The examples without `modelVersion`
+use the compact reader. A full schema document requires `modelVersion` at its root.
 
 A minimal template, of the kind a person might author directly, carries just its structure:
 
@@ -38,7 +40,7 @@ written by hand.
 - `createdBy`, `createdOn`, `modifiedBy`, `modifiedOn` — provenance. See [Provenance](provenance.md).
 - `propertyIri` — the property each child binds to, minted as the artifact is first stored.
 
-The same template, serialized in full, carries all of them:
+The same template can be written in full as follows.
 
 ```yaml
 type: template
@@ -55,12 +57,16 @@ children:
 - key: "study-name"
   type: text-field
   name: "Study Name"
+  modelVersion: 1.6.0
   configuration:
     propertyIri: "https://schema.org/name"
 - key: "enrolled"
   type: numeric-field
   name: "Enrolled Participants"
+  modelVersion: 1.6.0
   datatype: xsd:int
+  configuration:
+    propertyIri: "https://example.org/enrolled"
 ```
 
 An instance follows the same pattern. Authored minimally it needs only `type`, `name`,
@@ -87,6 +93,6 @@ identity:
 - An instance's `isBasedOn`, which identifies the template the instance conforms to.
 - An `id` used as a link value or controlled-term value in an instance.
 
-One thing the minimal form cannot express: renaming a child. A minimal document identifies children by key, so
-a renamed child reads as one child gone and another arrived, and the new one is given a fresh
-name-derived property IRI. Rename in the full form, where the child's `propertyIri` is written down.
+To rename a child key, use the full form and keep its `propertyIri`. Without that
+mapping a renamed key can look like a new child. The JSON writer leaves out a
+mapping that has no assigned IRI. The repository can assign one on upload.

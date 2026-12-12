@@ -5,7 +5,9 @@ YAML its `type` is `controlled-term-field` and its `datatype` is always `iri`, b
 controlled-term value is the IRI of a term.
 
 The permitted terms are declared in a `values` sequence, which `actions` can refine and
-`default` can seed with a starting term.
+`default` can seed with a starting term. See the corresponding
+[JSON Schema constraints](../../json-schema-spec/controlled-terms.md) and the
+[key mapping for all four sources](../../json-schema-spec/yaml-mapping.md#controlled-terms).
 
 ## Value Specifications
 
@@ -16,6 +18,11 @@ the remaining keys it takes depend on that `type`. Within an entry the keys fall
 
 Each entry can be left unpinned, resolving against the latest version of its source, or pinned to one
 exact snapshot by adding a `version`, described under [Pinning a Version](#pinning-a-version).
+
+The optional keys `sourceSystem`, `sourceIri`, `version`, and `links` apply to **all four**
+kinds. `sourceIri` identifies the vocabulary, even when the entry selects a branch, a
+value set, or a single member. A `links` mapping can supply a `landingPage` and an `icon`
+for display. Use HTTP or HTTPS URLs. These links have no effect on membership.
 
 ### An Entire Ontology
 
@@ -48,6 +55,8 @@ an OBO PURL, states its address as `sourceUri`, and the conversion keeps that ad
     sourceAcronym: "CL"
     sourceName: "Cell Ontology"
     sourceIri: "http://purl.obolibrary.org/obo/cl"
+    links:
+      landingPage: "https://bioportal.bioontology.org/ontologies/CL"
 ```
 
 ### A Branch of an Ontology
@@ -64,7 +73,7 @@ branch of Uberon, so the value must be an organ.
 | `sourceIri` | IRI | The source ontology's canonical identity. |
 | `termBaseIri` | IRI | The branch root term's identifier. |
 | `termBaseLabel` | string | The branch root term's label, e.g. organ. |
-| `termMaxDepth` | integer | How many levels below the root to include; `0` for unlimited. |
+| `termMaxDepth` | integer | Levels below the root. Omission or `0` means unlimited. |
 
 ```yaml
 - key: "organ"
@@ -171,6 +180,10 @@ class* value set from HRAVS.
     termBaseLabel: "Analyte class"
 ```
 
+A value set contributes its direct members. To offer **one member** on its own, use
+`type: class` with `termType: value` and the member's `termIri`. For an ontology class
+use `termType: class`. The [mixed example](#actions) shows both uses of `type`.
+
 ## Pinning a Version
 
 A published template should stay reproducible: the terms a field offers should not shift when the
@@ -182,12 +195,12 @@ terms, their labels, and their place in the hierarchy can change under an alread
 value someone picked last year may be renamed, moved, or obsoleted this year.
 
 Adding a `version` to any of the four entries pins it to one snapshot of its source, and terms then
-resolve against that snapshot. A `version` names one snapshot with these keys, in order:
+resolve against that snapshot. A `version` requires a nonblank `id`. The other two keys are optional.
 
 | Key | Value | Meaning |
 |-----|-------|---------|
 | `id` | string | The snapshot's content hash — a hash of the extracted ontology. Unique *within* an ontology (snapshots are partitioned by ontology iri, so two ontologies can share a hash), so together with `sourceIri` — the ontology's canonical identity — it pins the constraint to one exact snapshot. |
-| `effectiveDate` | date | When that snapshot was ingested or released. A human-facing label. |
+| `effectiveDate` | string | When that snapshot was ingested or released. A human-facing label. |
 | `declaredVersion` | string | The version string the source itself declared, when it has one. A human-facing label; not guaranteed unique. |
 
 Only the content-hash `id` — read together with the ontology's `sourceIri` — pins reproducibly;
@@ -263,12 +276,12 @@ A `values` list may hold several entries, and the four source kinds mix freely �
 branch, individual classes, and a value set can all appear in one field. The permitted terms are the
 **union** of what each entry contributes: an ontology entry yields all its terms, a branch its
 subtree, a value set its members, and a `class` its single term, and those results merge into one
-pick-list. Each entry is evaluated independently, so a term reached through two entries still appears
-once.
+pick-list. A term can qualify through more than one entry.
 
 Combining is how you assemble a value set no single source offers — for example every cell type from
-one ontology plus a couple of named anatomical structures from another. The order of the entries sets
-the initial order of the merged list, which [`actions`](#actions) can then refine.
+one ontology plus a couple of named anatomical structures from another. The YAML writer groups entries by kind in the order
+`ontology`, `class`, `branch`, `valueSet`. Search ranks the combined results. To control
+a term's position, use [`actions`](#actions).
 
 ```yaml
 - key: "sample-type"
@@ -305,16 +318,18 @@ sequence, a sibling of `values`.
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
 | `action` | `delete` or `move` | required | Remove the term, or reposition it. |
-| `to` | integer | conditional | Target position for `move` — an index into the merged list across all value specifications, not within one source. |
+| `to` | integer | conditional | Zero-based position in the combined results. Required for `move`. Omit for `delete`. |
 | `termIri` | IRI | required | The affected term. |
-| `sourceIri` | IRI | optional | The term's source. |
+| `sourceIri` | URI | required | Source address. Maps to `sourceUri` on a JSON action. |
 | `sourceAcronym` | string | required | The source's acronym. |
 | `type` | `class` or `value` | required | Whether the term is a class or a value-set value. |
 
-Because a `move` targets a position in the merged, cross-source list, `actions` lives at the field
-level rather than under any one `values` entry; each action names its own term and source, so it
-stands alone. Shown alongside `values` on an **Assay** field bound to the OBI *assay* branch, minus
-one class:
+In a `values` entry, `sourceIri` identifies the vocabulary and `termType` distinguishes
+a class from a value. In an action, `sourceIri` gives the source address and `type`
+distinguishes the two. Put exclusions in `actions`. There is no `exclusions` key on a source.
+
+This example offers the OBI assay branch and a single value from an illustrative local
+collection. It places “Other” first and excludes the imaging assay wherever it occurs.
 
 ```yaml
 - key: "assay"
@@ -322,6 +337,11 @@ one class:
   name: "Assay"
   datatype: iri
   values:
+  - type: class
+    sourceAcronym: "LOCAL"
+    termIri: "https://example.org/values/other"
+    termType: value
+    termLabel: "Other"
   - type: branch
     sourceAcronym: "OBI"
     sourceName: "Ontology for Biomedical Investigations"
@@ -329,12 +349,27 @@ one class:
     termBaseLabel: "assay"
     termMaxDepth: 0
   actions:
+  - action: move
+    to: 0
+    termIri: "https://example.org/values/other"
+    sourceIri: "https://example.org/collections/LOCAL"
+    sourceAcronym: "LOCAL"
+    type: value
   - action: delete
     termIri: "http://purl.obolibrary.org/obo/OBI_0000185"
     sourceIri: "https://data.bioontology.org/ontologies/OBI"
     sourceAcronym: "OBI"
     type: class
 ```
+
+Integrated search applies actions **before paging**. It removes every match for each
+named `termIri` across all sources, then reinserts moved terms in ascending `to` order.
+Position `0` is first and `1` is second. Positions outside the list are brought back to
+the nearest end. A delete affects that one identifier, leaving descendants eligible.
+
+For example, given “assay”, “imaging assay”, “Other”, the result is “Other”, “assay”.
+Use one action per term and distinct target positions. If both actions name the same
+term, the move can put it back. See the [same example in JSON and the lookup rules](../../json-schema-spec/controlled-terms.md#actions).
 
 ## Default Value
 
@@ -351,12 +386,17 @@ A controlled-term default names a term by IRI and its label.
     label: "liver"
 ```
 
+The default supplies an initial choice. It leaves the order unchanged. The corresponding
+[instance](../instances-core.md#field-values) uses `id` for the term IRI and `label` for
+the text. For several answers use `configuration.multiple: true` and a sequence of
+these objects in the instance.
+
 ## Coming from the Older Keys
 
 An earlier form of these entries used a different set of keys, and CEDAR no longer reads it: a document
 written that way is refused rather than silently misread. The `Applies to` column names which of the four
 source kinds a key applies to, and so disambiguates the older `iri` keys by what each identified. The
-ontology `iri` — its backend address — has no key here at all: it is reconstructed from the acronym.
+ontology service address is derived from the acronym unless `sourceUri` supplies it.
 
 | Older key | Key | Applies to |
 |-------------|-------------|------------|
@@ -370,5 +410,4 @@ ontology `iri` — its backend address — has no key here at all: it is reconst
 | `numTerms` | `termCount` | ontology, value set |
 
 A class's `termLabel` keeps its name, and the display label it carried as `label` is now
-`termDisplayLabel`, written only where it differs from the preferred label. Three further keys are new,
-each applying to every source kind: `sourceSystem`, `sourceIri`, and `version`.
+`termDisplayLabel`, written only where it differs from the preferred label. All four kinds also accept `sourceSystem`, `sourceIri`, `version`, and `links`.

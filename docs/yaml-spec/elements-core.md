@@ -21,16 +21,27 @@ children:
 
 An element's `children` may hold elements and fields. Because an element can itself hold
 elements, this allows nesting to any depth. An element may stand as its own definition or sit
-inside a template or another element.
+inside a template or another element. Each child has a nonblank key unique within
+this element. The [reserved child keys](templates-core.md#reserved-child-keys) apply
+at every level. The sequence determines the order on the form.
+
+An element can have `header` and `footer` strings above and below its contents.
+Like a field it can carry a `prefLabel` and a list of `altLabels`. These belong to
+the definition, independently of any label override in a parent.
 
 ## Instance Type
 
-An element may declare an `instanceType`, the RDF type asserted on instances of the element.
-This is what lets an instance be read as Linked Data; see [Mapping to RDF](rdf-mapping.md).
+An element can limit which RDF classes its instances may state. Use one absolute
+IRI or a nonempty sequence of distinct absolute IRIs. An instance states its own
+classes under [`instanceType`](instances-core.md#instance-types). The
+[JSON Schema restriction](../json-schema-spec/semantics.md#instance-types)
+applies when those classes are present.
 
-| Key | Value | Presence | Meaning |
-|-----|-------|----------|---------|
-| `instanceType` | IRI | optional | The type asserted on instances of this element. |
+```yaml
+instanceType:
+- "https://schema.org/Dataset"
+- "https://schema.org/CreativeWork"
+```
 
 ## Element Configuration
 
@@ -47,7 +58,7 @@ as it does in JSON Schema. The CEDAR libraries write it for every repeating elem
 |-----|-------|---------|
 | `multiple` | boolean | The element may occur more than once. |
 | `minItems` | integer | Minimum number of occurrences. Absent means 0. |
-| `maxItems` | integer | Maximum number of occurrences. |
+| `maxItems` | integer | Maximum number of occurrences. Omit for no upper bound. |
 
 ### Property Binding
 

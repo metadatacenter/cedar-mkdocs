@@ -179,7 +179,7 @@ For example, a protocol catalog may associate several identifiers with one templ
 The Java reader preserves namespace-bound extension properties, including objects and
 arrays. Use an absolute namespace IRI and a prefix matching `[A-Za-z_][A-Za-z0-9_-]*`.
 The standard prefixes above and `_annotations` are reserved. An extension does not add
-an instance property to the template.
+an instance property to the template. Compare the [YAML extensions block](../yaml-spec/core-structure.md#schema-extensions).
 
 ## A Complete Template Instance
 

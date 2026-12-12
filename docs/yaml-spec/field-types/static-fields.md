@@ -51,6 +51,7 @@ field uses these keys.
   type: static-image
   name: "Project Logo"
   content: "https://example.org/logo.png"
-  width: 300
-  height: 120
+  configuration:
+    width: 300
+    height: 120
 ```

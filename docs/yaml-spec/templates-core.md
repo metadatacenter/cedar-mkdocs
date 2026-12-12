@@ -17,10 +17,14 @@ children:
 ```
 
 Each entry in `children` is a field or element, told apart by its own `type`. Its `key` is
-the master identifier for the child. It must be unique among the parent's children, and it is
+the identifier for the child. It must be nonblank and unique among the parent's children, and it is
 what indexing, integrity checking, and instances all refer to. Its `name` is purely for
 presentation. A value in an instance is bound to a
 child by its `key`, never by its `name`.
+
+The sequence determines the form's display order, including static fields. Its keys
+become [`_ui.order`](../json-schema-spec/rendering.md#template-rendering-information)
+in JSON. Every nested element has its own sequence.
 
 ## Reserved Child Keys
 
@@ -55,9 +59,14 @@ header and a footer, content shown above and below the form.
 
 ## Instance Type
 
-A template may declare an `instanceType`, the RDF type asserted on instances created from it.
-This is what lets an instance be read as Linked Data; see [Mapping to RDF](rdf-mapping.md).
+A template can limit which RDF classes its instances may state. Use one absolute
+IRI or a nonempty sequence of distinct absolute IRIs. An instance states its own
+classes under [`instanceType`](instances-core.md#instance-types). The
+[JSON Schema restriction](../json-schema-spec/semantics.md#instance-types)
+applies when those classes are present.
 
-| Key | Value | Presence | Meaning |
-|-----|-------|----------|---------|
-| `instanceType` | IRI | optional | The type asserted on instances created from this template. |
+```yaml
+instanceType:
+- "https://schema.org/Dataset"
+- "https://schema.org/CreativeWork"
+```

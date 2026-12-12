@@ -72,10 +72,10 @@ field type. The reader dispatches on it. The value fixes which further keys are 
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
-| `name` | string | required | The artifact's human-readable name. Required. |
+| `name` | string | conditional | Required for schema artifacts and template instances. Optional on a standalone element instance. |
 | `description` | string | optional | A description of the artifact. Omitted when empty. |
-| `identifier` | string | optional | An application-defined identifier, distinct from `id`. Not necessarily an IRI. Omitted when empty. |
-| `language` | string | optional | The natural language of the artifact's content, as an IETF BCP 47 language tag (for example `en`). Omitted when empty. |
+| `identifier` | string | optional | An application-defined identifier for a schema artifact, distinct from `id`. Not necessarily an IRI. Omitted when empty. |
+| `language` | string | optional | The natural language of the schema artifact's content, as an IETF BCP 47 language tag (for example `en`). Omitted when empty. |
 
 ## Identity
 
@@ -89,8 +89,10 @@ is equally valid, as long as it is a well-formed IRI.
 |-----|-------|----------|---------|
 | `id` | IRI | conditional | The artifact's own identifier. Present when the artifact has been assigned one. |
 
-A nested child is not required to have an `id`. Full and compact serialization preserve one when
-present; a hand-authored minimal artifact normally has no repository-assigned IDs yet.
+Full YAML preserves assigned identifiers at every depth. Compact YAML keeps the
+document root's identity and omits nested schema and element occurrence identifiers.
+It keeps IRIs that are answers, such as a selected term's `id`. See
+[Minimal, Compact, and Full Serializations](minimal-and-full.md).
 
 ## Field Types
 
@@ -133,13 +135,34 @@ itself changes. An instance does not carry it.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
-| `modelVersion` | string | optional | The version of the CEDAR model the artifact conforms to (currently `1.6.0`). |
+| `modelVersion` | string | conditional | The version of the CEDAR model the artifact conforms to (currently `1.6.0`). |
 
 The full form states `modelVersion` for the artifact, and a writer states it for each child within
 the artifact as well. A hand-written child may leave it to the artifact it is in. The compact form
 states it for neither. A reader of the full form refuses an artifact without one, and a reader of
 either form refuses a `modelVersion` that names a version other than the current one, whether the
 artifact states it or a child does.
+
+## Schema Extensions
+
+A template, element, or field can carry application-specific metadata in `extensions`.
+Supply exactly two mappings. `prefixes` binds each prefix to an absolute namespace
+IRI. `properties` contains keys qualified by those prefixes, with values that may
+include objects and arrays.
+
+```yaml
+extensions:
+  prefixes:
+    catalog: "https://example.org/catalog/"
+  properties:
+    catalog:protocolIds: ["0904", "0912"]
+```
+
+Use a prefix matching `[A-Za-z_][A-Za-z0-9_-]*`. CEDAR's standard prefixes and
+`_annotations` are reserved. These properties describe the schema artifact and
+add no questions to the form. In [JSON Schema](../json-schema-spec/semantics.md#schema-extensions)
+the prefix goes in `@context` and the property sits beside `schema:name`.
+For a named literal or IRI, see [Annotations](annotations.md).
 
 ## Keys Outside the Form
 

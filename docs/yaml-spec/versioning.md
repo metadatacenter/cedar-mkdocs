@@ -10,6 +10,7 @@ not versioned. It points instead to the template it was built from, with `isBase
 ```yaml
 type: template
 name: "Study"
+modelVersion: 1.6.0
 status: published
 version: 2.0.0
 previousVersion: "https://repo.metadatacenter.org/templates/7b8977e"
@@ -45,3 +46,8 @@ followed from newest to oldest. Each version is a distinct artifact with its own
 
 The version of the CEDAR model an artifact is written against is recorded separately, in
 `modelVersion`; see [Core Artifact Structure](core-structure.md#model-version).
+
+For a standalone schema artifact the reader supplies `0.0.1` and `draft` when
+the corresponding keys are absent. Nested definitions preserve missing values.
+A [vocabulary version](field-types/controlled-term-field.md#pinning-a-version)
+selects a terminology snapshot independently of both artifact and model versions.

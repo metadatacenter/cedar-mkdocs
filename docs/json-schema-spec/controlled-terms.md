@@ -23,7 +23,7 @@ on each entry. Every `uri` is an absolute IRI.
 
 The examples below are excerpts from `_valueConstraints`. They can be combined in the same
 object with `requiredValue`, `actions`, and `defaultValue`. The writer may include empty
-arrays for unused sources.
+arrays for unused sources. See the [key mapping for all four sources](yaml-mapping.md#controlled-terms).
 
 ## Ontologies
 
@@ -166,17 +166,52 @@ The reader treats `"version": "latest"` as unpinned and the writer omits it. Eac
 can pin a different version. This version is independent of the
 [template's version](provenance.md#schema-artifact-versions).
 
+## Combining Sources
+
+Use several entries in an array or combine arrays on one field. A branch includes
+its root and descendants within `maxDepth`. A value set contributes its direct
+members. To include just one value-set member, put its IRI in `classes` with
+`"type": "Value"`. Use `"type": "OntologyClass"` for one ontology class.
+The [YAML form](../yaml-spec/field-types/controlled-term-field.md#combining-specifications)
+places all four kinds in one `values` sequence. Search determines the order of mixed results.
+
 ## Actions
 
-The `actions` array applies to the combined list of terms. Each action identifies its
-target by `termUri`, `type` (`OntologyClass` or `Value`), `source`, and `sourceUri`.
-Use `delete` to exclude a term or `move` with an integer `to` to reposition a term
-in the combined list. For example, to exclude imaging assays from the assay branch,
-add this entry alongside `branches`.
+Use `_valueConstraints.actions` alongside the source arrays. Each action applies to
+the **combined results** of the field. Here an assay field offers the OBI assay
+branch and one member of an illustrative local collection. It moves “Other” to
+the first position and excludes the imaging assay. Compare the
+[same field in YAML](../yaml-spec/field-types/controlled-term-field.md#actions).
 
 ```json
 {
+  "classes": [
+    {
+      "uri": "https://example.org/values/other",
+      "source": "LOCAL",
+      "label": "Other",
+      "prefLabel": "Other",
+      "type": "Value"
+    }
+  ],
+  "branches": [
+    {
+      "uri": "http://purl.obolibrary.org/obo/OBI_0000070",
+      "source": "Ontology for Biomedical Investigations",
+      "acronym": "OBI",
+      "name": "assay",
+      "maxDepth": 0
+    }
+  ],
   "actions": [
+    {
+      "action": "move",
+      "to": 0,
+      "termUri": "https://example.org/values/other",
+      "type": "Value",
+      "source": "LOCAL",
+      "sourceUri": "https://example.org/collections/LOCAL"
+    },
     {
       "action": "delete",
       "termUri": "http://purl.obolibrary.org/obo/OBI_0000185",
@@ -188,9 +223,28 @@ add this entry alongside `branches`.
 }
 ```
 
-Include both source properties for validation even though the reader accepts actions
-that omit them. Use `actions` to record exclusions. The Java writer does not preserve
-per-source `exclusions` arrays.
+| Key | Meaning |
+| --- | --- |
+| `action` | `delete` excludes the named term. `move` places it at a chosen position. |
+| `termUri` | Absolute IRI of the individual term. |
+| `type` | `OntologyClass` for a class or `Value` for a value-set member. |
+| `source`, `sourceUri` | Source acronym and address. Include both for validation even though the Java JSON reader accepts omissions. |
+| `to` | Integer required for `move`. Positions start at zero. Omit for `delete`. |
+
+Integrated search applies the actions before splitting results into pages.
+
+1. Remove every result whose IRI matches any `termUri`, including terms to be moved.
+   This affects every source returning that IRI. Deleting a branch root leaves its
+   descendants eligible.
+2. Process moves in ascending `to` order. Look for each term in the original results,
+   then in `classes`, then at its source. A term missing from the search results can
+   therefore appear after a move. Skip a term the source no longer supplies.
+3. Insert each resolved term at the requested index in the current list. A negative
+   index places it first and an index beyond the end appends it.
+
+For example, “assay”, “imaging assay”, “Other” becomes “Other”, “assay”.
+Use one action per IRI and distinct positions. A move can reinsert a deleted term.
+The Java writer does not preserve per-source `exclusions` arrays.
 
 ## Default Term
 

@@ -11,7 +11,6 @@ match a regular expression. In YAML its `type` is `text-field`.
 | `maxLength` | integer | optional | Maximum length. |
 | `regex` | string | optional | A pattern the value must match. |
 | `default` | string | optional | Default value. |
-| `values` | sequence | optional | A list of permitted literal values. |
 
 These keys are specific to a text field. Inside a template or element, the field also carries
 a `configuration` block for its parent-relative settings, such as `required` and
@@ -28,13 +27,15 @@ a `configuration` block for its parent-relative settings, such as `required` and
     propertyIri: "https://schema.org/identifier"
 ```
 
-A text field may also restrict its value to a fixed list of literals, turning it into a
-chooser among preset strings. Each entry has a `label`, and one may be marked `selected` as
-the default.
+Lengths count Unicode code points. Both bounds are nonnegative and the minimum
+cannot exceed the maximum. The same length rules apply to a [text area](text-area-field.md).
+
+For a fixed set of literals, use a [single-select list](single-select-list-field.md)
+or [radio buttons](radio-field.md). A free-text field cannot carry `values`.
 
 ```yaml
 - key: "phase"
-  type: text-field
+  type: single-select-list-field
   name: "Phase"
   values:
   - label: "Phase I"

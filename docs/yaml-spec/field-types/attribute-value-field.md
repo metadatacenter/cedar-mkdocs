@@ -6,7 +6,9 @@ properties are not known when the template is designed. In YAML its `type` is
 `attribute-value-field`.
 
 The definition takes no type-specific keys, since the attribute names are not known until the
-instance is filled in.
+instance is filled in. The group is inherently repeatable. In `configuration` omit
+`multiple`, use `minItems: 0`, and optionally set `maxItems`. An optional `propertyIri`
+on the group is separate from the property IRIs assigned to its individual attributes.
 
 ```yaml
 - key: "extra-attributes"
@@ -35,6 +37,12 @@ extra-attributes:
   Freezer ID:
     value: "F-12"
 ```
+
+Each attribute name must be nonblank and unique across the parent, including its
+declared children and other groups. In [JSON](../../json-schema-spec/rendering.md#attribute-value-fields)
+the group holds the ordered names, each name identifies a sibling literal value,
+and the instance's `@context` holds its property IRI. YAML omits that context.
+Keep the JSON context when specific user-supplied property IRIs must be retained.
 
 A parent may hold more than one attribute-value field. Each appears as its own top-level key,
 keyed by the field's `key`, carrying its own set of attribute-value pairs.
