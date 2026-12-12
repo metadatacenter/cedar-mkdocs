@@ -22,6 +22,15 @@ operation. Swagger sends a real request to CEDAR and displays the request, respo
 headers. For a conditional write, first execute the corresponding `GET`, copy its response `ETag`,
 and enter that complete value in the write operation's `If-Match` field.
 
+## Compare With the Release
+
+For offline comparison, use the generated OpenAPI documents from the same
+release tag. CEDAR 3.0.6 includes the
+[resource API](https://github.com/metadatacenter/cedar-resource-server/blob/release-3.0.6/cedar-resource-server-application/src/main/resources/assets/swagger-api/swagger.yaml),
+[terminology API](https://github.com/metadatacenter/cedar-terminology-server/blob/release-3.0.6/cedar-terminology-server-application/src/main/resources/assets/swagger-api/swagger.yaml)
+and [group API](https://github.com/metadatacenter/cedar-group-server/blob/release-3.0.6/cedar-group-server-application/src/main/resources/assets/swagger-api/swagger.yaml).
+Use the running service's reference to check which changes have reached a deployment.
+
 ## Interpreting Response Schemas
 
 An optional property may be absent; a nullable property may be present with JSON `null`.

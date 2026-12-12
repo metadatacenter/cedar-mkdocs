@@ -6,10 +6,11 @@ This page introduces the main API through small examples. The library's [test su
 
 ## Adding the Library
 
-Install the package from npm:
+The npm package has its own release cycle. For the public model library used
+by the CEDAR 3.0.6 generation of embeddable components, install version 1.0.38.
 
 ```shell
-npm install cedar-model-typescript-library
+npm install cedar-model-typescript-library@1.0.38
 ```
 
 Import builders, readers, writers, model types, and value objects from the package entry point:
@@ -21,6 +22,7 @@ import {
   CedarWriters,
   ControlledTermOntologyBuilder,
   InstanceDataStringAtom,
+  InstanceInflater,
   Iri,
   NumberType,
 } from 'cedar-model-typescript-library';
@@ -28,7 +30,12 @@ import {
 
 ## Creating Fields
 
-`CedarBuilders` provides a builder for each field type. A text field can define length and pattern constraints:
+`CedarBuilders` provides a builder for each field type. Supply a string for the
+JSON Schema description with `withDescription` and the user-facing text with
+`withSchemaDescription`. Use an empty string when there is no description.
+The server expects a string even for nested fields.
+
+A text field can define length and pattern constraints.
 
 ```typescript
 const studyId = CedarBuilders.textFieldBuilder()
@@ -46,7 +53,9 @@ A numeric field can constrain the number type and range and supply a default val
 ```typescript
 const completed = CedarBuilders.numericFieldBuilder()
   .withTitle('Treatment Completed %')
+  .withDescription('Percentage of treatment completed')
   .withSchemaName('Treatment Completed %')
+  .withSchemaDescription('Percentage of treatment completed')
   .withNumberType(NumberType.INT)
   .withMinValue(0)
   .withMaxValue(100)
@@ -59,7 +68,9 @@ A controlled-term field can restrict values to an ontology, branch, class, or va
 ```typescript
 const disease = CedarBuilders.controlledTermFieldBuilder()
   .withTitle('Disease')
+  .withDescription('The disease under study')
   .withSchemaName('Disease')
+  .withSchemaDescription('The disease under study')
   .addOntology(
     new ControlledTermOntologyBuilder()
       .withUri(new Iri('https://data.bioontology.org/ontologies/DOID'))
@@ -79,12 +90,16 @@ An element groups related fields for reuse. A child is added together with deplo
 ```typescript
 const city = CedarBuilders.textFieldBuilder()
   .withTitle('City')
+  .withDescription('The city in the postal address')
   .withSchemaName('City')
+  .withSchemaDescription('The city in the postal address')
   .build();
 
 const country = CedarBuilders.textFieldBuilder()
   .withTitle('Country')
+  .withDescription('The country in the postal address')
   .withSchemaName('Country')
+  .withSchemaDescription('The country in the postal address')
   .build();
 
 const cityDeployment = city.createDeploymentBuilder('city')
@@ -101,6 +116,7 @@ const address = CedarBuilders.templateElementBuilder()
   .withTitle('Address')
   .withDescription('A postal address')
   .withSchemaName('Address')
+  .withSchemaDescription('A postal address')
   .addChild(city, cityDeployment)
   .addChild(country, countryDeployment)
   .build();
@@ -130,6 +146,7 @@ const addressDeployment = address.createDeploymentBuilder('address')
   .build();
 
 const study = CedarBuilders.templateBuilder()
+  .withAtId('https://repo.metadatacenter.org/templates/123')
   .withTitle('Study')
   .withDescription('A template describing a study')
   .withSchemaName('Study')
@@ -158,35 +175,14 @@ const instance = CedarBuilders.templateInstanceBuilder()
 
 The instance model also provides atoms for links, controlled terms, typed values, nested elements, repeated values, and empty values.
 
-## Reading Artifacts
-
-Strict readers parse JSON or YAML into the same TypeScript model. Reader results include the artifact and a parsing report:
-
-```typescript
-const result = CedarReaders.json()
-  .getStrict()
-  .getTemplateReader()
-  .readFromString(templateJson);
-
-const parsedTemplate = result.template;
-const errorCount = result.parsingResult.getBlueprintComparisonErrorCount();
-```
-
-Use the corresponding YAML reader when the source is YAML:
-
-```typescript
-const result = CedarReaders.yaml()
-  .getStrict()
-  .getTemplateReader()
-  .readFromString(templateYaml);
-```
-
-The reader facades also expose readers for fields, elements, and instances. Compact YAML is intentionally explicit: use `CedarReaders.yaml().getStrictForCompact()` when reading the compact form.
-
 ## Serializing Artifacts
 
 Strict writers serialize schema artifacts as [JSON Schema](../json-schema-spec/index.md)
-or CEDAR YAML. Instances become JSON-LD or CEDAR YAML.
+or CEDAR YAML. Instances become JSON-LD or CEDAR YAML. The example instance
+contains just one answer. Complete it against the matching template before
+writing JSON so that the document includes the other required child keys.
+`InstanceInflater.inflated` returns a copy and supplies empty occurrences up to
+the declared minimum. Use the actual stored template IRI in both builders.
 
 ```typescript
 const jsonWriters = CedarWriters.json().getStrict();
@@ -200,9 +196,10 @@ const templateYaml = yamlWriters
   .getTemplateWriter()
   .getAsYamlString(study);
 
+const completeInstance = InstanceInflater.inflated(instance, study);
 const instanceJson = jsonWriters
   .getTemplateInstanceWriter()
-  .getAsJsonString(instance);
+  .getAsJsonString(completeInstance);
 
 const instanceYaml = yamlWriters
   .getTemplateInstanceWriter()
@@ -223,7 +220,32 @@ Use full YAML for an edit that will be stored again.
 
 CEDAR's REST APIs accept either serialization. Send JSON Schema or JSON-LD with `Content-Type: application/json`, or send YAML with `Content-Type: application/yaml`. Use the corresponding `Accept` header when the response should use the same representation; JSON is the default. See the [CEDAR REST APIs](cedar-rest-apis/index.md) for routes and content negotiation.
 
-## Verify stored-artifact compatibility
+## Reading Artifacts
+
+Strict readers parse JSON or YAML into the same TypeScript model. Reader results include the artifact and a parsing report:
+
+```typescript
+const jsonResult = CedarReaders.json()
+  .getStrict()
+  .getTemplateReader()
+  .readFromString(templateJson);
+
+const parsedTemplate = jsonResult.template;
+const errorCount = jsonResult.parsingResult.getBlueprintComparisonErrorCount();
+```
+
+Use the corresponding YAML reader when the source is YAML:
+
+```typescript
+const yamlResult = CedarReaders.yaml()
+  .getStrict()
+  .getTemplateReader()
+  .readFromString(templateYaml);
+```
+
+The reader facades also expose readers for fields, elements, and instances. Compact YAML is intentionally explicit: use `CedarReaders.yaml().getStrictForCompact()` when reading the compact form.
+
+## Verify Stored-Artifact Compatibility
 
 The strict readers accept validator-valid stored schemas with open context declarations or children
 omitted from `required`, recording compatibility warnings. A warning does not authorize rewriting

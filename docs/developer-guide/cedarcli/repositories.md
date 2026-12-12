@@ -37,7 +37,12 @@ cedarcli git checkout develop
 cedarcli git pull
 ```
 
-Use `main` when you need the released code instead:
+Use `main` for the current released branches. To inspect a particular release,
+use its tag in the relevant platform repository, for example
+`git -C "$CEDAR_HOME/cedar-parent" show release-3.0.6:pom.xml`. The public
+npm components use [their own versions](release.md#cedar-3x-release-example).
+
+To update the released branches across the checkout, run the following commands.
 
 ```bash
 cedarcli git checkout main

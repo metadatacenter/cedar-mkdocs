@@ -16,16 +16,16 @@ page, follows the complete order and stops if a required stage fails.
 
 ## Local Development Versions
 
-Development branches use a Maven snapshot version such as `<NEXT>-SNAPSHOT`. That moving version is
+Development branches use a Maven snapshot version such as `3.0.7-SNAPSHOT` after the 3.0.6 release. That moving version is
 convenient on one development machine because a new local build can replace the previous result.
 When an exact shared version is required, CEDAR publishes an immutable build train instead. The
 [publishing chapter](publishing.md) explains the difference.
 
 Every cedarcli build that can reach Java runs the unit and embedded integration suites by default.
 Those suites are backend-free, so a live CEDAR stack is not required. Use `--skip-tests` explicitly
-for a compile/install-only pass after the tests have already passed. Immutable train assembly and
-release publication deliberately skip the suites; run the default `cedarcli build java` gate or
-confirm repository CI before starting either workflow.
+for a compile/install-only pass after the tests have already passed. Immutable train assembly skips Maven tests and relies on the captured
+commits' CI evidence. The [platform release](release.md#running-a-release) runs Maven
+tests on the stamped release build. Publishing the resulting artifacts is a separate step.
 
 ## Repair Maven State
 

@@ -1,7 +1,7 @@
 # Releasing CEDAR
 
 A release turns one immutable build train into a permanent, published version of CEDAR. It moves
-every repository's `main` to the released content, tags it, advances `develop` to the next
+each platform repository's `main` to the released content, tags it, advances `develop` to the next
 development snapshot, and publishes the Maven release plus the stable frontend npm surfaces to
 CEDAR's Nexus.
 
@@ -11,19 +11,29 @@ commits the train recorded, stamps versions onto them, and proves that what it p
 what the train built. Creating a train is covered in
 [Publishing Artifacts and Build Trains](publishing.md).
 
-The route is these commands:
+## CEDAR 3.x Release Example
 
-```bash
-cedarcli release readiness  # settle the workspace before building the train
-cedarcli release plan       # read-only rehearsal against a completed train
-cedarcli release start      # run the release
-cedarcli release status     # one-shot phase table
-cedarcli release status --watch  # compact live progress
-cedarcli release resume     # verify the recorded boundary and continue
-cedarcli release timings    # measured stage timings of the current release
-cedarcli release abandon    # retain and close a local-only superseded attempt
-cedarcli release follow-through  # after acceptance: pull, repin, baselines, rebuild and smoke
-```
+The examples use the accepted 3.0.6 release to show how the inputs fit together.
+For a new release, substitute an unused version, the next snapshot, your completed
+train ID and the public versions that match its component builds. The platform version
+must be unused. A matching public component version can serve several platform releases.
+
+| Input | CEDAR 3.0.6 |
+| --- | --- |
+| Source snapshot | `3.0.6-SNAPSHOT` |
+| Completed train | `3.0.6-dev.20261211.1429` |
+| Platform tag | `release-3.0.6` |
+| Next development version | `3.0.7-SNAPSHOT` |
+| Public model used by the embeddable packages | `1.0.38` |
+| Public editor (CEE), designer (CED), term picker (CETP) | `2.0.46`, `1.0.8`, `1.0.9` |
+
+The train captured 41 source repositories. The platform release advanced 36.
+The TypeScript model, CEE, CED, and CETP have a [separate public npm release](#releasing-the-public-npm-packages).
+Design tokens are versioned separately in the development registry.
+
+Run `release readiness` before building the train, `release plan` after the train
+completes, and `release start` to publish. Use `release status --watch` to follow
+the run. After acceptance, preview [the local follow-through](#after-acceptance).
 
 ## One Modifying Command at a Time
 
@@ -46,12 +56,12 @@ because each one names something a release can only get wrong once:
 
 ```bash
 cedarcli release plan \
-  --version 2.9.3 \
-  --next-version 2.9.4-SNAPSHOT \
-  --from-train 2.9.3-dev.20260828.1956 \
-  --cee-version 2.0.3 \
-  --ced-version 0.1.0 \
-  --cetp-version 0.1.0
+  --version 3.0.6 \
+  --next-version 3.0.7-SNAPSHOT \
+  --from-train 3.0.6-dev.20261211.1429 \
+  --cee-version 2.0.46 \
+  --ced-version 1.0.8 \
+  --cetp-version 1.0.9
 ```
 
 `--version` is the version being released, and `--next-version` is the snapshot `develop` moves to
@@ -59,8 +69,8 @@ afterwards. Stating both guards against releasing into the wrong series: a relea
 next version from the released one could not tell an intended jump from a typing mistake.
 
 `--from-train` identifies the completed build train the release is cut from. The train's recorded
-source commits become the release's source, and its published artifacts become the bytes the
-release republishes under the release version.
+source commits supply the trees that the release stamps, builds, and verifies.
+The component packages are compared with the train's published packages.
 
 ## `--cee-version` and the Byte-Equivalence Proof
 
@@ -77,8 +87,8 @@ remaining payload by SHA-256. Only when the two match does the release pin the p
 the frontends. `cedarcli release plan` prints the proof:
 
 ```text
-CEE equivalence:     2.0.3-dev.20260824.1847.g48283fbabcde -> 2.0.3
-CEE payload SHA-256: 6f1c…
+CEE equivalence:     2.0.47-dev.20261211.gbc55c6ebbcd0.t1429 -> 2.0.46
+CEE payload SHA-256: 2858568d…
 CEE executable:      identical after declared release-provenance changes
 ```
 
@@ -102,8 +112,8 @@ version a bundle reports, the build fingerprints its manifest records, and the p
 changelog entry. `plan` prints a line for each, beside CEE's:
 
 ```text
-CED equivalence:     0.1.0-dev.20261108.gbe8f533c3b80.t2032 -> 0.1.0
-CED payload SHA-256: f61c…
+CED equivalence:     1.0.9-dev.20261211.g01b715b35d29.t1429 -> 1.0.8
+CED payload SHA-256: 74b677ce…
 ```
 
 ## Checking Readiness Before the Train
@@ -113,7 +123,7 @@ changes source, and a train built before the repair captured the old source, so 
 built again. Settle those preconditions before building the train:
 
 ```bash
-cedarcli release readiness --version 2.9.4 --next-version 2.9.5-SNAPSHOT
+cedarcli release readiness --version 3.0.6 --next-version 3.0.7-SNAPSHOT
 ```
 
 Readiness checks that every CEE consumer, Maven artifact, and npm release surface declared in the
@@ -127,13 +137,13 @@ writes no release state.
 
 ```bash
 cedarcli release readiness --full \
-  --version 2.9.4 \
-  --next-version 2.9.5-SNAPSHOT \
-  --model-version <PUBLIC_MODEL_VERSION> \
-  --cee-version 2.0.3 \
-  --ced-version 0.1.0 \
-  --cetp-version 0.1.0 \
-  --from-train 2.9.4-dev.20260829.1200
+  --version 3.0.6 \
+  --next-version 3.0.7-SNAPSHOT \
+  --model-version 1.0.38 \
+  --cee-version 2.0.46 \
+  --ced-version 1.0.8 \
+  --cetp-version 1.0.9 \
+  --from-train 3.0.6-dev.20261211.1429
 ```
 
 The rows cover the public model package, the model version CEE declares and embeds, the model
@@ -152,55 +162,47 @@ Once the train is complete, rehearse the entire release without changing anythin
 
 ```bash
 cedarcli release plan \
-  --version 2.9.4 \
-  --next-version 2.9.5-SNAPSHOT \
-  --from-train 2.9.4-dev.20260829.1200 \
-  --cee-version 2.0.3 \
-  --ced-version 0.1.0 \
-  --cetp-version 0.1.0
+  --version 3.0.6 \
+  --next-version 3.0.7-SNAPSHOT \
+  --from-train 3.0.6-dev.20261211.1429 \
+  --cee-version 2.0.46 \
+  --ced-version 1.0.8 \
+  --cetp-version 1.0.9
 ```
 
 `plan` validates the train and runs every machine, source, permission, registry, public package and
 content check that gates `start`. It finishes with `No changes made.`
 
-Plan settles four groups of question.
+The plan checks five groups of prerequisites.
 
 **The machine can run a release.** Java 17 and Node 24.22.1 are active, `git`, `mvn`, and `npm` are
-on PATH, Git author name and email are configured, the CEDAR profile is sourced, and there is disk
+on PATH, Git author name and email are configured, the CLI has resolved the CEDAR profile, and there is disk
 for the train, the attempt tree, and the archives. Plan also inspects the effective npm user
 configuration by key name only. It never prints values or registry tokens: obsolete authentication
 settings block once, while harmless author-setting deprecations appear as one advisory instead of
 being repeated by every install.
-An unsourced profile is worth its own mention: the Maven suites read variables the profile defines,
-and without them a build fails deep inside Dropwizard configuration rather than at its start.
+Export `CEDAR_HOME` before invoking the wrapper. Use `cedarcli env status` to
+check the mode and profile, and `cedarcli check toolchain` to verify the pinned
+tools. The default Maven suites supply their own test configuration.
 
 **The source is ready.** Every participating repository, including independent CEE consumers, is
 clean and pushed. The exact train commit contains every declared wrapper, manifest, lock, build,
-preserve, version, and Docker stamp input. CI for that exact commit must be green wherever the
-commit defines a workflow; missing, unreadable, queued, or running required checks block. A source
-with no workflow is advisory because there is no CI contract to query. The question is asked of the
-train commit rather than of whatever `develop` points at now, which matters because a release
-advances `develop` everywhere at once and the runs those pushes trigger can race the parent snapshot
-they resolve against. A whole-stack smoke run recorded by `cedarcli test e2e` must also have passed
-both tiers against exactly the train's source commits. The record is kept per set of heads, so a
-rerun against newer heads does not disturb it, and nothing accepts a missing or failed run.
-
-GitHub may briefly return no run while indexing a pushed SHA or transiently return 502/503/504. The
-same bounded probe used by train preflight retries only those cases, naming its repository, SHA,
-attempt, and delay. It does not retry 401/403, malformed data, completed red CI, or a persistently
-absent run. Queued and running CI remain an immediate semantic refusal with the workflow URL.
+preserve, version, and Docker stamp input. For each commit with required workflows, check the
+[hosted or local CI evidence](local-ci.md). CI on a newer commit cannot establish
+that the captured revision passed. The release also requires matching smoke
+evidence for all four tiers (REST, browser, split frontends, and artifact search).
+It checks the local record first and can verify the completed train's remote
+smoke evidence when the local record does not cover the source.
 
 Every frontend lockfile is checked against the `allowScripts` policy from that exact captured
 `package.json`. Each dependency with an install script must have an exact package/version true or
 false decision. Planning names an unreviewed dependency before any workspace or build exists, and
 preparation plus both stamped build variants run with `NPM_CONFIG_STRICT_ALLOW_SCRIPTS=true`.
 
-When CI is genuinely broken for a reason that must not hold up a release, accept the specific run
-rather than disabling the check:
-
-```bash
-cedarcli release start ... --accept-red-develop cedar-repo-server=33211136456
-```
+To record a reviewed exception for a completed failing run, add
+`--accept-red-develop REPOSITORY=RUN_ID` to the full `plan` and `start` commands.
+For example, `--accept-red-develop cedar-repo-server=33211136456` identifies
+one specific run.
 
 The acceptance names one repository and one completed run, and turns that one finding into an
 advisory. `start` records it in the release ledger, and `release resume` applies it again. Queued
@@ -225,17 +227,14 @@ request budget rather than broken. Plan says so. Retrying makes it worse, and th
 rolling 24-hour window, so the answer is to stop and let it roll off.
 
 **The completed train is releasable.** Its Maven and npm inventories are complete, and its Docker
-plan and completion record contain the same 28 images with immutable `sha256` registry digests.
+plan and completion record contain the same 27 images with immutable `sha256` registry digests.
 
 **The content is stampable.** Every file a Maven build regenerates with the version inside is
 declared, every `license.txt` carries a recognisable copyright line, and each remote's `main` holds
 no file that `develop` lacks. A release writes `main` from the released tree, so a file changed on
 `main` alone and never merged back would be lost. Plan therefore refuses until that work reaches
-`develop` and a new train captures it, or until the replacement is accepted for that repository:
-
-```bash
-cedarcli release start ... --accept-main-only <repository>
-```
+`develop` and a new train captures it, or until the replacement is explicitly accepted by adding
+`--accept-main-only REPOSITORY` to the full `plan` and `start` commands.
 
 `start` records this acceptance too, and `release resume` applies it again. The comparison counts
 changed files rather than commits, and it ignores `pom.xml`, `package.json`, and the npm lock files,
@@ -251,12 +250,12 @@ so a new image tag cannot silently retain old Maven inputs.
 
 ```bash
 cedarcli release start \
-  --version 2.9.3 \
-  --next-version 2.9.4-SNAPSHOT \
-  --from-train 2.9.3-dev.20260828.1956 \
-  --cee-version 2.0.3 \
-  --ced-version 0.1.0 \
-  --cetp-version 0.1.0
+  --version 3.0.6 \
+  --next-version 3.0.7-SNAPSHOT \
+  --from-train 3.0.6-dev.20261211.1429 \
+  --cee-version 2.0.46 \
+  --ced-version 1.0.8 \
+  --cetp-version 1.0.9
 ```
 
 `start` runs the identical release gate before it touches anything, so a release cannot begin from a
@@ -279,12 +278,16 @@ Nexus writable status and one real repository object. It does this before changi
 or beginning request-heavy verification. A direct connection failure remains retryable; an HTTP
 refusal opens the circuit.
 
-Within a release, independent repositories and the release and next-development variants can
-overlap. By default it runs two isolated builds at once, with four frontend workers each and
-two Maven reactor threads per variant. `release start --jobs N --workers N --maven-threads N`
-changes those limits, and `release resume` reuses the ones the release recorded. Each repository
-keeps its own build order, and a failure stops new work, lets running tasks finish, and keeps the
-successful ones for the resume.
+The CLI scales concurrency to host CPU and memory. The 3.0.6 release used four
+build jobs, twelve frontend workers per job, ten Maven threads per variant and
+eight remote jobs. Set build limits with `--jobs`, `--workers`, and
+`--maven-threads` on `release start`. Resume uses the recorded limits.
+
+The release runs Maven tests on the release build and produces frontend builds.
+For changes confined to version stamps and proven equivalent pins it can reuse
+the train's frontend verification. Add `--full-frontend-tests` to repeat those
+suites. The CLI can verify mechanical next-development changes locally. Use
+`--remote-development-ci` to require remote development CI instead.
 
 ## Phases and the Ledger
 
@@ -299,7 +302,8 @@ verifies its work before the next one begins:
 | `creating-local-refs` | Replaces tracked distributions with the validated builds, removes obsolete generated files, and creates the release commits and tags locally without touching any remote |
 | `publishing-snapshots` | Deploys the next-development snapshots to Nexus, in dependency order |
 | `integrating-remotes` | Writes `main`, the tag, and `develop` in each remote |
-| `publishing-artifacts` | Uploads the Maven release and six stable frontend npm packages to Nexus and verifies their published bytes |
+| `publishing-artifacts` | Uploads the Maven release and eight stable frontend npm packages to Nexus and verifies their published bytes |
+| `verifying-development` | Verifies the next-development snapshots and the integrated development commits before acceptance. |
 | `accepted` | Proves the finished release from outside its own ledger |
 
 Three properties of that sequence are worth knowing. Nothing reaches a remote until every local ref
@@ -378,15 +382,32 @@ A release that reports success has therefore been checked rather than assumed. O
 means successfully released. `ABANDONED` means the retained attempt was closed without releasing
 it; every other status remains incomplete.
 
+## After Acceptance
+
+Preview the workstation updates before running them.
+
+```bash
+cedarcli release follow-through --dry-run
+cedarcli release follow-through
+```
+
+The second command pulls the checkouts, restores development package pins,
+updates and commits lock baselines, dispatches stale contracts, builds Java,
+restarts services, and runs the frontend reactor and smoke checks. It can
+change remote repositories. After fixing a failed step, use `--from` with the
+step shown in the preview. Add `--ui-review` to capture screenshots.
+
 ## When a Phase Fails
 
 A failure stops the release, records the reason in the ledger, and retains the failed attempt
 under `~/.cedar/train-releases/attempts/<version>/`. Nothing is rolled back and nothing is deleted,
 because a failed attempt is the evidence for diagnosing what happened.
 
-Fix the cause, reconcile without changing anything, then continue from the recorded phase:
+Check which tasks will be reused and which checks will run again. After fixing the
+cause, resume from the recorded phase.
 
 ```bash
+cedarcli release resume --dry-run
 cedarcli release resume
 ```
 
@@ -396,7 +417,7 @@ phase: source and toolchain checks during local preparation, exact-ref and push 
 integration, and credential, registry, and target-object checks before publication. Conditions
 deliberately changed by a completed phase are not tested as though this were a brand-new release.
 Completed phases are not re-run, so a release interrupted during publication does not rebuild
-anything. This phase-aware gate is automatic; `resume` takes no additional option.
+anything. The CLI selects the checks automatically. Use `--verbose` to follow raw output.
 
 Never edit a ledger or a release manifest by hand. Those files are the release's own record of what
 it verified, and a hand-edited record makes every guard downstream of it meaningless.
@@ -406,8 +427,8 @@ work. If the attempt has not gone beyond `local-refs-created`, retain it and fre
 
 ```bash
 cedarcli release abandon \
-  --version 2.9.4 \
-  --reason "superseded by corrected train 2.9.4-dev.20260901.0555"
+  --version 3.0.6 \
+  --reason "superseded by corrected train <REPLACEMENT_TRAIN_ID>"
 ```
 
 The version must exactly match the active release, and the non-empty reason becomes part of its
@@ -432,39 +453,41 @@ In each of the release repositories:
 - The copyright year in `license.txt` moves to the release year on both branches. Only the year
   changes, and a licence without a recognisable copyright line is left alone.
 
-In CEDAR's Nexus, the Maven release artifacts and six stable frontend surfaces are published under
-the release version, and the next-development Maven snapshots under the new snapshot version.
-Workspace and Template Designer receive the stable CEE wiring, and Template Designer the stable CED
-and CETP wiring as well, but both retain their independent publication route while migration is in
-progress. Nothing is published to public npmjs, which is a separate route for the TypeScript model
-library, CEE, CED and CETP. Docker images belong to
-the train and are not promoted by a release.
+CEDAR publishes the Maven release and next-development snapshots to Nexus.
+The 3.0.6 release also published eight npm packages there, covering Template
+Editor, Workspace, Template Designer, OpenView, Content Distribution, Monitoring,
+Bridging and the Angular CEE demo. Workspace and Template Designer pin the public
+CEE package. Template Designer also pins public CED and CETP. The Docker images
+retain their train identity. A platform release does not publish to npmjs.
 
 ## Releasing the Public npm Packages
 
 The TypeScript model library, CEE, CED and CETP reach public npmjs on versions of their own, outside
-the platform release. `cedarcli release npm` releases them through a ledger of its own, one package
-at a time and the model first:
+the platform release. `cedarcli release npm` has its own ledger. When the run
+includes the model it verifies that package first. CEE, CED and CETP can then
+proceed concurrently. Use `--serial` on `start` to run them one at a time.
 
 ```bash
-cedarcli release npm plan model@1.0.28 cee@2.0.34 ced@0.1.0 cetp@0.1.0 \
-  --next model@1.0.29 --next cee@2.0.35 --next ced@0.1.1 --next cetp@0.1.1 \
+cedarcli release npm plan model@1.0.38 cee@2.0.46 ced@1.0.8 cetp@1.0.9 \
+  --next model@1.0.39 --next cee@2.0.47 --next ced@1.0.9 --next cetp@1.0.10 \
   --notes model=model-notes.md --notes cee=cee-notes.md \
   --notes ced=ced-notes.md --notes cetp=cetp-notes.md
-cedarcli release npm start ...     # the same arguments
+# To publish, replace "plan" with "start" and keep the same arguments.
 cedarcli release npm status
 cedarcli release npm resume
 cedarcli release npm abandon --reason "<why>"
 ```
 
-Every version is explicit. `--next` gives each package's next development base, `--model-version`
+The versions above show the public components used with 3.0.6. Select new
+package versions for a new publication. `--next` gives each package's next development base, `--model-version`
 gives the public model CEE, CED and CETP pin when the run does not release the model, and `--notes` gives the
 bullets of each release entry. `plan` checks every precondition and changes nothing.
 
 For each package, `start` prepares and gates a release commit on `develop` and merges it to `main`
 once its CI is green. It publishes the tarball it built from the merge commit, then proves that
-npmjs serves those bytes. It tags the merge commit, drafts the GitHub release, and returns `develop`
-to the next development version. Once every package is out, it refreshes the npm lock baselines in
+npmjs serves those bytes. It tags the merge commit and returns `develop` to the
+next development version. Review the release drafts and any remaining release
+notes tasks listed at completion. By default it refreshes the npm lock baselines in
 `cedar-development`. A run that waits on CI or on npmjs exits with status 2, and one that fails exits
 with status 1. `resume` continues either from the stage it stopped at. The
 [npmjs release runbook](https://github.com/metadatacenter/cedar-development/blob/develop/ops/NPMJS-RELEASE-RUNBOOK.md)

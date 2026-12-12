@@ -90,8 +90,9 @@ that number. A restart truncates that file. For history that survives restarts, 
 follows the service's Dropwizard log instead, which rotates daily. A frontend's log is named with
 its `ui-` prefix, as in `cedarcli native logs ui-workspace`, and has no Dropwizard log.
 
-Angular CLI development servers rebuild application source changes automatically. Workspace's
-native host builds when started; restart it after changing its application source. For shared
+Angular CLI development servers rebuild application source changes automatically. Workspace and
+Template Designer use Node host scripts. Restart the affected host after changing
+source that it builds or stages at startup. For shared
 component or dependency changes, run `cedarcli build frontends` so current sources reach every
 consumer and the complete deployment is checked. A single host can be restarted with:
 
@@ -132,7 +133,7 @@ cedarcli native stop all
 Leave native mode selected during ordinary stop and restart cycles. Clear it only when moving to a
 different deployment mode.
 
-## Proxy connection cache
+## Proxy Connection Cache
 
 The native backend nginx upstreams cache active connections and retire them after 15 idle seconds,
 before Dropwizard closes an idle connection at 30 seconds. This prevents a request from racing the

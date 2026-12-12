@@ -27,10 +27,12 @@ cedarcli docker status
 want Docker to check the registry again, or `--pull never` when the selected images must come only
 from the local cache.
 
-Select an older verified train when reproducing a specific deployment:
+Select a verified train by ID to reproduce a specific deployment. For example,
+CEDAR 3.0.6 used `3.0.6-dev.20261211.1429`. A Git release tag such as
+`release-3.0.6` identifies the tooling. Supply the train ID for the images.
 
 ```bash
-cedarcli docker start all --train <TRAIN_ID> --pull missing --timeout 1800
+cedarcli docker start all --train 3.0.6-dev.20261211.1429 --pull missing --timeout 1800
 ```
 
 `cedarcli docker status` renders one grouped table for infrastructure, microservices, and, in full
@@ -53,7 +55,8 @@ cedarcli docker start frontend workspace --detach
 cedarcli docker start keycloak --detach
 ```
 
-Use these after the deployment has been prepared, when diagnosing or restarting one part. The
+When an active deployment is recorded, a partial start defaults to its image
+selection. Keep the same selection across services when diagnosing a deployment. The
 optional `admin` target starts the administration tools and is managed separately from the main
 deployment. Docker targets spell the OpenView microservice `open`, as in
 `cedarcli docker start microservice open`, where native mode uses `openview`.

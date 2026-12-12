@@ -35,7 +35,7 @@ cedarcli docker start microservices --detach --pull missing
 cedarcli docker status
 ```
 
-Wait until the infrastructure and microservice rows are healthy. Public frontend checks cannot
+Wait until all 18 backend containers are healthy and use the expected images. Public frontend checks cannot
 pass yet because no native frontend is running. With the backend ready, the full reactor can
 build, deploy and smoke-test the current local frontend sources:
 
@@ -53,8 +53,9 @@ followed by `cedarcli docker start all --pull missing --timeout 1800`.
 
 ## Work on a Frontend
 
-Angular CLI development servers rebuild application source changes automatically. Workspace's
-native host builds when started, so restart it after source changes. For shared component or
+Angular CLI development servers rebuild application source changes automatically. Workspace and
+Template Designer build or stage assets at startup. Restart the affected native
+host to pick up those changes. For shared component or
 dependency changes, use `cedarcli build frontends` to build and verify the complete local graph.
 Restart or inspect a host through the native command group:
 

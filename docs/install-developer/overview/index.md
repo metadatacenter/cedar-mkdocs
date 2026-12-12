@@ -36,9 +36,8 @@ mkdir -p "$CEDAR_HOME"
 cd "$CEDAR_HOME"
 ```
 
-Install Git and **Python 3.10 or later** before running the following commands. On a Mac with
-Homebrew, `brew install git python@3.12` provides both; if the system `python3` is older, use
-`python3.12` in the environment-creation command.
+Install Git and **Python 3.14** before running the following commands. On a Mac
+with Homebrew, `brew install git python@3.14` provides both.
 
 This guide follows CEDAR's unreleased development sources. Use `develop` for the CLI so it stays
 aligned with the application repositories selected below. `main` carries released code; the
@@ -51,9 +50,9 @@ Clone the CLI, select `develop`, and give it its own Python environment:
 git clone https://github.com/metadatacenter/cedar-cli
 cd cedar-cli
 git checkout develop
-python3 -m venv .venv
+python3.14 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install --require-hashes -r requirements.lock
 ```
 
 The following alias makes `cedarcli` available in the current shell. Its wrapper activates the

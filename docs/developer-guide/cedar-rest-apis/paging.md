@@ -85,6 +85,13 @@ source. A release the server cannot serve returns 422 `pinnedVersionUnavailable`
 to latest. A pinned class absent from that release is omitted. Mixing pinned and unpinned sources
 preserves their source order, overlaps and the global offset/count contract.
 
+`POST /bioportal/integrated-search` applies the field's
+[exclusions and moves](../../json-schema-spec/controlled-terms.md#actions) across
+the combined search results before paging. Use `inputText` for the search text
+and `valueConstraints` for the field constraints. A move's `to` position is
+zero-based across the results, independently of `offset` and `limit`. A page
+of integrated retrieval enumerates the sources and can have a different order.
+
 Integrated-search move actions also retain the source's version when looking up a term outside
 the matching results. A term absent from the pinned snapshot is omitted; unavailable or conflicting
 fallback releases return 422 `pinnedVersionUnavailable`. Counts and pages reflect the resulting
@@ -104,7 +111,10 @@ monitor's raw log rows, the bridge's ROR and NIH RePORTER searches, integrated s
 1,000-result window and the terminology property hierarchies answer this way. A client reads such a
 listing by following `next` rather than by computing the last page from the total.
 
-Terminology `POST /search` accepts an empty or omitted `query` when `sources` explicitly names the
+Terminology `POST /search` returns separate result blocks for `ontology`, `branch`,
+`class` and `valueSet`. Read the paging information for each requested type,
+for example `results.class.totalCount`. This endpoint uses `query` for the search
+text. It accepts an empty or omitted `query` when `sources` explicitly names the
 vocabularies to browse. Class and branch browsing uses the same snapshot pagination whether the
 current release is indexed, needs fallback, or is pinned. An empty corpus-wide search is refused.
 

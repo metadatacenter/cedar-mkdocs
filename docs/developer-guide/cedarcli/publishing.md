@@ -46,7 +46,7 @@ changed projects locally before making their artifacts shared inputs.
 
 `publish frontends` and `publish all` include Workspace and Template Designer. Build trains and
 formal releases carry their packages with the other frontends. Public releases of the TypeScript
-model library and CEE follow a separate npmjs procedure.
+model library, CEE, CED and CETP follow a [separate npmjs procedure](release.md#releasing-the-public-npm-packages).
 
 ## Publish Component Development Packages
 
@@ -97,11 +97,11 @@ work, but it is unsafe for Docker and integration testing because two components
 different generations of the same snapshot.
 
 A build train gives a coordinated source state one unique ID. The ID combines the next development
-version with the time the train was created. For example, when development is on `2.9.3-SNAPSHOT`,
-a train ID might be:
+version with the time the train was created. When development was on `3.0.6-SNAPSHOT`,
+the 3.0.6 train ID was:
 
 ```text
-2.9.3-dev.20260825.2045
+3.0.6-dev.20261211.1429
 ```
 
 Optionally rehearse source capture and dispatch without creating state or starting GitHub Actions:
@@ -113,14 +113,11 @@ cedarcli publish train --dry-run
 The displayed dry-run ID is prospective and is not reserved; the real dispatch allocates again.
 Dry-run and real dispatch use the same local preflight. A dispatch stops once the workspace
 checks have refused it, while a dry run goes on to ask GitHub and the registries, so one rehearsal
-lists every finding. It validates the Maven, model → CEE →
-frontend, and 28-image Docker configuration as one contract; checks GitHub authentication and the
-workflow plus CI for every exact remote `develop` SHA that defines one; requires the train slot to
-be idle; rejects dirty, unpushed, or remote-diverged source; requires a passing whole-stack smoke
-run, recorded by `cedarcli test e2e`, against exactly the `develop` heads the train would capture;
-and rejects an ID collision. It also
-reads the live Nexus service and writable status, the
-Release-policy `cedar-maven-dev` repository root, npm identity, and Docker Registry v2 token flow.
+lists every finding. It checks the Maven, frontend and Docker inventories, the train slot,
+GitHub access, source cleanliness and exact remote `develop` heads. It verifies
+[CI evidence](local-ci.md) and by default looks for a passing `cedarcli test e2e`
+record covering those heads. It checks for ID collisions and probes Nexus,
+the `cedar-maven-dev` repository, npm identity and the Docker registry token flow.
 It takes credentials from the environment or the `bmir-nexus-releases` server in
 `~/.m2/settings.xml`. No extra parameter enables these checks, and the probe does not publish,
 write train state, or change npm or Docker client configuration.
@@ -141,16 +138,19 @@ cannot change:
 
 ```bash
 cedarcli publish train --dry-run \
-  --release-version 2.9.4 \
-  --next-version 2.9.5-SNAPSHOT \
-  --cee-version 2.0.3
+  --release-version 3.0.6 \
+  --next-version 3.0.7-SNAPSHOT \
+  --cee-version 2.0.46 \
+  --ced-version 1.0.8 \
+  --cetp-version 1.0.9
 ```
 
-The three options go together, and the release version must be the version `develop` carries,
-which also begins the train ID. The CLI then runs most of the machine, permission, version, and
-content checks of `release plan` against the commits the train would capture, so a problem no train
-can fix stops the train rather than the release. `--cee-version` is checked only as a version
-number, because its equivalence proof needs the completed train. `--accept-main-only <repository>`
+These are historical inputs. Substitute the intended versions before running
+the command. Supply `--release-version`, `--next-version` and `--cee-version`
+together. The release version must match the source snapshot base and the start
+of the train ID. Include the optional CED and CETP versions to rehearse their
+promotions too. The final proofs use the completed train during release planning.
+`--accept-main-only <repository>`
 accepts a file that only `main` carries, as [`release plan`](release.md) does. The acceptance
 applies to this command alone, so repeat it for `release plan` and `release start`.
 
@@ -167,14 +167,15 @@ Then create the train with:
 cedarcli publish train
 ```
 
-cedarcli repeats the preflight, chooses the ID, and dispatches the build in GitHub Actions. It prints the workflow run and a
-major-stage status command:
+`cedarcli` repeats the preflight, chooses the ID, and dispatches the build in GitHub Actions.
+It prints the workflow run and a status command. To follow the build, set `TRAIN_ID` to the
+printed ID and run the following command.
 
 ```bash
-cedarcli publish train-status <TRAIN_ID> --watch
+cedarcli publish train-status "$TRAIN_ID" --watch
 ```
 
-The compact watcher reports Maven, the three npm stages, the Docker plan, counts for the 28-image
+The compact watcher reports Maven, the three npm stages, the Docker plan, counts for the 27-image
 matrix, and final verification. An unchanged long stage emits a one-minute heartbeat naming its
 active job/step and elapsed time. Omit `--watch` for a one-shot view. Both forms show the exact failed
 job and step when available, the workflow URL, how much publication is verified, and the safe next
@@ -215,16 +216,23 @@ Release planning and execution use the same validator and strict environment. Wh
 stamping changes a root lockfile, it refreshes that lock's baseline in the release and
 next-development train configuration so the next train does not inherit a stale digest.
 
-It then owns one exact source manifest and advances three independently verified pointers in order:
+The train records one source manifest and tracks three publication results.
+Maven assembly and npm preparation can run concurrently.
 
-1. Maven is compiled in dependency order, published under the immutable train version, and checked
-   for a complete Nexus inventory.
-2. The captured TypeScript model is stamped and published as a train development package; the
-   captured CEE is wired to that exact package, tested, published, and then pinned into all seven
-   captured frontend packages. Every downloaded npm tarball, integrity value, source commit, and
-   prepared lock or payload is verified.
-3. The workflow builds the two Java bases and 26 runtime images from those recorded Maven and npm
-   inputs, pulls all 28 images back from Nexus, and verifies their digests and provenance labels.
+1. Maven builds in dependency order and publishes to Nexus under the immutable
+   train version. The controller verifies the required Maven artifacts.
+2. The npm jobs build design tokens and the TypeScript model, then CEE and the
+   term picker in parallel. Frontend preparation builds the designer, wires each
+   component into its declared consumers, and publishes the seven frontend packages.
+3. The Docker jobs build two base images and 25 runtime images (seven infrastructure,
+   eleven microservice and seven frontend images). Verification pulls all 27 by
+   digest, starts a fresh stack with empty volumes, and runs all four smoke tiers.
+   The completion record includes `freshStackAcceptance` and `wholeStackSmoke`.
+
+`--skip-local-smoke` on `publish train` relies on the fresh Docker stack's
+mandatory smoke run for verification. It does not suppress that run. Use
+`--full-verify` to repeat remote frontend browser and visual checks even where
+the same revision has passing local CI evidence.
 
 Only completion of all three stages advances the deployable Docker pointer. The disposable train
 workspaces receive the train versions and dependency pins; the ordinary source checkouts and their
@@ -236,7 +244,8 @@ Docker chapter shows how to select a train when starting or building containers.
 
 ## Resume a Failed Train
 
-First run `cedarcli publish train-status <TRAIN_ID>`. Its decision follows the persisted boundary:
+Set `TRAIN_ID` to the failed train’s ID and run `cedarcli publish train-status "$TRAIN_ID"`.
+The next step depends on what the train recorded.
 
 - no source record means no publication could start, so create a new train;
 - recorded source with incomplete publication can resume if the source remains unchanged;
@@ -248,11 +257,13 @@ new train.
 If publication failed for a temporary reason, resume the same recorded train:
 
 ```bash
-cedarcli publish train --resume <TRAIN_ID> --dry-run
-cedarcli publish train --resume <TRAIN_ID>
+cedarcli publish train --resume "$TRAIN_ID" --dry-run
+cedarcli publish train --resume "$TRAIN_ID"
 ```
 
-The dry run confirms the immutable manifest, repeats the applicable preflight, and reports the
+When the original failed workflow is still available, the CLI requests a rerun
+of failed jobs so successful jobs keep their outputs. The dry run confirms the
+immutable manifest, repeats the applicable preflight, and reports the
 first incomplete major stage without dispatching it. The hosted preflight also runs again on real
 resume. Resume uses the source commits already attached to that ID and accepts an existing
 artifact only when its recorded identity and bytes agree. Use it when the source should remain
@@ -261,10 +272,10 @@ change, commit the fix and create a new train.
 
 A scheduled publication-preflight canary runs the same read-only external checks every day and opens
 an issue if they stop working. It is an early warning only. A real train still compares Maven/npm
-bytes and hashes and pulls all 28 images back to verify their recorded registry digests and
+bytes and hashes and pulls all 27 images back to verify their recorded registry digests and
 provenance.
 
-### CEE CI reports a missing development model tarball
+### CEE CI Reports a Missing Development Model Tarball
 
 CEE's source manifests and locks pin one exact development model package in both the repository root
 and `visual/`. Nexus cleanup can remove an old tarball while those otherwise-valid locks still name
@@ -283,4 +294,4 @@ a new train rather than resuming an existing immutable ID. During that new train
 checkout is wired again to the newly built train model package.
 
 A build train is not a formal CEDAR release. Releases change versions, branches, and tags and are
-handled through the release procedure summarized on [Other Command Groups](other-commands.md).
+handled through [Releasing CEDAR](release.md).

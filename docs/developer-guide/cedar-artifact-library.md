@@ -1,6 +1,6 @@
 # Creating Artifacts with the CEDAR Artifact Library
 
-The [CEDAR Artifact Library](https://github.com/metadatacenter/cedar-artifact-library) is a Java library for building CEDAR artifacts in code and serializing them for upload. It provides a fluent builder for each kind of artifact, so you describe the artifact you want and the library produces the underlying representation. The artifacts it builds follow the [CEDAR model](../yaml-spec/cedar-model.md): a field asks for a single value, an element groups related fields, a template is the top-level form, and an instance holds the values entered against a template.
+The [CEDAR Artifact Library](https://github.com/metadatacenter/cedar-artifact-library) is a Java library for building CEDAR artifacts in code and serializing them for upload. It provides a fluent builder for each kind of artifact, so you describe the artifact you want and the library produces the underlying representation. The artifacts it builds follow the [CEDAR model](../yaml-spec/cedar-model.md): a field defines an input or static content, an element groups related fields, a template is the top-level form, and an instance holds the values entered against a template.
 
 This page gives a feel for the API through a few small examples. The library's [test suite](https://github.com/metadatacenter/cedar-artifact-library/tree/main/src/test/java) exercises every artifact type and is the most complete reference.
 
@@ -16,10 +16,19 @@ The library requires Java 17 and is built with Maven. Follow the repository's bu
 </dependency>
 ```
 
-Set `cedar-artifact-library.version` in your Maven properties to the version declared by the library
-checkout or to the published version you intend to use. The builder and renderer classes shown
-below live in `org.metadatacenter.artifacts.model.core` and
-`org.metadatacenter.artifacts.model.renderer`.
+For CEDAR 3.0.6, set `cedar-artifact-library.version` to `3.0.6`. For a local
+development build use the version in the library checkout. The examples below
+can run in one method with these imports.
+
+```java
+import java.net.URI;
+import java.util.LinkedHashMap;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.metadatacenter.artifacts.model.core.*;
+import org.metadatacenter.artifacts.model.core.fields.XsdNumericDatatype;
+import org.metadatacenter.artifacts.model.renderer.JsonArtifactRenderer;
+import org.metadatacenter.artifacts.model.renderer.YamlArtifactRenderer;
+```
 
 ## Creating Fields
 
@@ -56,7 +65,9 @@ ControlledTermField disease = ControlledTermField.builder()
     .build();
 ```
 
-The library provides builders in the same style for temporal, text-area, radio, checkbox, list, link, phone-number, email, image, YouTube, rich-text, section-break, and attribute-value fields.
+The library provides builders in the same style for temporal, text-area, radio, checkbox, list, link, phone-number, email, image, YouTube, rich-text, section-break, page-break, and attribute-value fields. There are also
+[external authority fields](../yaml-spec/field-types/external-authority-fields.md)
+for identifiers such as ORCIDs and DOIs.
 
 ## Creating an Element
 
@@ -73,10 +84,14 @@ ElementSchemaArtifact address = ElementSchemaArtifact.builder()
 
 ## Creating a Template
 
-A template is the top-level form. Add the fields and elements it should contain; each is keyed by its name:
+A template is the top-level form. These builder overloads use each child's
+name as its key. The example uses a fixed template IRI so the instance can
+reference it. When creating a template with a server-assigned IRI, omit
+`withJsonLdId` and use the identifier returned by the server.
 
 ```java
 TemplateSchemaArtifact study = TemplateSchemaArtifact.builder()
+    .withJsonLdId(URI.create("https://repo.metadatacenter.org/templates/123"))
     .withName("Study")
     .withDescription("A template describing a study")
     .withFieldSchema(studyId)
@@ -110,10 +125,13 @@ JsonArtifactRenderer jsonRenderer = new JsonArtifactRenderer();
 ObjectNode templateJsonSchema = jsonRenderer.renderTemplateSchemaArtifact(study);
 ```
 
-The same renderer serializes an instance as JSON-LD:
+The example instance supplies only the study ID. Use the overload that takes
+the template to restore the empty Disease and Address entries and their property
+mappings where defined. Rendering the sparse instance alone leaves out keys
+required by the template.
 
 ```java
-ObjectNode instanceJsonLd = jsonRenderer.renderTemplateInstanceArtifact(instance);
+ObjectNode instanceJsonLd = jsonRenderer.renderTemplateInstanceArtifact(study, instance);
 ```
 
 `YamlArtifactRenderer` produces the YAML form for either kind of artifact. Its constructor takes a flag selecting the full (`false`) or compact (`true`) form, and it returns a map you can write out with Jackson's `YAMLFactory`:
@@ -123,6 +141,10 @@ YamlArtifactRenderer yamlRenderer = new YamlArtifactRenderer(false);
 LinkedHashMap<String, Object> templateYaml = yamlRenderer.renderTemplateSchemaArtifact(study);
 LinkedHashMap<String, Object> instanceYaml = yamlRenderer.renderTemplateInstanceArtifact(instance);
 ```
+
+Use full YAML for writes. Compact YAML omits repository metadata and nested
+identifiers. In either form unanswered fields can be absent. Use the stored
+template and its actual IRI in place of the example when preparing an upload.
 
 CEDAR's REST APIs accept either serialization. Send JSON Schema or JSON-LD with
 `Content-Type: application/json`, or send the YAML form with `Content-Type: application/yaml`.

@@ -71,8 +71,8 @@ cedarcli build frontends
 
 The full reactor builds current local library and component sources in isolated copies, checks
 their consumers, runs the applicable integration and visual suites and consumer demos, restarts
-the local frontends, verifies the served component bytes, and runs whole-stack smoke. A request
-for this command authorizes those steps. It does not publish packages or commit or push Git changes.
+the local frontends, verifies the served component bytes, and checks whole-stack smoke.
+It does not publish packages or commit or push Git changes.
 
 Each build starts its component selection from current source. A producer can reuse a passing
 result only when all relevant inputs still match; a missing or failed producer stops the build.
@@ -88,7 +88,14 @@ cedarcli test frontends
 ```
 
 Both commands reuse matching passing results by default. Add `--no-reuse` to run every repository's
-checks again. The full deployment and smoke contract belongs to `cedarcli build frontends`.
+checks again. A deployment can reuse a passing smoke record for the exact clean
+repository heads. To repeat both the repository checks and the smoke run, use
+`cedarcli build frontends --no-reuse --force-smoke`.
+
+After smoke, the build captures screenshots if reviewed frontend sources changed.
+A failed capture is reported separately from the build result. Select `--no-ui-review`
+to omit capture. [Reviewing the captures](other-commands.md#ai-review-of-captured-designer-screens)
+is a separate operation.
 
 A narrower compile route targets Workspace and Template Designer:
 
@@ -153,9 +160,7 @@ cedarcli build --jobs 1 --workers 1 all
 ```
 
 `--jobs N` sets the Maven thread count and the number of concurrent frontend repositories
-together, and `--jobs 1 --workers 1` is the serial path for diagnosing a failure. On a 16-core
-workstation the full Java build takes about 166 seconds at the default of sixteen threads, against
-305 at two threads and 680 serially. Each build records its command timings and exit codes under
+together, and `--jobs 1 --workers 1` is the serial path for diagnosing a failure. Each build records its command timings and exit codes under
 `$CEDAR_HOME/.cedar/build-reports/`.
 
 ## Preview a Broad Build

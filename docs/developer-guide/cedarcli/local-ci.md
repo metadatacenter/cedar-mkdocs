@@ -17,7 +17,9 @@ cedarcli ci run --all --jobs 3
 ```
 
 `--revision <repository>=<commit>` runs another commit. `--jobs` sets how many repositories run at
-once, and a repository's own independent jobs run in parallel within it.
+once (default two, range one to eight). `--parallel` limits simultaneous job
+legs within a repository to between one and sixteen. Its default depends on CPU
+and memory. Docker must be available for jobs that use Linux containers.
 
 Local CI reads the workflows the commit carries and runs the jobs a push of that commit to `develop`
 would start, each in a fresh workspace cloned from your local checkouts. A step runs with the
@@ -66,7 +68,7 @@ of every such record:
 cedarcli ci status --post
 ```
 
-A GitHub run that failed without any of its jobs failing never ran the code, as happens when GitHub
-itself is failing. The gates no longer take such a run for a red commit: `cedarcli check ci` and
-`cedarcli release plan` report it with the command that reruns it, and the release and
-`cedarcli release npm` rerun it themselves and wait.
+When GitHub cannot start a job, inspect the reported reason and rerun command.
+During next-development verification the release can retry failures outside
+the code and use local CI for a covered repository if GitHub cannot supply a
+verdict. A test failure in the code still requires investigation.

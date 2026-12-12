@@ -134,12 +134,22 @@ For an instance containing `12` in the example above, `structurallyValid` and
 the save decision. In the browser, unresolved validation of the current draft
 also keeps saving disabled until the checks settle.
 
+On the [resource validation endpoint](cedar-rest-apis/working-with-artifacts.md#create-and-validate-metadata),
+inspect the report even on HTTP 200. The REST response exposes the booleans
+`canSave` and `isValid`. Its separate `validates` string can be `"true"` when
+warnings remain. The REST response does not expose `structurallyValid`. For a sparse
+YAML instance, completion against the matching template restores omitted
+answers before the stored representation is checked.
+
 ## Controlled Terms and External Authorities
 
 A label search is a way to find a candidate, not evidence that the candidate is
 valid. Controlled-term verification uses the exact identifier and the complete
 field constraints, including ontology versions and class, branch, or value-set
-restrictions. External-authority verification uses the corresponding authority's
+restrictions. The [field's actions](../json-schema-spec/controlled-terms.md#actions)
+also matter. A deletion excludes the exact term across sources. A move can
+restore a term if the relevant version of its source supplies it. Search rank
+alone does not establish membership. External-authority verification uses the corresponding authority's
 identifier and record lookup rules.
 
 The terminology service supplies controlled-term membership checks. The bridge

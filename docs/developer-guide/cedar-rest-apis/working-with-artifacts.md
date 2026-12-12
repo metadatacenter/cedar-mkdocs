@@ -72,6 +72,11 @@ requests another representation. An unknown or repeated `format` returns 400.
 Use `compact=true` with YAML for its compact form. `rdf-nquad` returns N-Quads for instances.
 Schema artifacts have no supported RDF mapping and return 406 for that format.
 
+For an edit, request `format=jsonld` or full YAML. The simplified `format=json`
+export loses JSON-LD information. [Compact YAML](../../yaml-spec/minimal-and-full.md)
+omits nested identifiers and repository metadata, and `compact=true` is rejected
+on writes. Use the full representation even when a compact read returned an ETag.
+
 The response also carries an `ETag` header identifying the revision just read. Retain it alongside
 the body when the retrieved artifact is about to be changed.
 
@@ -98,8 +103,21 @@ curl -X POST "$CEDAR_API/artifact-validations/instance" \
 ```
 
 Validation catches structural and value errors without creating a repository resource. A completed
-validation returns 200 even when the artifact is invalid: inspect `canSave`, `validates`, `errors`,
-and `warnings` in the report. A JSON request may supply both the template and instance as
+validation returns 200 even when the artifact is invalid. Read the report before
+attempting a write.
+
+| Property | Type | How to use it |
+| --- | --- | --- |
+| `canSave` | Boolean | Whether the save policy permits this artifact. Authorization and concurrency checks still apply. |
+| `isValid` | Boolean | Whether all requested checks passed without quality findings or unverified checks. |
+| `validates` | String | `"true"` when there are no errors, even if warnings remain. Compare with the exact string. |
+| `findings` | Array | Use stable rule codes, categories, JSON Pointer paths, and verification outcomes for application logic. |
+| `errors`, `warnings` | Arrays | Inspect the diagnostics for corrections and quality issues. |
+
+For example, an instance with a missing required answer can be structurally
+saveable with `isValid` set to `false`. See [the save policy](../cedar-artifact-validation-architecture.md#structural-validity-quality-and-saving).
+
+A JSON request may supply both the template and instance as
 `{"schema": <template>, "instance": <instance>}`. A raw JSON-LD instance can have ordinary fields
 named `schema` or `instance`; they remain part of that document. Only the surrounding composite
 object treats those names as wrapper keys. If the composite omits `schema` or sets it to `null`,

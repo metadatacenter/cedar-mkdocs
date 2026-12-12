@@ -22,18 +22,18 @@ mkdir -p "$CEDAR_HOME"
 cd "$CEDAR_HOME"
 ```
 
-Use the released tooling tagged `release-2.9.31` throughout this guide. Keep the CLI and the three
+Use the released tooling tagged `release-3.0.6` throughout this guide. Keep the CLI and the three
 deployment repositories on that same tag so their commands, profiles, image definitions, and
 Compose configuration come from one release.
 
-Clone that CLI release and give it its own Python environment, using Python 3.10 or later:
+Clone that CLI release and give it its own Python environment, using Python 3.14:
 
 ```bash
-git clone --branch release-2.9.31 https://github.com/metadatacenter/cedar-cli
+git clone --branch release-3.0.6 https://github.com/metadatacenter/cedar-cli
 cd cedar-cli
-python3 -m venv .venv
+python3.14 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install --require-hashes -r requirements.lock
 ```
 
 Git reports a detached HEAD when checking out a release tag. That is expected for these pinned
@@ -60,14 +60,14 @@ environment settings the deployment shares:
 ```bash
 cd "$CEDAR_HOME"
 cedarcli git clone docker
-git -C "$CEDAR_HOME/cedar-development" checkout --detach release-2.9.31
-git -C "$CEDAR_HOME/cedar-docker-build" checkout --detach release-2.9.31
-git -C "$CEDAR_HOME/cedar-docker-deploy" checkout --detach release-2.9.31
+git -C "$CEDAR_HOME/cedar-development" checkout --detach release-3.0.6
+git -C "$CEDAR_HOME/cedar-docker-build" checkout --detach release-3.0.6
+git -C "$CEDAR_HOME/cedar-docker-deploy" checkout --detach release-3.0.6
 ```
 
 The tooling release and the application image set are separate selections. This guide runs
 verified development image trains, as described in [Build and Run CEDAR](build-and-run.md#select-the-image-set).
-Pinning the tooling to `release-2.9.31` does not select release-versioned application images.
+Pinning the tooling to `release-3.0.6` does not select release-versioned application images.
 
 When upgrading the installation tools, select the same new release tag in all four repositories
 and reinstall the CLI's Python requirements in its virtual environment. A tag stays fixed;

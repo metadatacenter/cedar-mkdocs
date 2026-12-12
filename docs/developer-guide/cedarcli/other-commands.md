@@ -11,7 +11,9 @@ branches, and tags across the repositories and publishing to Nexus.
 
 ## AI Review of Captured Designer Screens
 
-Review an existing Designer capture without recapturing or changing the application:
+The coordinator accepts existing captures from Designer, Field Designer,
+Workspace, Metadata Editor and OpenView. For example, to review a Designer capture
+without changing the application, use the following commands.
 
 ```bash
 cedarcli test ui-review-coordinate \
@@ -26,8 +28,9 @@ cedarcli test ui-review-coordinate \
 files. Execution copies the packet to a separate output directory and sends its images and selected
 supporting evidence to the reviewer's service. `--reviewer` chooses Codex, the default, or `claude`
 for Claude Code, which must be on `PATH` or named by `CEDAR_UI_REVIEW_CLAUDE`. Either must be
-installed and signed in, and the command refuses to start with a signed-out Claude Code. This
-command is currently Designer-only and is not automatically run by a frontend build.
+installed and signed in, and the command refuses to start with a signed-out Claude Code. The frontend
+build can capture evidence automatically. Running the reviewer is separate.
+Repeat `--state` to target selected states and their linked sequences.
 
 Each state and crop receives a structured assessment, candidate findings receive independent
 verification, and each reviewer is calibrated after its assessment is sealed. A subset of states is
@@ -86,22 +89,23 @@ problem described in other words on other states.
 `cedarcli test e2e` runs the REST, browser, split-frontend and artifact-search smoke tiers under
 `cedar-development/ops/e2e` against the native stack and records the run against the `develop`
 heads it tested. The REST tier runs beside the other three, which run one after another, and its
-output goes to a log file beside its report. Both
-`cedarcli publish train` and `cedarcli release plan` require that record for exactly the source they
-are about to ship, so run it after the last build and restart and before dispatching a train. It
-refuses to start while any managed service is unhealthy or stale. `cedarcli test status` and
+output goes to a log file beside its report. Run it after the last build and restart.
+Native smoke refuses to start while any managed service is unhealthy or stale.
+[Train dispatch](publishing.md#publish-an-immutable-build-train) normally checks
+this record. Release planning can also verify the completed train's remote smoke
+evidence. To test a completed Docker train, supply both `--train TRAIN_ID` and
+`--train-state PATH` to the checkout of the `build-trains` state branch. `cedarcli test status` and
 `cedarcli test cleanup` inventory and terminate embedded MongoDB processes left behind by backend
 test runs.
 
-The REST tier can run its independent suites concurrently. It uses two workers by default and
-accepts `--rest-workers` from one to four:
+By default REST uses two workers and search uses four. `--rest-workers` sets the
+concurrency for both, from one to four.
 
 ```bash
 cedarcli test e2e --rest-workers 4
 ```
 
-Four workers is the fastest setting. On a 16-core workstation the REST tier takes about 51
-seconds with four, against 119 serially. Suites that depend on global state, such as account
+Suites that depend on global state, such as account
 credentials or global counts, still run alone after the concurrent batch, and the full check
 inventory must still pass. `--rest-workers 1` restores the serial order for diagnosis. Since the
 REST tier runs beside the others, its time overlaps theirs.
@@ -147,7 +151,8 @@ files disagree with each other, the report names a half-applied bump, which no p
 
 Two options adjust it. `--by-file` returns to one row per version-carrying file, which is the view
 that shows which file inside a repository disagrees with its siblings. `--strict` also fails on a
-checkout that is behind, for a caller judging one workspace rather than the estate: a host that
+checkout that is behind or whose last fetch is stale. Run `cedarcli git fetch`
+first when judging a workspace. A host that
 builds from its own checkout, such as a native production or staging host, gets the wrong binaries
 from a stale clone, and CI runs on a fresh checkout where being behind is never expected. A build
 train needs neither option, because its own preflight already requires every checked-out
@@ -188,6 +193,11 @@ refuses the build on a finding. A train dry run reports findings without refusin
 changes nothing a default build runs. The
 [backend runbook](https://github.com/metadatacenter/cedar-development/blob/develop/ops/BACKEND-RUNBOOK.md#default-test-environment)
 explains how the tag selects either kind of test.
+
+Before scheduling an unattended train and release, run `cedarcli check unattended`.
+Include `--npm` for a public npm release. This checks branches, uncommitted or
+unpushed work, failed CI, and registry and GitHub sign-ins. Pending CI and missing
+smoke evidence are reported so the run can wait for CI and perform smoke itself.
 
 Two checks read continuous integration rather than artifacts. `cedarcli check ci` reports the CI
 state at every `develop` head a train would capture, and `cedarcli check ci-env` compares each Java

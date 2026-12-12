@@ -31,6 +31,7 @@ CI retain registry-pin validation; vendored copies retain their checksum checks.
 cedarcli check design-tokens
 cedarcli check design-tokens --repo cedar-embeddable-designer --all
 cedarcli check design-tokens --strict
+cedarcli check design-tokens --strict --runtime
 cedarcli check design-tokens --json > adoption.json
 ```
 
@@ -44,6 +45,7 @@ swatch can be appropriate.
 | `--repo NAME` | Select a repository under `CEDAR_HOME`; repeat to select several. |
 | `--all` | Include existing and excepted findings in the text details. The JSON report always includes all findings. |
 | `--strict` | Fail on a new gated finding, a missing baseline, an inexact or unknown token pin, a pinned package that lacks a token the repository uses, a baseline allowance that is no longer needed, or a shared token that no scanned repository reads or only one does. A difference from the local token checkout's version remains advisory. |
+| `--runtime` | Compare current sources and package hashes with the selected frontend build. With `--strict`, missing or stale evidence fails the check. Use the reactor deployment check to verify the bytes served over HTTP. |
 | `--json` | Emit a machine-readable report with per-repository findings and errors. Combine with `--strict` for a gate. |
 | `--init-baseline` | Create an initial baseline after review. Refuses to overwrite an existing baseline. |
 | `--prune-baseline` | Remove resolved findings or reduce their occurrence allowances; never add or increase an allowance. |

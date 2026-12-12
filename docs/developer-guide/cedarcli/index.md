@@ -10,9 +10,19 @@ the level of the complete CEDAR system.
 
 ## Before You Begin
 
-This manual assumes that `cedarcli` is installed. If it is not, follow the
-[cedarcli installation steps](../../install-docker/cli-and-scripts.md) in the Docker installation
-guide.
+Follow [Developer Install](../../install-developer/overview/index.md) for a source
+checkout or [Get the Installation Tools](../../install-docker/cli-and-scripts.md)
+for the released Docker tools. Export `CEDAR_HOME` as the directory containing
+the checkouts. The wrapper selects the mode and profile for each command.
+
+```bash
+cedarcli env status
+cedarcli check toolchain
+```
+
+The CEDAR 3.0.6 toolchain specifies Java 17, Maven 3.9.14, Python 3.14 and Node
+24.22.1. Check the [toolchain manifest](https://github.com/metadatacenter/cedar-cli/blob/release-3.0.6/org/metadatacenter/release_support/toolchain.json)
+for the browser and service versions.
 
 The `cedarcli` alias sources `"$CEDAR_HOME/cedar-cli/cli.sh"`. The wrapper runs the CLI in its
 own Python environment and preserves your shell's environment and working directory, except when
@@ -33,6 +43,7 @@ The manual follows the path a change takes through CEDAR.
 First, [Working Across Git Repositories](repositories.md) explains how to keep the source estate on
 the intended branches and identify repositories that need attention. [Maven](maven.md) and
 [Building CEDAR](building.md) then explain how source becomes usable local artifacts.
+[Running CI Locally](local-ci.md) explains how to check a specific commit.
 [Monitoring Design Token Adoption](design-tokens.md) covers shared styling checks for the
 embeddable components, existing-debt baselines and the CI gate.
 

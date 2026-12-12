@@ -70,7 +70,9 @@ the other client's change with yours, and then retry using the ETag that accompa
 
 Representation-specific tags such as `"7-yaml"`, `"7-yaml-compact-v2"`, `"7-json"`, or
 `"7-resource-record"` distinguish byte-different renderings of the same stored revision. They are
-valid `If-Match` values. Always use the value returned with the representation you actually read.
+valid `If-Match` values. A valid tag identifies the revision. To replace an
+artifact, edit a [full representation](working-with-artifacts.md#retrieve-an-artifact)
+and use the tag returned with that read.
 Weak validators such as `W/"7"` do not satisfy CEDAR's write precondition.
 
 ## Use the ETag for the Resource Being Changed

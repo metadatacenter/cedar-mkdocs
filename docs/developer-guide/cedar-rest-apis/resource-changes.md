@@ -1,8 +1,8 @@
 # Resource Changes and API Conventions
 
-These contracts describe the current development API. Check the target deployment's
-[interactive reference](interactive-api.md) before migrating an integration; a documentation update
-does not deploy a new server version.
+These examples use the CEDAR 3.0.6 resource and terminology APIs. Check the
+target deployment's [interactive reference](interactive-api.md) before migrating
+a client from an earlier release.
 
 ## Names and Identifiers
 
@@ -79,7 +79,7 @@ Conversion of supplied JSON-LD has its own format choices; use an artifact GET w
 to retrieve stored content as YAML. The replaced `/command/validate`, `/command/convert`,
 `/command/check-update-template/{id}`, `/command/publish-create-draft-template/{id}`,
 `/command/inclusions-subgraph-preview`, and `/command/inclusions-subgraph-update` routes are
-withdrawn in the current development API. The former rename, ownership, DOI, and publication
+withdrawn in 3.0.6. The former rename, ownership, DOI, and publication
 command routes are likewise replaced by the PATCH routes above.
 
 ## Terminology Parameters
@@ -93,14 +93,44 @@ The first-generation BioPortal routes use `/bioportal/property-search`,
 `/bioportal/classes/version-current?term_iri=...`. The search parameter `sources` retains its
 separate meaning; it is not an alias for `source_acronym`.
 
-Released term-picker packages still send some camelCase query parameters, and released CEE/CED
-packages send `iri` in term-verification bodies. The server temporarily accepts these spellings
-until replacement packages and their hosts have migrated. New integrations should use the
-canonical names; sending both spellings is rejected with 400. Artifact value-constraint keys such
-as an action's `termUri` belong to the model and remain unchanged.
+In 3.0.6 the hierarchy endpoint rejects the former camelCase query parameters
+with HTTP 400. `POST /bioportal/validate-term` also rejects the old `iri` request
+key. Use `termIri` with `valueConstraints`. Preserve the model's `termUri` inside
+an action. These names apply at different levels.
 
-Listings use the shared [limit/offset paging contract](paging.md), including its documented cursor
-and released-client exceptions.
+### Verify a Term
+
+Use the [terminology service address](authentication.md) to check the exact
+term against the field's constraints. In the request body, `valueConstraints`
+contains the contents of the field's `_valueConstraints` object. This example
+checks membership in the Cell Ontology.
+
+```bash
+curl "$CEDAR_TERMINOLOGY_API/bioportal/validate-term" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "termIri": "http://purl.obolibrary.org/obo/CL_0000000",
+    "valueConstraints": {
+      "ontologies": [{
+        "acronym": "CL",
+        "name": "Cell Ontology",
+        "uri": "https://data.bioontology.org/ontologies/CL"
+      }],
+      "branches": [],
+      "classes": [],
+      "valueSets": []
+    }
+  }'
+```
+
+Read `status` in the response. `passed` and `failed` report a membership
+decision. `notChecked` and `unavailable` mean the service could not establish
+one. For example, an unavailable pinned release yields `unavailable` on this
+endpoint. See [Controlled Terms and External Authorities](../cedar-artifact-validation-architecture.md#controlled-terms-and-external-authorities)
+for how those outcomes affect saving.
+
+### Retrieve a Class
 
 For `GET /bioportal/ontologies/{acronym}/classes/{id}`, percent-encode the full term IRI as one
 path segment, including `%25` for a literal percent sign. Literal `+`, `%2B`, `%25` and `%2F`
