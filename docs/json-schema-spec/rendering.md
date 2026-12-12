@@ -1,0 +1,221 @@
+# User Interface Rendering
+
+CEDAR’s templates can also contain markup that can drive knowledge acquisition tools.
+It is used at design time to indicate rendering preferences when displaying templates,
+and at instance population time to specify types of user interface elements that should
+be used when generating instances from templates.
+
+In a CEDAR template, user interface markup is contained in a field called `_ui`.
+This field is present in templates, template elements, and template fields. Instances
+do not contain this user interface field. The associated template is used to indicate
+how populated instances are displayed.
+
+## Template Rendering Information
+
+CEDAR templates contain an ordered collection of template elements and fields. Since
+JSON Schema does not have directives to specify field ordering we store this order in
+the `_ui` field. We use a field called `order` to store this information. It contains
+an array of the keys of the enclosed fields and elements in display order.
+
+A field called `propertyLabels` maps JSON field names to customized display names for
+the enclosing template or element. Similarly, an optional field called
+`propertyDescriptions` is used to customize field descriptions. The optional strings
+`header` and `footer` specify content above and below the form.
+
+The [Study template](examples/study.json) displays its `pi` element as “Principal
+Investigators”. The label does not change the element's own name or the key in an instance.
+
+```json
+{
+  "_ui": {
+    "order": ["studyTitle", "pi"],
+    "propertyLabels": {
+      "studyTitle": "Study Title",
+      "pi": "Principal Investigators"
+    },
+    "propertyDescriptions": { "studyTitle": "", "pi": "" }
+  }
+}
+```
+
+List each child exactly once in `order`, including static content. Use the same keys
+in the label and description maps. Keep the keys synchronized with `properties`.
+The reader discards order entries without a corresponding child and reads overrides
+in the retained order.
+
+## Template Element Rendering Information
+
+As with a template, a template element can have nested fields and elements so we also
+need an `order` field to indicate their order. Each element supplies its own
+`propertyLabels` and may include `propertyDescriptions`, `header`, and `footer`.
+The [Investigator element](examples/investigator.json) has one entry.
+
+```json
+{
+  "_ui": {
+    "order": ["fullName"],
+    "propertyLabels": { "fullName": "Full Name" },
+    "propertyDescriptions": { "fullName": "The full name of a person" }
+  }
+}
+```
+
+## Template Field Rendering Information
+
+By default the `schema:name` field can effectively be treated as the question, but in
+some cases customized questions are desirable. Template fields also support two
+additional optional fields that can be used to store question text that can be
+presented to users. The `skos:prefLabel` field can store the preferred wording and
+`skos:altLabel` can contain alternate wording. These properties sit on the field
+alongside `_ui`. Elements can also have these labels.
+
+```json
+{
+  "schema:name": "Full Name",
+  "skos:prefLabel": "What is your full name?",
+  "skos:altLabel": ["Name in full", "Given and family names"],
+  "_ui": {
+    "inputType": "textfield",
+    "continuePreviousLine": true,
+    "valueRecommendationEnabled": true
+  }
+}
+```
+
+| Field UI property | Meaning |
+| --- | --- |
+| `inputType` | Required. Selects one of the [field types](field-types.md). |
+| `hidden` | Hide the field in the form. Provide an appropriate default if an answer is needed. |
+| `continuePreviousLine` | Place an input beside the preceding input. Omit for static content. |
+| `valueRecommendationEnabled` | Enable CEDAR's value recommendations for a supported input. Distinct from recommending that the user supply an answer. |
+| `temporalGranularity`, `inputTimeFormat`, `timezoneEnabled` | Control [temporal input](value-constraints.md#temporal-values). |
+| `_content`, `_size` | Supply static content and its display dimensions. |
+
+The boolean flags `hidden`, `continuePreviousLine`, and `valueRecommendationEnabled`
+default to false. Numeric and temporal UI objects omit the recommendation flag.
+Hiding a field leaves its schema and its key in the instance unchanged.
+
+## Static Fields and Page Breaks
+
+A page break is a child with `@type` ending in `StaticTemplateField`. To start a new
+page between `studyTitle` and `pi`, place a static field under `properties` with the
+key `investigatorPage`, include its label in `propertyLabels`, and set `order` to
+`["studyTitle", "investigatorPage", "pi"]`. The field definition includes the following
+properties.
+
+```json
+{
+  "@type": "https://schema.metadatacenter.org/core/StaticTemplateField",
+  "type": "object",
+  "schema:name": "Investigators",
+  "_ui": { "inputType": "page-break", "_content": null },
+  "additionalProperties": false
+}
+```
+
+Use `section-break` for a divider within a page. Both breaks take their label from the
+field definition and can have null `_content`. Page order follows the position of the
+breaks in `order`. The template UI has no `pages` property.
+
+A `richtext` field stores HTML in `_content`. An `image` or `youtube` field stores a
+URL there and can provide an optional `_size` object with integer pixel dimensions.
+The reader can recover older flat `width` and `height` values. Write them under `_size`.
+
+```json
+{
+  "_ui": {
+    "inputType": "image",
+    "_content": "https://example.org/logo.png",
+    "_size": { "width": 300, "height": 120 }
+  }
+}
+```
+
+Static fields have neither `properties` nor `_valueConstraints`. They have no entry
+in the parent's `required` array or the instance's context and collect no answer.
+
+## Attribute-Value Fields
+
+CEDAR also supports attribute-value fields, which allow users to dynamically add fields
+to a template instance in a controlled way. For example, if we would like users to be
+able to add new fields in a particular place in the form we can position an
+attribute-value field in the desired location in the enclosing template or element.
+
+Since we cannot directly specify a JSON Schema specification for an instance field
+whose name is unknown, we need a level of indirection. The field specification defines
+an array that contains the user-defined attribute names in an instance. This array
+contains an ordered list of attribute field names. We then use a JSON Schema
+`additionalProperties` specification to indicate how the values of such fields must
+appear in the instance.
+
+### The Array of Names
+
+A field called “My User-Defined Fields” has the following structure under its parent's
+`properties`. The excerpt omits the common field metadata inside `items`.
+
+```json
+{
+  "My User-Defined Fields": {
+    "type": "array",
+    "minItems": 0,
+    "items": {
+      "@type": "https://schema.metadatacenter.org/core/TemplateField",
+      "type": "string",
+      "schema:name": "My User-Defined Fields",
+      "_ui": { "inputType": "attribute-value" },
+      "additionalProperties": false
+    }
+  }
+}
+```
+
+The group is optional, so its key is absent from the parent's `required` list.
+The minimum must be zero. An embedded group can specify `maxItems`. A standalone
+attribute-value field has no maximum. The group has no `_valueConstraints`.
+
+The group key must also respect the [additional reserved names](../yaml-spec/field-types/attribute-value-field.md#reserved-keys)
+that keep the group distinct from its parent's metadata when exchanged as YAML.
+For example, `name` can be a user-defined attribute, but it cannot be the group key.
+
+### The Values and Their Property IRIs
+
+The parent allows new keys by supplying a schema in `additionalProperties`. Each value
+has a required string or null `@value` and an optional datatype `@type`.
+
+```json
+{
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "@value": { "type": ["string", "null"] },
+      "@type": { "type": "string", "format": "uri" }
+    },
+    "required": ["@value"],
+    "additionalProperties": false
+  }
+}
+```
+
+The parent also sets `additionalProperties` inside `properties` → `@context` to
+`{"type": "string", "format": "uri"}`. This allows the instance author to assign an
+RDF property to each new name. A template instance with two attributes named “Name”
+and “Alias” could contain the following entries.
+
+```json
+{
+  "@context": {
+    "Name": "https://schema.org/name",
+    "Alias": "https://schema.org/alternateName"
+  },
+  "My User-Defined Fields": ["Name", "Alias"],
+  "Name": { "@value": "Frederick" },
+  "Alias": { "@value": "Fred" }
+}
+```
+
+Templates and elements can contain several attribute-value groups. Each name must be
+nonblank, unique within the parent, and distinct from declared children and
+[reserved keys](structure.md#child-keys). Each listed name must identify a sibling
+value object in that parent. The group array identifies the source field and preserves
+the order of the attributes. When an attribute is deleted, remove its name, value,
+and context entry together.

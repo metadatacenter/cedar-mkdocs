@@ -18,3 +18,7 @@ The remaining chapters cover programmatic use. They build on the
 [CEDAR model](../yaml-spec/cedar-model.md), which defines templates, elements, fields, and metadata
 instances. The Java and TypeScript libraries create those artifacts in code, while the REST API
 stores, validates, searches, and retrieves them from a running CEDAR system.
+
+The [YAML Specification](../yaml-spec/index.md) and the
+[JSON Schema Specification](../json-schema-spec/index.md) describe the two representations
+of these artifacts.

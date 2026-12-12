@@ -206,4 +206,14 @@ nav:
           - yaml-spec/appendices/datatypes.md
           - yaml-spec/appendices/glossary.md
 
+  - JSON Schema Specification:
+      - json-schema-spec/index.md
+      - json-schema-spec/provenance.md
+      - json-schema-spec/structure.md
+      - json-schema-spec/semantics.md
+      - json-schema-spec/field-types.md
+      - json-schema-spec/value-constraints.md
+      - json-schema-spec/controlled-terms.md
+      - json-schema-spec/rendering.md
+
   - Operations and Management: operations-and-management.md
