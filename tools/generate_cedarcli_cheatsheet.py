@@ -271,7 +271,8 @@ def draw_sheet(c: canvas.Canvas, cli_version: str) -> None:
         ("e2e [--rest-workers N]", ORANGE), ("  [--split-lanes N]", ORANGE),
         ("  [--split-timeout-cap SEC]", ORANGE), "status", "cleanup",
         "ui-review-coordinate",
-        "  --capture DIR --output DIR",
+        "  --capture DIR",
+        "  --output DIR",
         "  [--plan | --resume]",
         "  [--model MODEL]",
     ])
@@ -300,8 +301,9 @@ def draw_sheet(c: canvas.Canvas, cli_version: str) -> None:
          "  [docker: open]"],
         ["repo", "resource", "terminology", "user", "worker"],
     ), span=2)
-    panel(c, 5, 2, "prod", [
-        "configure-frontends", "reset-frontends", "provision-artifact-key",
+    panel(c, 5, 2, "prod / deploy", [
+        "prod configure-frontends", "prod reset-frontends", "prod provision-artifact-key",
+        "", "deploy staging|production", "  [--user SUNETID]", "  [--plan | --check |", "   --status | --detach]",
     ])
 
     panel(c, 0, 3, "repo", [("config", ORANGE)])

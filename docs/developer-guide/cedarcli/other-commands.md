@@ -279,3 +279,27 @@ covers the order of the first deployment and sharing one key across several host
   repository's distribution directory, and changes none until it has checked all three.
 - `reset-frontends` restores those bundles to their committed content.
 - `provision-artifact-key` is covered under [The Artifact Service Key](#the-artifact-service-key).
+
+## Remote Deployment
+
+Use `cedarcli deploy` from the operator's workstation for a routine, already-tested release.
+The [deployment runbook](https://github.com/metadatacenter/cedar-development/blob/develop/ops/DEPLOYMENT-RUNBOOK.md#automated-deployment)
+covers personal SSH keys, sudo and recovery. Keep migrations, changes to infrastructure
+and releases requiring a coordinated cutover on the manual path.
+
+```bash
+cedarcli deploy staging --plan
+cedarcli deploy staging --check
+cedarcli deploy staging
+cedarcli deploy staging --status
+```
+
+Use `--user sunid` or put your SUNet ID in `$CEDAR_HOME/.cedar/deploy-user`. The plan is
+offline. Other commands use your personal SSH login and an interactive sudo prompt to run
+as `cedar`. The check inspects the server without updating repositories or restarting
+services. A deployment follows the detached tmux job in the same sudo session. Use
+`--detach` to return after launch. After a disconnect, use `--status` before retrying.
+
+After browser acceptance, `cedarcli deploy production` verifies the staging success record,
+requires typed confirmation and checks that the fetched commits match staging. The same
+options apply to both targets. Neither target uses the workstation's CEDAR profile.
