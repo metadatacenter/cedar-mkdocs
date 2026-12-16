@@ -8,8 +8,8 @@ In CEDAR, the metadata template describes both the structure and the semantics o
 The CEDAR system uses metadata templates to create *metadata instances*, which describe specific
 instances of data resources. Users typically generate these metadata instances to annotate their data.
 
-This specification describes the **JSON Schema and JSON-LD representation of CEDAR model
-1.6.0**. The [YAML Specification](../yaml-spec/index.md) describes the same model in YAML.
+This specification covers model `1.6.0` and the `1.7.0` representation of
+[reusable value constraints](../yaml-spec/value-constraints.md) and their bindings. The [YAML Specification](../yaml-spec/index.md) describes the same model in YAML.
 Use the [YAML and JSON Schema Mapping](yaml-mapping.md) to compare field types,
 constraints, and instance values in the two formats.
 

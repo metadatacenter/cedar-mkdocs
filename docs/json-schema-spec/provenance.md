@@ -82,7 +82,7 @@ by its `schema:isBasedOn` IRI.
 | Property | Meaning |
 | --- | --- |
 | `$schema` | The JSON Schema dialect. Use the Draft 4 URI shown above, including the trailing `#`. |
-| `schema:schemaVersion` | The CEDAR model version. The reader requires `"1.6.0"` on every schema artifact, including nested ones. |
+| `schema:schemaVersion` | The CEDAR model version. Use `1.7.0` for a standalone constraint, a bound field and its ancestors. Other schemas keep `1.6.0`. See [Model Version](../yaml-spec/core-structure.md#model-version). |
 | `pav:version` | The version of this particular artifact as a `major.minor.patch` string. |
 | `bibo:status` | The publication status, either `bibo:draft` or `bibo:published`. |
 | `pav:previousVersion` | The absolute IRI of the preceding version of the same artifact, if any. |

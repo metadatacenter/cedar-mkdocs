@@ -19,6 +19,7 @@ authority.
 | [`text-field`](text-field.md) | Free text. |
 | [`text-area-field`](text-area-field.md) | Multi-line text. |
 | [`numeric-field`](numeric-field.md) | A number. |
+| [`duration-field`](duration-field.md) | An amount of time. |
 | [`temporal-field`](temporal-field.md) | A date, time, or datetime. |
 | [`radio-field`](radio-field.md) | One option, as radio buttons. |
 | [`single-select-list-field`](single-select-list-field.md) | One option, from a dropdown list. |

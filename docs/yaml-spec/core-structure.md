@@ -42,7 +42,8 @@ isBasedOn: "https://repo.metadatacenter.org/templates/7b8977e"
 
 Quoted and plain strings carry the same model value, and readers accept both. The canonical CEDAR
 writers use plain scalars only for structural values whose complete vocabulary CEDAR controls:
-`type`, `modelVersion`, `status`, `version`, `datatype`, `action`, `granularity`, `termType`, and
+`type`, `modelVersion`, `status`, `version`, `datatype`, `action`, `granularity`, `coarsestGranularity`,
+`finestGranularity`, `termType` and
 `inputTimeFormat`. A value must also be a recognized member for that key; `version` and
 `modelVersion` must have the three-part form `N.N.N`.
 
@@ -50,10 +51,9 @@ All other strings are double-quoted in canonical output, including names, descri
 IRIs, timestamps, and values supplied by an external vocabulary. The examples throughout this
 specification are written in that style, so what they show is what a CEDAR writer emits.
 
-These four kinds fall into two families. A template, element, or field is a **schema
-artifact**, describing the shape that metadata must take. An instance is an **instance
-artifact**, holding metadata that conforms to a template. A few keys apply only to schema
-artifacts, since only a schema artifact defines structure.
+A template, element or field describes the structure of metadata. A standalone
+[value constraint](value-constraints.md) defines rules that fields can share.
+An instance holds metadata that conforms to a template.
 
 ## The `type` Discriminator
 
@@ -65,6 +65,7 @@ field type. The reader dispatches on it. The value fixes which further keys are 
 | `template` | A template. |
 | `element` | An element. |
 | a field-type token | A field, of one of the field types below. |
+| `value-constraint` | A reusable rule definition. |
 | `instance` | A template instance. |
 | `element-instance` | A standalone element instance. |
 
@@ -103,6 +104,7 @@ A field's `type` is one of 25 field types, each collecting a particular kind of 
 | `text-field` | Free text. |
 | `text-area-field` | Multi-line text. |
 | `numeric-field` | A number. |
+| `duration-field` | An amount of time. |
 | `temporal-field` | A date, time, or datetime. |
 | `controlled-term-field` | A term from a controlled vocabulary. |
 | `radio-field` | One option, as radio buttons. |
@@ -128,20 +130,17 @@ A field's `type` is one of 25 field types, each collecting a particular kind of 
 
 ## Model Version
 
-Every schema artifact records the version of the CEDAR model it is written against, in
-`modelVersion`. The current model version is `1.6.0`. Because it names the modelling language
-rather than any one artifact's content, `modelVersion` changes only when the CEDAR model
-itself changes. An instance does not carry it.
+Full YAML states `modelVersion` at the root of each schema document. Writers also
+include the appropriate version on each nested schema. Compact YAML omits it.
+Instances do not carry it.
 
-| Key | Value | Presence | Meaning |
-|-----|-------|----------|---------|
-| `modelVersion` | string | conditional | The version of the CEDAR model the artifact conforms to (currently `1.6.0`). |
+| Model Version | Applies To |
+| --- | --- |
+| `1.6.0` | Inline fields including duration and temporal fields, and templates or elements with no bindings. |
+| `1.7.0` | Standalone value constraints, bound fields and every enclosing element or template containing a binding. |
 
-The full form states `modelVersion` for the artifact, and a writer states it for each child within
-the artifact as well. A hand-written child may leave it to the artifact it is in. The compact form
-states it for neither. A reader of the full form refuses an artifact without one, and a reader of
-either form refuses a `modelVersion` that names a version other than the current one, whether the
-artifact states it or a child does.
+An unbound sibling keeps `1.6.0` even inside a `1.7.0` template. The `version` of
+an artifact or a pinned reference identifies a revision independently of the model.
 
 ## Schema Extensions
 

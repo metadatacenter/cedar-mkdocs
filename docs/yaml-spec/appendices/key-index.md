@@ -9,12 +9,14 @@ Keys, in alphabetical order, with the page that defines each.
 | `altLabels` | [Fields: Core Structure](../fields-core.md#semantic-labels) |
 | `annotations` | [Annotations](../annotations.md) |
 | `children` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md), [Instances: Core Structure](../instances-core.md) |
+| `coarsestGranularity` | [Duration Field](../field-types/duration-field.md) |
 | `configuration` | [Fields: Core Structure](../fields-core.md) |
+| `constraint` | [Reusable Value Constraints](../value-constraints.md) |
 | `content` | [Static Fields](../field-types/static-fields.md) |
 | `continuePreviousLine` | [Fields: Core Structure](../fields-core.md) |
 | `createdBy` | [Provenance](../provenance.md) |
 | `createdOn` | [Provenance](../provenance.md) |
-| `datatype` | [Numeric Field](../field-types/numeric-field.md), [Temporal Field](../field-types/temporal-field.md), [Instances: Core Structure](../instances-core.md) |
+| `datatype` | [Duration Field](../field-types/duration-field.md), [Numeric Field](../field-types/numeric-field.md), [Temporal Field](../field-types/temporal-field.md), [Instances: Core Structure](../instances-core.md) |
 | `decimalPlaces` | [Numeric Field](../field-types/numeric-field.md) |
 | `declaredVersion` | [Controlled Term Field](../field-types/controlled-term-field.md#pinning-a-version) |
 | `default` | [Field Types](../field-types/index.md), [Controlled Term Field](../field-types/controlled-term-field.md#default-value) |
@@ -22,6 +24,7 @@ Keys, in alphabetical order, with the page that defines each.
 | `description` | [Core Artifact Structure](../core-structure.md#descriptive-keys) |
 | `effectiveDate` | [Controlled Term Field](../field-types/controlled-term-field.md#pinning-a-version) |
 | `extensions` | [Schema Extensions](../core-structure.md#schema-extensions) |
+| `finestGranularity` | [Duration Field](../field-types/duration-field.md) |
 | `footer` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md) |
 | `granularity` | [Temporal Field](../field-types/temporal-field.md) |
 | `header` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md) |
@@ -41,10 +44,10 @@ Keys, in alphabetical order, with the page that defines each.
 | `links` | [Controlled Term Field](../field-types/controlled-term-field.md#value-specifications) |
 | `maxItems` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
 | `maxLength` | [Text Field](../field-types/text-field.md) |
-| `maxValue` | [Numeric Field](../field-types/numeric-field.md) |
+| `maxValue` | [Duration Field](../field-types/duration-field.md), [Numeric Field](../field-types/numeric-field.md) |
 | `minItems` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
 | `minLength` | [Text Field](../field-types/text-field.md) |
-| `minValue` | [Numeric Field](../field-types/numeric-field.md) |
+| `minValue` | [Duration Field](../field-types/duration-field.md), [Numeric Field](../field-types/numeric-field.md) |
 | `modelVersion` | [Core Artifact Structure](../core-structure.md#model-version) |
 | `modifiedBy` | [Provenance](../provenance.md) |
 | `modifiedOn` | [Provenance](../provenance.md) |
@@ -68,6 +71,7 @@ Keys, in alphabetical order, with the page that defines each.
 | `sourceSystem` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `sourceUri` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `status` | [Versioning and Status](../versioning.md) |
+| `temporalRules` | [Temporal Field](../field-types/temporal-field.md) |
 | `termBaseIri` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termBaseLabel` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termCount` | [Controlled Term Field](../field-types/controlled-term-field.md) |
@@ -76,6 +80,7 @@ Keys, in alphabetical order, with the page that defines each.
 | `termLabel` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termMaxDepth` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termType` | [Controlled Term Field](../field-types/controlled-term-field.md) |
+| `timezoneEnabled` | [Temporal Field](../field-types/temporal-field.md) |
 | `to` | [Controlled Term Field](../field-types/controlled-term-field.md#actions) |
 | `type` | [Core Artifact Structure](../core-structure.md#the-type-discriminator) |
 | `unit` | [Numeric Field](../field-types/numeric-field.md) |

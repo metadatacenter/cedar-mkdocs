@@ -13,6 +13,7 @@ complete the definition. For a repeating child, read these properties under `ite
 | `email` | An email address | `{"@value": "ada@example.org"}` |
 | `phone-number` | A telephone number | `{"@value": "+1 650 555 0100"}` |
 | `numeric` | A number of the declared datatype | `{"@value": "2.5", "@type": "xsd:decimal"}` |
+| `duration` | An amount of time | `{"@value": "PT1H30M", "@type": "xsd:duration"}` |
 | `temporal` | A date, time, or date and time | `{"@value": "2024-05-17", "@type": "xsd:date"}` |
 | `radio` | One option from a set of labels | `{"@value": "France"}` |
 | `checkbox` | Zero or more options | `[{"@value": "Germany"}, {"@value": "France"}]` |

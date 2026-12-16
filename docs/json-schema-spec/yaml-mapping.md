@@ -96,7 +96,7 @@ Two pairs share an input type. Check the value schema for `textfield` and
 | `text-field`, `controlled-term-field` | `textfield` with `@value` or `@id`, respectively |
 | `text-area-field` | `textarea` |
 | `email-field`, `phone-number-field`, `link-field` | `email`, `phone-number`, `link` |
-| `numeric-field`, `temporal-field` | `numeric`, `temporal` |
+| `numeric-field`, `temporal-field`, `duration-field` | `numeric`, `temporal`, `duration` |
 | `radio-field`, `checkbox-field` | `radio`, `checkbox` |
 | `single-select-list-field`, `multi-select-list-field` | `list` with `multipleChoice` false or true, respectively |
 | `ext-ror-field`, `ext-orcid-field`, `ext-doi-field`, `ext-rrid-field` | `ext-ror`, `ext-orcid`, `ext-doi`, `ext-rrid` |
@@ -106,7 +106,7 @@ Two pairs share an input type. Check the value schema for `textfield` and
 | `static-section-break`, `static-page-break` | `section-break`, `page-break` |
 
 The following [JSON constraints](value-constraints.md) belong in `_valueConstraints`
-except for the temporal display settings.
+except for display settings and the separate [binding reference](../yaml-spec/value-constraints.md).
 
 | YAML field keys | JSON keys |
 | --- | --- |
@@ -116,7 +116,12 @@ except for the temporal display settings.
 | Numeric `datatype`, `unit`, `decimalPlaces` | `numberType`, `unitOfMeasure`, `decimalPlace` |
 | `minValue`, `maxValue` | Same names, both numbers |
 | Temporal `datatype` | `temporalType` |
-| `granularity`, `inputTimeFormat`, `inputTimeZone` | `_ui.temporalGranularity`, `_ui.inputTimeFormat`, `_ui.timezoneEnabled` |
+| Duration `datatype` | `durationType` |
+| `coarsestGranularity`, `finestGranularity` | Same names on a duration field |
+| `constraint` | `_valueConstraintRef` alongside the effective `_valueConstraints` |
+| `granularity` with `timezoneEnabled` or `temporalRules: true` | `temporalGranularity` and any `timezoneEnabled` in `_valueConstraints` |
+| Legacy `granularity`, `inputTimeZone` | `_ui.temporalGranularity`, `_ui.timezoneEnabled` |
+| `inputTimeFormat` | `_ui.inputTimeFormat` |
 
 ## Instances
 

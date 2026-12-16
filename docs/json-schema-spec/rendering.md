@@ -88,7 +88,7 @@ alongside `_ui`. Elements can also have these labels.
 | `hidden` | Hide the field in the form. Provide an appropriate default if an answer is needed. |
 | `continuePreviousLine` | Place an input beside the preceding input. Omit for static content. |
 | `valueRecommendationEnabled` | Enable CEDAR's value recommendations for a supported input. Distinct from recommending that the user supply an answer. |
-| `temporalGranularity`, `inputTimeFormat`, `timezoneEnabled` | Control [temporal input](value-constraints.md#temporal-values). |
+| `temporalGranularity`, `inputTimeFormat`, `timezoneEnabled` | Control [temporal input](value-constraints.md#temporal-values). Only legacy fields keep precision and timezone here. Clock format always belongs in `_ui`. |
 | `_content`, `_size` | Supply static content and its display dimensions. |
 
 The boolean flags `hidden`, `continuePreviousLine`, and `valueRecommendationEnabled`

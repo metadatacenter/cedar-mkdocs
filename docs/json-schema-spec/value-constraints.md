@@ -127,11 +127,22 @@ can parse a bare number, but the meta-schema requires the string form the writer
 produces. The answer is a typed literal, for example
 `{"@value": "2.5", "@type": "xsd:decimal"}`.
 
+## Duration Values
+
+A [duration field](../yaml-spec/field-types/duration-field.md) uses
+`_ui.inputType: "duration"` and `_valueConstraints.durationType: "xsd:duration"`.
+The optional bounds `minValue` and `maxValue` and the field's `defaultValue` are
+XSD duration strings. The optional `coarsestGranularity` and `finestGranularity`
+limit the components used to express a duration. See the [stored binding
+example](../yaml-spec/value-constraints.md#binding-a-field) for the reference and
+the corresponding rules.
+
 ## Temporal Values
 
-A temporal field specifies `temporalType` in `_valueConstraints` and
-`temporalGranularity` in `_ui`. The latter indicates the finest granularity at which
-temporal information should be acquired and displayed.
+A temporal field specifies `temporalType` in `_valueConstraints`.
+`temporalGranularity` sets the finest precision for acquisition and display.
+Keep precision and any timezone setting together in `_valueConstraints`.
+Legacy fields keep both settings in `_ui`. See [Preserving the Rule Location](../yaml-spec/field-types/temporal-field.md#preserving-the-rule-location).
 
 | `temporalType` | `temporalGranularity` | Example instance `@value` |
 | --- | --- | --- |
@@ -139,13 +150,9 @@ temporal information should be acquired and displayed.
 | `xsd:time` | `hour`, `minute`, `second`, `decimalSecond` | `"09:30:00"` |
 | `xsd:dateTime` | `day`, `hour`, `minute`, `second`, `decimalSecond` | `"2024-05-17T09:30:00Z"` |
 
-Two additional fields can be added to a temporal field's `_ui` section to control
-display and acquisition. The boolean `timezoneEnabled` indicates whether time zone
-information should be acquired and displayed. The field `inputTimeFormat` indicates
-whether a 12-hour or 24-hour clock is used. Possible values are `12h` and `24h`.
-The model drops both settings at year, month, or day granularity.
-For finer units, an omitted `timezoneEnabled` leaves the choice unspecified. An
-explicit `false` disables time zone input.
+The boolean `timezoneEnabled` controls timezone input at clock precision.
+The optional `_ui.inputTimeFormat` selects a `12h` or `24h` clock.
+Omit both at year, month or day granularity. This example shows a legacy field.
 
 ```json
 {
