@@ -30,10 +30,11 @@ Omit field-specific `_ui`, `properties` and `requiredValue`. Top-level `@nest`
 is invalid. Additional namespace prefixes in `@context` must use absolute IRIs
 and preserve the standard vocabulary.
 
-For coded definitions, use absolute IRIs for identifiers such as `sourceUri`,
-`sourceIri` and `termBaseIri`. Every whole-ontology entry in JSON must include
-`sourceUri`. For example, the BioPortal ontology with acronym `CL` can omit
-`sourceUri` in YAML when the URI is exactly
+For coded definitions, `values` accepts `ontology`, `branch` and `class` entries (a list of `class`
+entries represents a value set directly; legacy external `valueSet` entries are not permitted on
+standalone value constraints). Use absolute IRIs for identifiers such as `sourceUri`, `sourceIri`
+and `termBaseIri`. Every whole-ontology entry in JSON must include `sourceUri`. For example, the
+BioPortal ontology with acronym `CL` can omit `sourceUri` in YAML when the URI is exactly
 `https://data.bioontology.org/ontologies/CL`. Keep any other URI explicit.
 
 ## Binding a Field
