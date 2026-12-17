@@ -117,5 +117,4 @@ rest of the form continues to render.
 
 If workers are blocked, pattern validation cannot be treated as completed.
 Read `canSave` and `pendingValidation` rather than assuming that a rendered
-form is ready to submit. The host also owns storage and access controls for
-[recovery drafts](templates-and-metadata.md#recover-unfinished-work).
+form is ready to submit.

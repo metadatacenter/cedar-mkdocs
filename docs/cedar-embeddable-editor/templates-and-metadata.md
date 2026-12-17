@@ -213,27 +213,8 @@ save, advance the baseline to the submitted snapshot, including acknowledged
 identifiers, rather than the current form: edits made during the request are
 still unsaved. Reversing an edit can then return the form to its clean state.
 
-Unfinished input may not appear in the accepted metadata. Include the draft
-state returned by `captureDraft()` when detecting or preserving such work.
-
 Autosave follows the same save-readiness and acknowledgement rules as an explicit
 save. Serialize writes and reconcile each response before submitting another.
-Saving a recovery draft is a separate operation and need not wait for validity.
-
-## Recover Unfinished Work
-
-`captureDraft()` returns an opaque, JSON-serializable recovery document (`version: 2`,
-carrying serialized `state` and `hasUnfinishedDrafts`) that preserves exact numeric
-precision through `JSON.stringify` and Web Storage. It returns `null` when no readable
-form is loaded or the instance names no template. The result is recovery data,
-not an artifact to submit to a CEDAR write endpoint.
-
-Configure a fresh CEE element and call `restoreDraft(draft)` before assigning
-artifact inputs. It throws an `Error` without consuming those inputs when the
-draft is malformed, incompatible, or the element is not connected; a successful
-restore resumes validation.
-The host owns storage, retention, account and deployment isolation, and checks
-for an interrupted save before permitting another write.
 
 ## Temporal Values
 

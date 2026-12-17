@@ -151,18 +151,3 @@ This adopts server-assigned identifiers and metadata while retaining matching
 selection, expansion, and settings tabs. Ordinary loads reset the view. Before
 adopting a response, confirm it belongs to the current document and that doing
 so will not overwrite edits made after submission.
-
-## Recover Unfinished Work
-
-`captureDraft()` returns a JSON-serializable recovery document that includes
-unfinished controls, pending validation state, `superseded` projection entries,
-the artifact, and its clean baseline. It is a recovery snapshot, not a
-server-saveable CEDAR artifact.
-
-`restoreDraft(draft)` checks the snapshot before replacing the session and throws
-on malformed or incompatible input. The host's current read-only policy still
-applies, and interrupted asynchronous checks must be retried.
-
-The host chooses storage, retention, and account/deployment isolation. Restoring
-a draft does not establish whether an interrupted save succeeded or grant
-permission to write; recheck the stored revision and current access before saving.
