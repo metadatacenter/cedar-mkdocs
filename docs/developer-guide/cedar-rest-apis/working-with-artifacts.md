@@ -2,9 +2,10 @@
 
 ## Understand What the API Stores
 
-CEDAR has two closely related kinds of resources:
+CEDAR has three closely related kinds of resources:
 
 - **Templates, elements, and fields** describe the structure of metadata.
+- **Value constraints** define reusable, versioned value rules (string, numeric, temporal, duration, boolean, or controlled-term) that fields can bind to by exact `(id, version)`.
 - **Instances** contain the values entered using a template.
 
 Every stored resource receives a stable CEDAR identifier. An instance also records the identifier
@@ -59,8 +60,9 @@ curl "$CEDAR_API/templates/<URL_ENCODED_TEMPLATE_ID>" \
   -H "Accept: application/json"
 ```
 
-Use `template-elements` for an element, `template-fields` for a field, and `template-instances`
-for an instance. These typed routes also accept the identifier's bare UUID. Request
+Use `template-elements` for an element, `template-fields` for a field, `value-constraints` for a
+value constraint, and `template-instances` for an instance. These typed routes also accept the
+identifier's bare UUID. Request
 `application/yaml` instead when the YAML form is easier for the calling workflow to read or edit.
 An instance's `schema:isBasedOn` value is the identifier of its template; URL-encode that value and
 retrieve it through the `templates` route when an integration needs the definition that governs an
@@ -178,3 +180,68 @@ read URL on the resource server. Follow that URL with the same authorization to 
 The URL uses the artifact's typed route (`templates`, `template-elements` or `template-fields`)
 and encodes its identifier as needed. The retrieved document carries the requested `pav:version`,
 `bibo:status: bibo:draft`, and the source identifier in `pav:previousVersion`.
+
+## Value Constraints
+
+A **value constraint** is a first-class, folder-placed, versioned REST resource under
+`/value-constraints` (resource type `value-constraint`). Fields bind to a **published** revision by
+exact `(id, version)` — using `_valueConstraintRef` in CEDAR JSON (schema version `1.7.0`) or
+`constraint: { id, version }` in CEDAR YAML — and the server materializes the revision's rules onto
+the stored JSON field.
+
+### Feature Switches
+
+Value-constraint writes are disabled by default on a deployment until explicitly enabled:
+
+- `CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES=true` enables creating, editing, publishing, and
+  deleting value-constraint definitions.
+- `CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES=true` enables saving schema artifacts that create, change,
+  or detach value-constraint bindings.
+
+When a switch is off, writes fail with `403 Forbidden` and `errorReasonKey` set to
+`definitionWritesDisabled` or `bindingWritesDisabled`. Read endpoints (`GET`) remain available.
+
+### Endpoints
+
+| Method & Path | Purpose |
+| --- | --- |
+| `POST /value-constraints?folder_id=<FOLDER_ID>` | Create a draft value constraint (JSON or YAML body). |
+| `GET /value-constraints/{id}` | Retrieve a value constraint (`Accept` or `format=jsonld\|json\|yaml`; `rdf-nquad` returns `406`). |
+| `GET /value-constraints/{id}/download` | Download a value constraint as an attachment. |
+| `GET /value-constraints/{id}/details`, `/{id}/report`, `/{id}/versions` | Read metadata summary, artifact report, or version history. |
+| `PUT /value-constraints/{id}` | Replace a draft (requires `If-Match`) or create a draft at a supplied UUID (without `If-Match`). Published revisions are immutable. |
+| `PATCH /value-constraints/{id}` | Rename / update description (`application/merge-patch+json`, requires `If-Match`) or toggle `isOpen`. |
+| `PATCH /value-constraints/{id}/publication` | Publish a draft at a requested `pav:version` (requires `If-Match`). |
+| `GET` / `PUT /value-constraints/{id}/permissions` | Read or update resource permissions. |
+| `DELETE /value-constraints/{id}` | Delete an unused revision (requires `If-Match`). Returns `409 Conflict` (`errorReasonKey: valueConstraintBinding`) if any saved field, element, or template binds to it. |
+
+Create a draft value constraint in YAML and publish it:
+
+```bash
+curl -X POST "$CEDAR_API/value-constraints?folder_id=<URL_ENCODED_FOLDER_ID>" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  -H "Content-Type: application/yaml" \
+  -H "Accept: application/json" \
+  --data-binary @specimen-code.yaml
+
+curl -X PATCH "$CEDAR_API/value-constraints/<UUID>/publication" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H 'If-Match: "<ETAG>"' \
+  -d '{"version":"1.0.0"}'
+```
+
+### Detaching a Binding From a Draft Schema
+
+By default, a `PUT` that removes an existing `_valueConstraintRef` from a field, element, or
+template is refused so clients cannot drop bindings accidentally. To intentionally detach one or
+more bindings on a draft schema artifact (requiring `CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES=true`),
+pass `detach_bindings=true` on the `PUT` request:
+
+```bash
+curl -X PUT "$CEDAR_API/template-fields/<UUID>?detach_bindings=true" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H 'If-Match: "<ETAG>"' \
+  --data-binary @detached-field.json
+```
