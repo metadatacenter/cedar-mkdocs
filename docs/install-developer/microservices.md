@@ -19,7 +19,7 @@ them.
 
 ## Version-Aware Terminology Search
 
-BioPortal supports ordinary lookups. The [embedded term picker](../cedar-embeddable-term-picker/first-picker.md)
+BioPortal supports ordinary lookups. The [embedded value constraint designer and term picker](../cedar-embeddable-value-constraint-designer/first-designer.md)
 also needs a version-aware terminology service. To serve a local store, first
 [prepare the catalog, snapshots and search index](https://github.com/metadatacenter/cedar-development/blob/release-3.0.6/ops/VERSIONING-RUNBOOK.md#serving-the-store).
 Then add these settings to `$CEDAR_HOME/set-env-internal.sh`.

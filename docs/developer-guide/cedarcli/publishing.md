@@ -46,7 +46,7 @@ changed projects locally before making their artifacts shared inputs.
 
 `publish frontends` and `publish all` include Workspace and Template Designer. Build trains and
 formal releases carry their packages with the other frontends. Public releases of the TypeScript
-model library, CEE, CED and CETP follow a [separate npmjs procedure](release.md#releasing-the-public-npm-packages).
+model library, CEE, CED and CEVCD follow a [separate npmjs procedure](release.md#releasing-the-public-npm-packages).
 
 ## Publish Component Development Packages
 
@@ -66,12 +66,12 @@ cedarcli publish components --apply --push --settle
 ```
 
 Without `--apply` the command reports its plan and changes nothing, because an npm version once
-taken cannot be published again. With `--apply` it publishes the design tokens, CETP, and CED as
+taken cannot be published again. With `--apply` it publishes the design tokens, CEVCD, and CED as
 development packages named after their pushed `develop` heads, in the form
 `<version>-dev.<YYYYMMDD>.<commit>`. It then rewrites each consumer's pin, updates the consumer's
 lock, and restages any bundle the consumer serves. The model library and CEE are published by their
 own CI, so for those two the command moves the consumers only once the registry holds the version
-built from the pushed head. `--component <ID>` limits a run to one of `tokens`, `cetp`, `ced`,
+built from the pushed head. `--component <ID>` limits a run to one of `tokens`, `cevcd`, `ced`,
 `model`, or `cee`. The components and their consumers are declared in
 `cedar-development/ops/build/frontend-train.json`.
 
@@ -142,13 +142,13 @@ cedarcli publish train --dry-run \
   --next-version 3.0.7-SNAPSHOT \
   --cee-version 2.0.46 \
   --ced-version 1.0.8 \
-  --cetp-version 1.0.9
+  --cevcd-version 1.0.0
 ```
 
-These are historical inputs. Substitute the intended versions before running
+These are example inputs. Substitute the intended versions before running
 the command. Supply `--release-version`, `--next-version` and `--cee-version`
 together. The release version must match the source snapshot base and the start
-of the train ID. Include the optional CED and CETP versions to rehearse their
+of the train ID. Include the optional CED and CEVCD versions to rehearse their
 promotions too. The final proofs use the completed train during release planning.
 `--accept-main-only <repository>`
 accepts a file that only `main` carries, as [`release plan`](release.md) does. The acceptance

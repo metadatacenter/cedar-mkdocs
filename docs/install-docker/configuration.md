@@ -54,7 +54,7 @@ BioPortal, continue with [image repositories](#select-the-cedar-image-repositori
 
 ## Version-Aware Terminology Search
 
-The [embedded term picker](../cedar-embeddable-term-picker/first-picker.md)
+The [embedded value constraint designer and term picker](../cedar-embeddable-value-constraint-designer/first-designer.md)
 needs a version-aware terminology service. To run one locally, first
 [prepare a populated store](https://github.com/metadatacenter/cedar-development/blob/release-3.0.6/ops/VERSIONING-RUNBOOK.md#serving-the-store)
 in `$CEDAR_HOME/cedar-term`. Include `catalog.sqlite`, its snapshot files and

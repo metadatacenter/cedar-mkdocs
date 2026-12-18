@@ -7,9 +7,9 @@ applications that host them:
 | --- | --- |
 | `cedar-embeddable-editor` | CEE and CEF |
 | `cedar-embeddable-designer` | CED and CEFD |
-| `cedar-embeddable-term-picker` | CETP |
+| `cedar-embeddable-value-constraint-designer` | CEVCD and its sibling `<cedar-embeddable-term-picker>` |
 | `cedar-workspace` | Angular Workspace, account pages and CEE host |
-| `cedar-template-designer` | Template Designer, which hosts CED and CETP |
+| `cedar-template-designer` | Template Designer, which hosts CED and CEVCD |
 | `cedar-openview` | OpenView |
 | `cedar-monitoring` | Monitoring |
 | `cedar-bridging` | Bridging |

@@ -44,7 +44,7 @@ selection, and metadata entry:
 | Component | Role | Result |
 |---|---|---|
 | [CEDAR Embeddable Designer (CED)](../cedar-embeddable-designer/index.md) | Authors templates and reusable elements, including their fields, structure, constraints, and defaults. | A template or element definition; the included Field Designer authors standalone fields. |
-| [CEDAR Embeddable Term Picker (CETP)](../cedar-embeddable-term-picker/index.md) | Searches vocabularies and selects constraints and default terms during authoring. | Vocabulary selections for the host to apply; ontology-property selection is also available. |
+| [CEDAR Embeddable Value Constraint Designer (CEVCD)](../cedar-embeddable-value-constraint-designer/index.md) | Authors standalone value-constraint artifacts and provides `<cedar-embeddable-term-picker>` for vocabulary selection during authoring. | A value-constraint artifact or vocabulary selections for the host to apply; ontology-property selection is also available. |
 | CEDAR Embeddable Editor (CEE) | Renders the template for metadata entry or read-only display. | A metadata instance containing the values entered against that template. |
 
 In a typical workflow, an author designs a template in the CED and uses its embedded
@@ -59,14 +59,14 @@ the required services.
 
 Each component is a separate package. A host collecting metadata from an
 existing template needs only the CEE: its controlled-term fields perform their own
-lookup through the configured terminology service. The CED and the CETP add authoring
+lookup through the configured terminology service. The CED and CEVCD add authoring
 workflows when the application needs them. The host retains responsibility for
 authentication, template version choices, and saving templates and instances.
 
 See [Your First Embedded Designer](../cedar-embeddable-designer/first-designer.md)
 to add template authoring, or
-[Your First Embedded Term Picker](../cedar-embeddable-term-picker/first-picker.md)
-to add vocabulary selection independently.
+[Your First Embedded Value Constraint Designer](../cedar-embeddable-value-constraint-designer/first-designer.md)
+to add value-constraint authoring and vocabulary selection independently.
 
 ## What Goes In and What Comes Out
 

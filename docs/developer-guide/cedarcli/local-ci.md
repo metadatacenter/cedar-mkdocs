@@ -12,7 +12,7 @@ Name the repositories to run. Each runs at its `origin/develop` head:
 
 ```bash
 cedarcli ci run cedar-core-library
-cedarcli ci run cedar-embeddable-editor cedar-embeddable-term-picker
+cedarcli ci run cedar-embeddable-editor cedar-embeddable-value-constraint-designer
 cedarcli ci run --all --jobs 3
 ```
 

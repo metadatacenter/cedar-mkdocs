@@ -25,10 +25,10 @@ must be unused. A matching public component version can serve several platform r
 | Platform tag | `release-3.0.6` |
 | Next development version | `3.0.7-SNAPSHOT` |
 | Public model used by the embeddable packages | `1.0.38` |
-| Public editor (CEE), designer (CED), term picker (CETP) | `2.0.46`, `1.0.8`, `1.0.9` |
+| Public editor (CEE), designer (CED), value constraint designer (CEVCD) | `2.0.46`, `1.0.8`, `1.0.0` |
 
 The train captured 41 source repositories. The platform release advanced 36.
-The TypeScript model, CEE, CED, and CETP have a [separate public npm release](#releasing-the-public-npm-packages).
+The TypeScript model, CEE, CED, and CEVCD have a [separate public npm release](#releasing-the-public-npm-packages).
 Design tokens are versioned separately in the development registry.
 
 Run `release readiness` before building the train, `release plan` after the train
@@ -61,7 +61,7 @@ cedarcli release plan \
   --from-train 3.0.6-dev.20261211.1429 \
   --cee-version 2.0.46 \
   --ced-version 1.0.8 \
-  --cetp-version 1.0.9
+  --cevcd-version 1.0.0
 ```
 
 `--version` is the version being released, and `--next-version` is the snapshot `develop` moves to
@@ -103,8 +103,8 @@ minified literal exactly once, and removes only that literal. `allowScripts` con
 dependencies may run install scripts; it is not CEE runtime behavior. An undeclared policy, a second
 copy, or a changed byte beside it still fails the executable comparison.
 
-`--ced-version` and `--cetp-version` are the same obligation for the CEDAR Embeddable Designer (CED)
-and the CEDAR Embeddable Term Picker (CETP), which the Template Designer serves beside CEE. The
+`--ced-version` and `--cevcd-version` are the same obligation for the CEDAR Embeddable Designer (CED)
+and the CEDAR Embeddable Value Constraint Designer (CEVCD), which the Template Designer serves beside CEE. The
 train builds and tests both as development packages. The release pins each public version into the
 Template Designer only once it has proved that package a promotion of the one the train tested.
 Their bundles embed no `package.json` and no load trace, so their proof normalizes less: the one
@@ -142,15 +142,15 @@ cedarcli release readiness --full \
   --model-version 1.0.38 \
   --cee-version 2.0.46 \
   --ced-version 1.0.8 \
-  --cetp-version 1.0.9 \
+  --cevcd-version 1.0.0 \
   --from-train 3.0.6-dev.20261211.1429
 ```
 
 The rows cover the public model package, the model version CEE declares and embeds, the model
-version CED and CETP declare, each consumer's
+version CED and CEVCD declare, each consumer's
 manifest, lock, and installed pins, CI at the exact source commits, the whole-stack smoke record,
 clean and pushed source, and the release prerequisites the train cannot change. Once a train exists,
-they also cover its artifacts, the CEE, CED and CETP equivalence proofs, and whether its source still matches
+they also cover its artifacts, the CEE, CED and CEVCD equivalence proofs, and whether its source still matches
 `develop`. A row whose inputs were not given reads `not checked` rather than passing, and the
 command exits nonzero until every row passes. Before a train exists, omit `--from-train` and expect
 its rows to read `not checked`. Readiness accepts no exceptions, and `plan` and `start` enforce
@@ -167,7 +167,7 @@ cedarcli release plan \
   --from-train 3.0.6-dev.20261211.1429 \
   --cee-version 2.0.46 \
   --ced-version 1.0.8 \
-  --cetp-version 1.0.9
+  --cevcd-version 1.0.0
 ```
 
 `plan` validates the train and runs every machine, source, permission, registry, public package and
@@ -255,7 +255,7 @@ cedarcli release start \
   --from-train 3.0.6-dev.20261211.1429 \
   --cee-version 2.0.46 \
   --ced-version 1.0.8 \
-  --cetp-version 1.0.9
+  --cevcd-version 1.0.0
 ```
 
 `start` runs the identical release gate before it touches anything, so a release cannot begin from a
@@ -296,7 +296,7 @@ verifies its work before the next one begins:
 
 | Phase | What it does |
 | --- | --- |
-| `preparing-frontends` | Clones the train's exact commits and builds the frontends against the proven CEE, CED and CETP |
+| `preparing-frontends` | Clones the train's exact commits and builds the frontends against the proven CEE, CED and CEVCD |
 | `preparing-versions` | Stamps the release and next-development versions and copyright year, and refreshes train lock baselines changed by those stamps |
 | `validating-builds` | Builds the stamped trees and records proof of their output |
 | `creating-local-refs` | Replaces tracked distributions with the validated builds, removes obsolete generated files, and creates the release commits and tags locally without touching any remote |
@@ -367,7 +367,7 @@ deletes the ledgers of earlier ones but keeps their timings for this comparison.
 Publication is not the end of the route. The acceptance phase asks, from outside the ledger that
 recorded the work, whether the release actually holds: every repository carries the release tag,
 every remote ref stands where the ledger says, every published artifact still matches its recorded
-bytes, the frontends pin the proven CEE, and the Template Designer pins the proven CED and CETP. The
+bytes, the frontends pin the proven CEE, and the Template Designer pins the proven CED and CEVCD. The
 answers are recorded, and `accepted` is the
 terminal phase.
 
@@ -457,30 +457,30 @@ CEDAR publishes the Maven release and next-development snapshots to Nexus.
 The 3.0.6 release also published eight npm packages there, covering Template
 Editor, Workspace, Template Designer, OpenView, Content Distribution, Monitoring,
 Bridging and the Angular CEE demo. Workspace and Template Designer pin the public
-CEE package. Template Designer also pins public CED and CETP. The Docker images
+CEE package. Template Designer also pins public CED and CEVCD. The Docker images
 retain their train identity. A platform release does not publish to npmjs.
 
 ## Releasing the Public npm Packages
 
-The TypeScript model library, CEE, CED and CETP reach public npmjs on versions of their own, outside
+The TypeScript model library, CEE, CED and CEVCD reach public npmjs on versions of their own, outside
 the platform release. `cedarcli release npm` has its own ledger. When the run
-includes the model it verifies that package first. CEE, CED and CETP can then
+includes the model it verifies that package first. CEE, CED and CEVCD can then
 proceed concurrently. Use `--serial` on `start` to run them one at a time.
 
 ```bash
-cedarcli release npm plan model@1.0.38 cee@2.0.46 ced@1.0.8 cetp@1.0.9 \
-  --next model@1.0.39 --next cee@2.0.47 --next ced@1.0.9 --next cetp@1.0.10 \
+cedarcli release npm plan model@1.0.38 cee@2.0.46 ced@1.0.8 cevcd@1.0.0 \
+  --next model@1.0.39 --next cee@2.0.47 --next ced@1.0.9 --next cevcd@1.0.1 \
   --notes model=model-notes.md --notes cee=cee-notes.md \
-  --notes ced=ced-notes.md --notes cetp=cetp-notes.md
+  --notes ced=ced-notes.md --notes cevcd=cevcd-notes.md
 # To publish, replace "plan" with "start" and keep the same arguments.
 cedarcli release npm status
 cedarcli release npm resume
 cedarcli release npm abandon --reason "<why>"
 ```
 
-The versions above show the public components used with 3.0.6. Select new
+The versions above are examples. Select new
 package versions for a new publication. `--next` gives each package's next development base, `--model-version`
-gives the public model CEE, CED and CETP pin when the run does not release the model, and `--notes` gives the
+gives the public model CEE, CED and CEVCD pin when the run does not release the model, and `--notes` gives the
 bullets of each release entry. `plan` checks every precondition and changes nothing.
 
 For each package, `start` prepares and gates a release commit on `develop` and merges it to `main`

@@ -27,17 +27,19 @@ integrated-search endpoint. Selecting a result stores the term.
 ### Author Vocabulary Constraints
 
 The [CEDAR Embeddable Designer (CED)](../cedar-embeddable-designer/index.md)
-uses the [CEDAR Embeddable Term Picker (CETP)](../cedar-embeddable-term-picker/index.md)
+uses the `<cedar-embeddable-term-picker>` element from the
+[CEDAR Embeddable Value Constraint Designer (CEVCD)](../cedar-embeddable-value-constraint-designer/index.md)
 to define these constraints and choose controlled-term defaults. The author can
 select whole ontologies, branches, individual terms, or value sets and inspect
 available vocabulary releases. The resulting template carries those choices
 to CEE, where they govern the values offered during metadata entry.
 
-CEE performs that metadata-entry lookup itself. Loading the CETP bundle is
-needed for the separate vocabulary-authoring interface, not for filling a CEE
-form. CETP requires a terminology service with version-aware search; see
-[Your First Embedded Term Picker](../cedar-embeddable-term-picker/first-picker.md)
-for setup and [Constraints and Selections](../cedar-embeddable-term-picker/selections.md)
+CEE performs that metadata-entry lookup itself. Loading the CEVCD bundle is
+needed for the separate value-constraint and vocabulary-authoring interfaces,
+not for filling a CEE form. Controlled-term search requires a terminology service
+with version-aware search; see
+[Your First Embedded Value Constraint Designer](../cedar-embeddable-value-constraint-designer/first-designer.md)
+for setup and [Controlled-Term Selections](../cedar-embeddable-value-constraint-designer/selections.md)
 for its output and version handling.
 
 ### Configure Terminology Lookup

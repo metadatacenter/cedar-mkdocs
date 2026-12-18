@@ -170,7 +170,7 @@ properties, serialization formats, change events, and temporal values.
 To author a template within your own application, use the
 [CEDAR Embeddable Designer (CED)](../cedar-embeddable-designer/index.md).
 Its integration with the
-[CEDAR Embeddable Term Picker (CETP)](../cedar-embeddable-term-picker/index.md)
+[CEDAR Embeddable Value Constraint Designer (CEVCD)](../cedar-embeddable-value-constraint-designer/index.md)
 lets authors choose the vocabularies and default terms for controlled-term fields.
 The host stores the resulting template and passes its chosen version to the CEE
 for metadata entry. [Your First Embedded Designer](../cedar-embeddable-designer/first-designer.md)

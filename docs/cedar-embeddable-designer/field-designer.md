@@ -17,7 +17,7 @@ too when you need their default-value and terminology controls.
 ```html
 <cedar-embeddable-field-designer></cedar-embeddable-field-designer>
 
-<script src="./assets/cedar-embeddable-term-picker.js"></script>
+<script src="./assets/cedar-embeddable-value-constraint-designer.js"></script>
 <script src="./assets/cedar-embeddable-editor.js"></script>
 <script src="./assets/cedar-embeddable-designer.js"></script>
 <script type="module">

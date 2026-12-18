@@ -176,7 +176,7 @@ cedarcli release plan \
   --from-train "$TRAIN_ID" \
   --cee-version "$PUBLIC_CEE_VERSION" \
   --ced-version "$PUBLIC_CED_VERSION" \
-  --cetp-version "$PUBLIC_CETP_VERSION"
+  --cevcd-version "$PUBLIC_CEVCD_VERSION"
 
 cedarcli release start \
   --version "$VER" \
@@ -184,7 +184,7 @@ cedarcli release start \
   --from-train "$TRAIN_ID" \
   --cee-version "$PUBLIC_CEE_VERSION" \
   --ced-version "$PUBLIC_CED_VERSION" \
-  --cetp-version "$PUBLIC_CETP_VERSION"
+  --cevcd-version "$PUBLIC_CEVCD_VERSION"
 
 cedarcli release status --watch
 cedarcli release resume             # compact, retained task logs
@@ -217,7 +217,7 @@ cedarcli ci status --post             # publish each passing record's commit sta
 
 ## Public npm Release
 
-The TypeScript model library, CEE, CED and CETP have independent versions.
+The TypeScript model library, CEE, CED and CEVCD have independent versions.
 Use the [public npm release example](../developer-guide/cedarcli/release.md#releasing-the-public-npm-packages)
 for package names, next development versions and release notes. Run
 `cedarcli release npm plan` with those inputs before publishing. Use the same

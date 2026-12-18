@@ -29,7 +29,7 @@ selection, and metadata entry:
 | Component | Role | Result |
 |---|---|---|
 | CEDAR Embeddable Designer (CED) | Authors templates and reusable elements, including their fields, structure, constraints, and defaults. | A template or element definition; the included Field Designer authors standalone fields. |
-| [CEDAR Embeddable Term Picker (CETP)](../cedar-embeddable-term-picker/index.md) | Searches vocabularies and selects constraints and default terms during authoring. | Vocabulary selections for the host to apply; ontology-property selection is also available. |
+| [CEDAR Embeddable Value Constraint Designer (CEVCD)](../cedar-embeddable-value-constraint-designer/index.md) | Authors standalone value-constraint artifacts and provides `<cedar-embeddable-term-picker>` for vocabulary selection during authoring. | A value-constraint artifact or vocabulary selections for the host to apply; ontology-property selection is also available. |
 | [CEDAR Embeddable Editor (CEE)](../cedar-embeddable-editor/index.md) | Renders the template for metadata entry or read-only display. | A metadata instance containing the values entered against that template. |
 
 An author designs a template in the CED and uses its embedded Term Picker to define
@@ -45,13 +45,13 @@ the CED manages its embedded preview and pickers. Authentication, template versi
 choices, reusable content, and saving or publishing remain the host's
 responsibility.
 
-The CETP can also be embedded independently for vocabulary selection. A host
-collecting metadata from an existing template needs only the CEE, whose
-controlled-term fields perform their own lookup through the configured
-terminology service.
+CEVCD can also be embedded independently for value-constraint authoring and
+vocabulary selection. A host collecting metadata from an existing template needs
+only the CEE, whose controlled-term fields perform their own lookup through the
+configured terminology service.
 
-See [Your First Embedded Term Picker](../cedar-embeddable-term-picker/first-picker.md)
-for standalone vocabulary selection, and
+See [Your First Embedded Value Constraint Designer](../cedar-embeddable-value-constraint-designer/first-designer.md)
+for standalone value-constraint authoring and vocabulary selection, and
 [Your First Embedded Editor](../cedar-embeddable-editor/first-editor.md)
 to collect metadata from a finished template.
 
@@ -88,7 +88,7 @@ output, validation, and recovery APIs.
 | Feature | What the Host Supplies |
 |---|---|
 | Form preview and field default controls | The CEE bundle, which also registers the CEF. |
-| Controlled-term constraints and defaults | The [Term Picker](../cedar-embeddable-term-picker/index.md) bundle and a compatible CEDAR terminology service. |
+| Controlled-term constraints and defaults | The [Value Constraint Designer (CEVCD)](../cedar-embeddable-value-constraint-designer/index.md) bundle and a compatible CEDAR terminology service. |
 | External-authority defaults | The CEF and a CEDAR bridge service. |
 | Reusable fields, elements, and versions | A host repository adapter with permission-filtered search and retrieval. |
 | Saving and publishing | The host application's own workflow and persistence. |

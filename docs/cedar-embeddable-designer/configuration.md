@@ -35,7 +35,7 @@ new instance for a different configuration.
 | `bridgeBaseUrl` | External-authority default and preview lookups through CEE and CEF. |
 
 Load `cedar-embeddable-editor.js` for CEE preview and CEF field controls, and
-`cedar-embeddable-term-picker.js` for vocabulary selection. These sibling
+`cedar-embeddable-value-constraint-designer.js` for vocabulary selection. These sibling
 components are separate packages and are not bundled into CED. When a required
 component is absent, the corresponding control reports that it is unavailable
 and preserves existing values.
@@ -233,7 +233,7 @@ content, and belong to the author who chose them.
 |---|---|
 | Empty custom element | The classic bundle loaded and the tag registered; wait for `customElements.whenDefined()`. |
 | Preview or field controls are unavailable | Load the CEE bundle before using the CED. |
-| Vocabulary authoring is unavailable | Load the CETP bundle and configure a compatible version-aware terminology service. |
+| Vocabulary authoring is unavailable | Load the CEVCD bundle and configure a compatible version-aware terminology service. |
 | Changing `config` has no effect | Supply the complete configuration once, or create a new element. |
 | Saving is unavailable | Inspect `validate().canSave`, pending checks, read-only state, and unfinished settings. |
 | Repository selector is unavailable | Supply `childSource` and choose a preset other than Basic. |

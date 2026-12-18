@@ -52,7 +52,7 @@ CEE ERROR: Configuration key "bridgeBaseUrl" must be an http(s) URL or relative 
 
 Other valid keys in the same object still apply. Missing trailing slashes on
 `terminologyBaseUrl`, `bridgeBaseUrl`, and `languageMapPathPrefix` are normalized to
-a single `/`, matching CED and CETP. A missing service URL is reported once when a
+a single `/`, matching CED and CEVCD. A missing service URL is reported once when a
 field first needs it. Keys belonging only to the sibling element (`required` and
 `showFieldType` on CEE; `showTemplateDescription`, `showDownloadMenu`,
 `showExpandCollapseAll`, and `wrapFieldNames` on CEF) are reported and ignored.

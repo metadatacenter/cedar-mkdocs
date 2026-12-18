@@ -21,11 +21,11 @@ separate npm packages, and your application controls authentication and storage.
 |---|---|
 | [CEDAR Embeddable Editor (CEE)](cedar-embeddable-editor/index.md) | Turns templates into forms for entering metadata or reviewing existing records. |
 | [CEDAR Embeddable Designer (CED)](cedar-embeddable-designer/index.md) | Lets authors visually create and edit templates, reusable elements, and field definitions. |
-| [CEDAR Embeddable Term Picker (CETP)](cedar-embeddable-term-picker/index.md) | Searches controlled vocabularies and lets authors choose field constraints, default terms, or ontology properties. |
+| [CEDAR Embeddable Value Constraint Designer (CEVCD)](cedar-embeddable-value-constraint-designer/index.md) | Authors standalone value constraints and provides `<cedar-embeddable-term-picker>` for controlled-term and ontology-property selection. |
 
-Use CED and CETP to define a template, then supply it to CEE to collect metadata.
-If you already have templates, CEE can render them on its own. CETP can also be
-used independently for vocabulary selection. Lookup features use configured
+Use CED and CEVCD to define a template, then supply it to CEE to collect metadata.
+If you already have templates, CEE can render them on its own. CEVCD can also be
+used independently for value-constraint authoring and vocabulary selection. Lookup features use configured
 CEDAR services.
 
 The [install overview](install-overview/index.md#embed-cedar-in-an-existing-application)

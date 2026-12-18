@@ -77,8 +77,8 @@ profile. Keep overrides large enough for text and actions, with visible focus
 and readable contrast.
 
 The [shared styling contract](https://github.com/metadatacenter/cedar-embeddable-editor/blob/main/STYLING.md)
-lists all supported control and read-only-display properties. The CETP uses its
-own [appearance properties](../cedar-embeddable-term-picker/configuration.md#match-the-hosts-appearance).
+lists all supported control and read-only-display properties. CEVCD and its sibling
+term picker document their [appearance properties](../cedar-embeddable-value-constraint-designer/configuration.md#match-the-hosts-appearance).
 
 ## Read-Only Display
 
@@ -170,7 +170,7 @@ selects an interface string map, not a date locale.
 
 The default bundle embeds CEDAR Roboto at weights 400 and 500 and includes its
 icon font. Text fonts use the shared `CEDAR Roboto` family, which the CEE, the
-CED, and the CETP can reuse on the same page.
+CED, and CEVCD can reuse on the same page.
 
 A host already registering those two weights in its global stylesheet can load
 `cedar-embeddable-editor.host-fonts.js` instead. It has the same API and retains

@@ -8,14 +8,15 @@ reads the resulting template. This example starts a new template in plain HTML.
 To reproduce the [CEDAR 3.0.6 integration](../install-overview/index.md), install these package versions.
 
 ```shell
-npm install --save-exact cedar-embeddable-designer@1.0.8 cedar-embeddable-editor@2.0.46 cedar-embeddable-term-picker@1.0.9
+npm install --save-exact cedar-embeddable-designer cedar-embeddable-editor cedar-embeddable-value-constraint-designer
 ```
 
 The CED can run on its own. This example also loads the
 [CEDAR Embeddable Editor (CEE)](../cedar-embeddable-editor/index.md) for preview
 and field controls, and the
-[CEDAR Embeddable Term Picker (CETP)](../cedar-embeddable-term-picker/index.md)
-for vocabulary authoring when a terminology service is configured. The CED manages
+[CEDAR Embeddable Value Constraint Designer (CEVCD)](../cedar-embeddable-value-constraint-designer/index.md)
+(which registers `<cedar-embeddable-term-picker>`) for vocabulary authoring when
+a terminology service is configured. The CED manages
 these embedded components after the host loads their bundles and configures
 the required services.
 
@@ -25,7 +26,7 @@ Create an `assets` directory in your web application's public directory and copy
 |---|---|
 | `node_modules/cedar-embeddable-designer/cedar-embeddable-designer.js` | `assets/cedar-embeddable-designer.js` |
 | `node_modules/cedar-embeddable-editor/cedar-embeddable-editor.js` | `assets/cedar-embeddable-editor.js` |
-| `node_modules/cedar-embeddable-term-picker/cedar-embeddable-term-picker.js` | `assets/cedar-embeddable-term-picker.js` |
+| `node_modules/cedar-embeddable-value-constraint-designer/cedar-embeddable-value-constraint-designer.js` | `assets/cedar-embeddable-value-constraint-designer.js` |
 
 These are classic scripts loaded with ordinary `<script>` tags. The designer
 package also contains:
@@ -64,7 +65,7 @@ HTTP server:
     <button id="read-template" type="button" disabled>Read template</button>
     <div id="designer-host"></div>
 
-    <script src="./assets/cedar-embeddable-term-picker.js"></script>
+    <script src="./assets/cedar-embeddable-value-constraint-designer.js"></script>
     <script src="./assets/cedar-embeddable-editor.js"></script>
     <script src="./assets/cedar-embeddable-designer.js"></script>
     <script type="module">
@@ -163,13 +164,13 @@ workflow, continue with [Designing a Single Field](field-designer.md).
 
 Once the host has saved the template, supply the chosen version to CEE to
 collect metadata instances. The host stores those instances separately from
-the template definition. CEE uses the field constraints authored with CETP
+the template definition. CEE uses the field constraints authored with CEVCD
 when looking up controlled terms through its configured terminology service;
 a page that only fills an existing template needs only the CEE bundle.
 
 [Your First Embedded Editor](../cedar-embeddable-editor/first-editor.md)
 shows how to render the form, and
 [Templates and Metadata](../cedar-embeddable-editor/templates-and-metadata.md)
-explains how to read the resulting instance. To use vocabulary selection
-outside CED, see
-[Your First Embedded Term Picker](../cedar-embeddable-term-picker/first-picker.md).
+explains how to read the resulting instance. To use value-constraint authoring or
+vocabulary selection outside CED, see
+[Your First Embedded Value Constraint Designer](../cedar-embeddable-value-constraint-designer/first-designer.md).

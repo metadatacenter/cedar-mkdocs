@@ -135,11 +135,11 @@ nav:
           - cedar-embeddable-designer/field-designer.md
           - cedar-embeddable-designer/configuration.md
 
-      - CEDAR Embeddable Term Picker:
-          - cedar-embeddable-term-picker/index.md
-          - cedar-embeddable-term-picker/first-picker.md
-          - cedar-embeddable-term-picker/selections.md
-          - cedar-embeddable-term-picker/configuration.md
+      - CEDAR Embeddable Value Constraint Designer:
+          - cedar-embeddable-value-constraint-designer/index.md
+          - cedar-embeddable-value-constraint-designer/first-designer.md
+          - cedar-embeddable-value-constraint-designer/selections.md
+          - cedar-embeddable-value-constraint-designer/configuration.md
 
   - Developer Guide:
       - developer-overview/index.md

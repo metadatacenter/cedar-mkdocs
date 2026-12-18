@@ -1,9 +1,10 @@
-# Constraints and Selections
+# Controlled-Term Selections
 
-The picker supports a table of constraints, a single term, or a single legacy
-constraint selection. Choose the workflow before assigning a search query.
-The result is structured selection data; the host's model library writes it
-into the appropriate artifact representation.
+The sibling `<cedar-embeddable-term-picker>` element registered by CEVCD supports
+a table of constraints, a single default term, or a single legacy constraint
+selection. Choose the workflow before assigning a search query. The result is
+structured selection data; the host's model library writes it into the appropriate
+artifact representation.
 
 ## Collect a Set of Constraints
 
@@ -127,13 +128,15 @@ use `constraintSet` and `constraintsSelected`.
 
 ## TypeScript
 
-The package exports declarations for the element and result types:
+The package exports declarations for both custom elements and all selection and
+artifact types:
 
 ```typescript
 import type {
   CedarEmbeddableTermPickerElement,
+  CedarEmbeddableValueConstraintDesignerElement,
   ControlledTermSet,
-} from 'cedar-embeddable-term-picker';
+} from 'cedar-embeddable-value-constraint-designer';
 
 export function configurePicker(
   picker: CedarEmbeddableTermPickerElement,
@@ -150,8 +153,8 @@ export function configurePicker(
 `BranchConstraint`, `ClassConstraint`, `ValueSetConstraint` and
 `PropertyConstraint`, and the package exports each of them with
 `ControlledTermVersionRef` and `ConstraintLinks`. A listener added through one
-of the element's typed `addEventListener` overloads can be removed through the
+of either element's typed `addEventListener` overloads can be removed through the
 matching `removeEventListener`.
 
 These are type-only imports. Load the classic JavaScript bundle to register the
-element; the script does not export runtime constructors or helper functions.
+elements; the script does not export runtime constructors or helper functions.
