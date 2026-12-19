@@ -86,16 +86,10 @@ to latest. A pinned class absent from that release is omitted. Mixing pinned and
 preserves their source order, overlaps and the global offset/count contract.
 
 `POST /bioportal/integrated-search` applies the field's
-[exclusions and moves](../../json-schema-spec/controlled-terms.md#actions) across
-the combined search results before paging. Use `inputText` for the search text
-and `valueConstraints` for the field constraints. A move's `to` position is
-zero-based across the results, independently of `offset` and `limit`. A page
-of integrated retrieval enumerates the sources and can have a different order.
-
-Integrated-search move actions also retain the source's version when looking up a term outside
-the matching results. A term absent from the pinned snapshot is omitted; unavailable or conflicting
-fallback releases return 422 `pinnedVersionUnavailable`. Counts and pages reflect the resulting
-arranged list.
+[exclusions](../../json-schema-spec/controlled-terms.md#actions) across the combined
+search results before paging. Use `inputText` for the search text and `valueConstraints` for the
+field constraints. Counts and pages reflect the list after exclusion. A page of integrated
+retrieval enumerates the sources and can have a different order.
 
 Supply raw absolute term IRIs in JSON. Literal `+` and percent escapes such as `%2B` retain their
 identity in integrated search and retrieval; they are not form-decoded. Fully transport-encoded

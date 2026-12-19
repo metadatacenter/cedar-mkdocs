@@ -7,7 +7,7 @@ from entire ontologies, or value sets, which are collections of values.
 
 The possible values of a field can be composed of some combination of these four constraint
 types. The union of all the constraints is used as the set of values that may be entered
-by the user. Individual values may then be excluded or moved.
+by the user. Individual values may then be excluded.
 
 A controlled-term field uses `"_ui": {"inputType": "textfield"}` and the
 [IRI value schema](structure.md#iri-values). Each source is an object in an array
@@ -179,8 +179,8 @@ places all four kinds in one `values` sequence. Search determines the order of m
 
 Use `_valueConstraints.actions` alongside the source arrays. Each action applies to
 the **combined results** of the field. Here an assay field offers the OBI assay
-branch and one member of an illustrative local collection. It moves “Other” to
-the first position and excludes the imaging assay. Compare the
+branch and one member of an illustrative local collection, and excludes the imaging
+assay. Compare the
 [same field in YAML](../yaml-spec/field-types/controlled-term-field.md#actions).
 
 ```json
@@ -205,14 +205,6 @@ the first position and excludes the imaging assay. Compare the
   ],
   "actions": [
     {
-      "action": "move",
-      "to": 0,
-      "termUri": "https://example.org/values/other",
-      "type": "Value",
-      "source": "LOCAL",
-      "sourceUri": "https://example.org/collections/LOCAL"
-    },
-    {
       "action": "delete",
       "termUri": "http://purl.obolibrary.org/obo/OBI_0000185",
       "type": "OntologyClass",
@@ -225,25 +217,19 @@ the first position and excludes the imaging assay. Compare the
 
 | Key | Meaning |
 | --- | --- |
-| `action` | `delete` excludes the named term. `move` places it at a chosen position. |
+| `action` | `delete`, which excludes the named term. |
 | `termUri` | Absolute IRI of the individual term. |
 | `type` | `OntologyClass` for a class or `Value` for a value-set member. |
 | `source`, `sourceUri` | Source acronym and address. Include both for validation even though the Java JSON reader accepts omissions. |
-| `to` | Integer required for `move`. Positions start at zero. Omit for `delete`. |
 
-Integrated search applies the actions before splitting results into pages.
+Integrated search applies the actions before splitting results into pages. It removes every
+result whose IRI matches any `termUri`, from every source that returns that IRI. Deleting a
+branch root leaves its descendants eligible. For example, “assay”, “imaging assay”, “Other”
+becomes “assay”, “Other”. Use one action per IRI.
 
-1. Remove every result whose IRI matches any `termUri`, including terms to be moved.
-   This affects every source returning that IRI. Deleting a branch root leaves its
-   descendants eligible.
-2. Process moves in ascending `to` order. Look for each term in the original results,
-   then in `classes`, then at its source. A term missing from the search results can
-   therefore appear after a move. Skip a term the source no longer supplies.
-3. Insert each resolved term at the requested index in the current list. A negative
-   index places it first and an index beyond the end appends it.
-
-For example, “assay”, “imaging assay”, “Other” becomes “Other”, “assay”.
-Use one action per IRI and distinct positions. A move can reinsert a deleted term.
+Older artifacts can carry `"action": "move"` entries with a `to` position. CEDAR no longer
+authors them. Readers accept them and writers keep them unchanged, so such an artifact stays
+valid.
 The Java writer does not preserve per-source `exclusions` arrays.
 
 ## Default Term

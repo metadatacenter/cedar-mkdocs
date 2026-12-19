@@ -187,19 +187,14 @@ that is easy to build, register in BioPortal, and maintain in GitHub.
 
 ### Customizing What You Have
 
-Once you have added terms, you may want to remove some or move others ahead. Both use the
-Arrange button on the field's Values tab, which opens this dialog.
+Once you have added terms, you may want to remove some. Use the Arrange button on the field's
+Values tab, which opens this dialog.
 
 ![](../img/userguide/arrange-terms-20210807.png){:width="60%" class="centered"}
 
 #### Rejecting Terms
 
 To hide a term from users, hover over it and click the X that appears.
-
-#### Putting Favorites First
-
-To move a term, click its up-down arrow icon. A dialog lets you send it to the top of the list
-or to any position; the other terms adjust automatically.
 
 ## Choosing Controlled Terms
 

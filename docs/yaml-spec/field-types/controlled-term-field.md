@@ -312,13 +312,11 @@ UBERON classes *blood* and *bone tissue* — a single merged list of choices.
 
 The value specifications above are aggregated first — their union, per [Combining
 Specifications](#combining-specifications). `actions` then refines that combined set: an action
-removes a term, or moves one to a given position in the presented list. `actions` is a field-level
-sequence, a sibling of `values`.
+removes a term from it. `actions` is a field-level sequence, a sibling of `values`.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
-| `action` | `delete` or `move` | required | Remove the term, or reposition it. |
-| `to` | integer | conditional | Zero-based position in the combined results. Required for `move`. Omit for `delete`. |
+| `action` | `delete` | required | Remove the term. |
 | `termIri` | IRI | required | The affected term. |
 | `sourceIri` | URI | required | Source address. Maps to `sourceUri` on a JSON action. |
 | `sourceAcronym` | string | required | The source's acronym. |
@@ -329,7 +327,7 @@ a class from a value. In an action, `sourceIri` gives the source address and `ty
 distinguishes the two. Put exclusions in `actions`. There is no `exclusions` key on a source.
 
 This example offers the OBI assay branch and a single value from an illustrative local
-collection. It places “Other” first and excludes the imaging assay wherever it occurs.
+collection, and excludes the imaging assay wherever it occurs.
 
 ```yaml
 - key: "assay"
@@ -349,12 +347,6 @@ collection. It places “Other” first and excludes the imaging assay wherever 
     termBaseLabel: "assay"
     termMaxDepth: 0
   actions:
-  - action: move
-    to: 0
-    termIri: "https://example.org/values/other"
-    sourceIri: "https://example.org/collections/LOCAL"
-    sourceAcronym: "LOCAL"
-    type: value
   - action: delete
     termIri: "http://purl.obolibrary.org/obo/OBI_0000185"
     sourceIri: "https://data.bioontology.org/ontologies/OBI"
@@ -362,14 +354,13 @@ collection. It places “Other” first and excludes the imaging assay wherever 
     type: class
 ```
 
-Integrated search applies actions **before paging**. It removes every match for each
-named `termIri` across all sources, then reinserts moved terms in ascending `to` order.
-Position `0` is first and `1` is second. Positions outside the list are brought back to
-the nearest end. A delete affects that one identifier, leaving descendants eligible.
+Integrated search applies actions **before paging**. It removes every match for each named
+`termIri` across all sources. A delete affects that one identifier, leaving descendants eligible.
+For example, given “assay”, “imaging assay”, “Other”, the result is “assay”, “Other”. Use one
+action per term. See the [same example in JSON](../../json-schema-spec/controlled-terms.md#actions).
 
-For example, given “assay”, “imaging assay”, “Other”, the result is “Other”, “assay”.
-Use one action per term and distinct target positions. If both actions name the same
-term, the move can put it back. See the [same example in JSON and the lookup rules](../../json-schema-spec/controlled-terms.md#actions).
+Older artifacts can carry `action: move` entries with a `to` position. CEDAR no longer authors
+them. Readers accept them and writers keep them unchanged, so such an artifact stays valid.
 
 ## Default Value
 

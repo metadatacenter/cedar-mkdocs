@@ -169,9 +169,7 @@ To view the values, click the VALUES link at the bottom of the CDE, then click t
 
 ![Arrange Values modal dialog](../img/userguide/cadsr/arrange-values-modal.png)<br />
 
-Hover your mouse over individual values to display right hand icons that allow you to either delete a value, or move the value to the top and/or a specific position in the list.
-
-![Reposition allowed values](../img/userguide/cadsr/reposition-values.png)<br />
+Hover your mouse over an individual value to display an icon that deletes it.
 
 Adding values is not currently possible from within the {{ page.cedarw }}. Requests for new values should be submitted via email to the following address: [caDSR.RA@mail.nih.gov](mailto:caDSR.RA@mail.nih.gov).
 
@@ -525,9 +523,7 @@ To view the values, click the ARRANGE link, which launches the Arrange Values mo
 
 ![Arrange Values modal dialog](../img/userguide/cadsr/arrange-values-modal.png)<br />
 
-Hover your mouse over individual values to display right hand icons that allow you to either delete a value, or move the value to the top and/or a specific position in the list:
-
-![Reposition allowed values](../img/userguide/cadsr/reposition-values.png)<br />
+Hover your mouse over an individual value to display an icon that deletes it.
 
 Adding values is not currently possible from within the {{ page.cedarw }}. Requests for new values should be submitted via email to the following address: [caDSR.RA@mail.nih.gov](mailto:caDSR.RA@mail.nih.gov).
 

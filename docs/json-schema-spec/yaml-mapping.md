@@ -30,7 +30,7 @@ an IRI value schema. Each `values` entry goes into one of four arrays in
 
 ### Actions, Defaults, and Answers
 
-Compare the same exclusion and move in [YAML](../yaml-spec/field-types/controlled-term-field.md#actions)
+Compare the same exclusion in [YAML](../yaml-spec/field-types/controlled-term-field.md#actions)
 and [JSON](controlled-terms.md#actions). Each action names an individual IRI,
 even when the field draws from a whole ontology or value set.
 
@@ -38,7 +38,6 @@ even when the field draws from a whole ontology or value set.
 | --- | --- | --- |
 | Combined result list | Field's `actions` | `_valueConstraints.actions` |
 | Exclude a term | `action: delete` | `"action": "delete"` |
-| Move to the first position | `action: move` and `to: 0` | `"action": "move"` and `"to": 0` |
 | Action target | `termIri`, `sourceAcronym`, `sourceIri` | `termUri`, `source`, `sourceUri` |
 | Action target kind | `type: class` or `type: value` | `type` of `OntologyClass` or `Value` |
 | Initial selection | `default` with `value` and `label` | `_valueConstraints.defaultValue` with `termUri` and `rdfs:label` |
