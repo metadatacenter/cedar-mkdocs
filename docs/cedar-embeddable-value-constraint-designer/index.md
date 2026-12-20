@@ -25,8 +25,9 @@ datatype rules across many fields. CEVCD separates value-constraint authoring an
 vocabulary selection from the template layout designer:
 
 - **Standalone value constraints:** authors define reusable controlled-term, text,
-  numeric, temporal, duration, or boolean constraints with live validation and
-  JSON-LD / YAML inspection.
+  numeric, temporal, duration, or boolean constraints with live validation,
+  compositional references, intersection groups, exclusions, admitted-term
+  preview with CSV/JSON export, and semantic revision diffs.
 - **Controlled-term picking:** one query updates match counts across enabled
   categories (ontologies, branches, terms, value sets, and ontology properties),
   supports vocabulary scoping and ontology-release inspection, and returns
@@ -63,10 +64,12 @@ to collect metadata from the resulting template.
 ## What Goes In and What Comes Out
 
 - **`<cedar-embeddable-value-constraint-designer>`** accepts an existing value
-  constraint (JSON-LD object or YAML string) or starts a new draft for a chosen
-  datatype family (`iri`, `text`, `numeric`, `temporal`, `duration`, `boolean`),
-  validates rules continuously, and emits updated artifacts through
-  `artifactChange`, `dirtyChange`, and `validationChange`.
+  constraint (JSON-LD object or [CEDAR YAML](../yaml-spec/value-constraints.md)
+  string) or starts a new draft for a chosen datatype family (`iri`, `text`,
+  `numeric`, `temporal`, `duration`, `boolean`), validates rules continuously,
+  and emits updated artifacts through `artifactChange`, `dirtyChange`, and
+  `validationChange`. See [Artifacts and Validation](artifacts-and-validation.md)
+  and [Composition, Term Preview, and Revisions](composition-and-revisions.md).
 - **`<cedar-embeddable-term-picker>`** accepts a terminology endpoint, selection
   mode, and any existing constraints or vocabulary scopes, and returns structured
   selections through events:
@@ -106,11 +109,15 @@ for testing the complete workflow with assistive technology.
 ## Get Started
 
 - [Your First Embedded Value Constraint Designer](first-designer.md) installs the package and embeds both `<cedar-embeddable-value-constraint-designer>` and `<cedar-embeddable-term-picker>`.
-- [Controlled-Term Selections](selections.md) explains the picker's table workflow, individual defaults, ontology properties, and vocabulary versions.
-- [Configuration and Appearance](configuration.md) covers properties, endpoints, CSP, language, theming, framework integration, and troubleshooting.
+- [Artifacts and Validation](artifacts-and-validation.md) covers loading, exact-number serialization, save readiness, async pattern checks, host findings, and read-only or preview modes.
+- [Composition, Term Preview, and Revisions](composition-and-revisions.md) covers referencing published value constraints, intersection groups, exclusions, admitted-term preview and export, and revision diffs.
+- [Controlled-Term Selections](selections.md) explains the sibling term picker's table workflow, branch operators, inactive-term policy, default terms, ontology properties, and vocabulary versions.
+- [Configuration and Appearance](configuration.md) covers properties, callbacks, endpoints, CSP, language, theming, framework integration, and troubleshooting.
 
 ## Source and Releases
 
+Stable releases are published to npmjs.org as
+[`cedar-embeddable-value-constraint-designer`](https://www.npmjs.com/package/cedar-embeddable-value-constraint-designer).
 The package is distributed under the
 [BSD 2-Clause license](https://github.com/metadatacenter/cedar-embeddable-value-constraint-designer/blob/develop/license.txt).
 Source and release notes are available in the

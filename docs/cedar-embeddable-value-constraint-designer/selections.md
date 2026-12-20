@@ -19,9 +19,18 @@ picker.addEventListener('constraintsSelected', (event) => {
 ```
 
 Supply an existing set instead of empty arrays to edit it. Selections are added
-to the draft table, where the author can inspect and remove entries and edit
-branch depth. Pressing **Done** emits the complete draft; cancellation leaves
-the host's original set unchanged.
+to the draft table, where the author can inspect and remove entries, edit
+branch depth and branch `operator` (`is-a`, `descendant-of`, or
+`descendant-leaf`), and toggle `includeInactive` to admit obsolete or retired
+terms. Pressing **Done** emits the complete draft; cancellation leaves the
+host's original set unchanged. When `inline = true`, the picker hides its
+Cancel/Done footer and emits `constraintsSelected` live after each edit.
+
+Set `ontologyExclusions = false` to hide per-ontology exclusions (for example,
+when a host manages exclusions at a higher level, as standalone value
+constraints do), and set `inactivePolicy = false` to hide the inactive-term
+policy toggle. Set `readOnly = true` to display the constraint table without
+search or editing controls.
 
 | Event | Detail | Host Action |
 |---|---|---|
@@ -29,11 +38,13 @@ the host's original set unchanged.
 | `constraintsSelected` | `ControlledTermSet` | Apply the completed set. |
 | `cancelled` | No payload | Close the picker without applying its draft. |
 
-A `ControlledTermSet` contains `constraints` and `actions`. Preserve both. An
-action excludes a term from the results. Keep `termUri`, `sourceUri`, `source`
-and `type` with each action. Older artifacts can also carry move actions with a
-`to` position. CEDAR no longer authors them, so pass them through unchanged.
-See the [YAML and JSON Schema mapping](../json-schema-spec/yaml-mapping.md#actions-defaults-and-answers)
+A `ControlledTermSet` contains `constraints`, `actions`, and optional
+`includeInactive` (absent means `false`, excluding obsolete terms). Preserve
+all fields. An action excludes a term from the results. Keep `termUri`,
+`sourceUri`, `source` and `type` with each action. Older artifacts can also
+carry move actions with a `to` position. CEDAR no longer authors them, so pass
+them through unchanged. See the
+[YAML and JSON Schema mapping](../json-schema-spec/yaml-mapping.md#actions-defaults-and-answers)
 when saving the set in a template.
 
 ## Understand Constraint Kinds
@@ -41,7 +52,7 @@ when saving the set in a template.
 | Search Category | Selection `sourceType` | Meaning |
 |---|---|---|
 | `ontology` | `ontology` | Terms from a whole ontology. |
-| `branch` | `ontology-branch` | A branch root and its descendants to the selected depth. |
+| `branch` | `ontology-branch` | A branch root and its descendants to the selected depth and `operator` (`is-a`, `descendant-of`, or `descendant-leaf`; absent means `is-a`). |
 | `class` | `ontology-term` | An individual ontology term or value. |
 | `valueSet` | `value-set` | Values in a named value set. |
 | `property` | `ontology-property` | An ontology property, handled separately by the host. |
@@ -149,10 +160,10 @@ export function configurePicker(
 
 `ControlledTermConfig` is one of five constraint types, `OntologyConstraint`,
 `BranchConstraint`, `ClassConstraint`, `ValueSetConstraint` and
-`PropertyConstraint`, and the package exports each of them with
-`ControlledTermVersionRef` and `ConstraintLinks`. A listener added through one
-of either element's typed `addEventListener` overloads can be removed through the
-matching `removeEventListener`.
+`PropertyConstraint`, and the package exports each of them along with
+`BranchOperator`, `ControlledTermVersionRef`, and `ConstraintLinks`. A listener
+added through one of either element's typed `addEventListener` overloads can be
+removed through the matching `removeEventListener`.
 
 These are type-only imports. Load the classic JavaScript bundle to register the
 elements; the script does not export runtime constructors or helper functions.

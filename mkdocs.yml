@@ -138,6 +138,8 @@ nav:
       - CEDAR Embeddable Value Constraint Designer:
           - cedar-embeddable-value-constraint-designer/index.md
           - cedar-embeddable-value-constraint-designer/first-designer.md
+          - cedar-embeddable-value-constraint-designer/artifacts-and-validation.md
+          - cedar-embeddable-value-constraint-designer/composition-and-revisions.md
           - cedar-embeddable-value-constraint-designer/selections.md
           - cedar-embeddable-value-constraint-designer/configuration.md
 

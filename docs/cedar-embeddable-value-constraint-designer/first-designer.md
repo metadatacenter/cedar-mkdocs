@@ -5,11 +5,17 @@ compatible CEDAR terminology service for controlled-term search.
 
 ## Install the Component
 
-Install `cedar-embeddable-value-constraint-designer` and keep the pinned version
-in your application's lockfile:
+Install [`cedar-embeddable-value-constraint-designer`](https://www.npmjs.com/package/cedar-embeddable-value-constraint-designer)
+and keep the pinned version in your application's lockfile:
 
 ```shell
 npm install --save-exact cedar-embeddable-value-constraint-designer
+```
+
+To check the current stable release:
+
+```shell
+npm view cedar-embeddable-value-constraint-designer version
 ```
 
 Development snapshots are published to CEDAR Nexus under
@@ -91,7 +97,12 @@ Save this page alongside `assets` and serve it through your HTTP server:
 
 Pass `'iri'`, `'text'`, `'numeric'`, `'temporal'`, `'duration'`, or `'boolean'` to
 `newArtifact()`, or load an existing JSON-LD object or YAML string with
-`designer.loadArtifact(source)`.
+`designer.loadArtifact(source)`. See
+[Artifacts and Validation](artifacts-and-validation.md) for save readiness,
+exact-number serialization, and server findings, and
+[Composition, Term Preview, and Revisions](composition-and-revisions.md) to
+wire host callbacks for referenced value constraints, term preview, and version
+diffs.
 
 ## Embed the Sibling Term Picker
 

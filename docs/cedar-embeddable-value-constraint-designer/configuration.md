@@ -10,34 +10,45 @@ registration.
 
 | Property | Purpose |
 |---|---|
-| `config` | `{ terminologyBaseUrl?: string }` configuring controlled-term search for `iri` value constraints. |
-| `artifact` | Existing value-constraint artifact as a JSON-LD object or YAML string. |
-| `readOnly` | When `true`, displays the artifact without allowing edits. |
+| `config` | `CevcdConfig` object configuring `terminologyBaseUrl`, `previewMode`, and optional host repository callbacks (`searchValueConstraints`, `loadValueConstraint`, `openValueConstraint`, `expandValueConstraint`, `diffValueConstraints`). |
+| `artifact` | Existing value-constraint artifact as a JSON-LD object, JSON text, or YAML string. |
+| `readOnly` | When `true`, displays the artifact without allowing edits. Published revisions remain locked independently. |
 | `language` | `en` or `hu`, also available as an HTML attribute. |
 | `validationFindings` | Host-supplied server validation findings (`CevcdHostFinding[]`) attached to the current draft. |
-| `currentArtifact` | Read-only serialized JSON-LD object for the current draft, or `null`. |
+| `currentArtifact` | Read-only serialized JSON-LD object (`CevcdJsonObject`) for the current draft, or `null`. |
 | `isDirty` | Read-only boolean indicating unsaved edits since the last load or `newArtifact()`. |
-| `canSave` | Read-only boolean indicating whether the current draft has no blocking validation errors. |
-| `validationReport` | Read-only `{ valid, canSave, issues }` snapshot of current draft validation. |
+| `canSave` | Read-only boolean indicating whether the current draft has no blocking validation errors or pending checks. |
+| `validationReport` | Read-only `{ valid, canSave, pendingValidation?, issues }` snapshot of current draft validation. |
+
+### `config` Options (`CevcdConfig`)
+
+| Option | Purpose |
+|---|---|
+| `terminologyBaseUrl` | Base URL for controlled-term search and default stateless term expansion. Unset or invalid, search fails closed without network requests. |
+| `previewMode` | When `true`, omits the identity header card, outer frame, and tab strip, showing the constraint rules directly (for host preview dialogs). |
+| `searchValueConstraints` | Searches published controlled-term value constraints for composition or exclusion. Unset, curators enter an IRI and exact version manually. |
+| `loadValueConstraint` | Loads name, description, and publication status for a referenced revision (cached once per page); see [Composition, Term Preview, and Revisions](composition-and-revisions.md#connect-host-repository-callbacks). |
+| `openValueConstraint` | Adds an icon-only Open button on each reference row to open the referenced artifact in the host. |
+| `expandValueConstraint` | Expands admitted terms for the Preview tab (enabling reference resolution on saved revisions); falls back to `POST {terminologyBaseUrl}/value-constraints/expand`. |
+| `diffValueConstraints` | Compares a saved revision with its previous version on the Version tab, receiving `(id, againstId, lang?)`. |
 
 ### Methods
 
 | Method | Purpose |
 |---|---|
-| `loadArtifact(source, options?)` | Load a JSON-LD object or YAML string; pass `{ preserveView: true }` to keep the active tab across reloads. |
+| `loadArtifact(source, options?)` | Load a JSON-LD object, JSON text, or YAML string; pass `{ preserveView: true }` to keep the active tab across reloads. |
 | `newArtifact(family?)` | Create a new draft for `'iri'`, `'text'`, `'numeric'`, `'temporal'`, `'duration'`, or `'boolean'`. |
 | `validate()` | Recompute and return the current `CevcdValidationReport`. |
-| `validateArtifact(artifact)` | Validate an arbitrary value-constraint JSON-LD object strictly against CEDAR model rules (`CevcdArtifactVerdict`). |
-| `revealValidationFinding(location)` | Focus and scroll to the control corresponding to a validation finding location; returns `true` when matched. |
+| `validateArtifact(artifact, kind?)` | Validate an arbitrary value-constraint JSON-LD object strictly against CEDAR model rules (`CevcdArtifactVerdict`). |
+| `revealValidationFinding(location)` | Open the tab and focus the control for a JSON Pointer (such as `/schema:identifier`, `/_annotations/<name>`, or `/_valueConstraints/minValue`); returns `true` when matched. |
 
 ### Events
 
 | Event | Detail |
 |---|---|
-| `artifactChange` | Updated `CevcdJsonObject` whenever the draft changes. |
+| `artifactChange` | Updated `CevcdJsonObject` whenever the draft loads or changes. |
 | `dirtyChange` | Boolean dirty state. |
 | `validationChange` | Updated `CevcdValidationReport`. |
-| `diagnostic` | Structured configuration or runtime warning/error. |
 
 ## Term Picker Configuration Properties
 
@@ -49,18 +60,27 @@ Set the service and selection mode before assigning a query:
 | `query` | Search text; assigning it starts or updates the search. |
 | `termTypes` | Enabled categories: `ontology`, `branch`, `class`, `valueSet`, `property`. When omitted, `constraints` mode enables all five, `constraint` mode all but `property`, and `term` mode `class` alone; `[]` enables none. |
 | `maximumTerms` | Optional positive whole-number limit on table entries. |
-| `constraintSet` | Existing constraints and actions to edit in the table workflow. |
+| `constraintSet` | Existing constraints, actions, and optional `includeInactive` flag to edit in the table workflow. |
 | `selectionMode` | `constraints`, `constraint`, or `term`; see [Controlled-Term Selections](selections.md). |
+| `inline` | When `true` (or `inline` attribute), hides the modal Cancel/Done footer and emits `constraintsSelected` live on each edit. Defaults to `false`. |
+| `readOnly` | When `true` (or `read-only` attribute), displays only the constraint table without search or editing controls. Defaults to `false`. |
+| `ontologyExclusions` | Whether ontology rows offer and show per-ontology exclusions (or `ontology-exclusions` attribute). Defaults to `true`. |
+| `inactivePolicy` | Whether the table offers and states the inactive-term policy toggle (or `inactive-policy` attribute). Defaults to `true`. |
 | `sources` | Vocabulary and release scopes; an empty array searches all sources. |
 | `fieldConstraints` | Allowed values for term-mode default selection; takes precedence over `sources`. |
 | `language` | `en` or `hu`, also available as an HTML attribute. A tag with a region, such as `hu-HU`, is read by its language. |
+| `disableSelectionTelemetry` | Suppresses selection telemetry reporting without disabling search. Defaults to `false`. |
+| `validationReport` | Read-only `CetpValidationReport` (`{ valid, issues }`) for the editable constraint set. |
 
 In `constraint` mode, assigning `termTypes` or `maximumTerms` selects the table
 workflow. Term mode never shows the table, so leave both unset when choosing a
 default term. A `selectionMode` other than the three modes is read as
-`constraints`. String settings (`language`, `query`, `selection-mode`, and
-`terminology-base-url`) are also available as HTML attributes; arrays, objects,
-and numbers must be properties rather than HTML attributes.
+`constraints`. String and boolean settings (`language`, `query`,
+`selection-mode`, `terminology-base-url`, `inline`, `read-only`,
+`ontology-exclusions`, and `inactive-policy`) are also available as HTML
+attributes; arrays, objects, and numbers must be properties rather than HTML
+attributes. The picker emits `constraintsChanged`, `constraintsSelected`,
+`selected`, `cancelled`, and `diagnostic` (`CetpDiagnostic`).
 
 ## Terminology Service Requirements
 
@@ -86,8 +106,9 @@ after 30 seconds ends, and the picker reports that the server did not answer.
 
 A page's Content Security Policy has to admit CEVCD as well as the host. The
 policy needs the terminology server in `connect-src`, `data:` in `font-src` for
-the fonts the default bundle embeds, and `data:` in `img-src` for the search
-field's clear button.
+the fonts the default bundle embeds, `data:` in `img-src` for the search
+field's clear button, and `worker-src blob:` when authoring text value
+constraints with regular-expression patterns (which run in a bounded worker).
 
 A policy that refuses inline styles also needs a nonce in `style-src`. Both
 elements render styles in Shadow DOM `<style>` elements, and the default bundle
