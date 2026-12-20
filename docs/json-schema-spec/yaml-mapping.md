@@ -41,7 +41,7 @@ even when the field draws from a whole ontology or value set.
 | Action target | `termIri`, `sourceAcronym`, `sourceIri` | `termUri`, `source`, `sourceUri` |
 | Action target kind | `type: class` or `type: value` | `type` of `OntologyClass` or `Value` |
 | Initial selection | `default` with `value` and `label` | `_valueConstraints.defaultValue` with `termUri` and `rdfs:label` |
-| Selected term in an instance | `id` and `label` | `@id` and `rdfs:label` |
+| Selected term in an instance | `id`, `label`, optional `notation`, `sourceSystem`, `sourceIri`, `version` | `@id`, `rdfs:label`, optional `skos:notation`, `sourceSystem`, `sourceIri`, `version` |
 
 ## Artifact Metadata
 

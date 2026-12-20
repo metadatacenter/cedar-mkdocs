@@ -106,4 +106,6 @@ inst:1f9a2b3
 
 Because a controlled term is carried as an IRI rather than free text, it appears in the graph
 as a resolvable resource, not a string. This is what lets metadata from different instances
-and different templates be joined and queried together.
+and different templates be joined and queried together. Fill-time vocabulary provenance on an
+answer (`sourceSystem`, `sourceIri`, and `version`) has no `@context` mapping and is omitted
+from the RDF graph so domain triples stay clean across vocabulary releases.

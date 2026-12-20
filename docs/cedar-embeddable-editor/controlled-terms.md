@@ -59,14 +59,28 @@ continue to work.
 
 ### Stored Value
 
-The instance records both the IRI and label:
+The instance records the term IRI, label, optional `skos:notation` (where the field schema
+declares it), and fill-time vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`
+for versioned vocabularies):
 
 ```json
 "disease": {
   "@id": "http://purl.obolibrary.org/obo/DOID_10652",
-  "rdfs:label": "Alzheimer's disease"
+  "rdfs:label": "Alzheimer's disease",
+  "skos:notation": "DOID:10652",
+  "sourceSystem": "bioportal",
+  "sourceIri": "http://purl.obolibrary.org/obo/doid",
+  "version": {
+    "id": "63ef56df...",
+    "effectiveDate": "2026-07-01",
+    "declaredVersion": "2026-06-30"
+  }
 }
 ```
+
+External authorities record their `sourceSystem` and registry `sourceIri` without `version`
+(`orcid`, `ror`, `doi`, `pubmed`, `rrid`, `nih-reporter`, `comptox`). These provenance keys
+are unmapped in `@context`, so RDF exports (Turtle and N-Quads) omit them.
 
 The selected value links to the source page supplied by the terminology service
 or the field's constraints. This may be BioPortal or another vocabulary provider;

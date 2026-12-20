@@ -65,9 +65,34 @@ accession within the vocabulary.
 ```
 
 The generated [IRI value schema](../json-schema-spec/structure.md#iri-values)
-allows `label` and `notation`. Only include `prefLabel` on an answer when the
-stored schema allows `skos:prefLabel`. A term's preferred label in a vocabulary
+allows `label`, `notation`, and vocabulary provenance. Only include `prefLabel` on an answer
+when the stored schema allows `skos:prefLabel`. A term's preferred label in a vocabulary
 constraint belongs on the field definition.
+
+### Vocabulary Provenance
+
+A term value drawn from a vocabulary or external authority can record where the term came from
+directly on the value using `sourceSystem`, `sourceIri`, and `version` (`id`, `effectiveDate`,
+`declaredVersion`), placed after `language` in both full and compact YAML:
+
+```yaml
+  disease:
+    id: "http://purl.obolibrary.org/obo/DOID_9351"
+    label: "diabetes mellitus"
+    notation: "DOID:9351"
+    sourceSystem: "bioportal"
+    sourceIri: "http://purl.obolibrary.org/obo/doid"
+    version:
+      id: "63ef56df..."
+      effectiveDate: "2026-07-01"
+      declaredVersion: "2026-06-30"
+```
+
+All provenance keys are optional and require an `id` on the value. Inside `version`, `id` is
+required; `effectiveDate` and `declaredVersion` are optional quoted strings (keep date-like
+values quoted in YAML so they stay strings). Unversioned authorities such as ORCID, ROR, and
+RRID record `sourceSystem` and `sourceIri` without `version`. Provenance keys carry no
+`@context` mapping and are omitted when converting an instance to RDF.
 
 ## Multiple Values
 

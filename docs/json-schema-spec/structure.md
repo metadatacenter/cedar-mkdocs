@@ -75,8 +75,8 @@ The CEDAR model also distinguishes literal values from IRI values. We use the JS
 contain both keys.
 
 For example, a Home Page template field contains the URL of a page. Its value schema
-allows a user-friendly label for the IRI and an optional `skos:notation` for a code or
-accession.
+allows a user-friendly label for the IRI, an optional `skos:notation` for a code or
+accession, and optional vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`):
 
 ```json
 {
@@ -87,7 +87,19 @@ accession.
     "@type": { "type": "string", "format": "uri" },
     "@id": { "type": "string", "format": "uri" },
     "rdfs:label": { "type": ["string", "null"] },
-    "skos:notation": { "type": ["string", "null"] }
+    "skos:notation": { "type": ["string", "null"] },
+    "sourceSystem": { "type": "string", "minLength": 1 },
+    "sourceIri": { "type": "string", "format": "uri" },
+    "version": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "effectiveDate": { "type": "string" },
+        "declaredVersion": { "type": "string" }
+      },
+      "required": ["id"],
+      "additionalProperties": false
+    }
   },
   "additionalProperties": false
 }
@@ -99,9 +111,12 @@ accession.
 
 The writer omits `required` on an IRI field so an unfilled field can be
 `{}`. A supplied `@id` must be an IRI string. This differs from the nullable identifier of
-a template or element occurrence. Use the actual stored field schema when reading older
-templates. For example, the reader also understands `skos:prefLabel` on an answer, but
-the value schema shown above has no such property.
+a template or element occurrence. Vocabulary provenance keys are valid only alongside an `@id`
+and have no JSON-LD `@context` mapping, so RDF conversion omits them. CEDAR's validators also
+accept and shape-validate `sourceSystem`, `sourceIri`, and `version` on IRI field values when
+validating instances against older published templates that predate those declarations. Use the
+actual stored field schema for other optional keys: for example, the reader also understands
+`skos:prefLabel` on an answer, but the value schema shown above has no such property.
 
 ### Standalone and Nested Fields
 

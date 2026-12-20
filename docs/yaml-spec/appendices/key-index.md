@@ -18,11 +18,11 @@ Keys, in alphabetical order, with the page that defines each.
 | `createdOn` | [Provenance](../provenance.md) |
 | `datatype` | [Duration Field](../field-types/duration-field.md), [Numeric Field](../field-types/numeric-field.md), [Temporal Field](../field-types/temporal-field.md), [Instances: Core Structure](../instances-core.md) |
 | `decimalPlaces` | [Numeric Field](../field-types/numeric-field.md) |
-| `declaredVersion` | [Controlled Term Field](../field-types/controlled-term-field.md#pinning-a-version) |
+| `declaredVersion` | [Controlled Term Field](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `default` | [Field Types](../field-types/index.md), [Controlled Term Field](../field-types/controlled-term-field.md#default-value) |
 | `derivedFrom` | [Provenance](../provenance.md) |
 | `description` | [Core Artifact Structure](../core-structure.md#descriptive-keys) |
-| `effectiveDate` | [Controlled Term Field](../field-types/controlled-term-field.md#pinning-a-version) |
+| `effectiveDate` | [Controlled Term Field](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `extensions` | [Schema Extensions](../core-structure.md#schema-extensions) |
 | `finestGranularity` | [Duration Field](../field-types/duration-field.md) |
 | `footer` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md) |
@@ -66,9 +66,9 @@ Keys, in alphabetical order, with the page that defines each.
 | `required` | [Fields: Core Structure](../fields-core.md) |
 | `selected` | [Radio Field](../field-types/radio-field.md), [Single-Select List Field](../field-types/single-select-list-field.md), [Checkbox Field](../field-types/checkbox-field.md), [Multi-Select List Field](../field-types/multi-select-list-field.md) |
 | `sourceAcronym` | [Controlled Term Field](../field-types/controlled-term-field.md) |
-| `sourceIri` | [Controlled Term Field](../field-types/controlled-term-field.md) |
+| `sourceIri` | [Controlled Term Field](../field-types/controlled-term-field.md), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `sourceName` | [Controlled Term Field](../field-types/controlled-term-field.md) |
-| `sourceSystem` | [Controlled Term Field](../field-types/controlled-term-field.md) |
+| `sourceSystem` | [Controlled Term Field](../field-types/controlled-term-field.md), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `sourceUri` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `status` | [Versioning and Status](../versioning.md) |
 | `temporalRules` | [Temporal Field](../field-types/temporal-field.md) |
@@ -87,5 +87,5 @@ Keys, in alphabetical order, with the page that defines each.
 | `value` | [Controlled Term Field](../field-types/controlled-term-field.md#default-value), [Instances: Core Structure](../instances-core.md#field-values), [Annotations](../annotations.md) |
 | `valueRecommendation` | [Fields: Core Structure](../fields-core.md#presentation) |
 | `values` | [Field Types](../field-types/index.md), [Controlled Term Field](../field-types/controlled-term-field.md) |
-| `version` | [Versioning and Status](../versioning.md), [Pinning a Version](../field-types/controlled-term-field.md#pinning-a-version) |
+| `version` | [Versioning and Status](../versioning.md), [Pinning a Version](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `width` | [Fields: Core Structure](../fields-core.md), [Static Fields](../field-types/static-fields.md) |
