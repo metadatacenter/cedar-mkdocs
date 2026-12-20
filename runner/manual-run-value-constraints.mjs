@@ -1,4 +1,4 @@
-// Capture the User Guide "CEDAR Value Constraints" screenshots against a live CEDAR 3 stack.
+// Capture the User Guide "Value Constraints" screenshots against a live CEDAR 3 stack.
 // Run auth.mjs with CEDAR_BASE=https://workspace.metadatacenter.orgx first.
 //
 // Usage:

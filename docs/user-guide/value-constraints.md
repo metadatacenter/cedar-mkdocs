@@ -1,4 +1,4 @@
-# CEDAR Value Constraints
+# Value Constraints
 
 A **value constraint** defines the rules that govern which answers a metadata field accepts —
 such as a text length and pattern, a numeric range and unit, a date or duration precision, a
