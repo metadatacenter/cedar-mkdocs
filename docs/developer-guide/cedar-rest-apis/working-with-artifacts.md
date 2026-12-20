@@ -172,14 +172,44 @@ the responses a missing or stale validator produces.
 To change a name, description, or sharing state without replacing the complete artifact, use the
 PATCH routes in [Resource Changes and API Conventions](resource-changes.md).
 
-## Read a Newly Created Draft
+## Create and Read a Draft
 
-`POST /command/create-draft-artifact` creates a draft from a published template, element or field.
-A successful response returns `201 Created`; its `Location` header is the new draft's canonical
+Publishing a template, element, field, or value constraint locks its content. To change it, create
+a draft that succeeds it with `POST /command/create-draft-artifact`:
+
+```bash
+curl -i -X POST "$CEDAR_API/command/create-draft-artifact" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  --data '{
+    "@id": "<PUBLISHED_ARTIFACT_ID>",
+    "newVersion": "1.1.0",
+    "folderId": "<FOLDER_ID>",
+    "propagateSharing": true,
+    "draftId": "<NEW_DRAFT_ID>"
+  }'
+```
+
+`@id` identifies the published source. `newVersion` sets the draft's `pav:version` and must be
+greater than the source's version. `folderId` selects the folder that receives the draft, and
+`propagateSharing` copies the source's sharing settings to it. For a template, an optional
+`newFolderName` names a new folder that receives copies of its instances as instances of the draft.
+The body accepts no other key.
+
+`draftId` is optional. It sets the draft's full identifier, which must belong to
+the source's collection, such as `https://repo.metadatacenter.org/value-constraints/<UUID>` for a
+value constraint. Without it, the server chooses the identifier. A client that chooses the
+identifier can recover from a lost response by reading the draft at that identifier. Repeating the
+request instead returns `409 Conflict` without writing anything, because the identifier is already
+taken. A published value constraint can have only one successor, so a request for a second one
+also returns `409 Conflict`.
+
+A successful response returns `201 Created`. Its `Location` header is the new draft's canonical
 read URL on the resource server. Follow that URL with the same authorization to retrieve the draft.
-The URL uses the artifact's typed route (`templates`, `template-elements` or `template-fields`)
-and encodes its identifier as needed. The retrieved document carries the requested `pav:version`,
-`bibo:status: bibo:draft`, and the source identifier in `pav:previousVersion`.
+The URL uses the artifact's typed route (`templates`, `template-elements`, `template-fields`, or
+`value-constraints`) and encodes its identifier as needed. The retrieved document carries the
+requested `pav:version`, `bibo:status: bibo:draft`, and the source identifier in
+`pav:previousVersion`.
 
 ## Value Constraints
 
@@ -191,34 +221,48 @@ the stored JSON field.
 
 ### Feature Switches
 
-Value-constraint writes are disabled by default on a deployment until explicitly enabled:
+Three deployment switches govern value-constraint writes. All three are on by default. An operator
+can turn one off as an emergency stop by setting its environment variable to `false`.
 
-- `CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES=true` enables creating, editing, publishing, and
-  deleting value-constraint definitions.
-- `CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES=true` enables saving schema artifacts that create, change,
-  or detach value-constraint bindings.
+| Environment Variable | Default | Writes It Governs |
+| --- | --- | --- |
+| `CEDAR_VALUE_CONSTRAINTS_DEFINITION_WRITES` | `true` | Creating, copying, replacing, renaming, publishing, drafting, and deleting value constraints |
+| `CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES` | `true` | Saving a field, element, or template that creates, changes, or detaches a value-constraint binding |
+| `CEDAR_VALUE_CONSTRAINTS_COMPOSITION` | `true` | Storing or validating a definition that states an intersection, a reference to another value constraint, or an exclusion |
 
-When a switch is off, writes fail with `403 Forbidden` and `errorReasonKey` set to
-`definitionWritesDisabled` or `bindingWritesDisabled`. Read endpoints (`GET`) remain available.
+A switch set to `false` refuses the writes it governs with `403 Forbidden`, and nothing is written.
+The error's `errorReasonKey` is `definitionWritesDisabled`, `bindingWritesDisabled`, or
+`compositionDisabled` respectively. Reads never depend on a switch. With composition off, a flat
+definition can still be written, and every stored definition, composed or not, can still be read.
+Changing the sharing, ownership, or open state of a value constraint does not depend on the
+definition switch. [Compose Controlled-Term Rules](../../cedar-embeddable-value-constraint-designer/composition-and-revisions.md#compose-controlled-term-rules)
+describes intersections, references, and exclusions.
 
-### Endpoints
+### Manage a Value Constraint
 
-| Method & Path | Purpose |
+A value constraint follows the lifecycle of a field. A client creates a draft at version `0.0.1`,
+replaces it under `If-Match` while editing, and publishes it at a chosen version. Each revision has
+its own identifier. A later version starts as a successor draft, created as
+[Create and Read a Draft](#create-and-read-a-draft) describes.
+
+| Method and Path | Purpose |
 | --- | --- |
-| `POST /value-constraints?folder_id=<FOLDER_ID>` | Create a draft value constraint (JSON or YAML body). |
+| `POST /value-constraints?folder_id=<FOLDER_ID>` | Create a draft at version `0.0.1` from a JSON or YAML body. |
+| `POST /artifact-validations/value-constraint` | Validate a definition without storing it, applying the composition switch and checking the value constraints it references, as a create does. |
 | `GET /value-constraints/{id}` | Retrieve a value constraint (`Accept` or `format=jsonld\|json\|yaml`; `rdf-nquad` returns `406`). |
 | `GET /value-constraints/{id}/download` | Download a value constraint as an attachment. |
-| `GET /value-constraints/{id}/details`, `/{id}/report`, `/{id}/versions` | Read metadata summary, artifact report, or version history. |
+| `GET /value-constraints/{id}/details`, `/{id}/report`, `/{id}/versions` | Read the metadata summary, the artifact report, or the version history. The history lists revisions newest first under `resources`. |
 | `PUT /value-constraints/{id}` | Replace a draft (requires `If-Match`) or create a draft at a supplied UUID (without `If-Match`). Published revisions are immutable. |
-| `PATCH /value-constraints/{id}` | Rename / update description (`application/merge-patch+json`, requires `If-Match`) or toggle `isOpen`. |
-| `PATCH /value-constraints/{id}/publication` | Publish a draft at a requested `pav:version` (requires `If-Match`). |
-| `GET` / `PUT /value-constraints/{id}/permissions` | Read or update resource permissions. |
-| `DELETE /value-constraints/{id}` | Delete an unused revision (requires `If-Match`). Returns `409 Conflict` (`errorReasonKey: valueConstraintBinding`) if any saved field, element, or template binds to it. |
+| `PATCH /value-constraints/{id}` | Change the name or description (`application/merge-patch+json`, requires `If-Match`), or the open state with `isOpen`. |
+| `PATCH /value-constraints/{id}/publication` | Publish a draft at the version in `newVersion` (requires `If-Match`). |
+| `POST /command/create-draft-artifact` | Create a successor draft of a published revision. |
+| `GET`, `PUT`, `PATCH /value-constraints/{id}/permissions` | Read or replace grants, or transfer ownership. |
+| `DELETE /value-constraints/{id}` | Delete an unused revision (requires `If-Match`). Returns `409 Conflict` while a saved field, element, template, or value constraint references the revision, or while it has a successor. The refusal does not identify the dependent. |
 
-Create a draft value constraint in YAML and publish it:
+Create a draft value constraint in YAML, then publish it with the `ETag` the create returned:
 
 ```bash
-curl -X POST "$CEDAR_API/value-constraints?folder_id=<URL_ENCODED_FOLDER_ID>" \
+curl -i -X POST "$CEDAR_API/value-constraints?folder_id=<URL_ENCODED_FOLDER_ID>" \
   -H "Authorization: apiKey $CEDAR_API_KEY" \
   -H "Content-Type: application/yaml" \
   -H "Accept: application/json" \
@@ -228,15 +272,182 @@ curl -X PATCH "$CEDAR_API/value-constraints/<UUID>/publication" \
   -H "Authorization: apiKey $CEDAR_API_KEY" \
   -H "Content-Type: application/json" \
   -H 'If-Match: "<ETAG>"' \
-  -d '{"version":"1.0.0"}'
+  -d '{"newVersion":"1.0.0"}'
 ```
+
+The publication body accepts only `newVersion`. Any other key, including `version`, is refused.
+
+### Read an Exact Published Revision
+
+A binding identifies a revision by `(id, version)`. To confirm that an identifier names a published
+revision at exactly that version, add `exact_version` to the read:
+
+```bash
+curl "$CEDAR_API/value-constraints/<UUID>?exact_version=1.0.0" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  -H "Accept: application/json"
+```
+
+The route checks the caller's read access first. It then returns the revision only if it is
+published at exactly that version. A draft, another version, a blank value, and a repeated
+`exact_version` all return the same `404 Not Found`. Content negotiation works as for an ordinary
+read. `GET /value-constraints/{id}` and its `/download` route also honor `If-None-Match`. Sending
+the `ETag` of an earlier read returns `304 Not Modified` while that representation is current.
+
+### Find Value Constraints
+
+Search finds value constraints with `resource_types=value-constraint`. Each value-constraint result
+carries its `datatype`, such as `iri` for a coded value constraint or `xsd:duration` for a duration,
+so a client can choose one whose datatype suits a field. The optional `datatype` parameter narrows
+the result to one datatype or a comma-separated list of them. This request lists the published
+coded value constraints the account can read:
+
+```bash
+curl --get "$CEDAR_API/search" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  --data-urlencode "q=*" \
+  --data-urlencode "resource_types=value-constraint" \
+  --data-urlencode "publication_status=bibo:published" \
+  --data-urlencode "datatype=iri"
+```
+
+`/search-deep` accepts the same parameter. A value constraint indexed before its deployment added
+`datatype` has no `datatype` in its result, and no `datatype` filter matches it until the search
+index is rebuilt.
+
+### List the Schemas That Use a Revision
+
+`GET /value-constraints/{id}/references` lists the saved fields, elements, templates, and value
+constraints that bind or reference a revision. The caller needs read access to that revision, and
+the list is permission-scoped. `totalCount` counts every dependent, `restrictedCount` counts those
+the caller cannot read, and `references` describes only the readable ones. A caller who can read
+one of two dependents receives:
+
+```json
+{
+  "totalCount": 2,
+  "restrictedCount": 1,
+  "references": [
+    {
+      "@id": "https://repo.metadatacenter.org/template-fields/<UUID>",
+      "resourceType": "field",
+      "schema:name": "Specimen type",
+      "pav:version": "1.0.0",
+      "bibo:status": "bibo:published"
+    }
+  ]
+}
+```
+
+An unreadable dependent never appears by identifier or name, and a property without a value is
+omitted. The response carries `Cache-Control: no-store`. When the reference inventory cannot be
+read, the route returns `503 Service Unavailable`.
+
+### Evaluate Coded Rules
+
+A coded value constraint, whose `datatype` is `iri`, admits a set of terms. Three routes evaluate
+that set on the terminology server: expansion lists the terms, term validation checks one term, and
+a diff compares the terms two value constraints admit.
+
+Each route requires read access to the value constraints it names. Every reference a definition
+states, at any depth, resolves as the exact published revision it identifies, whether or not the
+caller can read that revision. The answer holds only terms, never the identity or metadata of a
+referenced value constraint. The terminology server evaluates the rules from its local terminology
+snapshots alone, and the route returns its answer unchanged with `Cache-Control: no-store`. A value
+constraint of another datatype returns `400` with `errorReasonKey` set to `incompatible-datatype`.
+When the terminology server cannot be reached, the route returns `503 Service Unavailable`.
+
+#### List Admitted Terms
+
+`GET /value-constraints/{id}/expand` returns one page of the admitted terms:
+
+```bash
+curl --get "$CEDAR_API/value-constraints/<UUID>/expand" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  --data-urlencode "filter=carcinoma" \
+  --data-urlencode "limit=50" \
+  --data-urlencode "activeOnly=true"
+```
+
+Every query parameter is optional. Unlike most query parameters, `activeOnly` is camelCase.
+
+| Parameter | Meaning |
+| --- | --- |
+| `filter` | Keeps the terms whose displayed label, IRI, or code contains this text, ignoring case. |
+| `limit` | The page size, from 1 to 200. Defaults to 50. |
+| `count` | Another name for `limit`. A request that sends both must give them the same value. |
+| `offset` | How many terms of the ordered expansion to skip. Defaults to 0. |
+| `activeOnly` | With `true`, leaves out every term its source marks obsolete. Defaults to `false`. |
+| `lang` | A BCP 47 language tag, such as `fr`. Each term displays its label in that language when its release holds one. |
+
+A malformed or out-of-range parameter returns `400`. The response gives `status` (`complete`, or
+`unavailable` when a source, release, or reference cannot be read locally), `total` (the matching
+terms, counted up to a ceiling of 50,000), `totalCapped`, `offset`, `limit`, the page in `members`,
+and `diagnostics`, which explains an unavailable or capped answer. Each member carries `iri`,
+`code`, `display`, `system`, `version`, `inactive`, and `sourceAcronym`. Members are ordered active
+before inactive, then by label ignoring case, then by IRI.
+
+An open value constraint, or one inside an open folder, can also be expanded anonymously at
+`GET /open/value-constraints/{id}/expand` with the same parameters. The route decides openness
+before it reads any parameter, and user credentials never broaden it. A value constraint that is not
+open returns `401` whatever the parameters, while an open one with a malformed or out-of-range
+parameter returns `400`. An unknown identifier returns `404`. Every answer from this route,
+including a refusal, carries `Cache-Control: no-store`, because openness can be revoked at any
+time. The OpenView service relays the same route at `/value-constraints/{id}/expand`, forwarding
+only these parameters and no credential.
+
+#### Check a Term
+
+`POST /value-constraints/{id}/validate-term` checks whether the value constraint admits one term.
+The JSON body identifies the term in one of two forms: `termIri` alone, or `system` and `code` with
+an optional `version`.
+
+```bash
+curl -X POST "$CEDAR_API/value-constraints/<UUID>/validate-term" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  -H "Content-Type: application/json" \
+  --data '{"system":"http://purl.obolibrary.org/obo/hp.owl","code":"HP:0000118"}'
+```
+
+`system` is a canonical code-system URI or the acronym of a locally served vocabulary. `version`
+selects a release by identifier, tag, or release date. Without it, the latest release the
+terminology server holds is read. A body that mixes the two forms, sends neither, or holds any
+other key returns `400`.
+
+The response gives `status`, `code`, `message`, and `iri`, the term that was checked. `status` is
+`passed` when the value constraint admits the term, `failed` when it does not, `notChecked` when it
+states no constraint, and `unavailable` when the answer cannot be established, for example because
+the terminology server does not hold a release the rules need. An unavailable release never yields
+`failed`. This semantic check is separate from structural validity and from the save policy.
+
+#### Compare Two Value Constraints
+
+`GET /value-constraints/{id}/diff` reports how the terms the value constraint in the path admits
+differ from those admitted by the value constraint in the required `against` parameter. `against`
+is the before side, and the path names the after side, so `added` lists the terms only the path's
+value constraint admits. Send `against` as a bare UUID or a URL-encoded full IRI. The optional
+`lang` parameter compares and reports labels in that language. Both value constraints must be
+readable and coded. A missing `against` returns `400`.
+
+```bash
+curl --get "$CEDAR_API/value-constraints/<NEW_UUID>/diff" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  --data-urlencode "against=<PREVIOUS_UUID>"
+```
+
+`status` is `complete`, or `unavailable` when either side cannot be read locally or exceeds the
+expansion ceiling of 50,000 terms. An unavailable diff has empty lists, and `diagnostics` explains
+it. The exact counts are `beforeTotal`, `afterTotal`, `sharedCount`, `addedCount`, `removedCount`,
+`newlyObsoleteCount`, `labelsChangedCount`, `pathsChangedCount`, and `metadataChangedCount`. The
+lists `added`, `removed`, `newlyObsolete`, `labelsChanged`, `pathsChanged`, and `metadataChanged`
+hold at most 5,000 entries each, and `truncated` reports that one was cut. `totalCapped` reports a
+side above the ceiling.
 
 ### Detaching a Binding From a Draft Schema
 
 By default, a `PUT` that removes an existing `_valueConstraintRef` from a field, element, or
 template is refused so clients cannot drop bindings accidentally. To intentionally detach one or
-more bindings on a draft schema artifact (requiring `CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES=true`),
-pass `detach_bindings=true` on the `PUT` request:
+more bindings on a draft schema artifact, pass `detach_bindings=true` on the `PUT` request:
 
 ```bash
 curl -X PUT "$CEDAR_API/template-fields/<UUID>?detach_bindings=true" \
@@ -245,3 +456,6 @@ curl -X PUT "$CEDAR_API/template-fields/<UUID>?detach_bindings=true" \
   -H 'If-Match: "<ETAG>"' \
   --data-binary @detached-field.json
 ```
+
+While `CEDAR_VALUE_CONSTRAINTS_BINDING_WRITES` is `false`, a detaching request is refused with
+`bindingWritesDisabled`.

@@ -42,9 +42,10 @@ On the resource API, use these routes:
 | Set an artifact DOI | `PATCH /{artifact-collection}/{id}/annotations` | `{"doi":"<DOI>"}` |
 | Publish a schema artifact | `PATCH /{schema-collection}/{id}/publication` | `{"newVersion":"1.0.0"}` |
 
-`collection` is `folders`, `templates`, `template-elements`, `template-fields`, or
-`template-instances`. Artifact collections exclude folders; schema collections also exclude
-instances. The path supplies the resource identifier, so these bodies do not include `@id`.
+`collection` is `folders`, `templates`, `template-elements`, `template-fields`,
+`value-constraints`, or `template-instances`. Artifact collections exclude folders; schema
+collections also exclude instances. Value constraints have no DOI annotation route. The path
+supplies the resource identifier, so these bodies do not include `@id`.
 The open-state body is separate from the name/description body; mixing them is rejected.
 
 For example, after reading a template and retaining its ETag:
@@ -68,7 +69,7 @@ individual authorization and response rules.
 
 | Operation | Current Request | Input |
 | --- | --- | --- |
-| Validate without storing | `POST /artifact-validations/{resource_type}` | Artifact JSON or YAML; type is `template`, `element`, `field`, or `instance` |
+| Validate without storing | `POST /artifact-validations/{resource_type}` | Artifact JSON or YAML; type is `template`, `element`, `field`, `instance`, or `value-constraint` |
 | Convert supplied JSON-LD | `POST /artifact-conversions?format=json` | JSON artifact; formats are `jsonld`, `json`, and `rdf-nquad` |
 | Check a proposed template update | `POST /template-update-checks/{id}` | Proposed template |
 | Publish and create a template draft | `POST /template-drafts/{id}` | `template`, with optional `newFolderName` and `draftId` |
