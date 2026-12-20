@@ -142,7 +142,7 @@ const folderId = folderRes.body['@id'];
 console.log(`Created demo folder: ${folderId}`);
 
 const images = [];
-async function capture(name, target = page) {
+async function capture(name, target = page, extra = {}) {
   await target.evaluate(() => document.fonts.ready);
   await target.waitForTimeout(350);
   await target.screenshot({
@@ -150,6 +150,7 @@ async function capture(name, target = page) {
     type: 'png',
     animations: 'disabled',
     caret: 'hide',
+    ...extra,
   });
   images.push(`${name}.png`);
   console.log(`Captured ${name}.png`);
@@ -235,12 +236,51 @@ try {
   ].join('\n');
   const compV1Draft = assertOk('create composed v1', await api(auth, 'POST', `/value-constraints?folder_id=${enc(folderId)}`, composedV1Yaml, { contentType: YAML }), 201);
   const compV1Id = compV1Draft.body['@id'];
+
+  // Capture the editable draft's composition and Exclude section before publishing,
+  // clipped tightly around the composition and Exclude card area to avoid empty search-pane whitespace.
+  step = 'vc-exclude-draft';
+  await page.goto(`${designerBase.origin}/value-constraints/edit/${enc(compV1Id)}`);
+  await vcEditor.waitFor({ state: 'visible' });
+  const excludeSection = vcEditor.locator('details.vc-exclude');
+  const compositionSection = vcEditor.locator('.vc-composition');
+  await excludeSection.waitFor({ state: 'visible' });
+  await vcEditor.getByText('Capillary Malformations').first().waitFor({ state: 'visible' });
+  await excludeSection.getByText('Nevus simplex').first().waitFor({ state: 'visible' });
+  await excludeSection.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const [panelBox, compBox, excludeBox] = await Promise.all([
+    vcEditor.locator('.vc-panel').boundingBox(),
+    compositionSection.boundingBox(),
+    excludeSection.boundingBox(),
+  ]);
+  if (panelBox && compBox && excludeBox) {
+    const padX = 20;
+    const padTop = 20;
+    const padBottom = 24;
+    const clipX = Math.max(0, Math.floor(panelBox.x - padX));
+    const clipY = Math.max(0, Math.floor(compBox.y - padTop));
+    const clipRight = Math.min(1296, Math.ceil(panelBox.x + panelBox.width + padX));
+    const clipBottom = Math.min(824, Math.ceil(excludeBox.y + excludeBox.height + padBottom));
+    await capture('vc-exclude-draft', page, {
+      clip: {
+        x: clipX,
+        y: clipY,
+        width: Math.max(1, clipRight - clipX),
+        height: Math.max(1, clipBottom - clipY),
+      },
+    });
+  } else {
+    await capture('vc-exclude-draft');
+  }
+
   assertOk(
     'publish composed v1',
     await api(auth, 'PATCH', `/value-constraints/${enc(compV1Id)}/publication`, { newVersion: '1.0.0' }, { headers: { 'If-Match': compV1Draft.headers.get('etag') } }),
     200,
   );
 
+  step = 'vc-coded-composed';
   await page.goto(`${designerBase.origin}/value-constraints/edit/${enc(compV1Id)}`);
   await vcEditor.waitFor({ state: 'visible' });
   await page.locator('#create-version').waitFor({ state: 'visible' });
@@ -434,10 +474,10 @@ try {
   await page.locator('.vc-datatype-badge').waitFor({ state: 'visible' });
   await capture('vc-openview');
 
-  if (images.length !== 10) throw new Error(`Expected 10 screenshots, got ${images.length}`);
+  if (images.length !== 11) throw new Error(`Expected 11 screenshots, got ${images.length}`);
   await mkdir(output, { recursive: true });
   for (const name of images) await copyFile(resolve(staging, name), resolve(output, name));
-  console.log(`All 10 screenshots copied to ${output}`);
+  console.log(`All 11 screenshots copied to ${output}`);
 } catch (error) {
   await page.screenshot({ path: resolve(staging, 'FAILED.png') }).catch(() => {});
   await page.locator('body').ariaSnapshot().then((s) => writeFile(resolve(staging, 'FAILED.aria.yml'), s)).catch(() => {});
