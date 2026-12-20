@@ -230,6 +230,90 @@ identifier and a local mapping for `fullName`.
 }
 ```
 
+### Controlled-Term Provenance in JSON-LD
+
+When a template instance records controlled-term or external-authority answers, each IRI value
+can carry `sourceSystem`, `sourceIri`, and (for versioned vocabularies) `version` (`id`,
+`effectiveDate`, and `declaredVersion`) directly beside `@id`, `rdfs:label`, and
+`skos:notation`. Compare the
+[same instance in YAML](../yaml-spec/instances-core.md#vocabulary-provenance):
+
+```json
+{
+  "@id": "https://repo.metadatacenter.org/template-instances/8d2c4f7a-5e1b-4a93-9c60-3f7b1e8a2d45",
+  "schema:name": "Clinical specimen 042",
+  "schema:description": "",
+  "disease": {
+    "@id": "http://purl.obolibrary.org/obo/DOID_9351",
+    "rdfs:label": "diabetes mellitus",
+    "skos:notation": "DOID:9351",
+    "sourceSystem": "bioportal",
+    "sourceIri": "http://purl.obolibrary.org/obo/doid",
+    "version": {
+      "id": "63ef56df1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5",
+      "effectiveDate": "2026-07-01",
+      "declaredVersion": "2026-06-30"
+    }
+  },
+  "investigator": {
+    "@id": "https://orcid.org/0000-0003-3325-793X",
+    "rdfs:label": "Mark Musen",
+    "sourceSystem": "orcid",
+    "sourceIri": "https://orcid.org/"
+  },
+  "visits": [
+    {
+      "@id": "https://repo.metadatacenter.org/template-element-instances/6f1e9a3b-2c7d-4b58-8e04-1a9d3c7b5e62",
+      "species": {
+        "@id": "http://purl.obolibrary.org/obo/NCBITaxon_9606",
+        "rdfs:label": "Homo sapiens",
+        "skos:notation": "NCBITaxon:9606",
+        "sourceSystem": "bioportal",
+        "sourceIri": "http://purl.obolibrary.org/obo/ncbitaxon",
+        "version": {
+          "id": "b7c1d2e3f4a5968778695a4b3c2d1e0f9a8b7c6d5e4f30211203f4e5d6c7b8a9",
+          "effectiveDate": "2025-12-05",
+          "declaredVersion": "1.40"
+        }
+      },
+      "@context": {
+        "species": "https://schema.metadatacenter.org/properties/species"
+      }
+    }
+  ],
+  "@context": {
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "pav": "http://purl.org/pav/",
+    "schema": "http://schema.org/",
+    "oslc": "http://open-services.net/ns/core#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "rdfs:label": { "@type": "xsd:string" },
+    "schema:isBasedOn": { "@type": "@id" },
+    "schema:name": { "@type": "xsd:string" },
+    "schema:description": { "@type": "xsd:string" },
+    "pav:derivedFrom": { "@type": "@id" },
+    "pav:createdOn": { "@type": "xsd:dateTime" },
+    "pav:createdBy": { "@type": "@id" },
+    "pav:lastUpdatedOn": { "@type": "xsd:dateTime" },
+    "oslc:modifiedBy": { "@type": "@id" },
+    "skos:notation": { "@type": "xsd:string" },
+    "disease": "https://schema.metadatacenter.org/properties/disease",
+    "investigator": "https://schema.metadatacenter.org/properties/investigator",
+    "visits": "https://schema.metadatacenter.org/properties/visits"
+  },
+  "schema:isBasedOn": "https://repo.metadatacenter.org/templates/5d3a6b0e-91f4-4c2a-b7d8-2e6f0a1c9b54",
+  "pav:createdOn": "2026-11-16T12:30:00-08:00",
+  "pav:createdBy": "https://metadatacenter.org/users/c7dcc3ca-55fe-4ca8-b448-ab110bfe4c95",
+  "pav:lastUpdatedOn": "2026-11-16T12:30:00-08:00",
+  "oslc:modifiedBy": "https://metadatacenter.org/users/c7dcc3ca-55fe-4ca8-b448-ab110bfe4c95"
+}
+```
+
+Notice that `sourceSystem`, `sourceIri`, and `version` are deliberately absent from `@context`:
+JSON-LD processors drop unmapped terms when expanding to RDF, so the resulting RDF graph
+contains clean domain triples referencing the term IRI directly.
+
 ## Representing Instances as RDF
 
 CEDAR's JSON-LD instance representation can be automatically converted to an RDF
@@ -251,5 +335,6 @@ subject of the name statement.
 ```
 
 Additional investigators produce additional `ex:hasPI` statements. An IRI-valued field
-likewise contributes a resource as the object of a statement. A literal field contributes
-its value and, where supplied, its datatype or language.
+likewise contributes a resource as the object of a statement; any `sourceSystem`, `sourceIri`,
+and `version` keys on the value have no `@context` mapping and are omitted from the RDF graph.
+A literal field contributes its value and, where supplied, its datatype or language.

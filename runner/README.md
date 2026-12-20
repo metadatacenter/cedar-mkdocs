@@ -133,10 +133,11 @@ The user guide's screenshots land in `../docs/img/userguide/`, which also holds 
 images that are kept, so these runners add to that directory and never wipe it:
 
 ```bash
-node manual-run.mjs             # the workspace, Template Designer, Metadata Creator and resource menu
-node manual-run-building.mjs    # the import window
-node manual-run-sharing.mjs     # the Groups page and the Permissions dialog
-node manual-run-versioning.mjs  # the draft, release, reuse and update-propagation figures
+node manual-run.mjs                   # the workspace, Template Designer, Metadata Creator and resource menu
+node manual-run-building.mjs          # the import window
+node manual-run-sharing.mjs           # the Groups page and the Permissions dialog
+node manual-run-versioning.mjs        # the draft, release, reuse and update-propagation figures
+node manual-run-value-constraints.mjs # CEDAR 3 value constraints, composition, binding and OpenView figures
 ```
 
 `manual-run.mjs` builds its content either way, so `--only=` re-captures a few figures without
@@ -212,6 +213,7 @@ for inspection (teardown still attempts in `finally`).
 | `manual-steps.mjs`, `manual-run.mjs`, `manual-run-building.mjs` | user-guide captures of the workspace, designer, editor and dialogs |
 | `sharing-steps.mjs`, `manual-run-sharing.mjs` | user-guide captures of the Groups page and the Permissions dialog |
 | `versioning-steps.mjs`, `manual-run-versioning.mjs` | user-guide captures of the draft/publish/reuse/propagate cycle |
+| `manual-run-value-constraints.mjs` | user-guide captures of standalone value constraints, composition, binding, and OpenView |
 | `mcp-capture.mjs` | CEE preview URLs → the two MCP tutorial screenshots |
 
 ## Verified selectors & gotchas (live, 2026-07-16)

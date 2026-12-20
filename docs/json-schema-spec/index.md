@@ -9,9 +9,10 @@ The CEDAR system uses metadata templates to create *metadata instances*, which d
 instances of data resources. Users typically generate these metadata instances to annotate their data.
 
 This specification covers model `1.6.0` and the `1.7.0` representation of
-[reusable value constraints](../yaml-spec/value-constraints.md) and their bindings. The [YAML Specification](../yaml-spec/index.md) describes the same model in YAML.
-Use the [YAML and JSON Schema Mapping](yaml-mapping.md) to compare field types,
-constraints, and instance values in the two formats.
+[standalone value constraints](value-constraints.md#standalone-value-constraint-artifacts)
+and [bound fields](value-constraints.md#bound-fields). The [YAML Specification](../yaml-spec/index.md)
+describes the same model in YAML. Use the [YAML and JSON Schema Mapping](yaml-mapping.md) to
+compare field types, constraints, and instance values in the two formats.
 
 ## Template Model
 
@@ -33,9 +34,10 @@ more complex descriptions. For example, template fields “Phone” and “Email
 in a template element called “Contact Information”, which could itself be contained in a
 template element called “Person”.
 
-The template model also defines instances derived from templates, which we refer to as
-*template instances*. A template effectively serves as a schema specification for metadata
-instances conforming to that template.
+The template model also defines standalone *value constraints* — reusable, versioned rule
+definitions that fields across templates can bind to — and *template instances* derived from
+templates. A template effectively serves as a schema specification for metadata instances
+conforming to that template.
 
 ## Concrete Representation
 
@@ -56,8 +58,9 @@ Two JSON-based technologies meet these goals.
   available as Linked Data, offering the potential for machine-interpretable RDF semantics.
 
 Throughout this specification we use the term *artifact* to refer generically to templates,
-elements, fields, and template instances. We use the term *schema artifact* for artifacts that
-contain structural specifications and *instance artifact* for the metadata generated from them.
+elements, fields, value constraints, and template instances. We use the term *schema artifact*
+for artifacts that define structure or value rules and *instance artifact* for the metadata
+generated from templates.
 
 ## A Study Template and Its Instance
 
@@ -83,8 +86,8 @@ That requirement belongs to the field's placement in the element.
 | Field values, nested elements, arrays, and required keys | [Artifact Structure](structure.md) |
 | Contexts, property IRIs, annotations, and RDF | [Artifact Semantics](semantics.md) |
 | Input types and the JSON each collects | [Field Types](field-types.md) |
-| Defaults, choices, numbers, text, and dates | [Field Value Constraints](value-constraints.md) |
-| Ontologies, classes, branches, value sets, and versions | [Controlled Terms](controlled-terms.md) |
+| Defaults, choices, numbers, text, dates, durations, Booleans, and reusable value constraints | [Field Value Constraints](value-constraints.md) |
+| Ontologies, classes, branches, value sets, versions, and operators | [Controlled Terms](controlled-terms.md) |
 | Form layout, static content, and user-defined attributes | [User Interface Rendering](rendering.md) |
 
 A Draft 4 validator can check an instance against its template. CEDAR also checks schema
@@ -109,6 +112,7 @@ does not check the `uri` and `date-time` values that artifacts constrain.
 | Metadata template | A composite set of elements and fields describing a kind of resource. |
 | Template element | A reusable group of descriptors relating to a particular aspect of the data. Elements may be combined recursively. |
 | Template field | A specification for an atomic piece of metadata or a static part of the form. |
+| Value constraint | A standalone, versioned rule definition (`https://schema.metadatacenter.org/core/ValueConstraint`) that compatible fields can bind to at an exact published revision. |
 | Template instance | Metadata recorded for a particular resource using a template. |
 | URI | Uniform Resource Identifier. JSON Schema uses the format name `uri`. |
 | IRI | Internationalized Resource Identifier. CEDAR uses IRIs for artifacts, properties, classes, and other resources. |

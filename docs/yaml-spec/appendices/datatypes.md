@@ -1,10 +1,13 @@
 # Datatypes
 
-CEDAR uses XSD datatypes, written with the `xsd:` prefix, to type numeric and temporal
-values.
+CEDAR uses XSD datatypes, written with the `xsd:` prefix, to type literal values in fields,
+standalone value constraints, and instances.
 
 | Token | Datatype |
 |-------|----------|
+| `xsd:string` | Character string (used on standalone text value constraints). |
+| `xsd:boolean` | Native boolean (`true` or `false`). |
+| `xsd:duration` | Elapsed amount of time (ISO 8601 / XSD duration). |
 | `xsd:decimal` | Arbitrary-precision decimal number. |
 | `xsd:int` | 32-bit integer. |
 | `xsd:long` | 64-bit integer. |

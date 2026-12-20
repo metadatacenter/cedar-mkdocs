@@ -36,13 +36,12 @@ Ontology, so any cell type is permitted.
 | `sourceAcronym` | string | The ontology's acronym, e.g. `CL`. |
 | `sourceName` | string | The ontology's name, e.g. Cell Ontology. |
 | `sourceIri` | IRI | The ontology's canonical, source-independent identity. |
-| `sourceUri` | IRI | The ontology's service address, stated only when it lies outside BioPortal. |
+| `sourceUri` | IRI | Optional ontology service address, written only when stated on the constraint. |
 | `termCount` | integer | Number of terms, when known. |
 
-A BioPortal ontology is named by its acronym, and its service address is not written. The address
-is derived from the acronym, as `https://data.bioontology.org/ontologies/{sourceAcronym}`, when the
-constraint is converted to a CEDAR JSON Schema. An ontology addressed outside BioPortal, such as by
-an OBO PURL, states its address as `sourceUri`, and the conversion keeps that address.
+An ontology is identified by its `sourceAcronym` and `sourceSystem` (and canonical `sourceIri`
+when known). Its service address `sourceUri` is optional: CEDAR neither requires nor derives
+one from the acronym, and preserves any stated `sourceUri` verbatim across YAML and JSON.
 
 ```yaml
 - key: "cell-type"
@@ -74,6 +73,7 @@ branch of Uberon, so the value must be an organ.
 | `termBaseIri` | IRI | The branch root term's identifier. |
 | `termBaseLabel` | string | The branch root term's label, e.g. organ. |
 | `termMaxDepth` | integer | Levels below the root. Omission or `0` means unlimited. |
+| `operator` | string | Optional branch scope: `"is-a"` *(default: root and descendants)*, `"descendant-of"` *(descendants without root)*, or `"descendant-leaf"` *(only leaf descendants with no children)*. |
 
 ```yaml
 - key: "organ"
@@ -89,6 +89,7 @@ branch of Uberon, so the value must be an organ.
     termBaseIri: "http://purl.obolibrary.org/obo/UBERON_0000062"
     termBaseLabel: "organ"
     termMaxDepth: 0
+    operator: "is-a"
 ```
 
 ### Individual Classes
@@ -280,8 +281,17 @@ pick-list. A term can qualify through more than one entry.
 
 Combining is how you assemble a value set no single source offers — for example every cell type from
 one ontology plus a couple of named anatomical structures from another. The YAML writer groups entries by kind in the order
-`ontology`, `class`, `branch`, `valueSet`. Search ranks the combined results. To control
-a term's position, use [`actions`](#actions).
+`ontology`, `class`, `branch`, `valueSet`. Search ranks the combined results. To remove
+particular terms from an inline field, use [`actions`](#actions). For reusable constraints with
+versioned references, intersection groups, and top-level exclusions, see
+[Reusable Value Constraints](../value-constraints.md#controlled-term-coded-definitions-and-composition).
+
+## Including Inactive Terms
+
+By default, controlled-term search and evaluation omit terms their vocabulary marks obsolete or
+retired. Set `includeInactive: true` on the field (or standalone value constraint) to admit
+inactive terms. Omitting `includeInactive` or setting it to `false` restricts choices to active
+terms.
 
 ```yaml
 - key: "sample-type"
@@ -386,8 +396,8 @@ these objects in the instance.
 
 An earlier form of these entries used a different set of keys, and CEDAR no longer reads it: a document
 written that way is refused rather than silently misread. The `Applies to` column names which of the four
-source kinds a key applies to, and so disambiguates the older `iri` keys by what each identified. The
-ontology service address is derived from the acronym unless `sourceUri` supplies it.
+source kinds a key applies to, and so disambiguates the older `iri` keys by what each identified. An
+ontology's `sourceUri` is optional and is written only when stated.
 
 | Older key | Key | Applies to |
 |-------------|-------------|------------|

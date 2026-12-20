@@ -4,8 +4,10 @@ An artifact can evolve after it is first created. Fields can be added, constrain
 wording corrected. The CEDAR model tracks this change so that an artifact can advance to a
 new version while the metadata already built against an earlier one stays anchored to it.
 
-Only schema artifacts — templates, elements, and fields — carry this record. An instance is
-not versioned. It points instead to the template it was built from, with `isBasedOn`.
+Only schema artifacts — templates, elements, fields, and standalone [value constraints](value-constraints.md) —
+carry this record. An instance is not versioned. It points instead to the template it was built from,
+with `isBasedOn`, while individual controlled-term answers can record fill-time vocabulary
+[provenance and release information](instances-core.md#vocabulary-provenance).
 
 ```yaml
 type: template

@@ -65,9 +65,12 @@ the prefixes in these examples.
 
 ## Schema Artifact Versions
 
-CEDAR schema artifacts (templates, elements, and fields) can be versioned. Instance artifacts
-are not versioned. A template instance identifies the particular template version it fills
-by its `schema:isBasedOn` IRI.
+CEDAR schema artifacts (templates, elements, fields, and standalone
+[value constraints](value-constraints.md#standalone-value-constraint-artifacts)) can be
+versioned. Instance artifacts are not versioned. A template instance identifies the particular
+template version it fills by its `schema:isBasedOn` IRI, while individual IRI-valued answers
+can record fill-time [vocabulary provenance](structure.md#iri-values) (`sourceSystem`,
+`sourceIri`, and `version`) naming the vocabulary release that supplied the selected term.
 
 ```json
 {

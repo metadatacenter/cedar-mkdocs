@@ -97,7 +97,7 @@ It keeps IRIs that are answers, such as a selected term's `id`. See
 
 ## Field Types
 
-A field's `type` is one of 25 field types, each collecting a particular kind of value.
+A field's `type` is one of 26 field types, each collecting a particular kind of value.
 
 | Field type | Collects |
 |-----------|----------|
@@ -106,6 +106,7 @@ A field's `type` is one of 25 field types, each collecting a particular kind of 
 | `numeric-field` | A number. |
 | `duration-field` | An amount of time. |
 | `temporal-field` | A date, time, or datetime. |
+| `boolean-field` | A true/false value. |
 | `controlled-term-field` | A term from a controlled vocabulary. |
 | `radio-field` | One option, as radio buttons. |
 | `single-select-list-field` | One option, from a dropdown list. |
@@ -136,7 +137,7 @@ Instances do not carry it.
 
 | Model Version | Applies To |
 | --- | --- |
-| `1.6.0` | Inline fields including duration and temporal fields, and templates or elements with no bindings. |
+| `1.6.0` | Inline fields including duration, temporal, and Boolean fields, and templates or elements with no bindings. |
 | `1.7.0` | Standalone value constraints, bound fields and every enclosing element or template containing a binding. |
 
 An unbound sibling keeps `1.6.0` even inside a `1.7.0` template. The `version` of

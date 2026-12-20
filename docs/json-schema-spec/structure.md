@@ -18,12 +18,17 @@ Its JSON Schema `type` specifies the shape of the corresponding data. For exampl
 | Element | `https://schema.metadatacenter.org/core/TemplateElement` | Object containing a group of fields or elements |
 | Field | `https://schema.metadatacenter.org/core/TemplateField` | Value object, or a string naming an attribute in an attribute-value group |
 | Static field | `https://schema.metadatacenter.org/core/StaticTemplateField` | Presentation only, with no answer in the instance |
+| Value constraint | `https://schema.metadatacenter.org/core/ValueConstraint` | Standalone reusable value-rule definition (`schema:schemaVersion: "1.7.0"`), not itself a JSON Schema |
 
-The writer includes `$schema`, `type`, `title`, `description`, `@id`, `@type`, `@context`,
-`_ui`, the [names, model version, and provenance](provenance.md), and `additionalProperties`.
-Templates and elements include `properties` and `required`. Fields that collect ordinary
-values include `properties` and `_valueConstraints`. A repeated child has an outer array
-schema with this definition under `items`.
+For templates, elements, and fields, the writer includes `$schema`, `type`, `title`,
+`description`, `@id`, `@type`, `@context`, `_ui`, the
+[names, model version, and provenance](provenance.md), and `additionalProperties`. Templates
+and elements include `properties` and `required`. Fields that collect ordinary values include
+`properties` and `_valueConstraints` (plus `_valueConstraintRef` when bound to a published
+value constraint). A repeated child has an outer array schema with this definition under
+`items`. A standalone [value constraint](value-constraints.md#standalone-value-constraint-artifacts)
+omits JSON Schema wrapper keys (`$schema`, `type`, `title`, `description`, `properties`,
+`required`, `additionalProperties`) and `_ui`, carrying its rules in `_valueConstraints`.
 
 ## Representing Template Fields
 
@@ -63,10 +68,12 @@ A conforming instance of this template field could look as follows.
 ```
 
 An unfilled literal is `{"@value": null}`. A language-tagged string may carry `@language`,
-for example `{"@value": "Étude", "@language": "fr"}`. Numeric and temporal field schemas
-add `"@type"` to `required`. They store the lexical form as a string even when the datatype
-is numeric, as in `{"@value": "42", "@type": "xsd:int"}`. Keep the datatype when the
-value is null.
+for example `{"@value": "Étude", "@language": "fr"}`. Numeric, temporal, duration, and Boolean
+field schemas add `"@type"` to `required`. Numeric, temporal, and duration fields store their
+lexical form as a string — for example `{"@value": "42", "@type": "xsd:int"}` or
+`{"@value": "PT1H30M", "@type": "xsd:duration"}`. A Boolean field uses
+`"@value": { "type": ["boolean", "null"] }` and stores a native JSON boolean, such as
+`{"@value": true, "@type": "xsd:boolean"}`. Keep `@type` when `@value` is `null`.
 
 ### IRI Values
 
@@ -108,6 +115,42 @@ accession, and optional vocabulary provenance (`sourceSystem`, `sourceIri`, and 
 ```json
 { "@id": "https://example.org/", "rdfs:label": "Home Page" }
 ```
+
+When a term is chosen from a versioned controlled vocabulary, the instance answer can record
+its fill-time vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`) alongside
+`@id`, `rdfs:label`, and optional `skos:notation`:
+
+```json
+{
+  "@id": "http://purl.obolibrary.org/obo/DOID_9351",
+  "rdfs:label": "diabetes mellitus",
+  "skos:notation": "DOID:9351",
+  "sourceSystem": "bioportal",
+  "sourceIri": "http://purl.obolibrary.org/obo/doid",
+  "version": {
+    "id": "63ef56df1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5",
+    "effectiveDate": "2026-07-01",
+    "declaredVersion": "2026-06-30"
+  }
+}
+```
+
+An identifier from an unversioned external authority (such as ORCID, ROR, or RRID) records
+`sourceSystem` and `sourceIri` without `version`:
+
+```json
+{
+  "@id": "https://orcid.org/0000-0003-3325-793X",
+  "rdfs:label": "Mark Musen",
+  "sourceSystem": "orcid",
+  "sourceIri": "https://orcid.org/"
+}
+```
+
+Inside `version`, `id` is the nonblank snapshot content hash; `effectiveDate` and
+`declaredVersion` are optional display strings. See
+[Controlled-Term Provenance in JSON-LD](semantics.md#controlled-term-provenance-in-json-ld)
+for a complete template instance example.
 
 The writer omits `required` on an IRI field so an unfilled field can be
 `{}`. A supplied `@id` must be an IRI string. This differs from the nullable identifier of

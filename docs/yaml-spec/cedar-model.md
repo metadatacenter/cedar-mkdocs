@@ -2,14 +2,14 @@
 
 The CEDAR model is a single, general model for representing metadata. It gives one consistent
 way to state what must be recorded about a kind of thing, to constrain how each item is
-expressed, and to record the metadata that results. The model has a small set of building blocks — templates, elements, and fields —
-that compose to describe requirements of any size, with the permitted values grounded in
-shared controlled vocabularies.
+expressed, and to record the metadata that results. The model has a small set of building blocks — templates, elements, fields, and value
+constraints — that compose to describe requirements of any size, with the permitted values
+grounded in shared controlled vocabularies.
 
-The model defines four kinds of artifact. Three are **schema artifacts** — templates,
-elements, and fields — which describe the shape of metadata. The fourth, the **instance
-artifact**, holds the metadata itself. A schema artifact is the specification; an instance is
-what conforms to it.
+The model defines five kinds of artifact. Four are **schema artifacts** — templates,
+elements, fields, and reusable **value constraints** — which describe the shape and valid
+values of metadata. The fifth, the **instance artifact**, holds the metadata itself. A schema
+artifact is the specification; an instance is what conforms to it.
 
 ## Fields
 
@@ -17,14 +17,16 @@ A field is the model's atomic unit. It asks for one item of information and hold
 value, or a list of values when it is allowed to repeat.
 
 Every field fixes the kind of value it accepts. A field may collect free text, a number, a
-date or time, a web link, or a term drawn from a controlled vocabulary. Specialized fields
+date or time, a duration, a Boolean (`true`/`false`), a web link, or a term drawn from a
+controlled vocabulary. Specialized fields
 collect an email address, a telephone number, or an identifier such as an ORCID or a DOI. A
 further kind presents fixed content — a heading, an image, an explanatory note — and
 collects nothing.
 
 A field's definition can constrain its value beyond its kind: a permitted range or length,
-a required format, a fixed list of options, a default. It can also mark the field as
-required, or as recommended but not mandatory.
+a required format, a fixed list of options, a default. Those rules can live inline on the
+field, or the field can bind to a published [value constraint](value-constraints.md) shared
+across templates. A field can also be marked as required, or as recommended but not mandatory.
 
 ## Elements
 
@@ -65,14 +67,22 @@ records, where each contributor is a repeat of the same element.
 
 ## Controlled Terms and Value Constraints
 
-The model's semantic grounding comes from controlled terms. A field may require its value to
-be a term from a named ontology, from a branch of an ontology, from a chosen set of classes,
-or from a curated value set.
+The model's semantic grounding comes from controlled terms and reusable value constraints.
+A field may require its value to be a term from a named ontology, from a branch of an
+ontology (with a scope operator and optional depth), from a chosen set of classes, or from a
+curated value set.
+
+A standalone **value constraint** packages value rules — for text, numbers, dates and times,
+durations, Booleans, or controlled terms — as a versioned artifact that multiple fields can
+bind to at an exact published revision. Controlled-term value constraints can also compose
+rules by referencing other published value constraints, intersecting multiple vocabulary
+operands, excluding specific terms or sets, and choosing whether to include inactive terms.
 
 Recording a value as a controlled term — an identifier with a fixed, shared meaning, rather
 than free text — is what lets metadata from different authors and different templates be
-compared and combined. A field may also carry a default term, and may adjust the set of
-terms it offers, for instance by removing or reordering particular entries.
+compared and combined. Instances can also record the vocabulary source and resolved release
+alongside each selected term, preserving fill-time provenance. A field may carry a default
+term and exclude particular entries from the terms it offers.
 
 ## Identity and History
 

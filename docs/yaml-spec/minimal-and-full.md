@@ -9,7 +9,9 @@ YAML carries the complete identity and metadata tree.
 
 For a template, element, or field, start with `type` and `name`. List any children
 under `children` and give each one a `key`. Omit an empty sequence. Include the
-settings required by the [field type](field-types/index.md). A template instance
+settings required by the [field type](field-types/index.md). A standalone
+[value constraint](value-constraints.md) starts with `type: value-constraint`, `name`,
+`datatype`, and its rules. A template instance
 also identifies its template with `isBasedOn`. The examples without `modelVersion`
 use the compact reader. A full schema document requires `modelVersion` at its root.
 
@@ -91,7 +93,8 @@ Semantic references appear in every applicable form because they are data, not t
 identity:
 
 - An instance's `isBasedOn`, which identifies the template the instance conforms to.
-- An `id` used as a link value or controlled-term value in an instance.
+- An `id` used as a link value or controlled-term value in an instance (along with its fill-time vocabulary provenance).
+- A bound field's `constraint` (`id` and `version`), and any `reference` entry inside a coded value constraint.
 
 To rename a child key, use the full form and keep its `propertyIri`. Without that
 mapping a renamed key can look like a new child. The JSON writer leaves out a

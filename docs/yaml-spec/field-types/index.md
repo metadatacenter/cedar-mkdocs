@@ -21,6 +21,7 @@ authority.
 | [`numeric-field`](numeric-field.md) | A number. |
 | [`duration-field`](duration-field.md) | An amount of time. |
 | [`temporal-field`](temporal-field.md) | A date, time, or datetime. |
+| [`boolean-field`](boolean-field.md) | A true/false value. |
 | [`radio-field`](radio-field.md) | One option, as radio buttons. |
 | [`single-select-list-field`](single-select-list-field.md) | One option, from a dropdown list. |
 | [`checkbox-field`](checkbox-field.md) | Any number of options, as checkboxes. |

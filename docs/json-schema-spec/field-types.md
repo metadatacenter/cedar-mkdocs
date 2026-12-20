@@ -15,6 +15,7 @@ complete the definition. For a repeating child, read these properties under `ite
 | `numeric` | A number of the declared datatype | `{"@value": "2.5", "@type": "xsd:decimal"}` |
 | `duration` | An amount of time | `{"@value": "PT1H30M", "@type": "xsd:duration"}` |
 | `temporal` | A date, time, or date and time | `{"@value": "2024-05-17", "@type": "xsd:date"}` |
+| `boolean` | A true/false value | `{"@value": true, "@type": "xsd:boolean"}` |
 | `radio` | One option from a set of labels | `{"@value": "France"}` |
 | `checkbox` | Zero or more options | `[{"@value": "Germany"}, {"@value": "France"}]` |
 | `list` | One option or multiple options | A single literal object or an array of literal objects |

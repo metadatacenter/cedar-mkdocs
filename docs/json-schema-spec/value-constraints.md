@@ -133,9 +133,35 @@ A [duration field](../yaml-spec/field-types/duration-field.md) uses
 `_ui.inputType: "duration"` and `_valueConstraints.durationType: "xsd:duration"`.
 The optional bounds `minValue` and `maxValue` and the field's `defaultValue` are
 XSD duration strings. The optional `coarsestGranularity` and `finestGranularity`
-limit the components used to express a duration. See the [stored binding
-example](../yaml-spec/value-constraints.md#binding-a-field) for the reference and
-the corresponding rules.
+limit the components used to express a duration. See [Bound Fields](#bound-fields) for
+the reference and materialized rules when bound to a standalone value constraint.
+
+## Boolean Values
+
+A [Boolean field](../yaml-spec/field-types/boolean-field.md) uses `_ui.inputType: "boolean"`,
+`_valueConstraints.booleanType: "xsd:boolean"`, and a value schema whose `@value` accepts
+`["boolean", "null"]` with `"required": ["@value", "@type"]`. The optional `defaultValue` is
+a native JSON boolean (`true` or `false`).
+
+```json
+{
+  "_ui": { "inputType": "boolean" },
+  "_valueConstraints": {
+    "booleanType": "xsd:boolean",
+    "defaultValue": true,
+    "requiredValue": false
+  },
+  "properties": {
+    "@type": { "type": "string", "format": "uri" },
+    "@value": { "type": ["boolean", "null"] }
+  },
+  "required": ["@value", "@type"]
+}
+```
+
+The answer in an instance is a native boolean typed literal, such as
+`{"@value": true, "@type": "xsd:boolean"}` or `{"@value": false, "@type": "xsd:boolean"}`,
+and `{"@value": null, "@type": "xsd:boolean"}` when unanswered or cleared.
 
 ## Temporal Values
 
@@ -190,10 +216,231 @@ instance records the actual answer, even if the user accepted the default unchan
 | --- | --- |
 | Text, text area, email, or telephone | String, for example `"defaultValue": "Yes"` |
 | Numeric | Numeric string, for example `"defaultValue": "2.5"` |
+| Duration | XSD duration string, for example `"defaultValue": "PT1H30M"` |
 | Temporal | String at the chosen granularity, for example `"defaultValue": "1999-12"` |
+| Boolean | JSON boolean, for example `"defaultValue": true` or `"defaultValue": false` |
 | Link or external authority | Absolute IRI string, for example `"defaultValue": "https://example.org/"` |
 | Radio, checkbox, or list | `selectedByDefault` on the relevant `literals` entries |
 | Controlled term | Object with `termUri` and `rdfs:label`, as in [Controlled Terms](controlled-terms.md#default-term) |
 
 Omit `defaultValue` when there is no default. The reader treats `null` and the empty
 string as absent.
+
+## Standalone Value Constraint Artifacts
+
+In model `1.7.0`, reusable value rules can be stored as standalone JSON-LD artifacts with
+`@type` equal to `https://schema.metadatacenter.org/core/ValueConstraint` and
+`schema:schemaVersion` equal to `"1.7.0"`. Standalone value constraints are validated against
+`value-constraint-meta-schema.json`. Unlike templates, elements, and fields, a standalone value
+constraint is not itself a JSON Schema: it omits `$schema`, `type`, `title`, `description`,
+`properties`, `required`, `additionalProperties`, `_ui`, and field-local keys such as
+`requiredValue`, `recommendedValue`, `multipleChoice`, `defaultValue`, and `actions`. Top-level
+`@nest` is invalid; additional `@context` prefixes must map to absolute IRIs and preserve the
+standard CEDAR prefixes.
+
+The `_valueConstraints` object requires `datatype` and matches one of six rule shapes:
+
+| Family | `datatype` | Allowed keys inside `_valueConstraints` |
+| --- | --- | --- |
+| Text | `"xsd:string"` | `minLength`, `maxLength`, `regex` |
+| Numeric | `"xsd:decimal"`, `"xsd:long"`, `"xsd:int"`, `"xsd:double"`, `"xsd:float"`, `"xsd:byte"`, `"xsd:short"` | `minValue`, `maxValue`, `unit`, `decimalPlaces` |
+| Temporal | `"xsd:date"`, `"xsd:time"`, `"xsd:dateTime"` | `granularity`, `timezoneEnabled` |
+| Duration | `"xsd:duration"` | `minValue`, `maxValue`, `coarsestGranularity`, `finestGranularity` |
+| Boolean | `"xsd:boolean"` | *(none beyond `datatype`)* |
+| Controlled term | `"iri"` | `values` *(required, nonempty)*, optional `exclude` *(nonempty)*, optional `includeInactive` |
+
+Standalone numeric and temporal definitions use the YAML rule keys (`unit`, `decimalPlaces`,
+`granularity`, `timezoneEnabled`) inside `_valueConstraints`. Standalone coded definitions
+(`"datatype": "iri"`) likewise serialize each entry in `values` and `exclude` using the YAML
+rule keys and allow five entry types:
+
+* **`class`** — `sourceAcronym`, `termIri`, `termType` (`"class"` or `"value"`), `termLabel`,
+  optional `termDisplayLabel`, `sourceIri`, `sourceSystem`, `version`, `links`.
+* **`branch`** — `sourceAcronym`, `sourceName`, `termBaseIri`, `termBaseLabel`,
+  `termMaxDepth`, optional `operator` (`"is-a"`, `"descendant-of"`, or `"descendant-leaf"`),
+  `sourceIri`, `sourceSystem`, `version`, `links`.
+* **`ontology`** — `sourceAcronym`, `sourceName`, optional `sourceUri`, `sourceIri`,
+  `sourceSystem`, `version`, `links`, `termCount`.
+* **`reference`** — `id` (value-constraint IRI) and exact published `version` (`major.minor.patch`).
+* **`intersection`** — `of`, an array of at least two atomic entries (`class`, `branch`,
+  `ontology`, or `reference`). Intersections do not nest inside another intersection.
+
+Legacy `valueSet` entries and per-ontology `exclusions` are not permitted on standalone value
+constraints. The admitted set is the union of `values` minus the union of `exclude`.
+
+### Standalone Controlled-Term Example
+
+```json
+{
+  "@id": "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000020",
+  "@type": "https://schema.metadatacenter.org/core/ValueConstraint",
+  "@context": {
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "pav": "http://purl.org/pav/",
+    "bibo": "http://purl.org/ontology/bibo/",
+    "oslc": "http://open-services.net/ns/core#",
+    "schema": "http://schema.org/",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "schema:name": { "@type": "xsd:string" },
+    "schema:description": { "@type": "xsd:string" },
+    "skos:prefLabel": { "@type": "xsd:string" },
+    "skos:altLabel": { "@type": "xsd:string" },
+    "pav:createdOn": { "@type": "xsd:dateTime" },
+    "pav:createdBy": { "@type": "@id" },
+    "pav:lastUpdatedOn": { "@type": "xsd:dateTime" },
+    "oslc:modifiedBy": { "@type": "@id" }
+  },
+  "schema:name": "Approved epithelial cells and control",
+  "schema:description": "Restricts the epithelial cell branch to approved terms and excludes withdrawn terms.",
+  "pav:createdOn": "2026-12-18T10:00:00Z",
+  "pav:createdBy": "https://metadatacenter.org/users/8d787b98",
+  "pav:lastUpdatedOn": "2026-12-18T10:00:00Z",
+  "oslc:modifiedBy": "https://metadatacenter.org/users/8d787b98",
+  "pav:version": "1.0.0",
+  "bibo:status": "bibo:published",
+  "schema:schemaVersion": "1.7.0",
+  "_valueConstraints": {
+    "datatype": "iri",
+    "values": [
+      {
+        "type": "intersection",
+        "of": [
+          {
+            "type": "branch",
+            "sourceSystem": "bioportal",
+            "sourceAcronym": "CL",
+            "sourceName": "Cell Ontology",
+            "sourceIri": "http://purl.obolibrary.org/obo/cl",
+            "termBaseIri": "http://purl.obolibrary.org/obo/CL_0000066",
+            "termBaseLabel": "epithelial cell",
+            "termMaxDepth": 0,
+            "operator": "descendant-of",
+            "version": {
+              "id": "a1b2c3d4e5f6",
+              "effectiveDate": "2026-07-01",
+              "declaredVersion": "2026-07-01"
+            }
+          },
+          {
+            "type": "reference",
+            "id": "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000004",
+            "version": "2.0.0"
+          }
+        ]
+      },
+      {
+        "type": "class",
+        "sourceSystem": "bioportal",
+        "sourceAcronym": "CL",
+        "sourceIri": "http://purl.obolibrary.org/obo/cl",
+        "termIri": "http://purl.obolibrary.org/obo/CL_0000540",
+        "termType": "class",
+        "termLabel": "neuron",
+        "version": {
+          "id": "a1b2c3d4e5f6",
+          "effectiveDate": "2026-07-01",
+          "declaredVersion": "2026-07-01"
+        }
+      }
+    ],
+    "exclude": [
+      {
+        "type": "reference",
+        "id": "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000005",
+        "version": "1.1.0"
+      }
+    ]
+  }
+}
+```
+
+## Bound Fields
+
+When a field binds to a published value constraint, the field schema carries
+`schema:schemaVersion: "1.7.0"` (propagated to every enclosing element and template), an exact
+`_valueConstraintRef` (`id` and `version`), and the materialized effective rules in
+`_valueConstraints`. An inline field omits `_valueConstraintRef`.
+
+### Literal Bound Field Excerpt
+
+```json
+{
+  "schema:schemaVersion": "1.7.0",
+  "_ui": { "inputType": "duration" },
+  "_valueConstraintRef": {
+    "id": "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000042",
+    "version": "1.2.2"
+  },
+  "_valueConstraints": {
+    "durationType": "xsd:duration",
+    "minValue": "PT0S",
+    "coarsestGranularity": "hour",
+    "finestGranularity": "minute",
+    "requiredValue": false
+  }
+}
+```
+
+### Composed Controlled-Term Bound Field Snapshot
+
+When a controlled-term field binds to a simple coded constraint (only `ontology`, `branch`,
+and `class` entries), its materialized `_valueConstraints` populates the standard `ontologies`,
+`branches`, and `classes` arrays (plus `includeInactive` when true). When it binds to a
+**composed** coded constraint (using `reference`, `intersection`, or `exclude`), `_valueConstraints`
+also carries `values`, optional `exclude`, and optional `includeInactive`, with every
+`reference` entry embedding a `resolved` snapshot (`includeInactive`, `values`, and optional
+`exclude`) of the referenced revision’s rules. That snapshot keeps the template self-contained
+for metadata validation and terminology search even when a referenced constraint is private to
+its author:
+
+```json
+{
+  "schema:schemaVersion": "1.7.0",
+  "_ui": { "inputType": "textfield" },
+  "_valueConstraintRef": {
+    "id": "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000020",
+    "version": "1.0.0"
+  },
+  "_valueConstraints": {
+    "requiredValue": false,
+    "ontologies": [],
+    "classes": [],
+    "branches": [],
+    "valueSets": [],
+    "values": [
+      {
+        "type": "reference",
+        "id": "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000004",
+        "version": "2.0.0",
+        "resolved": {
+          "includeInactive": false,
+          "values": [
+            {
+              "type": "branch",
+              "sourceSystem": "bioportal",
+              "sourceAcronym": "CL",
+              "sourceName": "Cell Ontology",
+              "termBaseIri": "http://purl.obolibrary.org/obo/CL_0000066",
+              "termBaseLabel": "epithelial cell",
+              "termMaxDepth": 0
+            }
+          ]
+        }
+      }
+    ],
+    "exclude": [
+      {
+        "type": "class",
+        "sourceSystem": "bioportal",
+        "sourceAcronym": "CL",
+        "termIri": "http://purl.obolibrary.org/obo/CL_0000540",
+        "termType": "class",
+        "termLabel": "neuron"
+      }
+    ]
+  }
+}
+```
+
+The server verifies materialized rules against the pinned revision when a bound field, element,
+or template is saved. Compare the compact [YAML binding syntax](../yaml-spec/value-constraints.md#binding-a-field).

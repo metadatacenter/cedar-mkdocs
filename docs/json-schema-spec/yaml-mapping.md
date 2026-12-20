@@ -15,18 +15,21 @@ an IRI value schema. Each `values` entry goes into one of four arrays in
 | YAML `values` entry | YAML keys | JSON array and keys |
 | --- | --- | --- |
 | `type: ontology` | `sourceAcronym`, `sourceName`, `sourceUri`, `termCount` | `ontologies` → `acronym`, `name`, `uri`, `numTerms` |
-| `type: branch` | `sourceAcronym`, `sourceName`, `termBaseIri`, `termBaseLabel`, `termMaxDepth` | `branches` → `acronym`, `source`, `uri`, `name`, `maxDepth` |
+| `type: branch` | `sourceAcronym`, `sourceName`, `termBaseIri`, `termBaseLabel`, `termMaxDepth`, `operator` | `branches` → `acronym`, `source`, `uri`, `name`, `maxDepth`, `operator` |
 | `type: class` | `sourceAcronym`, `termIri`, `termLabel`, `termDisplayLabel`, `termType` | `classes` → `source`, `uri`, `prefLabel`, `label`, `type` |
 | `type: valueSet` | `sourceAcronym`, `termBaseIri`, `termBaseLabel`, `termCount` | `valueSets` → `vsCollection`, `uri`, `name`, `numTerms` |
 
-* An ontology's service address can be inferred from its acronym in YAML. JSON
-  requires `uri`. A missing YAML branch depth becomes `maxDepth: 0`.
+* An ontology's service address (`sourceUri` in YAML, `uri` in JSON) is optional in both
+  formats and is never derived from the acronym. A missing YAML branch depth becomes
+  `maxDepth: 0`, and an omitted `operator` defaults to `"is-a"`.
 * A single member uses `type: class` in YAML whether it comes from an ontology
   (`termType: class` → `OntologyClass`) or a value set (`termType: value` → `Value`).
   The JSON display `label` defaults to the preferred label during conversion from YAML.
 * In **every source entry**, `sourceIri` maps to `iri`, the vocabulary's identity.
   Both forms keep `sourceSystem`, `version` (`id`, `effectiveDate`, `declaredVersion`)
   and `links` (`landingPage`, `icon`) on that entry.
+* At the field or value-constraint level, `includeInactive` uses the same key in both YAML
+  and JSON (`_valueConstraints.includeInactive`).
 
 ### Actions, Defaults, and Answers
 
@@ -86,7 +89,7 @@ For a repeated child, its definition is inside `items`.
 
 ## Field Types and Constraints
 
-The [25 YAML field types](../yaml-spec/field-types/index.md) use [23 JSON input types](field-types.md).
+The [26 YAML field types](../yaml-spec/field-types/index.md) use [24 JSON input types](field-types.md).
 Two pairs share an input type. Check the value schema for `textfield` and
 `multipleChoice` for `list`.
 
@@ -95,7 +98,7 @@ Two pairs share an input type. Check the value schema for `textfield` and
 | `text-field`, `controlled-term-field` | `textfield` with `@value` or `@id`, respectively |
 | `text-area-field` | `textarea` |
 | `email-field`, `phone-number-field`, `link-field` | `email`, `phone-number`, `link` |
-| `numeric-field`, `temporal-field`, `duration-field` | `numeric`, `temporal`, `duration` |
+| `numeric-field`, `temporal-field`, `duration-field`, `boolean-field` | `numeric`, `temporal`, `duration`, `boolean` |
 | `radio-field`, `checkbox-field` | `radio`, `checkbox` |
 | `single-select-list-field`, `multi-select-list-field` | `list` with `multipleChoice` false or true, respectively |
 | `ext-ror-field`, `ext-orcid-field`, `ext-doi-field`, `ext-rrid-field` | `ext-ror`, `ext-orcid`, `ext-doi`, `ext-rrid` |
@@ -116,23 +119,42 @@ except for display settings and the separate [binding reference](../yaml-spec/va
 | `minValue`, `maxValue` | Same names, both numbers |
 | Temporal `datatype` | `temporalType` |
 | Duration `datatype` | `durationType` |
+| Boolean `datatype` | `booleanType` |
 | `coarsestGranularity`, `finestGranularity` | Same names on a duration field |
-| `constraint` | `_valueConstraintRef` alongside the effective `_valueConstraints` |
+| `constraint` | `_valueConstraintRef` alongside the materialized `_valueConstraints` |
 | `granularity` with `timezoneEnabled` or `temporalRules: true` | `temporalGranularity` and any `timezoneEnabled` in `_valueConstraints` |
 | Legacy `granularity`, `inputTimeZone` | `_ui.temporalGranularity`, `_ui.timezoneEnabled` |
 | `inputTimeFormat` | `_ui.inputTimeFormat` |
+
+## Standalone Value Constraints and Composed Rules
+
+A standalone [value constraint](../yaml-spec/value-constraints.md) uses the YAML rule keys
+inside JSON-LD `_valueConstraints` as well. See
+[Standalone Value Constraint Artifacts](value-constraints.md#standalone-value-constraint-artifacts)
+and [Bound Fields](value-constraints.md#bound-fields).
+
+| Purpose | YAML | JSON-LD |
+| --- | --- | --- |
+| Artifact kind | `type: value-constraint` | `@type: "https://schema.metadatacenter.org/core/ValueConstraint"` |
+| Model version | `modelVersion: 1.7.0` | `schema:schemaVersion: "1.7.0"` |
+| Rule keys (`datatype`, `unit`, `decimalPlaces`, `granularity`, `timezoneEnabled`, etc.) | Top-level keys on the artifact | Keys inside `_valueConstraints` |
+| Coded entries (`ontology`, `branch`, `class`, `reference`, `intersection` with `of`) | Top-level `values` and optional `exclude` | `_valueConstraints.values` and optional `_valueConstraints.exclude` |
+| Inactive terms | `includeInactive: true` | `_valueConstraints.includeInactive: true` |
+| Bound field reference | `constraint: { id, version }` (shared rules omitted) | `_valueConstraintRef: { id, version }` plus materialized `_valueConstraints` (composed references embed `resolved`) |
 
 ## Instances
 
 [Instance YAML](../yaml-spec/instances-core.md) can omit unanswered fields. Use
 the matching schema to restore the JSON structure, including the local `@context`
-of each element. See the [complete JSON example](semantics.md#a-complete-template-instance).
+of each element. See the [complete JSON example](semantics.md#a-complete-template-instance)
+and [Controlled-Term Provenance in JSON-LD](semantics.md#controlled-term-provenance-in-json-ld).
 
 | YAML | JSON |
 | --- | --- |
 | `isBasedOn` | `schema:isBasedOn` |
 | `instanceType` on an instance or element occurrence | Actual classes in `@type` |
 | `children` keyed by child | Direct properties on the parent instance or element |
-| `value`, `datatype`, `language` | `@value`, `@type`, `@language` |
+| `value`, `datatype`, `language` | `@value` (native boolean for `xsd:boolean`), `@type`, `@language` |
 | `id`, `label`, `notation`, `prefLabel` | `@id`, `rdfs:label`, `skos:notation`, `skos:prefLabel` where permitted by the stored schema |
+| `sourceSystem`, `sourceIri`, `version` (`id`, `effectiveDate`, `declaredVersion`) | Same keys on IRI values (no `@context` mapping; omitted in RDF) |
 | Attribute group beside `children` | [Array of names, sibling values and context mappings](rendering.md#attribute-value-fields) |

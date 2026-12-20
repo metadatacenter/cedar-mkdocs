@@ -16,13 +16,14 @@ Keys, in alphabetical order, with the page that defines each.
 | `continuePreviousLine` | [Fields: Core Structure](../fields-core.md) |
 | `createdBy` | [Provenance](../provenance.md) |
 | `createdOn` | [Provenance](../provenance.md) |
-| `datatype` | [Duration Field](../field-types/duration-field.md), [Numeric Field](../field-types/numeric-field.md), [Temporal Field](../field-types/temporal-field.md), [Instances: Core Structure](../instances-core.md) |
+| `datatype` | [Reusable Value Constraints](../value-constraints.md), [Boolean Field](../field-types/boolean-field.md), [Duration Field](../field-types/duration-field.md), [Numeric Field](../field-types/numeric-field.md), [Temporal Field](../field-types/temporal-field.md), [Instances: Core Structure](../instances-core.md) |
 | `decimalPlaces` | [Numeric Field](../field-types/numeric-field.md) |
 | `declaredVersion` | [Controlled Term Field](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `default` | [Field Types](../field-types/index.md), [Controlled Term Field](../field-types/controlled-term-field.md#default-value) |
 | `derivedFrom` | [Provenance](../provenance.md) |
 | `description` | [Core Artifact Structure](../core-structure.md#descriptive-keys) |
 | `effectiveDate` | [Controlled Term Field](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
+| `exclude` | [Reusable Value Constraints](../value-constraints.md#controlled-term-coded-definitions-and-composition) |
 | `extensions` | [Schema Extensions](../core-structure.md#schema-extensions) |
 | `finestGranularity` | [Duration Field](../field-types/duration-field.md) |
 | `footer` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md) |
@@ -33,6 +34,7 @@ Keys, in alphabetical order, with the page that defines each.
 | `icon` | [Controlled Term Field](../field-types/controlled-term-field.md#value-specifications) |
 | `id` | [Core Artifact Structure](../core-structure.md#identity), [Instances: Core Structure](../instances-core.md) |
 | `identifier` | [Core Artifact Structure](../core-structure.md#descriptive-keys) |
+| `includeInactive` | [Controlled Term Field](../field-types/controlled-term-field.md#including-inactive-terms), [Reusable Value Constraints](../value-constraints.md#controlled-term-coded-definitions-and-composition) |
 | `inputTimeFormat` | [Temporal Field](../field-types/temporal-field.md) |
 | `inputTimeZone` | [Temporal Field](../field-types/temporal-field.md) |
 | `instanceType` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md), [Instances: Core Structure](../instances-core.md#instance-types) |
@@ -54,6 +56,8 @@ Keys, in alphabetical order, with the page that defines each.
 | `multiple` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
 | `name` | [Core Artifact Structure](../core-structure.md#descriptive-keys) |
 | `notation` | [Instances: Core Structure](../instances-core.md#field-values) |
+| `of` | [Reusable Value Constraints](../value-constraints.md#controlled-term-coded-definitions-and-composition) |
+| `operator` | [Controlled Term Field](../field-types/controlled-term-field.md#a-branch-of-an-ontology), [Reusable Value Constraints](../value-constraints.md#controlled-term-coded-definitions-and-composition) |
 | `overrideDescription` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
 | `overrideLabel` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
 | `prefixes` | [Schema Extensions](../core-structure.md#schema-extensions) |
@@ -86,6 +90,6 @@ Keys, in alphabetical order, with the page that defines each.
 | `unit` | [Numeric Field](../field-types/numeric-field.md) |
 | `value` | [Controlled Term Field](../field-types/controlled-term-field.md#default-value), [Instances: Core Structure](../instances-core.md#field-values), [Annotations](../annotations.md) |
 | `valueRecommendation` | [Fields: Core Structure](../fields-core.md#presentation) |
-| `values` | [Field Types](../field-types/index.md), [Controlled Term Field](../field-types/controlled-term-field.md) |
-| `version` | [Versioning and Status](../versioning.md), [Pinning a Version](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
+| `values` | [Field Types](../field-types/index.md), [Controlled Term Field](../field-types/controlled-term-field.md), [Reusable Value Constraints](../value-constraints.md#controlled-term-coded-definitions-and-composition) |
+| `version` | [Versioning and Status](../versioning.md), [Reusable Value Constraints](../value-constraints.md), [Pinning a Version](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `width` | [Fields: Core Structure](../fields-core.md), [Static Fields](../field-types/static-fields.md) |

@@ -19,8 +19,9 @@ children:
 ## Field Values
 
 Which keys a field's value carries depends on the kind of value. A plain literal carries
-just `value`. A typed literal adds `datatype`. A controlled term carries `id` with a
-`label`.
+just `value`. A typed literal adds `datatype` (numbers, temporal values, durations, and
+Booleans). A controlled term carries `id` with a `label`, and may also carry `notation`
+and fill-time vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`).
 
 ```yaml
 type: instance
@@ -32,12 +33,20 @@ children:
   participants:
     value: "2323"
     datatype: xsd:int
+  processing-time:
+    value: "PT1H30M"
+    datatype: xsd:duration
+  consent-recorded:
+    value: true
+    datatype: xsd:boolean
   disease:
     id: "http://purl.obolibrary.org/obo/DOID_530"
     label: "eyelid disease"
 ```
 
-Write literal answers as strings, including numbers. For a language-tagged string use
+Write string, numeric, temporal, and duration answers as strings. Native Boolean answers
+(`datatype: xsd:boolean`) use YAML booleans (`true` or `false`, or `null` when cleared in a
+repeating list). For a language-tagged string use
 `value: "Étude"` and `language: "fr"`. A link or external identifier uses `id`.
 A field value cannot supply both `id` and `value`.
 
@@ -71,11 +80,36 @@ constraint belongs on the field definition.
 
 ### Vocabulary Provenance
 
-A term value drawn from a vocabulary or external authority can record where the term came from
-directly on the value using `sourceSystem`, `sourceIri`, and `version` (`id`, `effectiveDate`,
-`declaredVersion`), placed after `language` in both full and compact YAML:
+A term or identifier value drawn from a controlled vocabulary or external authority can record
+where the value came from and which vocabulary release supplied it directly on the answer using
+`sourceSystem`, `sourceIri`, and `version`, placed after `language` in both full and compact
+YAML.
+
+| Key | Value | Presence | Meaning |
+| --- | --- | --- | --- |
+| `sourceSystem` | string | optional | The service or registry that supplied the term (for example `"bioportal"`, `"orcid"`, `"ror"`). |
+| `sourceIri` | IRI | optional | The canonical IRI of the source vocabulary or authority. |
+| `version` | mapping | optional | The resolved vocabulary release that answered at fill time. |
+| `version.id` | string | required in `version` | Content hash identifying the exact snapshot within `sourceIri`. |
+| `version.effectiveDate` | string | optional | Release or ingest calendar date of the snapshot (quote date-like values in YAML). |
+| `version.declaredVersion` | string | optional | Version label declared by the upstream vocabulary, when present. |
+
+All provenance keys are optional and require an `id` on the field value; a value without `id`
+cannot carry provenance. Unversioned external authorities such as ORCID, ROR, and RRID record
+`sourceSystem` and `sourceIri` without `version`. Provenance keys carry no JSON-LD `@context`
+mapping and are omitted when converting an instance to RDF.
+
+The following complete YAML instance shows vocabulary provenance on a top-level controlled-term
+answer, inside a repeated element, alongside an unversioned external authority answer and a
+plain legacy term without provenance. Compare the
+[same structure in JSON-LD](../json-schema-spec/semantics.md#controlled-term-provenance-in-json-ld).
 
 ```yaml
+type: instance
+name: "Clinical specimen 042"
+id: "https://repo.metadatacenter.org/template-instances/8d2c4f7a-5e1b-4a93-9c60-3f7b1e8a2d45"
+isBasedOn: "https://repo.metadatacenter.org/templates/5d3a6b0e-91f4-4c2a-b7d8-2e6f0a1c9b54"
+children:
   disease:
     id: "http://purl.obolibrary.org/obo/DOID_9351"
     label: "diabetes mellitus"
@@ -83,16 +117,32 @@ directly on the value using `sourceSystem`, `sourceIri`, and `version` (`id`, `e
     sourceSystem: "bioportal"
     sourceIri: "http://purl.obolibrary.org/obo/doid"
     version:
-      id: "63ef56df..."
+      id: "63ef56df1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5"
       effectiveDate: "2026-07-01"
       declaredVersion: "2026-06-30"
+  investigator:
+    id: "https://orcid.org/0000-0003-3325-793X"
+    label: "Mark Musen"
+    sourceSystem: "orcid"
+    sourceIri: "https://orcid.org/"
+  visits:
+  - children:
+      species:
+        id: "http://purl.obolibrary.org/obo/NCBITaxon_9606"
+        label: "Homo sapiens"
+        notation: "NCBITaxon:9606"
+        sourceSystem: "bioportal"
+        sourceIri: "http://purl.obolibrary.org/obo/ncbitaxon"
+        version:
+          id: "b7c1d2e3f4a5968778695a4b3c2d1e0f9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+          effectiveDate: "2025-12-05"
+          declaredVersion: "1.40"
+  - children:
+      species:
+        id: "http://purl.obolibrary.org/obo/NCBITaxon_63221"
+        label: "Homo sapiens neanderthalensis"
+        notation: "NEAN"
 ```
-
-All provenance keys are optional and require an `id` on the value. Inside `version`, `id` is
-required; `effectiveDate` and `declaredVersion` are optional quoted strings (keep date-like
-values quoted in YAML so they stay strings). Unversioned authorities such as ORCID, ROR, and
-RRID record `sourceSystem` and `sourceIri` without `version`. Provenance keys carry no
-`@context` mapping and are omitted when converting an instance to RDF.
 
 ## Multiple Values
 
