@@ -129,14 +129,9 @@ produces. The answer is a typed literal, for example
 
 ## Duration Values
 
-A [duration field](../yaml-spec/field-types/duration-field.md) uses
-`_ui.inputType: "duration"` and `_valueConstraints.durationType: "xsd:duration"` (the full
-XSD IRI `http://www.w3.org/2001/XMLSchema#duration` is also accepted). The optional bounds
-`minValue` and `maxValue` and the field's `defaultValue` are XSD 1.1 duration strings; bounds
-must be comparable (a calendar month has no fixed number of days, so month/year bounds and
-day/time bounds cannot be compared directly) with `minValue` ≤ `maxValue`. The optional
-`coarsestGranularity` and `finestGranularity` (`year`, `month`, `day`, `hour`, `minute`,
-`second`, `decimalSecond`) limit the units allowed to express the duration.
+A [duration field](../yaml-spec/field-types/duration-field.md) collects a span of time
+expressed as an XSD 1.1 duration literal. It uses `_ui.inputType: "duration"` and sets
+`durationType` in `_valueConstraints`.
 
 ```json
 {
@@ -152,17 +147,25 @@ day/time bounds cannot be compared directly) with `minValue` ≤ `maxValue`. The
 }
 ```
 
-The answer is a typed literal string, for example `{"@value": "PT1H30M", "@type": "xsd:duration"}`.
-See [Bound Fields](#bound-fields) for the reference and materialized rules when bound to a
-standalone value constraint.
+* `durationType` is `"xsd:duration"` (the full IRI
+  `http://www.w3.org/2001/XMLSchema#duration` is also accepted).
+* `minValue`, `maxValue`, and `defaultValue` are XSD 1.1 duration strings, with
+  `minValue` ≤ `maxValue`. Bounds must be comparable: because a calendar month has no fixed
+  number of days, month/year bounds cannot be compared directly against day/time bounds.
+* `coarsestGranularity` and `finestGranularity` limit which units may appear, drawn from
+  `year`, `month`, `day`, `hour`, `minute`, `second`, and `decimalSecond`.
+
+The answer in an instance is a typed literal string, for example
+`{"@value": "PT1H30M", "@type": "xsd:duration"}`. See [Bound Fields](#bound-fields) for the
+reference and materialized rules when bound to a standalone value constraint.
 
 ## Boolean Values
 
-A [Boolean field](../yaml-spec/field-types/boolean-field.md) uses `_ui.inputType: "boolean"`,
-`_valueConstraints.booleanType: "xsd:boolean"` (the full XSD IRI
-`http://www.w3.org/2001/XMLSchema#boolean` is also accepted), and a value schema whose
-`@value` accepts `["boolean", "null"]` with `"required": ["@value", "@type"]`. The optional
-`defaultValue` is a native JSON boolean (`true` or `false`).
+A [Boolean field](../yaml-spec/field-types/boolean-field.md) uses `_ui.inputType: "boolean"`
+and sets `booleanType` to `"xsd:boolean"` (the full IRI
+`http://www.w3.org/2001/XMLSchema#boolean` is also accepted). Unlike string-encoded literals,
+its value schema types `@value` as `["boolean", "null"]` with `"required": ["@value", "@type"]`,
+and its optional `defaultValue` is a native JSON boolean (`true` or `false`).
 
 ```json
 {
@@ -180,9 +183,9 @@ A [Boolean field](../yaml-spec/field-types/boolean-field.md) uses `_ui.inputType
 }
 ```
 
-The answer in an instance is a native boolean typed literal, such as
-`{"@value": true, "@type": "xsd:boolean"}` or `{"@value": false, "@type": "xsd:boolean"}`,
-and `{"@value": null, "@type": "xsd:boolean"}` when unanswered or cleared.
+In an instance, an answered Boolean field is a native boolean typed literal such as
+`{"@value": true, "@type": "xsd:boolean"}` or `{"@value": false, "@type": "xsd:boolean"}`.
+When unanswered or cleared, it stores `{"@value": null, "@type": "xsd:boolean"}`.
 
 ## Temporal Values
 
@@ -249,36 +252,86 @@ string as absent.
 
 ## Standalone Value Constraint Artifacts
 
-In model `1.7.0`, reusable value rules can be stored as standalone JSON-LD artifacts with
-`@type` equal to `"https://schema.metadatacenter.org/core/ValueConstraint"` and
-`schema:schemaVersion` equal to `"1.7.0"`. Standalone value constraints are validated against
-`value-constraint-meta-schema.json`. Unlike templates, elements, and fields, a standalone value
-constraint is not itself a JSON Schema:
+In model `1.7.0`, reusable answer rules can live as their own versioned JSON-LD artifacts rather
+than inside a single template field. Unlike templates, elements, and fields, a standalone value
+constraint is **not** a JSON Schema: it describes no form layout or JSON object structure and has
+no `$schema`, `properties`, `required`, or `_ui`. Instead, it is a closed JSON-LD document with
+`@type: "https://schema.metadatacenter.org/core/ValueConstraint"`, validated against
+`value-constraint-meta-schema.json`.
 
-* **Required top-level properties:** `@id` (an absolute `http`/`https` IRI ending in
-  `/value-constraints/<id>` with no query or fragment, or `null` before repository assignment),
-  `@type`, `@context`, `schema:name` (nonempty string), `schema:description` (string, may be
-  empty), `pav:createdOn`, `pav:createdBy`, `pav:lastUpdatedOn`, `oslc:modifiedBy`,
-  `schema:schemaVersion` (`"1.7.0"`), and `_valueConstraints`.
-* **Optional top-level properties:** `schema:identifier`, `skos:prefLabel`, `skos:altLabel`,
-  `pav:version` (semver `major.minor.patch`, defaulting to `"0.0.1"` when read standalone if
-  omitted), `bibo:status` (`"bibo:draft"` or `"bibo:published"`, defaulting to `"bibo:draft"`),
-  `pav:previousVersion`, `pav:derivedFrom`, and `_annotations` (each property mapping to either
-  `{"@value": "..."}` or `{"@id": "..."}`).
-* **Closed top-level vocabulary (`additionalProperties: false`):** A standalone value
-  constraint omits `$schema`, `type`, `title`, `description`, `properties`, `required`,
-  `additionalProperties`, `_ui`, `_valueConstraintRef`, `@nest`, custom top-level extension
-  properties, and field-local keys such as `requiredValue`, `recommendedValue`,
-  `multipleChoice`, `defaultValue`, `literals`, and `actions`.
-* **`@context`:** Requires `xsd`, `pav`, `schema`, `oslc`, `skos`, and typed metadata terms for
-  `schema:name`, `schema:description`, `skos:prefLabel`, `skos:altLabel`, `pav:createdOn`,
-  `pav:createdBy`, `pav:lastUpdatedOn`, and `oslc:modifiedBy`. Optional `bibo`, `@language`,
-  `"_annotations": "@nest"`, and custom namespace prefixes (matching
-  `[A-Za-z_][A-Za-z0-9_-]*` mapped to absolute IRIs without redefining CEDAR prefixes) are
-  permitted.
+Inside `_valueConstraints`, standalone artifacts use the concise rule keys from the
+[YAML specification](../yaml-spec/value-constraints.md) (`datatype`, `unit`, `decimalPlaces`,
+`granularity`, `timezoneEnabled`, `values`, `exclude`, `includeInactive`) rather than the older
+field-side JSON names (`numberType`, `unitOfMeasure`, `ontologies`, and so on).
 
-The `_valueConstraints` object requires `datatype` (`additionalProperties: false`) and matches
-one of six rule shapes:
+Here is a published standalone text constraint in JSON-LD:
+
+```json
+{
+  "@id": "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000010",
+  "@type": "https://schema.metadatacenter.org/core/ValueConstraint",
+  "@context": {
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "pav": "http://purl.org/pav/",
+    "bibo": "http://purl.org/ontology/bibo/",
+    "oslc": "http://open-services.net/ns/core#",
+    "schema": "http://schema.org/",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "schema:name": { "@type": "xsd:string" },
+    "schema:description": { "@type": "xsd:string" },
+    "skos:prefLabel": { "@type": "xsd:string" },
+    "skos:altLabel": { "@type": "xsd:string" },
+    "pav:createdOn": { "@type": "xsd:dateTime" },
+    "pav:createdBy": { "@type": "@id" },
+    "pav:lastUpdatedOn": { "@type": "xsd:dateTime" },
+    "oslc:modifiedBy": { "@type": "@id" }
+  },
+  "schema:name": "Specimen code",
+  "schema:description": "Uppercase specimen accession code.",
+  "pav:createdOn": "2026-12-18T10:00:00Z",
+  "pav:createdBy": "https://metadatacenter.org/users/8d787b98",
+  "pav:lastUpdatedOn": "2026-12-18T10:00:00Z",
+  "oslc:modifiedBy": "https://metadatacenter.org/users/8d787b98",
+  "pav:version": "1.0.0",
+  "bibo:status": "bibo:published",
+  "schema:schemaVersion": "1.7.0",
+  "_valueConstraints": {
+    "datatype": "xsd:string",
+    "minLength": 5,
+    "maxLength": 16,
+    "regex": "^SP-[A-Z0-9]+$"
+  }
+}
+```
+
+### Artifact Envelope and `@context`
+
+The top-level object is closed (`additionalProperties: false`) so a value constraint carries only
+artifact identity, provenance, versioning, annotations, and `_valueConstraints`:
+
+| Group | Top-level keys | Notes |
+| --- | --- | --- |
+| Identity and metadata *(required)* | `@id`, `@type`, `@context`, `schema:name`, `schema:description`, `schema:schemaVersion` | `@id` is an absolute `http`/`https` IRI ending in `/value-constraints/<id>` with no query or fragment, or `null` before repository assignment. `schema:name` is nonempty; `schema:description` may be empty. `schema:schemaVersion` is `"1.7.0"`. |
+| Provenance *(required)* | `pav:createdOn`, `pav:createdBy`, `pav:lastUpdatedOn`, `oslc:modifiedBy` | Same provenance properties as other schema artifacts. |
+| Rules *(required)* | `_valueConstraints` | Closed object beginning with `datatype`. |
+| Optional metadata | `schema:identifier`, `skos:prefLabel`, `skos:altLabel`, `pav:version`, `bibo:status`, `pav:previousVersion`, `pav:derivedFrom`, `_annotations` | Standalone readers default `pav:version` (`major.minor.patch`) to `"0.0.1"` and `bibo:status` (`"bibo:draft"` or `"bibo:published"`) to `"bibo:draft"`. Each `_annotations` entry is `{"@value": "..."}` or `{"@id": "..."}`. |
+
+Because a standalone value constraint is not a JSON Schema and carries no form layout, it omits
+JSON Schema keys (`$schema`, `type`, `title`, `description`, `properties`, `required`,
+`additionalProperties`), UI and binding keys (`_ui`, `_valueConstraintRef`, `@nest`), custom
+top-level extension properties, and field-local keys (`requiredValue`, `recommendedValue`,
+`multipleChoice`, `defaultValue`, `literals`, `actions`).
+
+`@context` must define the prefixes `xsd`, `pav`, `schema`, `oslc`, and `skos`, along with typed
+metadata terms for `schema:name`, `schema:description`, `skos:prefLabel`, `skos:altLabel`,
+`pav:createdOn`, `pav:createdBy`, `pav:lastUpdatedOn`, and `oslc:modifiedBy`. It may also include
+`bibo`, `@language`, `"_annotations": "@nest"`, and custom namespace prefixes matching
+`[A-Za-z_][A-Za-z0-9_-]*` mapped to absolute IRIs (without redefining CEDAR prefixes).
+
+### Rule Shapes Inside `_valueConstraints`
+
+`_valueConstraints` requires `datatype` and rejects unrecognized keys (`additionalProperties: false`).
+The `datatype` fixes which rule keys may appear:
 
 | Family | `datatype` | Allowed keys inside `_valueConstraints` |
 | --- | --- | --- |
@@ -289,51 +342,56 @@ one of six rule shapes:
 | Boolean | `"xsd:boolean"` *(or full XSD IRI)* | *(none beyond `datatype`)* |
 | Controlled term | `"iri"` | `values` *(required, nonempty)*, optional `exclude` *(nonempty)*, optional `includeInactive` |
 
-Standalone definitions use the YAML rule keys (`unit`, `decimalPlaces`, `granularity`,
-`timezoneEnabled`) inside `_valueConstraints` and apply the same consistency checks as inline
-fields:
+The five literal families apply the same consistency checks as inline fields:
 
-* **Text:** nonnegative integer `minLength` / `maxLength` (`minLength` ≤ `maxLength`), valid
-  and safe `regex`.
-* **Numeric:** finite `minValue` / `maxValue` (`minValue` ≤ `maxValue`) fitting the chosen
-  `datatype` and nonnegative `decimalPlaces` (`0` or omitted for integer types), nonempty `unit`.
-* **Temporal:** case-sensitive `datatype`; when `granularity` is present, it must match
-  `datatype`, and `timezoneEnabled` is **required** at clock precision (`hour` through
-  `decimalSecond`) and **forbidden** at `year`/`month`/`day` or when `granularity` is omitted.
-  Legacy datatype-only temporal definitions omit both `granularity` and `timezoneEnabled`.
-* **Duration:** coarsest unit ≥ finest unit; comparable XSD 1.1 duration bounds (`minValue` ≤
-  `maxValue`).
+* **Text:** nonnegative integer `minLength` and `maxLength` (`minLength` ≤ `maxLength`), and a
+  valid, safe `regex`.
+* **Numeric:** finite `minValue` and `maxValue` (`minValue` ≤ `maxValue`) fitting the datatype
+  and nonnegative `decimalPlaces` (`0` or omitted for integer types), plus a nonempty `unit`.
+* **Temporal:** case-sensitive `datatype`; when `granularity` is stated it must match `datatype`,
+  with `timezoneEnabled` required at clock precision (`hour` through `decimalSecond`) and
+  forbidden at `year`, `month`, or `day` or when `granularity` is omitted. Legacy datatype-only
+  temporal definitions omit both `granularity` and `timezoneEnabled`.
+* **Duration:** coarsest unit ≥ finest unit, and comparable XSD 1.1 duration bounds
+  (`minValue` ≤ `maxValue`).
 * **Boolean:** only `datatype` is permitted.
-* **Controlled term (`"datatype": "iri"`):** `values` (nonempty, unique items) and optional
-  `exclude` (nonempty, unique items; omit when empty) hold operands using the YAML rule keys,
-  plus optional boolean `includeInactive` (defaults to `false`; forbidden on non-`iri`
-  datatypes). Five operand types are allowed:
-  * **`class`** — `sourceAcronym`, `termIri`, `termType` (`"class"` or `"value"`), `termLabel`,
-    optional `termDisplayLabel`, `sourceIri`, `sourceSystem`, `version`, `links`.
-  * **`branch`** — `sourceAcronym`, `sourceName`, `termBaseIri`, `termBaseLabel`,
-    `termMaxDepth` (`>= 0`, `0` = unlimited), optional `operator` (`"is-a"`, `"descendant-of"`,
-    or `"descendant-leaf"`, valid only on `branch`), `sourceIri`, `sourceSystem`, `version`,
-    `links`.
-  * **`ontology`** — `sourceAcronym`, `sourceName`, optional `sourceUri`, `sourceIri`,
-    `sourceSystem`, `version`, `links`, `termCount`.
-  * **`reference`** — `id` (absolute `/value-constraints/<id>` IRI) and exact non-zero
-    published `version` (`major.minor.patch`) targeting another coded (`"datatype": "iri"`)
-    value constraint. Self-references, cycles, and `resolved` blocks are forbidden on
-    standalone definitions.
-  * **`intersection`** — `of`, an array of at least two atomic entries (`class`, `branch`,
-    `ontology`, or `reference`). Valid in both `values` and `exclude`. Intersections never nest
-    inside another intersection.
 
-Legacy `valueSet` entries and per-ontology `exclusions` are forbidden on standalone value
-constraints. The admitted set is the union of `values` minus the union of `exclude`. On
-`ontology`, `branch`, and `class` operands, `version` may be omitted, `"latest"`, or
+### Controlled-Term Rules and Freeze-on-Publish
+
+A controlled-term value constraint sets `"datatype": "iri"` and defines its permitted set as the
+**union** of `values` minus the **union** of `exclude`. Both arrays must be nonempty when present
+and contain unique items (omit `exclude` when empty). The optional boolean `includeInactive`
+defaults to `false` and is forbidden on non-`iri` datatypes.
+
+Each item in `values` or `exclude` is one of five operand types:
+
+| Operand `type` | Keys | Meaning |
+| --- | --- | --- |
+| `"class"` | `sourceAcronym`, `termIri`, `termType` (`"class"` or `"value"`), `termLabel`, optional `termDisplayLabel`, `sourceIri`, `sourceSystem`, `version`, `links` | One explicitly named term. |
+| `"branch"` | `sourceAcronym`, `sourceName`, `termBaseIri`, `termBaseLabel`, `termMaxDepth` (`>= 0`, `0` = unlimited), optional `operator` (`"is-a"`, `"descendant-of"`, or `"descendant-leaf"`, valid only on `branch`), `sourceIri`, `sourceSystem`, `version`, `links` | Terms in an ontology branch. |
+| `"ontology"` | `sourceAcronym`, `sourceName`, optional `sourceUri`, `sourceIri`, `sourceSystem`, `version`, `links`, `termCount` | All terms in a vocabulary. |
+| `"reference"` | `id` *(absolute `/value-constraints/<id>` IRI)*, `version` *(exact non-zero published `major.minor.patch`)* | All terms admitted by another `"datatype": "iri"` value constraint. |
+| `"intersection"` | `of` *(array of at least two atomic operands: `class`, `branch`, `ontology`, or `reference`)* | Only terms admitted by every operand in `of`. Valid in `values` and `exclude`; never nests inside another intersection. |
+
+Standalone definitions do not allow legacy `valueSet` entries, per-ontology `exclusions`,
+self-references, reference cycles, or `resolved` blocks (which belong only to bound-field
+snapshots below).
+
+On `ontology`, `branch`, and `class` operands, `version` may be omitted, `"latest"`, or
 `{ "id", "effectiveDate"?, "declaredVersion"? }` with a nonblank `id`. Publishing a standalone
-coded value constraint strictly freezes every unpinned `ontology` and `branch` operand across
-`values`, `exclude`, and `intersection.of` to the active terminology snapshot, verifies any
-pre-existing pins (including pinned `class` entries), preserves unpinned explicit `class`
-entries, and leaves `reference` entries unchanged.
+controlled-term constraint freezes it atomically so its admitted terms remain reproducible:
+
+* Every unpinned `ontology` and `branch` across `values`, `exclude`, and `intersection.of` is
+  pinned to the active snapshot in CEDAR's terminology store.
+* Pre-existing pins (including pinned `class` entries) are verified and kept unchanged.
+* Unpinned explicit `class` entries are preserved as-is.
+* `reference` entries already identify an immutable published revision and remain unchanged.
 
 ### Standalone Controlled-Term Example
+
+This published artifact intersects a pinned Cell Ontology branch (`descendant-of`) with a
+referenced value constraint, adds an explicit `neuron` class, excludes another published
+constraint, and admits inactive terms:
 
 ```json
 {
@@ -422,9 +480,14 @@ entries, and leaves `reference` entries unchanged.
 
 ## Bound Fields
 
-Six field shapes can bind to a published value constraint. Other input types (including
-`textarea`, `radio`, `checkbox`, `list`, `email`, `phone-number`, `link`, external authorities,
-`attribute-value`, and static fields) cannot carry `_valueConstraintRef`.
+Whereas YAML records a bound field with only a two-key `constraint` reference, JSON Schema carries
+**both** the reference (`_valueConstraintRef`) **and** a materialized copy of the rules inside
+`_valueConstraints`. That design keeps a template or field self-contained: forms and validators can
+enforce the field's rules directly without fetching referenced constraints over the network.
+
+Six field shapes can carry `_valueConstraintRef`. Other input types — `textarea`, `radio`,
+`checkbox`, `list`, `email`, `phone-number`, `link`, external authorities, `attribute-value`, and
+static fields — cannot bind to a standalone value constraint.
 
 | Field `_ui.inputType` and value schema | Compatible standalone `datatype` | Projected rule keys in field `_valueConstraints` |
 | --- | --- | --- |
@@ -433,22 +496,23 @@ Six field shapes can bind to a published value constraint. Other input types (in
 | `temporal` with `@value` | `"xsd:date"`, `"xsd:time"`, `"xsd:dateTime"` | `temporalType`, plus `temporalGranularity` and `timezoneEnabled` when owned by the definition (`_ui.inputTimeFormat` stays in `_ui`) |
 | `duration` with `@value` | `"xsd:duration"` | `durationType`, `minValue`, `maxValue`, `coarsestGranularity`, `finestGranularity` |
 | `boolean` with `@value` (`boolean`/`null`) | `"xsd:boolean"` | `booleanType` (`"xsd:boolean"`) |
-| `textfield` with `@id` | `"iri"` | Flat definition: `ontologies`, `classes`, `branches`, `valueSets: []`, optional `includeInactive`. Composed definition: `values`, optional `exclude`, optional `includeInactive` (with `resolved` on every `reference`). |
+| `textfield` with `@id` | `"iri"` | Flat constraint: `ontologies`, `classes`, `branches`, `valueSets: []`, optional `includeInactive`. Composed constraint: `values`, optional `exclude`, optional `includeInactive` (with `resolved` on every `reference`). |
 
-Every bound field must satisfy these structural rules:
+Every bound field follows three structural rules:
 
-* **Exact `_valueConstraintRef`:** An object with only `id` (absolute `/value-constraints/<id>`
-  IRI) and `version` (exact non-zero published `major.minor.patch` string). An inline field
-  omits `_valueConstraintRef`.
-* **Model version coupling (`"1.7.0"`):** Every bound field and every enclosing element or
-  template that contains a binding must declare `"schema:schemaVersion": "1.7.0"`. Unbound
-  sibling fields and elements without bindings stay at `"1.6.0"`; declaring `"1.7.0"` on a
-  field, element, or template with no bindings is rejected.
-* **No forbidden cross-family or legacy keys:** A bound field keeps its own field-local keys
-  (`requiredValue`, `recommendedValue`, `defaultValue`) alongside the materialized rules, and
-  must never carry rule keys of another family, `literals`, or legacy `actions`.
+* **Exact `_valueConstraintRef`:** Contains only `id` (absolute `/value-constraints/<id>` IRI) and
+  `version` (exact non-zero published `major.minor.patch` string). Inline fields omit it.
+* **Model version coupling (`"1.7.0"`):** The bound field and every enclosing element or template
+  must declare `"schema:schemaVersion": "1.7.0"`. Unbound siblings stay at `"1.6.0"`, and
+  declaring `"1.7.0"` where no binding exists is rejected.
+* **Clean separation of keys:** The bound field keeps its own `requiredValue`, `recommendedValue`,
+  and `defaultValue` alongside the materialized rules, and never carries rule keys of another
+  family, `literals`, or legacy `actions`.
 
 ### Literal Bound Field Excerpt
+
+Here a duration field binds to version `1.2.2` of a standalone duration constraint, projecting its
+bounds and granularity into `_valueConstraints` beside the field's own `requiredValue`:
 
 ```json
 {
@@ -468,32 +532,32 @@ Every bound field must satisfy these structural rules:
 }
 ```
 
-### Composed Controlled-Term Bound Field Snapshot
+### Controlled-Term Bound Fields and Resolved Snapshots
 
-When a controlled-term field binds to a **flat** coded constraint (only `ontology`, `branch`,
-and `class` entries, with no `reference`, `intersection`, or `exclude`), its materialized
-`_valueConstraints` populates the standard `ontologies`, `branches`, and `classes` arrays (with
-empty `valueSets: []`, preserving pins and branch `operator` values) plus `includeInactive`
-when `true`.
+A bound controlled-term field materializes into one of two shapes depending on whether the
+referenced value constraint is flat or composed:
 
-When it binds to a **composed** coded constraint (using `reference`, `intersection`, or
-`exclude`), `_valueConstraints` carries `values`, optional `exclude`, and optional
-`includeInactive` instead of populated grouped arrays (nonempty `ontologies`, `branches`,
-`classes`, or `valueSets` alongside `values`/`exclude` are rejected; empty arrays are
-tolerated). Inline (unbound) controlled-term fields cannot carry composed `values` or `exclude`.
+* **Flat constraints** (only `ontology`, `branch`, and `class` entries, with no `reference`,
+  `intersection`, or `exclude`) project into the standard `ontologies`, `branches`, and `classes`
+  arrays — with `valueSets: []`, preserving version pins and branch `operator` values — plus
+  `includeInactive` when `true`.
+* **Composed constraints** (using `reference`, `intersection`, or `exclude`) project into `values`,
+  optional `exclude`, and optional `includeInactive` instead of populated grouped arrays. Empty
+  grouped arrays are tolerated alongside `values` and `exclude`, while populated ones are
+  rejected. Inline controlled-term fields cannot carry composed `values` or `exclude`.
 
 Inside a composed snapshot, **every** `reference` operand — at top level in `values`, inside
-`exclude`, or inside an `intersection`'s `of` — must carry a `resolved` object containing the
-referenced revision's rules:
+`exclude`, or inside an `intersection`'s `of` — embeds a `resolved` block carrying the referenced
+revision's rules:
 
 * `includeInactive` *(required boolean — always stated explicitly, even when `false`, so each
-  resolved block reads standalone)*,
+  resolved block stands on its own)*,
 * `values` *(required nonempty array of snapshot operands)*,
 * `exclude` *(optional nonempty array of snapshot operands; omitted when empty)*.
 
-Nested references inside `resolved` are themselves resolved recursively up to a maximum depth
-of **32** and at most **256** distinct referenced value constraints (cycles are refused). That
-self-contained snapshot lets CEDAR evaluate membership and validate instances without fetching
+Nested references inside `resolved` expand recursively up to a maximum depth of **32** and at most
+**256** distinct referenced constraints (cycles are refused). Because the entire rule tree is
+embedded in the field, CEDAR can evaluate term membership and validate instances without fetching
 referenced revisions — including revisions private to their original author:
 
 ```json
@@ -547,14 +611,15 @@ referenced revisions — including revisions private to their original author:
 
 ### Verification and Binding Retention
 
-When a bound field, element, or template is saved or validated against its source definitions:
+When a bound field, element, or template is saved or validated against the repository:
 
-* CEDAR verifies that `_valueConstraintRef` names an existing published revision of a
-  compatible datatype and that the materialized `_valueConstraints` snapshot (and every
-  transitively nested `resolved` block) matches the exact rules of the referenced revision(s).
-* Updating a persisted schema cannot silently drop `_valueConstraintRef` from a retained field;
-  detaching or rebinding to a different revision requires an explicit operation.
-* An unchanged binding on a retained field keeps its already-verified snapshot across edits
-  even if a later editor does not have read access to the referenced private value constraint.
+* **Snapshot verification:** CEDAR verifies that `_valueConstraintRef` names an existing published
+  revision of a compatible datatype and that `_valueConstraints` — including every nested
+  `resolved` block — matches that revision's exact rules.
+* **No silent unbinding:** Updating a persisted schema cannot silently drop `_valueConstraintRef`
+  from a retained field; detaching or switching revisions requires an explicit operation.
+* **Preserving private references:** An unchanged binding on a retained field keeps its
+  already-verified snapshot across edits even if a later editor does not have read access to a
+  referenced private value constraint.
 
 Compare the compact [YAML binding syntax](../yaml-spec/value-constraints.md#binding-a-field).

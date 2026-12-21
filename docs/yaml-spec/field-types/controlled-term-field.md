@@ -288,7 +288,7 @@ one ontology plus a couple of named anatomical structures from another. The YAML
 `ontology`, `class`, `branch`, `valueSet`. Search ranks the combined results. To remove
 particular terms from an inline field, use [`actions`](#actions). For reusable constraints with
 versioned references, intersection groups, and top-level exclusions, see
-[Reusable Value Constraints](../value-constraints.md#controlled-term-coded-definitions-and-composition).
+[Reusable Value Constraints](../value-constraints.md#controlled-term-constraints).
 
 ## Including Inactive Terms
 
