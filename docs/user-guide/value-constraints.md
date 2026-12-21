@@ -1,256 +1,252 @@
 # Value Constraints
 
-A **value constraint** defines the rules that govern which answers a metadata field accepts —
-such as a text length and pattern, a numeric range and unit, a date or duration precision, a
-Boolean choice, or a set of controlled ontology terms. Instead of duplicating the same rules
-by hand across every template that needs them, CEDAR lets you create value constraints as
-standalone, versioned, shareable artifacts and bind fields to an exact published revision.
+When you build metadata templates in CEDAR, the same answer rules often come up on more than one
+form — an accession code format used across a lab, a valid measurement range and unit, or a curated
+list of terms from an ontology. Rather than re-entering those rules on every field, you can save
+them once as a **value constraint**: a standalone, versioned artifact that any template or field can
+share.
 
-Each bound field inherits the shared datatype and validation rules while keeping its own
-name, description, help text, requiredness, repetition, and compatible default value. Updating
-a value constraint creates a new revision and leaves existing templates pinned to the revision
-they reference until an author chooses to upgrade them.
+A field bound to a value constraint takes its datatype and validation rules from a specific
+published version of that constraint. It still keeps its own name, description, help text,
+requiredness, repetition, and default value. When the rules later change, you publish a new version
+of the value constraint without disturbing existing templates; template authors can see what changed
+and upgrade when they are ready.
+
+Value constraints follow the same draft-and-publish model as templates, elements, and fields. See
+[Artifact Versioning](artifact-versioning.md) for the general versioning workflow.
 
 ## Creating a Value Constraint
 
-To create a new value constraint, open the **New** menu in the CEDAR Workspace and select
-**Value constraint**.
+To create a value constraint, open the **New** menu in the Workspace and choose **Value
+constraint**.
 
 ![](../img/userguide/vc-new-menu.png){:width="80%" class="centered"}
 
-CEDAR opens the Value Constraint Designer with a new `0.0.1` draft. Enter a name and
-description, then choose one of the six constraint types on the **Constraint** tab:
+CEDAR opens the Value Constraint Designer with a new `0.0.1` draft. Give the constraint a name and
+description, then choose the kind of answer it governs on the **Constraint** tab:
 
-- **Controlled term** — terms drawn from whole ontologies, ontology branches (with optional
-  depth and scope operator), individual classes, or composed from other published value
-  constraints.
-- **Text** — minimum length, maximum length, and a regular-expression pattern (`xsd:string`).
-  The pattern input preserves whitespace and line breaks and validates syntax and safety before
-  allowing you to save.
-- **Numeric** — datatype (`xsd:decimal`, `xsd:int`, `xsd:long`, `xsd:short`, `xsd:byte`,
-  `xsd:float`, or `xsd:double`), minimum and maximum bounds, decimal places, and unit of
-  measure.
-- **Temporal** — datatype (`xsd:date`, `xsd:time`, or `xsd:dateTime`), **Granularity**
-  (**Year** through **Fractional second**), and an optional **Show timezone** setting at clock
-  precision.
-- **Duration** — **Coarsest granularity** and **Finest granularity** (**Year** through
-  **Fractional second**, or **Unrestricted**) and optional **Minimum duration** and **Maximum
-  duration** bounds entered via structured unit inputs (years, months, days, hours, minutes,
-  seconds, and optional negative sign).
-- **Boolean** — native `True` / `False` (`xsd:boolean`) answers.
+- **Controlled term** — terms drawn from ontologies, ontology branches, individual classes, or
+  other published value constraints.
+- **Text** — text checked for minimum length, maximum length, or a regular-expression pattern.
+- **Numeric** — whole or decimal numbers, with optional minimum and maximum bounds, decimal places,
+  and a unit of measure.
+- **Temporal** — dates, times, or timestamps at the precision you choose (from year down to
+  fractional seconds), with an optional timezone for clock times.
+- **Duration** — spans of time, optionally limited to a range of units (such as hours through
+  minutes) and minimum or maximum lengths.
+- **Boolean** — true or false answers.
 
-Switching to a different constraint type after entering rules prompts for confirmation before
-discarding your current input.
-
-The example below defines a reusable **Specimen Accession Code** text constraint requiring
-uppercase accession codes between 5 and 16 characters matching `^SP-[A-Z0-9]+$`. Click **Save**
-to store the draft in your current folder.
+Suppose your lab assigns every specimen an uppercase accession code starting with `SP-`, between 5
+and 16 characters long. In the example below, **Specimen Accession Code** captures that rule once
+as a **Text** constraint with a minimum length of 5, a maximum length of 16, and the pattern
+`^SP-[A-Z0-9]+$`. Click **Save** to store the draft in your current folder.
 
 ![](../img/userguide/vc-create-text.png){:width="80%" class="centered"}
 
-## Authoring and Composing Controlled-Term Constraints
+CEDAR checks your rules as you work. If an entry is incomplete or contradictory — such as a minimum
+larger than a maximum or an invalid pattern — CEDAR marks the problem and disables **Save** until
+you fix it. A summary bar at the top collects any errors; clicking one takes you straight to the
+setting that needs attention. Warnings appear separately and do not block saving. If you switch to
+a different constraint type after entering rules, CEDAR asks before clearing what you have entered.
 
-For a **Controlled term** value constraint, the **Constraint** tab embeds the CEDAR term picker
-together with composition and exclusion controls:
+Along the top of the designer, **Annotations** holds custom key-value annotations, **Metadata**
+shows the constraint's identifier and timestamps and lets you add an optional external schema
+identifier and language tag, and **Version** tracks its revision history.
 
-- **Ontologies, branches, and individual terms** — narrow to one or more ontologies by name or
-  acronym before searching, select whole ontologies, individual classes, or ontology branches,
-  pin an entry to a specific vocabulary release from its release history (or leave it on
-  `latest` to be pinned on publish), and expand any selected row to inspect its source system,
-  release version, effective date, IRI, aliases, definition, parent terms, descendant count,
-  and branch depth.
-- **Branch scope operators and depth** — for each branch row, set an optional **Branch depth**
-  (`0` means the entire branch) and choose a **Branch scope** operator: **Include root and
-  descendants** (`is-a`), **Descendants only (exclude root)** (`descendant-of`), or **Leaf
-  terms only** (`descendant-leaf`).
-- **Include retired / obsolete terms** — toggle **Include retired / obsolete terms** to admit
-  terms marked obsolete or retired by their source vocabulary. While inactive terms are
-  excluded, CEDAR warns if an explicitly selected term is obsolete.
-- **Reference value constraint…** — search published controlled-term value constraints and
-  include every term admitted by an exact published revision (`{ id, version }`). Each
-  reference row displays the referenced constraint’s name, version, publication status,
-  description, and an open button to inspect it. If a viewer does not have read access to a
-  referenced constraint, it displays as *Private value constraint* without exposing its name.
-- **Add intersection group…** — add one or more **All of:** groups beneath the term picker. Use
-  **Choose terms…** and **Reference value constraint…** inside a group to add at least two
-  operands (terms, branches, ontologies, or published references); the group admits only terms
-  admitted by **every** member. Use **Remove group** or the **×** button beside an operand to
-  edit the group.
+## Building Controlled-Term Constraints
 
-The example below shows a published **Vascular Anomaly Classification** constraint composed
-from a published **Capillary Malformations** (`1.0.0`) reference, an intersection of two
-overlapping ISSVA branches (*Simple vascular malformation* and *Vascular anomaly of major named
-vessel*), and an **Excluding:** table that lists two excluded terms.
+Simple text or numeric rules take only a moment to define, but ontology vocabularies rarely fit a
+metadata form out of the box. You might need an entire ontology, only the specific terms beneath a
+branch, the overlap between two classifications, or a shared list with a few unwanted terms removed.
+A **Controlled term** value constraint lets you shape that exact set of answers.
+
+### Choosing Ontologies, Branches, and Terms
+
+On the **Constraint** tab, the embedded term picker lets you search across vocabularies — or narrow
+to specific ontologies by name or acronym first — and add whole ontologies, ontology branches, or
+individual terms. Expanding any selected row shows its source vocabulary, release, IRI, definition,
+and place in the hierarchy.
+
+For a branch, you can limit how deep into the hierarchy to go (`0` includes the entire branch) and
+choose which terms to admit: the root term and its descendants, descendants only without the root,
+or only the leaf terms at the bottom. By default, retired and obsolete terms are left out, and CEDAR
+warns you if you explicitly select an obsolete term. Turn on **Include retired / obsolete terms**
+when your metadata needs to accept them.
+
+Because ontologies change over time, you can pin an entry to a specific release from its release
+history, or leave it on `latest`. When you publish the value constraint, CEDAR pins any unpinned
+ontologies and branches to the release currently served by its terminology store so the published
+list stays reproducible.
+
+### Combining Constraints and Intersections
+
+You do not have to rebuild a curated vocabulary from scratch every time a new template needs a
+superset or subset of it. Click **Reference value constraint…** to include every term admitted by a
+specific published version of another controlled-term value constraint. You can open any referenced
+constraint directly from its row to inspect its rules; if someone later views your constraint
+without read access to a referenced one, CEDAR displays it as *Private value constraint* without
+exposing its name.
+
+When you need only the terms that satisfy more than one classification at once, click **Add
+intersection group…**. An **All of:** group takes two or more items — terms, branches, ontologies,
+or referenced value constraints — and admits only the terms that belong to *every* member of the
+group.
+
+### Excluding Unwanted Terms
+
+Often a branch or referenced constraint is almost right except for a few terms that do not belong in
+your study. Open **Exclude terms or value constraints…** to remove individual terms, branches, whole
+ontologies, or another published controlled-term value constraint (a constraint cannot exclude
+itself).
+
+Exclusions are subtracted from the entire constraint, removing matching terms even if they were
+admitted by more than one branch, intersection, or referenced constraint. Excluding a single term
+removes only that term and leaves its descendants eligible; excluding a branch removes the branch
+according to its scope and depth.
+
+The draft below puts all three pieces together for a **Vascular Anomaly Classification** constraint.
+It pulls in the published **Capillary Malformations** (`1.0.0`) constraint, intersects two
+overlapping branches of ISSVA (*Simple vascular malformation* and *Vascular anomaly of major named
+vessel*), and excludes two individual terms (*Nevus simplex* and *Sporadic arteriovenous fistula*).
+
+[![Draft Vascular Anomaly Classification showing a referenced constraint, an intersection group, and two excluded ISSVA terms](../img/userguide/vc-exclude-draft.png){:width="100%" class="centered"}](../img/userguide/vc-exclude-draft.png "Open the full-size draft example"){:target="_blank" rel="noopener"}
+
+Standalone value constraints keep all exclusions together in this single section rather than listing
+them per ontology, as inline controlled-term fields in a template do. If you open a constraint that
+carries legacy per-ontology exclusions, CEDAR moves them here automatically.
+
+## Publishing and Previewing a Value Constraint
+
+You can edit and save a draft as often as you need, but fields can only bind to **published** value
+constraints. When your rules are ready, open the constraint's menu (**⋮**) in the Workspace, choose
+**Publish**, and enter a `major.minor.patch` version number.
+
+Publishing freezes the rules so they can no longer be edited and pins any unpinned ontologies and
+branches to the active release in CEDAR's terminology store. Below is **Vascular Anomaly
+Classification** after publishing as version `1.0.0`. The designer opens it read-only, shows its
+composed rules and **Excluding:** table in a compact summary, and offers **Create new version** when
+you are ready to make changes.
 
 [![Published Vascular Anomaly Classification with two excluded ISSVA terms](../img/userguide/vc-coded-composed.png){:width="100%" class="centered"}](../img/userguide/vc-coded-composed.png "Open the full-size published example"){:target="_blank" rel="noopener"}
 
-### Excluding Terms and Value Constraints
+### Checking Admitted Terms With Preview
 
-In a draft **Controlled term** value constraint, the collapsible **Exclude terms or value
-constraints…** section sits below the **Reference value constraint…** and **Add intersection
-group…** buttons. It stays collapsed while empty and opens automatically as **Excluded terms
-and value constraints** once any exclusion is present.
+When a controlled-term constraint combines branches, references, intersections, and exclusions, it
+helps to check the exact list of terms those rules actually produce. Controlled-term constraints add
+a **Preview** tab that works both while you are drafting and after you publish. Opening it expands
+your rules through CEDAR's terminology server and lists every admitted term with its label, code,
+source, and IRI.
 
-- **Choose excluded terms…** — opens the **Choose excluded terms** term-picker dialog so you
-  can exclude individual terms, ontology branches (with a chosen scope operator and depth), or
-  whole ontologies.
-- **Exclude value constraint…** — opens the **Exclude a published value constraint** picker so
-  you can exclude every term admitted by an exact published revision of another controlled-term
-  value constraint. Only published controlled-term revisions can be selected, and a constraint
-  cannot exclude itself.
-- **Source and release** — check the vocabulary, source system, and release beside each
-  excluded term. Expand the row to see the stored identifiers and, for a pinned release,
-  the full content hash and any recorded effective date.
-- **Removing exclusions** — click the trash icon beside a term, branch, or ontology.
-  Use **×** to remove a referenced value constraint or an entire intersection group.
-  You can add excluded intersection groups in YAML or JSON.
-
-[![Draft exclusion table showing Nevus simplex and Sporadic arteriovenous fistula from the latest ISSVA release](../img/userguide/vc-exclude-draft.png){:width="100%" class="centered"}](../img/userguide/vc-exclude-draft.png "Open the full-size draft example"){:target="_blank" rel="noopener"}
-
-Exclusions are subtracted from the entire combined admitted set, removing matching terms even
-when they are admitted by more than one branch, class, intersection group, or referenced value
-constraint. Excluding an individual class removes only that term and leaves its descendants
-eligible; excluding a branch removes the branch according to its scope operator and depth.
-Open the **Preview** tab after updating exclusions to verify the exact terms that remain. Once
-the constraint is published, its exclusions appear read-only under **Excluding:** on the
-**Constraint** tab and under **Excluded terms** in OpenView.
-
-Standalone value constraints use this unified top-level exclusion section rather than
-per-ontology exclusion lists (any legacy per-ontology exclusions loaded into a standalone
-value constraint are moved here automatically). By contrast, an inline controlled-term field
-authored directly on a template — rather than bound to a reusable value constraint — excludes
-terms using the term picker’s result-exclusion mode or per-ontology **Excluded terms** IRI
-list.
-
-## Annotations, Metadata, and Validation
-
-In addition to **Constraint**, the Value Constraint Designer organizes artifact details and
-checks across its remaining tabs:
-
-- **Annotations** — add, edit, or remove custom **Literal text** or **IRI reference**
-  key-value annotations on the value constraint artifact.
-- **Metadata** — view the artifact’s **Identifier** IRI, **Value constraint type**, and
-  **Created on** / **Last updated on** timestamps, and set an optional **Schema identifier**
-  and BCP 47 **Language** tag (such as `en`).
-- **Version** — view the current version, publication status, `Derived from` source (if
-  copied), `Previous version` link, and semantic revision comparison for coded constraints.
-- **Validation feedback** — validation errors highlight the affected control, mark its tab, and
-  appear in the summary bar at the top of the designer. Selecting an error in the summary jumps
-  directly to its tab and focuses the control. Saving stays disabled while errors exist or
-  while a regular-expression check is still running; warnings are summarized separately and do
-  not block saving.
-
-## Previewing and Exporting Admitted Terms
-
-Controlled-term value constraints include a **Preview** tab alongside **Constraint**,
-**Annotations**, **Metadata**, and **Version**. Open **Preview** to expand the constraint’s
-rules into a paginated table of admitted terms showing **Display label**, **Code**, **System /
-Source**, and **IRI**.
-
-You can narrow the preview with **Filter terms** (matching labels, codes, or IRIs), toggle
-**Active terms only** when inactive terms are included, click **Refresh** if you edit rules
-after loading the preview, and export the expanded list with **Download CSV** or **Download
-JSON**.
+Here, **Vascular Anomaly Classification** (`1.0.0`) resolves to 24 ISSVA terms, with *Nevus simplex*
+and *Sporadic arteriovenous fistula* removed. You can search the table with **Filter terms**, narrow
+to **Active terms only** when retired terms are included, click **Refresh** after editing a draft,
+or export the expanded list with **Download CSV** or **Download JSON** to review it outside CEDAR.
 
 ![](../img/userguide/vc-preview-terms.png){:width="80%" class="centered"}
 
-## Managing, Versioning, and Comparing in the Workspace
+## Using a Value Constraint in a Template
 
-Value constraints follow the same draft and publication lifecycle described in
-[Artifact Versioning](artifact-versioning.md):
+Once a value constraint is published, you can bind compatible fields to it in any template or
+standalone Field. In the Template Designer, **Text**, **Number**, **Date**, **Time**, **Duration**,
+**Boolean**, and **Controlled Terms** fields all support bindings (**Date** accepts date and
+date-time constraints, while **Time** accepts time constraints).
 
-1. Save a draft (`0.0.1`) while refining its rules.
-2. From the resource menu (**⋮**) in the Workspace, choose **Publish version…** and pick a
-   `major.minor.patch` version. Publishing freezes the constraint’s rules and pins any unpinned
-   terminology entries to the active snapshot served by CEDAR’s terminology store so the
-   admitted terms remain reproducible.
-3. To revise a published constraint, choose **Create Draft** from its Workspace action menu
-   (or **Create new version** from the read-only designer). Existing templates and referencing
-   constraints remain pinned to the earlier published version.
+To bind a field, open the template in the Template Designer, select the field, and switch to its
+**Constraint** tab. Click **Use published value constraint…** above the inline rules. CEDAR opens
+**Choose a published value constraint**, filtered automatically to published constraints compatible
+with that field type.
 
-In the Workspace, you can filter listings by **Value constraint**, click the preview icon
-(eyeball) on any row to inspect a value constraint read-only without leaving your folder, and
-copy, move, share, or delete constraints from the action menu (**⋮**). Selecting a row opens
-the **Details** panel showing its **Value constraint type** summary, identifier, editable
-description, and **Used by** list with links to every template, field, or other value
-constraint that references it. CEDAR refuses deletion while any field or other value constraint
-still references that revision.
-
-![](../img/userguide/vc-workspace-listing.png){:width="80%" class="centered"}
-
-### Comparing Saved Revisions
-
-For controlled-term value constraints with multiple saved revisions, CEDAR computes a semantic
-diff showing term counts alongside expandable **Added**, **Removed**, **Newly obsolete**, and
-**Labels changed** tables:
-
-- In the **Value Constraint Designer**, open the **Version** tab and click **Compare with
-  previous version** to compare the open revision against its immediate predecessor.
-- In the **Workspace**, open the constraint’s **Version** tab in the information panel and
-  click **Compare versions…** to compare any two saved revisions in its history.
-
-![](../img/userguide/vc-compare-versions.png){:width="80%" class="centered"}
-
-## Binding a Field to a Published Value Constraint
-
-Only **published** value constraints can be bound to fields. To bind a field inside a template
-or standalone field definition:
-
-1. Open the template or field in the Template Designer, select a compatible field (**Text**,
-   **Number**, **Date**, **Time**, **Duration**, **Boolean**, or **Controlled Terms** — **Date**
-   accepts `xsd:date` and `xsd:dateTime` constraints while **Time** accepts `xsd:time`), and
-   switch to its **Constraint** tab.
-2. Click **Use published value constraint…** above the inline rules. The **Choose a published
-   value constraint** picker searches published value constraints filtered automatically to
-   datatypes compatible with that field.
+Here, a **Clinical Specimen** template has a **Specimen Code** text field, and the picker finds the
+published **Specimen Accession Code** (`1.0.0`) constraint. Click **Bind** to attach it.
 
 ![](../img/userguide/vc-designer-bind-picker.png){:width="80%" class="centered"}
 
-3. Click **Bind** on the revision you want to use.
-
-Once bound, the field displays a value-constraint card showing the constraint’s name, version,
-**Published** status, description, an open button to inspect the constraint in a new tab,
-**Change version…**, and **Detach**. The shared rules are shown read-only and locked against
-accidental inline edits, while you can still edit the field’s own name, description,
-requiredness, repetition, and compatible **Default value**.
-
-- **Change version…** — upgrade or switch the bound field to another published revision of the
-  same value constraint. When binding a controlled-term field (or changing its bound version)
-  that already has a default term, CEDAR checks whether the target constraint admits that
-  default and asks you to clear it if it is no longer compatible.
-- **Detach** — opens a confirmation dialog (**Detach binding**), removes the reference, and
-  copies the effective rules back into editable inline rules on that field alone (you can
-  reverse a bind or detach with **Undo** before saving).
+Once bound, the field displays a card naming the value constraint and its exact published version,
+with an open button to inspect the constraint in a new tab. The shared rules appear read-only so
+they cannot be edited by mistake, while the field's own name, description, help text, requiredness,
+repetition, and **Default value** remain editable.
 
 ![](../img/userguide/vc-designer-bound-field.png){:width="80%" class="centered"}
 
+Two actions on the card let you manage the binding later:
+
+- **Change version…** upgrades or switches the field to another published version of the same value
+  constraint. If a controlled-term field has a default value that the target version no longer
+  admits, CEDAR asks you to clear it.
+- **Detach** removes the link to the value constraint (after asking for confirmation) and copies its
+  effective rules back into editable inline rules on that field alone, leaving other templates
+  untouched. Before saving, **Undo** reverses either a bind or a detach.
+
 ## Filling Out Templates With Bound Fields
 
-When an author populates a template in the Metadata Editor, bound fields behave seamlessly like
-any other field while enforcing the shared value constraint’s rules in real time. Text,
-numeric, temporal, duration, and Boolean constraints validate entered answers against the
-pinned definition; controlled-term fields restrict search and autocomplete to the constraint’s
-admitted set (including branch operators, inactive-term settings, intersections, references,
-and exclusions) and record the selected term’s vocabulary source and resolved release
-provenance on the saved metadata instance.
+When someone fills out a template in the Metadata Editor, bound fields behave just like ordinary
+inline fields while enforcing the pinned value constraint in real time.
+
+In the **Clinical Specimen** form below, **Specimen Code** checks `SP-2026A` against **Specimen
+Accession Code** (`1.0.0`), showing the 5-to-16 character limit as you type. **Vascular Anomaly** —
+bound to **Capillary Malformations** (`1.0.0`) — restricts search and autocomplete to terms admitted
+by that constraint, here offering *Nevus simplex*. When the metadata instance is saved, CEDAR also
+records the selected term's vocabulary source and release provenance alongside the answer.
 
 ![](../img/userguide/vc-metadata-editor.png){:width="80%" class="centered"}
 
+## Revising and Comparing Versions
+
+When rules evolve, you do not edit a published value constraint in place. Instead, create a new
+draft from the published version — choose **Create Draft** from its menu (**⋮**) in the Workspace,
+or click **Create new version** in the read-only Value Constraint Designer. Every template and
+value constraint that already points to the earlier version stays pinned to it until its author
+decides to upgrade.
+
+With controlled-term constraints, editing a rule or updating an ontology release can have ripple
+effects that are hard to judge by eye. CEDAR compares the expanded term lists for you and groups
+the changes into **Added**, **Removed**, **Newly obsolete**, and **Labels changed**.
+
+Suppose you revise **Vascular Anomaly Classification** to `1.1.0` so that *Nevus simplex* is
+admitted again and *Arteriovenous fistula* is excluded instead. On the **Version** tab in the Value
+Constraint Designer, clicking **Compare with previous version** shows that both revisions admit 24
+terms overall, with *Nevus simplex* added and *Arteriovenous fistula* removed.
+
+![](../img/userguide/vc-compare-versions.png){:width="80%" class="centered"}
+
+To compare any two saved revisions in a constraint's history — not just adjacent ones — open the
+constraint's **Version** tab in the Workspace information panel and click **Compare versions…**.
+
+## Managing Value Constraints in the Workspace
+
+Value constraints live in your Workspace folders alongside templates, elements, and fields. You can
+filter a folder or search results by **Value constraint**, click the preview icon (eyeball) on any
+row to inspect a constraint read-only without leaving your folder, or open its menu (**⋮**) to
+copy, move, share, publish, or delete it.
+
+Selecting a constraint opens its **Details** panel on the right, showing a summary of its rules
+(**Value constraint type**), its identifier, and an editable description. Below that, the **Used
+by** section lists every template, field, or other value constraint that references that version.
+Here, **Specimen Accession Code** (`1.0.0`) shows that it is used by the **Clinical Specimen**
+template. To protect templates from broken bindings, CEDAR refuses to delete a value constraint
+while any field or other value constraint still references it.
+
+![](../img/userguide/vc-workspace-listing.png){:width="80%" class="centered"}
+
 ## Sharing and OpenView
 
-Value constraints use the same permissions and sharing dialogs as templates, elements, and
-fields. Enabling **OpenView** on a published value constraint publishes a public read-only
-detail page where anyone with the link can inspect its datatype, description, **Constraint
-rules**, **Excluded terms**, expanded controlled-term preview (with filtering and CSV/JSON
-export), metadata, and annotations, or download its definition as **JSON** or **YAML**. When a
-shared or public composed constraint references a private value constraint, viewers can still
-evaluate and preview the combined terms without the private constraint’s name or identity
-being disclosed.
+Value constraints use the same permissions and sharing controls as templates, elements, and fields;
+see [Sharing Resources](sharing-resources.md).
+
+To make a published value constraint readable to people without a CEDAR account, enable **OpenView**
+from its menu (see [OpenView](openview.md)). Its public page shows the constraint's type,
+description, rules, and excluded terms — including any pinned vocabulary releases, such as
+`ISSVA · 1.1.3` below. Readers can inspect the metadata and annotations, search or export the
+expanded list of admitted terms as CSV or JSON, or download the constraint definition itself as
+**JSON** or **YAML**. When a shared or public constraint references a private value constraint,
+viewers can still preview and evaluate the combined terms without the private constraint's name or
+identity being disclosed.
 
 ![](../img/userguide/vc-openview.png){:width="80%" class="centered"}
 
-For technical specifications of standalone value constraints and field bindings, see
+For the formal file formats behind standalone value constraints and bound fields, see
 [Reusable Value Constraints (YAML)](../yaml-spec/value-constraints.md) and
 [Standalone Value Constraint Artifacts (JSON Schema)](../json-schema-spec/value-constraints.md#standalone-value-constraint-artifacts).
-For embedding the standalone designer in your own web application, see the
-[CEDAR Embeddable Value Constraint Designer documentation](../cedar-embeddable-value-constraint-designer/index.md).
+To embed the Value Constraint Designer in your own web application, see the
+[CEDAR Embeddable Value Constraint Designer](../cedar-embeddable-value-constraint-designer/index.md)
+guide.
