@@ -160,7 +160,9 @@ extensions:
 
 Use a prefix matching `[A-Za-z_][A-Za-z0-9_-]*`. CEDAR's standard prefixes and
 `_annotations` are reserved. These properties describe the schema artifact and
-add no questions to the form. In [JSON Schema](../json-schema-spec/semantics.md#schema-extensions)
+add no questions to the form. Standalone [value constraints](value-constraints.md) allow custom
+namespace bindings in `extensions.prefixes` (with empty `properties: {}`) but no top-level
+extension properties. In [JSON Schema](../json-schema-spec/semantics.md#schema-extensions)
 the prefix goes in `@context` and the property sits beside `schema:name`.
 For a named literal or IRI, see [Annotations](annotations.md).
 

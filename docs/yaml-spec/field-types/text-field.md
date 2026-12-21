@@ -29,6 +29,9 @@ a `configuration` block for its parent-relative settings, such as `required` and
 
 Lengths count Unicode code points. Both bounds are nonnegative and the minimum
 cannot exceed the maximum. The same length rules apply to a [text area](text-area-field.md).
+To share text length and pattern rules across templates, a `text-field` can bind to a published
+`xsd:string` [value constraint](../value-constraints.md#binding-a-field) using `constraint`,
+omitting `minLength`, `maxLength`, and `regex` on the field.
 
 For a fixed set of literals, use a [single-select list](single-select-list-field.md)
 or [radio buttons](radio-field.md). A free-text field cannot carry `values`.

@@ -182,10 +182,11 @@ places all four kinds in one `values` sequence. Search determines the order of m
 
 By default, controlled-term search and validation exclude terms their vocabulary marks
 obsolete or retired. Set `"includeInactive": true` inside `_valueConstraints` to admit
-inactive terms. For reusable definitions supporting versioned references, intersections, and
-top-level `exclude` lists, see
+inactive terms. Inline (unbound) controlled-term fields use only the four flat grouped arrays
+above (`ontologies`, `classes`, `branches`, `valueSets`), `includeInactive`, and `actions`;
+composed `values`, `exclude`, `reference`, and `intersection` belong exclusively to
 [Standalone Value Constraint Artifacts](value-constraints.md#standalone-value-constraint-artifacts)
-and [Bound Fields](value-constraints.md#bound-fields).
+and [Bound Fields](value-constraints.md#bound-fields) (bound fields never carry `actions`).
 
 ## Actions
 

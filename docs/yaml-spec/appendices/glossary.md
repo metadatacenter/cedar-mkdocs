@@ -1,9 +1,9 @@
 # Glossary
 
-**Artifact** — a CEDAR template, element, field, or instance.
+**Artifact** — a CEDAR template, element, field, standalone value constraint, or instance.
 
-**Schema artifact** — an artifact that describes the shape of metadata: a template,
-element, or field.
+**Schema artifact** — an artifact that describes the shape or allowed values of metadata: a
+template, element, field, or standalone value constraint.
 
 **Instance artifact** — an artifact that holds metadata: a template instance or element
 instance.
@@ -18,7 +18,9 @@ instance.
 
 **Controlled term** — a value drawn from a controlled vocabulary, identified by an IRI.
 
-**Value constraint** — a declaration of the terms a controlled-term field may take.
+**Value constraint** — a rule set defining the values a field accepts (text, numeric, temporal,
+duration, Boolean, or controlled terms), either declared inline on a field or stored as a
+standalone versioned `value-constraint` artifact that compatible fields bind to.
 
 **Attribute-value field** — a field whose instance author supplies both the attribute names
 and their values.

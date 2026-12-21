@@ -9,7 +9,7 @@ Keys, in alphabetical order, with the page that defines each.
 | `altLabels` | [Fields: Core Structure](../fields-core.md#semantic-labels) |
 | `annotations` | [Annotations](../annotations.md) |
 | `children` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md), [Instances: Core Structure](../instances-core.md) |
-| `coarsestGranularity` | [Duration Field](../field-types/duration-field.md) |
+| `coarsestGranularity` | [Duration Field](../field-types/duration-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `configuration` | [Fields: Core Structure](../fields-core.md) |
 | `constraint` | [Reusable Value Constraints](../value-constraints.md) |
 | `content` | [Static Fields](../field-types/static-fields.md) |
@@ -17,7 +17,7 @@ Keys, in alphabetical order, with the page that defines each.
 | `createdBy` | [Provenance](../provenance.md) |
 | `createdOn` | [Provenance](../provenance.md) |
 | `datatype` | [Reusable Value Constraints](../value-constraints.md), [Boolean Field](../field-types/boolean-field.md), [Duration Field](../field-types/duration-field.md), [Numeric Field](../field-types/numeric-field.md), [Temporal Field](../field-types/temporal-field.md), [Instances: Core Structure](../instances-core.md) |
-| `decimalPlaces` | [Numeric Field](../field-types/numeric-field.md) |
+| `decimalPlaces` | [Numeric Field](../field-types/numeric-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `declaredVersion` | [Controlled Term Field](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `default` | [Field Types](../field-types/index.md), [Controlled Term Field](../field-types/controlled-term-field.md#default-value) |
 | `derivedFrom` | [Provenance](../provenance.md) |
@@ -25,9 +25,9 @@ Keys, in alphabetical order, with the page that defines each.
 | `effectiveDate` | [Controlled Term Field](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `exclude` | [Reusable Value Constraints](../value-constraints.md#controlled-term-coded-definitions-and-composition) |
 | `extensions` | [Schema Extensions](../core-structure.md#schema-extensions) |
-| `finestGranularity` | [Duration Field](../field-types/duration-field.md) |
+| `finestGranularity` | [Duration Field](../field-types/duration-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `footer` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md) |
-| `granularity` | [Temporal Field](../field-types/temporal-field.md) |
+| `granularity` | [Temporal Field](../field-types/temporal-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `header` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md) |
 | `height` | [Fields: Core Structure](../fields-core.md), [Static Fields](../field-types/static-fields.md) |
 | `hidden` | [Fields: Core Structure](../fields-core.md) |
@@ -45,11 +45,11 @@ Keys, in alphabetical order, with the page that defines each.
 | `language` | [Core Artifact Structure](../core-structure.md#descriptive-keys), [Instances: Core Structure](../instances-core.md) |
 | `links` | [Controlled Term Field](../field-types/controlled-term-field.md#value-specifications) |
 | `maxItems` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
-| `maxLength` | [Text Field](../field-types/text-field.md) |
-| `maxValue` | [Duration Field](../field-types/duration-field.md), [Numeric Field](../field-types/numeric-field.md) |
+| `maxLength` | [Text Field](../field-types/text-field.md), [Reusable Value Constraints](../value-constraints.md) |
+| `maxValue` | [Duration Field](../field-types/duration-field.md), [Numeric Field](../field-types/numeric-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `minItems` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
-| `minLength` | [Text Field](../field-types/text-field.md) |
-| `minValue` | [Duration Field](../field-types/duration-field.md), [Numeric Field](../field-types/numeric-field.md) |
+| `minLength` | [Text Field](../field-types/text-field.md), [Reusable Value Constraints](../value-constraints.md) |
+| `minValue` | [Duration Field](../field-types/duration-field.md), [Numeric Field](../field-types/numeric-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `modelVersion` | [Core Artifact Structure](../core-structure.md#model-version) |
 | `modifiedBy` | [Provenance](../provenance.md) |
 | `modifiedOn` | [Provenance](../provenance.md) |
@@ -66,7 +66,7 @@ Keys, in alphabetical order, with the page that defines each.
 | `properties` | [Schema Extensions](../core-structure.md#schema-extensions) |
 | `propertyIri` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
 | `recommended` | [Fields: Core Structure](../fields-core.md) |
-| `regex` | [Text Field](../field-types/text-field.md) |
+| `regex` | [Text Field](../field-types/text-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `required` | [Fields: Core Structure](../fields-core.md) |
 | `selected` | [Radio Field](../field-types/radio-field.md), [Single-Select List Field](../field-types/single-select-list-field.md), [Checkbox Field](../field-types/checkbox-field.md), [Multi-Select List Field](../field-types/multi-select-list-field.md) |
 | `sourceAcronym` | [Controlled Term Field](../field-types/controlled-term-field.md) |
@@ -84,10 +84,10 @@ Keys, in alphabetical order, with the page that defines each.
 | `termLabel` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termMaxDepth` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termType` | [Controlled Term Field](../field-types/controlled-term-field.md) |
-| `timezoneEnabled` | [Temporal Field](../field-types/temporal-field.md) |
+| `timezoneEnabled` | [Temporal Field](../field-types/temporal-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `to` | [Controlled Term Field](../field-types/controlled-term-field.md#actions) |
 | `type` | [Core Artifact Structure](../core-structure.md#the-type-discriminator) |
-| `unit` | [Numeric Field](../field-types/numeric-field.md) |
+| `unit` | [Numeric Field](../field-types/numeric-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `value` | [Controlled Term Field](../field-types/controlled-term-field.md#default-value), [Instances: Core Structure](../instances-core.md#field-values), [Annotations](../annotations.md) |
 | `valueRecommendation` | [Fields: Core Structure](../fields-core.md#presentation) |
 | `values` | [Field Types](../field-types/index.md), [Controlled Term Field](../field-types/controlled-term-field.md), [Reusable Value Constraints](../value-constraints.md#controlled-term-coded-definitions-and-composition) |

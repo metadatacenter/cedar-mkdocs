@@ -37,8 +37,10 @@ IRIs exactly as written, including the scheme and final slash or hash.
 | `skos` | `http://www.w3.org/2004/02/skos/core#` | Preferred and alternate labels, notation |
 
 The writer includes `xsd`, `pav`, `bibo`, `oslc`, and `schema` for templates and elements.
-An ordinary field adds `skos`. Static fields use `schema`, `pav`, `bibo`, and `oslc`.
-An optional `@language` in the schema artifact's context gives its language.
+An ordinary field or standalone [value constraint](value-constraints.md#standalone-value-constraint-artifacts)
+adds `skos` (with `bibo` optional on standalone value constraints). Static fields use `schema`,
+`pav`, `bibo`, and `oslc`. An optional `@language` in the schema artifact's context gives its
+language.
 
 The template requires the instance context to declare `xsd`, `pav`, `schema`, and `oslc`,
 along with definitions for the seven required metadata properties below. The writer
@@ -139,7 +141,8 @@ identifier of the organization responsible for the artifact.
 
 ### Annotations
 
-Use the optional `_annotations` object on a template, element, field, or template
+Use the optional `_annotations` object on a template, element, field, standalone
+[value constraint](value-constraints.md#standalone-value-constraint-artifacts), or template
 instance. Each nonempty property name, usually an IRI, maps to one object containing
 a string `@value` or an absolute `@id`.
 
@@ -179,7 +182,9 @@ For example, a protocol catalog may associate several identifiers with one templ
 The Java reader preserves namespace-bound extension properties, including objects and
 arrays. Use an absolute namespace IRI and a prefix matching `[A-Za-z_][A-Za-z0-9_-]*`.
 The standard prefixes above and `_annotations` are reserved. An extension does not add
-an instance property to the template. Compare the [YAML extensions block](../yaml-spec/core-structure.md#schema-extensions).
+an instance property to the template. Standalone value constraints permit custom namespace
+prefixes in `@context` but no custom top-level extension properties (`additionalProperties: false`).
+Compare the [YAML extensions block](../yaml-spec/core-structure.md#schema-extensions).
 
 ## A Complete Template Instance
 

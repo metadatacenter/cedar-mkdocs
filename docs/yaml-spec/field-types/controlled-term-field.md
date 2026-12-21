@@ -5,7 +5,11 @@ YAML its `type` is `controlled-term-field` and its `datatype` is always `iri`, b
 controlled-term value is the IRI of a term.
 
 The permitted terms are declared in a `values` sequence, which `actions` can refine and
-`default` can seed with a starting term. See the corresponding
+`default` can seed with a starting term. Alternatively, a [bound controlled-term
+field](../value-constraints.md#binding-a-field) binds to a published `datatype: iri` value
+constraint via `constraint` — omitting `datatype`, `values`, and `includeInactive`, and
+carrying no `actions`. Composed operators (`reference`, `intersection`, and `exclude`) belong
+to standalone value constraints rather than inline fields. See the corresponding
 [JSON Schema constraints](../../json-schema-spec/controlled-terms.md) and the
 [key mapping for all four sources](../../json-schema-spec/yaml-mapping.md#controlled-terms).
 

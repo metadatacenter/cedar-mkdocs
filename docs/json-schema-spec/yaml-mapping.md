@@ -129,18 +129,23 @@ except for display settings and the separate [binding reference](../yaml-spec/va
 ## Standalone Value Constraints and Composed Rules
 
 A standalone [value constraint](../yaml-spec/value-constraints.md) uses the YAML rule keys
-inside JSON-LD `_valueConstraints` as well. See
+inside JSON-LD `_valueConstraints` as well. Six field kinds can bind (`text-field`,
+`numeric-field`, `temporal-field`, `duration-field`, `boolean-field`, and
+`controlled-term-field`). See
 [Standalone Value Constraint Artifacts](value-constraints.md#standalone-value-constraint-artifacts)
 and [Bound Fields](value-constraints.md#bound-fields).
 
 | Purpose | YAML | JSON-LD |
 | --- | --- | --- |
 | Artifact kind | `type: value-constraint` | `@type: "https://schema.metadatacenter.org/core/ValueConstraint"` |
+| Artifact identity | `id` (`/value-constraints/<id>`) | `@id` (`/value-constraints/<id>` or `null`) |
 | Model version | `modelVersion: 1.7.0` | `schema:schemaVersion: "1.7.0"` |
+| Custom namespace prefixes | `extensions.prefixes` (`properties: {}`) | Additional prefixes in `@context` (no custom top-level properties) |
 | Rule keys (`datatype`, `unit`, `decimalPlaces`, `granularity`, `timezoneEnabled`, etc.) | Top-level keys on the artifact | Keys inside `_valueConstraints` |
 | Coded entries (`ontology`, `branch`, `class`, `reference`, `intersection` with `of`) | Top-level `values` and optional `exclude` | `_valueConstraints.values` and optional `_valueConstraints.exclude` |
 | Inactive terms | `includeInactive: true` | `_valueConstraints.includeInactive: true` |
-| Bound field reference | `constraint: { id, version }` (shared rules omitted) | `_valueConstraintRef: { id, version }` plus materialized `_valueConstraints` (composed references embed `resolved`) |
+| Bound field reference | `constraint: { id, version }` (shared rules omitted) | `_valueConstraintRef: { id, version }` plus materialized `_valueConstraints` |
+| Resolved composed reference (bound snapshot only) | *(not written in YAML; resolved on projection)* | `resolved: { includeInactive, values, exclude? }` on every `reference` operand |
 
 ## Instances
 

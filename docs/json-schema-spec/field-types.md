@@ -71,13 +71,14 @@ the [terminology sources](controlled-terms.md).
 | --- | --- | --- |
 | `_ui.inputType` | `textfield` | `textfield` |
 | The value schema declares | `properties.@value` | `properties.@id` |
-| Typical constraint | `maxLength` | `ontologies`, `classes`, `branches`, or `valueSets` |
+| Typical constraint | `maxLength` | `ontologies`, `classes`, `branches`, `valueSets`, or composed `values` / `exclude` on a [bound field](value-constraints.md#bound-fields) |
 | Filled answer | `{"@value": "assay"}` | `{"@id": "http://purl.obolibrary.org/obo/OBI_0000070", "rdfs:label": "assay"}` |
 | Empty answer | `{"@value": null}` | `{}` |
 
-The Java reader recognizes a controlled-term field when any of the four source arrays
-is nonempty, or when the value schema declares `@id` without `@value`. This second
-test preserves the field's kind even if it has no sources yet.
+The Java reader recognizes a controlled-term field when any of the four grouped source arrays
+is nonempty, when a bound snapshot carries composed `values` or `exclude`, or when the value
+schema declares `@id` without `@value`. This last test preserves the field's kind even if it
+has no sources yet.
 
 ## Attribute-Value and Static Fields
 

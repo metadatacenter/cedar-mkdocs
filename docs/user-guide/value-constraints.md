@@ -195,8 +195,9 @@ Only **published** value constraints can be bound to fields. To bind a field ins
 or standalone field definition:
 
 1. Open the template or field in the Template Designer, select a compatible field (**Text**,
-   **Paragraph**, **Number**, **Temporal**, **Duration**, **Boolean**, or **Controlled Terms**),
-   and switch to its **Constraint** tab.
+   **Number**, **Date**, **Time**, **Duration**, **Boolean**, or **Controlled Terms** — **Date**
+   accepts `xsd:date` and `xsd:dateTime` constraints while **Time** accepts `xsd:time`), and
+   switch to its **Constraint** tab.
 2. Click **Use published value constraint…** above the inline rules. The **Choose a published
    value constraint** picker searches published value constraints filtered automatically to
    datatypes compatible with that field.
