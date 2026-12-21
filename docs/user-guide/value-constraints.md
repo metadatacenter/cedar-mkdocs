@@ -80,9 +80,9 @@ together with composition and exclusion controls:
 The example below shows a published **Vascular Anomaly Classification** constraint composed
 from a published **Capillary Malformations** (`1.0.0`) reference, an intersection of two
 overlapping ISSVA branches (*Simple vascular malformation* and *Vascular anomaly of major named
-vessel*), and an **Excluding:** list that removes two specific terms.
+vessel*), and an **Excluding:** table that lists two excluded terms.
 
-![](../img/userguide/vc-coded-composed.png){:width="80%" class="centered"}
+[![Published Vascular Anomaly Classification with two excluded ISSVA terms](../img/userguide/vc-coded-composed.png){:width="100%" class="centered"}](../img/userguide/vc-coded-composed.png "Open the full-size published example"){:target="_blank" rel="noopener"}
 
 ### Excluding Terms and Value Constraints
 
@@ -98,12 +98,14 @@ and value constraints** once any exclusion is present.
   you can exclude every term admitted by an exact published revision of another controlled-term
   value constraint. Only published controlled-term revisions can be selected, and a constraint
   cannot exclude itself.
-- **Removing exclusions** — click the **×** button beside any excluded entry to remove it and
-  restore those terms to the admitted set. Excluded intersection groups loaded from YAML or
-  JSON also appear in this list and can be removed here (new excluded intersection groups are
-  authored in YAML or JSON rather than added from a separate button in this section).
+- **Source and release** — check the vocabulary, source system, and release beside each
+  excluded term. Expand the row to see the stored identifiers and, for a pinned release,
+  the full content hash and any recorded effective date.
+- **Removing exclusions** — click the trash icon beside a term, branch, or ontology.
+  Use **×** to remove a referenced value constraint or an entire intersection group.
+  You can add excluded intersection groups in YAML or JSON.
 
-![](../img/userguide/vc-exclude-draft.png){:width="80%" class="centered"}
+[![Draft exclusion table showing Nevus simplex and Sporadic arteriovenous fistula from the latest ISSVA release](../img/userguide/vc-exclude-draft.png){:width="100%" class="centered"}](../img/userguide/vc-exclude-draft.png "Open the full-size draft example"){:target="_blank" rel="noopener"}
 
 Exclusions are subtracted from the entire combined admitted set, removing matching terms even
 when they are admitted by more than one branch, class, intersection group, or referenced value
