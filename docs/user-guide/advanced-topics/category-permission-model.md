@@ -3,8 +3,8 @@
 CEDAR categories form a hierarchy used to classify artifacts.
 
 Categories help a community apply a shared organization to its work. Users can browse categories
-when finding artifacts. Users can apply categories to artifacts. Users can maintain category names
-and the category hierarchy. Users can also control access to categories.
+when finding artifacts. Users with the right roles can apply categories to artifacts, maintain the
+categories themselves and control who has access to them.
 
 These activities carry different responsibilities. Browsing a category does not require permission
 to change it. Applying a category does not require permission to maintain it or control access to
@@ -13,9 +13,10 @@ it. The category permission model specifies who may perform each activity.
 ## Categories and Principals
 
 A **category** is a named resource used to classify CEDAR artifacts. An **artifact** is a template,
-element, field or metadata instance.
+element, field, value constraint or metadata instance. Folders do not have categories.
 
-Categories form a tree. Every category except the root category has one parent category.
+Categories form a tree. Every category except the root category has one parent category. A category
+keeps the parent it was created under. CEDAR does not support moving a category to another parent.
 
 A category can be attached to an artifact. The attachment classifies the artifact with that
 category. One category can classify multiple artifacts. One artifact can be classified with multiple
@@ -38,7 +39,6 @@ Each role provides a defined set of capabilities on the category.
 | Create a child category | — | — | ✓ | ✓ |
 | Delete the category when it has no children or classified artifacts | — | — | ✓ | ✓ |
 | Change who has the **Viewer**, **Classifier**, **Editor** or **Manager** role | — | — | — | ✓ |
-| Move the category | — | — | — | ✓ |
 
 The roles are cumulative. **Classifier** includes every **Viewer** action. **Editor** includes every
 **Classifier** action. **Manager** includes every **Editor** action.
@@ -66,14 +66,6 @@ does not make the user the owner of a descendant.
 
 Access flows down the category tree. It does not flow up the category tree. A direct grant on a
 category does not provide access to its parent or siblings.
-
-Moving a category moves its complete branch. The owner and direct grants recorded on every category
-remain unchanged. Roles supplied by ancestors in the old location stop applying. Roles supplied by
-ancestors in the new location begin applying.
-
-Before completing a move, the system must show which users and groups will gain access, lose access
-or receive a different role. The move must succeed or fail for the complete branch. A category
-cannot be moved below itself or below one of its descendants.
 
 ## Access to a Category
 
@@ -113,7 +105,6 @@ category.
 | Create a child category | **Editor** on the parent category |
 | Update a category's name or descriptive metadata | **Editor** on the category |
 | Delete an empty category | **Editor** on the category |
-| Move a category | **Manager** on the category and **Editor** on the destination parent category |
 | Attach a category to an artifact | **Classifier** on the category and permission to update the artifact |
 | Detach a category from an artifact | **Classifier** on the category and permission to update the artifact |
 | Add, change or remove a direct grant | **Manager** on the category |
@@ -163,15 +154,15 @@ artifact with that category.
 An ACL change must be atomic. The request must carry the ACL revision that the caller read. The
 server rejects the change if that revision is stale.
 
-Any user who can read the category may read an **access report** containing:
+Any user who can read the category may also read its owner, its direct user and group grants, and
+the ACL revision required to change those grants. CEDAR reports the requesting user's own access with
+the category itself:
 
-1. The owner.
-2. Every direct user and group grant.
-3. Whether the requesting user owns the category.
-4. The most capable category role that applies to the requesting user.
-5. Every direct grant, group membership, ancestor-category grant or ancestor-category ownership
-   from which the user's access comes.
-6. The ACL revision required to update the direct grants.
+1. Whether the user owns the category.
+2. The most capable role that applies to the user.
+3. The operations the user may perform on the category.
+
+CEDAR does not report which grant, group or ancestor category supplies that access.
 
 ## Ownership Transfer
 
@@ -190,17 +181,17 @@ Each grant is evaluated independently. Removing one grant does not remove access
 another grant. To remove all access from the former owner, every grant that applies to that user must
 be removed.
 
-Before combining a transfer with grant changes or a move, the system must show who will gain access,
-lose access or receive a different role. The grant changes, move and transfer must succeed or fail
-together.
-
 ## Root Category
 
 The root category anchors the category tree. It has no parent. A designated administrative user
 owns it.
 
-The root category cannot be renamed, moved, deleted or attached to an artifact. A role granted on
-the root category applies to every other category.
+The root category cannot be renamed, deleted or attached to an artifact. Its ownership cannot be
+transferred. A role granted on the root category applies to every other category.
+
+A top-level category is a child of the root category. Creating one requires the **Editor** role on
+the root category. Unless that role has been granted to someone else, only platform administrators
+can create top-level categories.
 
 CEDAR assigns the **Viewer** role on the root category to the **Everyone** group. Every authenticated
 user can therefore browse the category tree. Browsing does not provide permission to classify an
@@ -209,7 +200,8 @@ artifact or change a category.
 ## Administrative Authority
 
 CEDAR may give designated platform administrators explicit recovery authority for categories.
-Recovery authority can bypass a category role requirement.
+Recovery authority can bypass a category role requirement. It does not include ownership transfer,
+which only the owner can perform.
 
 Recovery authority does not create a category role. It does not create a direct grant. It does not
 change the owner. It does not appear in the category's ACL.
