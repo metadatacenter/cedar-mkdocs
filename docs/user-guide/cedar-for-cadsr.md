@@ -82,7 +82,7 @@ CDEs are imported into the {{ page.cedarw }} with a "published" status. Publishe
 
 However, other CDE options such as the name, help text, alternate labels, etc., are unmodifiable. If you want to build a template using CDEs as they are, no special action is needed. If you're not satisfied with the content of a CDE and want to make changes, there are a couple of options for proceeding:
 
-* Modify the CDE externally, and wait for the modified version to get imported into the {{ page.cedarw }} (CDEs are imported on a nightly basis).
+* Modify the CDE externally, and wait for the modified version to get imported into the {{ page.cedarw }} (imports do not follow a fixed schedule).
 * Make a copy of the CDE and implement your changes. Once you create a copy of a CDE, you are the owner of the new object and have the necessary privileges to make changes. 
 
 A section with instructions for making copies of CDEs is included later in this tutorial.
@@ -565,8 +565,9 @@ If you find that you added an element to a template and later decide you want to
 
 ## Finding CDEs
 
-Common Data Elements (CDEs) are imported into the {{ page.cedarw }} on a 
-nightly basis.
+Common Data Elements (CDEs) are imported into the {{ page.cedarw }} from caDSR. The CEDAR team 
+runs each import. Imports do not follow a fixed schedule, so a recent change in caDSR may not have 
+reached CEDAR yet.
 
 This page describes the four main ways to browse and search for CDEs:
 

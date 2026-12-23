@@ -86,14 +86,17 @@ containing that field. (You must use the actual name of the field, not the displ
 By importing the XML-defined CDEs from the caDSR system into JSON Schema-defined fields in CEDAR, 
 we make these specifications available to any CEDAR user. 
 CEDAR imports only the released CDEs, not those in earlier stages of preparation.
-To date the conversion process is manually initiated, 
-but we plan to run conversions as frequently as nightly 
-to keep the CEDAR CDEs up-to-date with respect to the source content.
+The CEDAR team runs each import. Imports do not follow a fixed schedule, so a recent
+change in caDSR may not have reached CEDAR yet.
 
-When run, the conversion process updates any caDSR-updated CDEs in the CEDAR system, 
-replaces all the CDE Value Sets in BioPortal, and 
-ensures that the Categories in CEDAR are updated to the Classifications 
-provided in the caDSR export. 
+The import works from a caDSR export. It publishes the rules for a CDE's answers as a
+[value constraint](value-constraints.md), which every CDE with the same rules shares. It then adds the
+new CDEs as fields. When a CDE that CEDAR already holds needs a new constraint, the import publishes
+a new version of its field, so templates that use the earlier version do not change. CDEs that the
+import cannot convert exactly are left as they were for the team to review. Some fields from
+earlier imports still take their answers from the CDE value sets in BioPortal.
+
+The categories are updated separately, from the classifications in caDSR.
 
 We do not manage the entire content of the CDE specification. CDEs in caDSR contain a comprehensive implementation of the ISO/IEC 11179 standard, but focus instead on core functionality that relates to the precise specification of questions and the values used to answer those questions.
 
@@ -101,4 +104,4 @@ We do not manage the entire content of the CDE specification. CDEs in caDSR cont
 
 * [CEDAR for caDSR Users](cedar-for-cadsr.md)—a separate section of this manual targeting users of caDSR systems
 * [CEDAR Announcement of CDE Support](https://metadatacenter.org/happenings/news/cedar-announces-cde-support/)—Blog post describing CEDAR's support for CDEs
-* [Unleashing the value of Common Data Elements through the CEDAR Workbench](hhttps://www.ncbi.nlm.nih.gov/pmc/articles/PMC7153094/). Published in [Proceedings of AMIA 2019 Annual Symposium](https://knowledge.amia.org/69862-amia-1.4570936), 681-690.
+* [Unleashing the value of Common Data Elements through the CEDAR Workbench](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7153094/). Published in [Proceedings of AMIA 2019 Annual Symposium](https://knowledge.amia.org/69862-amia-1.4570936), 681-690.
