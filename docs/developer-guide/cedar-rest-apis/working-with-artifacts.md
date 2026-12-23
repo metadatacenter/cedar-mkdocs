@@ -50,6 +50,10 @@ curl --get "$CEDAR_API/search" \
   --data-urlencode "limit=20"
 ```
 
+`GET /folders/{id}/contents` and `GET /folders/{id}/contents-extract` also take `category_id`. The
+response holds the artifacts directly in the folder that have the category or any category beneath it.
+It contains no folders, because a folder has no categories.
+
 ## Retrieve an Artifact
 
 Retrieve a template by placing its URL-encoded identifier after the `templates` route:
