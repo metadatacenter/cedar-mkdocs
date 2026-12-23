@@ -50,6 +50,12 @@ These settings also apply to any other view of resources in the Workspace window
 
 ![](../img/userguide/filter.png){:width="75%" class="centered"}
 
+## Constraining the Results by Category
+
+In the [new CEDAR Workspace](../tutorials/cedar3/index.md), the **Category** filter limits the results
+to the artifacts in one category and in the categories beneath it. See
+[Finding Artifacts by Category](categories.md#finding-artifacts-by-category).
+
 ## Advanced Searching - Search Fields
 
 This section contains some examples of the query syntax that can be used to find CEDAR artifacts by field name and/or value.

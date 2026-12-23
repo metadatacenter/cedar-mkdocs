@@ -55,6 +55,7 @@ nav:
           - user-guide/sharing-resources.md
           - user-guide/artifact-versioning.md
           - user-guide/value-constraints.md
+          - user-guide/categories.md
           - user-guide/openview.md
       - Advanced Topics:
           - user-guide/advanced-topics/index.md
