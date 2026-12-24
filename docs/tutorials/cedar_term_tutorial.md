@@ -83,7 +83,7 @@ thing.
 ![The Cell Ontology opened, with the whole-ontology option](term-img/05-ontology-selected.png)
 
 The Values table now shows the field bound to the entire Cell Ontology (source
-CL), nearly twenty thousand cell-type terms, any of which is a valid value and
+CL), more than twenty thousand terms, any of which is a valid value and
 none outside it.
 
 ![Cell Type constrained to the whole Cell Ontology](term-img/06-cell-type-constrained.png)
