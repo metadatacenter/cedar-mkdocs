@@ -16,7 +16,6 @@ import { parseArgs } from 'node:util';
 const { values } = parseArgs({
   options: {
     workspace: { type: 'string', default: 'https://workspace.metadatacenter.orgx' },
-    designer: { type: 'string', default: 'https://designer.metadatacenter.orgx' },
     resource: { type: 'string', default: 'https://resource.metadatacenter.orgx' },
     folder: { type: 'string', default: 'Coastal Survey Metadata' },
     headed: { type: 'boolean', default: false },
@@ -187,18 +186,7 @@ try {
   await information.getByRole('option', { name: 'Coastal Surveys / Water Quality', exact: true }).waitFor();
   await capture('categories-tab');
 
-  // ── 3. The Categories tab in the Template Designer ─────────────────────────
-  step = 'categories-designer-tab';
-  await page.goto(`${values.designer}/templates/edit/${enc(templates['Core Sample'])}`);
-  const editor = page.locator('#editor');
-  const settings = editor.locator('app-container-settings').first().locator('.settings-toggle');
-  await settings.waitFor();
-  if (await settings.getAttribute('aria-expanded') !== 'true') await settings.click();
-  await editor.getByRole('tab', { name: 'Categories', exact: true }).click();
-  await editor.getByRole('listitem').filter({ hasText: 'Coastal Surveys / Sediment Samples' }).waitFor();
-  await capture('categories-designer-tab');
-
-  // ── 4. The Category filter ─────────────────────────────────────────────────
+  // ── 3. The Category filter ─────────────────────────────────────────────────
   step = 'categories-filter';
   await page.goto(folderUrl);
   await page.locator(`[data-resource-id="${templates['Core Sample']}"]`).waitFor();

@@ -27,11 +27,6 @@ it.
 CEDAR saves each change as you make it. A change of category does not create a new version of the
 artifact, and you can change the categories of a published version.
 
-The Template Designer, the Element and Field Designers and the value constraint designer have the same
-**Categories** tab. Save a new artifact once before you add categories to it.
-
-![The Categories tab in the Template Designer](../img/userguide/categories-designer-tab.png){:width="95%" class="centered"}
-
 A new draft starts with the categories of the version it was made from. A copy starts with none.
 
 ## Finding Artifacts by Category
