@@ -11,6 +11,11 @@ structure in JSON.
 
 ---
 
+**category**: a label that classifies artifacts by subject. Categories form a hierarchy, and an
+artifact can have several. See [Categories](../categories.md).
+
+---
+
 **CEDAR Workbench**: suite of web-based tools and RESTful APIs that allow users 
 to construct templates, populate templates with metadata, and to share and 
 manage these resources.

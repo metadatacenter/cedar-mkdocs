@@ -138,6 +138,7 @@ node manual-run-building.mjs          # the import window
 node manual-run-sharing.mjs           # the Groups page and the Permissions dialog
 node manual-run-versioning.mjs        # the draft, release, reuse and update-propagation figures
 node manual-run-value-constraints.mjs # CEDAR 3 value constraints, composition, binding and OpenView figures
+node manual-run-categories.mjs        # CEDAR 3 categories: the page and the tab
 ```
 
 `manual-run.mjs` builds its content either way, so `--only=` re-captures a few figures without
@@ -214,6 +215,7 @@ for inspection (teardown still attempts in `finally`).
 | `sharing-steps.mjs`, `manual-run-sharing.mjs` | user-guide captures of the Groups page and the Permissions dialog |
 | `versioning-steps.mjs`, `manual-run-versioning.mjs` | user-guide captures of the draft/publish/reuse/propagate cycle |
 | `manual-run-value-constraints.mjs` | user-guide captures of standalone value constraints, composition, binding, and OpenView |
+| `manual-run-categories.mjs` | user-guide captures of the Categories page and the Categories tab; needs `CEDAR_ADMIN_USER_API_KEY` |
 | `mcp-capture.mjs` | CEE preview URLs → the two MCP tutorial screenshots |
 
 ## Verified selectors & gotchas (live, 2026-07-16)

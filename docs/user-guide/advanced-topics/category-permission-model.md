@@ -129,6 +129,9 @@ through group membership also satisfies the category requirement.
 Attaching a category does not change the category's owner or access-control list. It does not change
 the artifact's owner or access-control list.
 
+A new draft has the same categories as the version it was created from. A copy of an artifact has
+none.
+
 A classification request containing several category attachments or removals must be atomic. Every
 requested change must be authorized. The complete request fails if any requested change is not
 authorized.
@@ -146,10 +149,11 @@ The owner and any user with the **Manager** role may add, change or remove a dir
 change does not change ownership. It does not change roles inherited from ancestor categories.
 Ownership transfer is a separate operation.
 
-The **Everyone** group can be assigned the **Viewer** role. It cannot be assigned the
-**Classifier**, **Editor** or **Manager** role. A **Viewer** grant to **Everyone** allows every
-authenticated CEDAR user to browse the category. It does not permit every user to classify an
-artifact with that category.
+The **Everyone** group can be assigned the **Viewer** or **Classifier** role. It cannot be assigned
+the **Editor** or **Manager** role. A **Classifier** grant to **Everyone** allows every authenticated
+CEDAR user to use the category, and every category beneath it, on artifacts that the user can update.
+On the root category, **Everyone** can hold only the **Viewer** role, because a role on the root
+category applies to every other category.
 
 An ACL change must be atomic. The request must carry the ACL revision that the caller read. The
 server rejects the change if that revision is stale.

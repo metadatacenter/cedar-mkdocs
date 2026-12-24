@@ -63,6 +63,8 @@ You can find CDEs in a particular category by using the CEDAR categories menu
 in the left-hand navigation panel. Selecting an item at any level of the category
 hierarchy will show all the CDEs contained within that level, and all lower levels.
 
+The [new CEDAR Workspace](../tutorials/cedar3/index.md) does not have this menu.
+
 You can view the Category or Categories for any CDE you see in the Desktop by clicking on
 the CDE, [bringing up the information metadata tab](viewing-resource-information.md#viewing-resource-metadata), and selecting the Categories tab.
 CEDAR lists all the Categories to which the selected CDE belongs.
