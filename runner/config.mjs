@@ -97,3 +97,20 @@ export const VERSIONING = {
   firstRelease: { major: 1, minor: 0, patch: 0 },
   secondRelease: { major: 1, minor: 1, patch: 0 },
 };
+
+// Content used by the caDSR page of the user guide (manual-run-cadsr.mjs). The CDEs and the form
+// are the public ones the page names, held in cadsr/ as CEDAR stores them. A local stack has no
+// caDSR content, so the run loads and publishes them in its own folder before using them.
+export const CADSR = {
+  folderName: 'caDSR Demo',
+  cdes: {
+    patientId: { file: 'cde-2003301.json', name: 'Patient Identifier (2003301)', id: '2003301', version: '4.0.0' },
+    age: { file: 'cde-2433964.json', name: 'Person Reported Age Value (2433964)', id: '2433964', version: '2.0.0' },
+    menopause: { file: 'cde-3291791.json', name: 'Patient Menopausal Category (3291791)', id: '3291791', version: '1.0.0' },
+    vitalStatus: { file: 'cde-5.json', name: 'Patient Vital Status (5)', id: '5', version: '5.0.0' },
+    causeOfDeath: { file: 'cde-3291803.json', name: 'Primary Cause of Death Reason (3291803)', id: '3291803', version: '2.0.0' },
+  },
+  form: { file: 'form-3918956.json', version: '1.0.0', expand: '2500265', last: '2651828' },
+  template: { name: 'My First Template', description: 'Learning to build templates in CEDAR' },
+  element: { name: 'My first element', description: 'Learning how to build elements' },
+};

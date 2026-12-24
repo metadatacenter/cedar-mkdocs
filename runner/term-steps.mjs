@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { BASE, RUN_FOLDER_PREFIX, TERM } from './term-config.mjs';
 import {
   enc, gotoFolder, row, openRowMenu, menuItem, idFromUrl, emptyAndDeleteFolder,
-  waitToast,
+  waitToast, openDesigner,
 } from './lib.mjs';
 import { addField, saveTemplate } from './steps.mjs';
 
@@ -188,7 +188,7 @@ export async function createFolder(page, runId) {
 
 // ── Build the whole template, constraining each field as we add it ─────────
 export async function buildTemplate(page, folderId) {
-  await page.goto(`${BASE}/templates/create?folderId=${enc(folderId)}`);
+  await openDesigner(page, `${BASE}/templates/create?folderId=${enc(folderId)}`);
   await page.getByRole('textbox', { name: 'Name' }).fill(TERM.templateName);
   await page.getByRole('textbox', { name: 'Description' }).fill(TERM.templateDescription);
   await shot(page, '01-template-designer');

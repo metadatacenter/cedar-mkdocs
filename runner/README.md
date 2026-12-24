@@ -134,11 +134,12 @@ images that are kept, so these runners add to that directory and never wipe it:
 
 ```bash
 node manual-run.mjs                   # the workspace, Template Designer, Metadata Creator and resource menu
-node manual-run-building.mjs          # the import window
+node manual-run-building.mjs          # the import window, the Values tab and term picker, the element and field designers
 node manual-run-sharing.mjs           # the Groups page and the Permissions dialog
 node manual-run-versioning.mjs        # the draft, release, reuse and update-propagation figures
 node manual-run-value-constraints.mjs # CEDAR 3 value constraints, composition, binding and OpenView figures
 node manual-run-categories.mjs        # CEDAR 3 categories: the page and the tab
+node manual-run-cadsr.mjs             # the caDSR page's field-editor figures
 ```
 
 `manual-run.mjs` builds its content either way, so `--only=` re-captures a few figures without
@@ -148,6 +149,10 @@ re-shooting the set: `building`, `filling`, `overview`, `cards`, `resource-menu`
 ```bash
 node manual-run.mjs --only=resource-menu
 ```
+
+`manual-run-building.mjs` takes the same flag with `import-window`, `values-and-picker` and
+`new-artifact-forms`. `manual-run-cadsr.mjs` takes it with `template`, `element` and
+`imported-form`.
 
 Every dashboard capture closes the sidebar's CATEGORIES section first, through
 `setCategoriesFilter` in `lib.mjs`. A CEDAR install accumulates categories and a development
@@ -176,6 +181,19 @@ Two states it captures are saved user preferences rather than session defaults, 
 both back where it found them: the CATEGORIES section, and the Version section's **Latest**
 filter, which the step drives to a known position before shooting the on and off figures. A
 freshly provisioned CEDAR account starts with Latest off, so neither state can be assumed.
+
+`manual-run-cadsr.mjs` loads the public caDSR records in `cadsr/` into a folder, publishes them,
+inserts them into a template and an element, and deletes the folder afterwards. Run it against a
+local stack. It captures the nine figures that show the field editor. The page's other images were
+captured by hand and are kept.
+
+The records take their answers from the `CADSR-VS` value sets, which a local stack does not hold.
+The run stores each record without them and restores them in the response the designer reads, so
+the figures show the published constraints. The designer still reports a failed lookup for each
+value set, and the run closes that notice before each capture.
+
+Run one user-guide or tutorial runner at a time. Several of them share a folder name, and a second
+run would delete the first one's content.
 
 ### CEDAR MCP Tutorial
 
@@ -214,6 +232,7 @@ for inspection (teardown still attempts in `finally`).
 | `manual-steps.mjs`, `manual-run.mjs`, `manual-run-building.mjs` | user-guide captures of the workspace, designer, editor and dialogs |
 | `sharing-steps.mjs`, `manual-run-sharing.mjs` | user-guide captures of the Groups page and the Permissions dialog |
 | `versioning-steps.mjs`, `manual-run-versioning.mjs` | user-guide captures of the draft/publish/reuse/propagate cycle |
+| `cadsr-steps.mjs`, `manual-run-cadsr.mjs`, `cadsr/` | user-guide captures of caDSR CDEs and a caDSR form in the designers, and the records they load |
 | `manual-run-value-constraints.mjs` | user-guide captures of standalone value constraints, composition, binding, and OpenView |
 | `manual-run-categories.mjs` | user-guide captures of the Categories page and the Categories tab; needs `CEDAR_ADMIN_USER_API_KEY` |
 | `mcp-capture.mjs` | CEE preview URLs → the two MCP tutorial screenshots |

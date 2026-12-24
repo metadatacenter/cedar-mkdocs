@@ -497,7 +497,7 @@ If you specify a cardinality and click the SAVE ELEMENT button, note that the ca
 ##### Required vs. optional
 <a name="opts-required"></a>
 
-The REQUIRED link allows you to specify whether or not the CDE needs to be filled out. If YES is selected, a red asterisk appears in the CDE header:
+The REQUIRED link allows you to specify whether or not the CDE needs to be filled out. If YES is selected, an asterisk appears in the CDE header:
 
 ![CDE cardinality options](../img/userguide/cadsr/cde-header-required.png)<br />
 

@@ -37,6 +37,19 @@ export async function gotoFolder(page, folderId) {
   await page.getByRole('button', { name: 'New' }).waitFor();
 }
 
+// Open a designer page. The header writes its field labels once, as it is drawn. When the
+// translations arrive after that, the labels keep their keys ("GENERIC.Name"), so load the page
+// again until they read as words.
+export async function openDesigner(page, url, attempts = 6) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    await page.goto(url);
+    await page.getByRole('textbox', { name: 'Name' }).first().waitFor();
+    await page.waitForTimeout(400);
+    if (!(await page.locator('.floating-label', { hasText: 'GENERIC.' }).count())) return;
+  }
+  throw new Error(`the designer's header labels were still untranslated after ${attempts} loads`);
+}
+
 // Screenshot the full viewport to docs/tutorials/img/<name>.png.
 // When SKIP_TUTORIAL_SHOTS=1 (set by the manual/user-guide runner, which reuses
 // the tutorial build steps only to set up content), this no-ops so a manual run

@@ -67,8 +67,7 @@ async function versionDialog(page, shotName, release) {
 }
 
 // ── the run folder ────────────────────────────────────────────────────────
-export async function step1_folder(page) {
-  const name = VERSIONING.folderName;
+export async function step1_folder(page, name = VERSIONING.folderName) {
   await page.goto(`${BASE}/dashboard`);
   await page.getByRole('button', { name: 'New' }).waitFor();
   await page.waitForTimeout(600);
@@ -86,7 +85,11 @@ export async function step1_folder(page) {
   await menuItem(page, 'Folder');
   const dialog = page.getByRole('dialog').or(page.locator('.modal'));
   await dialog.getByRole('textbox').first().fill(name);
-  await dialog.getByRole('button', { name: 'Save' }).click();
+  // Leaving the page before the request is sent would drop it, and no folder would be created.
+  await Promise.all([
+    page.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === '/folders'),
+    dialog.getByRole('button', { name: 'Save' }).click(),
+  ]);
   for (let poll = 1; poll <= 8; poll++) {
     await page.goto(`${BASE}/dashboard`);
     await page.getByRole('button', { name: 'New' }).waitFor();
@@ -341,13 +344,17 @@ const KIND_ORDER = ['metadata', 'template', 'element', 'field'];
 
 export async function teardown(page, { folderId, folderName }) {
   const folderHref = `${BASE}/dashboard?folderId=${enc(folderId)}`;
-  for (let guard = 0; guard < 20; guard++) {
+  const readRows = async () => {
     await gotoFolder(page, folderId);
     await page.waitForTimeout(800);
-    const rows = await page.$$eval('div.resource-instance', els => els.map(el => ({
+    return page.$$eval('div.resource-instance', els => els.map(el => ({
       title: (el.innerText || '').split('\n')[0].trim(),
       kind: ['metadata', 'template', 'element', 'field'].find(k => el.classList.contains(k)),
     })));
+  };
+  for (let guard = 0; guard < 20; guard++) {
+    let rows = await readRows();
+    if (!rows.length) rows = await readRows(); // a listing can read empty for a moment
     if (!rows.length) break;
     const next = KIND_ORDER.map(kind => rows.find(r => r.kind === kind)).find(Boolean) ?? rows[0];
     await deleteRowByName(page, next.title, folderHref);

@@ -3,10 +3,10 @@
 // shots into docs/img/userguide/.
 import { mkdir } from 'node:fs/promises';
 import { USERGUIDE_IMG_DIR, BASE, BASIC, RICH } from './config.mjs';
-import { gotoFolder, row, openRowMenu, menuItem, enc, waitToast, setCategoriesFilter } from './lib.mjs';
+import { gotoFolder, row, openRowMenu, menuItem, enc, waitToast, setCategoriesFilter, openDesigner } from './lib.mjs';
 import { addField, saveTemplate } from './steps.mjs';
 
-const PICKER_CLOSE = '[ng-click="dialogOpen = false"]';   // controlled-term picker ×
+const PICKER_CLOSE = '#controlled-term-modal .controlled-terms-modal-field-close';   // controlled-term picker ×
 const FINDER_OPEN = '[ng-click*="showFinderModal"]';      // import/finder window opener
 
 const TOGGLE_VIEW = 'button[ng-click="dc.toggleView()"]';   // list ⇄ card layout
@@ -30,7 +30,7 @@ async function ensureInfoClosed(page) {
 // Build the basic Study template in the Template Designer, capturing the
 // building-basic-templates figures along the way. Returns the template id.
 export async function captureBuildTemplate(page, folderId) {
-  await page.goto(`${BASE}/templates/create?folderId=${enc(folderId)}`);
+  await openDesigner(page, `${BASE}/templates/create?folderId=${enc(folderId)}`);
   await page.getByRole('textbox', { name: 'Name' }).fill(BASIC.templateName);
   await page.getByRole('textbox', { name: 'Description' }).fill(BASIC.templateDescription);
   await page.waitForTimeout(500);
@@ -76,7 +76,7 @@ export async function captureFillForm(page, folderId, templateName) {
 // "Clinical Study" template with a Disease field and saves it (the caller tears
 // it down). Returns the template id.
 export async function captureValuesAndPicker(page, folderId) {
-  await page.goto(`${BASE}/templates/create?folderId=${enc(folderId)}`);
+  await openDesigner(page, `${BASE}/templates/create?folderId=${enc(folderId)}`);
   await page.getByRole('textbox', { name: 'Name' }).fill(RICH.templateName);
   await page.getByRole('textbox', { name: 'Description' }).fill(RICH.templateDescription);
   await addField(page, { type: 'text', name: 'Disease', help: 'The disease studied' });
@@ -88,9 +88,8 @@ export async function captureValuesAndPicker(page, folderId) {
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await page.waitForTimeout(9000); // let the pre-filled BioPortal search load results
   await ug(page, 'controlled-term-picker');
-  await page.locator(PICKER_CLOSE).first().click({ force: true }).catch(() => {});
-  await page.locator(PICKER_CLOSE).first().waitFor({ state: 'detached', timeout: 6000 })
-    .catch(() => page.keyboard.press('Escape').catch(() => {}));
+  await page.locator(PICKER_CLOSE).click();
+  await page.locator('#controlled-term-modal').waitFor({ state: 'hidden', timeout: 6000 });
   await page.waitForTimeout(800);
 
   return saveTemplate(page);
@@ -99,7 +98,7 @@ export async function captureValuesAndPicker(page, folderId) {
 // The import/finder window: open, search. Uses a fresh template-create view
 // (where the finder icon is reliably present); nothing is saved.
 export async function captureImportWindow(page, folderId) {
-  await page.goto(`${BASE}/templates/create?folderId=${enc(folderId)}`);
+  await openDesigner(page, `${BASE}/templates/create?folderId=${enc(folderId)}`);
   await page.getByRole('textbox', { name: 'Name' }).fill('Import Demo');
   await page.waitForTimeout(700);
   const finder = page.locator(FINDER_OPEN).first();

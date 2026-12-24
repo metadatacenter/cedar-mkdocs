@@ -6,7 +6,7 @@
 import { BASE, OPENVIEW, BASIC, RICH, RUN_FOLDER_NAME } from './config.mjs';
 import {
   enc, gotoFolder, shot, waitToast, row, openRowMenu, menuItem, confirmDelete,
-  idFromUrl, emptyAndDeleteFolder,
+  idFromUrl, emptyAndDeleteFolder, openDesigner,
 } from './lib.mjs';
 
 // VERIFIED (live DOM): palette items are FontAwesome anchors with no accessible
@@ -135,7 +135,7 @@ export async function step1_folder(page, runId) {
 
 // ── Step 2: basic template + fields ───────────────────────────────────────
 export async function step2_basicTemplate(page, folderId) {
-  await page.goto(`${BASE}/templates/create?folderId=${enc(folderId)}`);
+  await openDesigner(page, `${BASE}/templates/create?folderId=${enc(folderId)}`);
   await page.getByRole('textbox', { name: 'Name' }).fill(BASIC.templateName);
   await page.getByRole('textbox', { name: 'Description' }).fill(BASIC.templateDescription);
   await page.waitForTimeout(500);
@@ -194,7 +194,7 @@ export async function step3_populateBasic(page, folderId, templateName) {
 
 // ── Step 4: rich template (ORCID, ROR, DOID) ──────────────────────────────
 export async function step4_richTemplate(page, folderId) {
-  await page.goto(`${BASE}/templates/create?folderId=${enc(folderId)}`);
+  await openDesigner(page, `${BASE}/templates/create?folderId=${enc(folderId)}`);
   await page.getByRole('textbox', { name: 'Name' }).fill(RICH.templateName);
   await page.getByRole('textbox', { name: 'Description' }).fill(RICH.templateDescription);
   await addField(page, { type: 'ORCID', ...RICH.orcidField }, { flyoutShot: '10-field-palette-more' });
