@@ -152,9 +152,9 @@ try {
 
   // ── 1. The Categories page, with the category opened to every user ─────────
   step = 'categories-page';
-  await page.setViewportSize({ width: 1296, height: 1130 });
+  await page.setViewportSize({ width: 1296, height: 1250 });
   await page.goto(`${workspace.origin}/categories`);
-  await page.getByRole('treeitem', { name: 'All categories', exact: true }).waitFor();
+  await page.getByRole('treeitem', { name: 'Coastal Surveys', exact: true }).waitFor();
   await page.getByRole('textbox', { name: 'Find a category', exact: true }).fill('Coastal');
   await page.getByRole('treeitem', { name: 'Coastal Surveys', exact: true }).click();
   await page.getByRole('heading', { level: 2, name: 'Coastal Surveys', exact: true }).waitFor();
@@ -185,17 +185,6 @@ try {
   await add.fill('Water');
   await information.getByRole('option', { name: 'Coastal Surveys / Water Quality', exact: true }).waitFor();
   await capture('categories-tab');
-
-  // ── 3. The Category filter ─────────────────────────────────────────────────
-  step = 'categories-filter';
-  await page.goto(folderUrl);
-  await page.locator(`[data-resource-id="${templates['Core Sample']}"]`).waitFor();
-  await page.getByRole('group', { name: 'Resource filters' }).getByRole('button', { name: 'Category', exact: true }).click();
-  const popover = page.getByRole('dialog', { name: 'Filter by category', exact: true });
-  await popover.getByRole('textbox', { name: 'Search categories', exact: true }).fill('Coastal');
-  await popover.getByRole('treeitem', { name: 'Coastal Surveys', exact: true }).click();
-  await popover.getByRole('treeitem', { name: 'Coastal Surveys', exact: true, selected: true }).waitFor();
-  await capture('categories-filter');
 
   for (const image of images) await copyFile(resolve(staging, image), resolve(output, image));
   console.log(`Copied ${images.length} screenshots to ${output}`);

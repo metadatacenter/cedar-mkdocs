@@ -29,18 +29,6 @@ artifact, and you can change the categories of a published version.
 
 A new draft starts with the categories of the version it was made from. A copy starts with none.
 
-## Finding Artifacts by Category
-
-The **Category** filter above the list limits it to one category. Open the filter, search for the
-category or select it in the hierarchy, and click **Apply**. The list then shows the artifacts in that
-category and in every category beneath it.
-
-![The Category filter with a category selected](../img/userguide/categories-filter.png){:width="95%" class="centered"}
-
-The filter applies to a folder, to search results and to the shared views. In a folder, it covers the
-artifacts directly in that folder. Folders have no categories, so none are listed while the filter is
-on. CEDAR remembers your other filters between visits, but not this one.
-
 ## Creating and Changing Categories
 
 To see the whole hierarchy, open the actions menu (**⋮**) at the top right of the Workspace and

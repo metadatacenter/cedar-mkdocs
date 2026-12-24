@@ -604,9 +604,7 @@ displayed in the center pane:
 
 ![CATEGORIES pane with a leaf node in the tree selected](../img/userguide/cadsr/category-leaf-node.png)<br />
 
-The [new CEDAR Workspace](../tutorials/cedar3/index.md) has no CATEGORIES pane. Use the 
-[Category filter](categories.md#finding-artifacts-by-category) there, and select "NCI caDSR" or any 
-category beneath it.
+The [new CEDAR Workspace](../tutorials/cedar3/index.md) has no CATEGORIES pane.
 
 To see more information about any of the CDEs listed in the center pane, 
 select the CDE, click the "Details" button (lowercase 'i'), and look to the 
