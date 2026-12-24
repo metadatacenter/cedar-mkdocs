@@ -24,7 +24,7 @@ and memory. Docker must be available for jobs that use Linux containers.
 Local CI reads the workflows the commit carries and runs the jobs a push of that commit to `develop`
 would start, each in a fresh workspace cloned from your local checkouts. A step runs with the
 workflow's own condition, environment and working directory, and the environment keeps nothing from
-your shell except the toolchain: Java 21 and Node 24.22.1, resolved as a release resolves them.
+your shell except the toolchain: Java 21 and Node 24.24.0, resolved as a release resolves them.
 Maven resolves into a repository of its own, so a snapshot you installed from a working tree never
 stands in for the one Nexus serves.
 

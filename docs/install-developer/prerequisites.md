@@ -44,7 +44,7 @@ and their other build dependencies from their lockfiles.
 
 ## Node Versions
 
-Use **Node 24.22.1** throughout the frontend reactor, including the retained AngularJS application,
+Use **Node 24.24.0** throughout the frontend reactor, including the retained AngularJS application,
 the modern Angular applications, components, model library and consumer demos. CI and the CLI's
 toolchain check use this exact security-patched version. Angular 22 accepts
 `^22.22.3 || ^24.15.0 || >=26`; Node 20 cannot build it.
@@ -55,7 +55,7 @@ path of the command it runs. For direct npm work, use the same version in your
 shell. For example, after the CLI has provisioned Node on Apple silicon, run
 
 ```bash
-export PATH="$CEDAR_HOME/.cedar/toolchains/node-v24.22.1-darwin-arm64/bin:$PATH"
+export PATH="$CEDAR_HOME/.cedar/toolchains/node-v24.24.0-darwin-arm64/bin:$PATH"
 node --version
 ```
 
