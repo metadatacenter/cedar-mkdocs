@@ -376,7 +376,6 @@ This page covers the basics of building elements in the {{ page.cedarw }}, with 
     - [Preferred labels](#opts-labels)
     - [Cardinality](#opts-cardinality)
     - [Required vs. optional](#opts-required)
-    - [Suggestions](#opts-suggest)
     - [Hidden](#opts-hide)
     - [Permissible values](#opts-values)
 - [Arranging CDEs in elements](#arrange-cdes)
@@ -501,11 +500,6 @@ If you specify a cardinality and click the SAVE ELEMENT button, note that the ca
 The REQUIRED link allows you to specify whether or not the CDE needs to be filled out. If YES is selected, a red asterisk appears in the CDE header:
 
 ![CDE cardinality options](../img/userguide/cadsr/cde-header-required.png)<br />
-
-##### Suggestions
-<a name="opts-suggest"></a>
-
-SUGGESTIONS marks the field for value suggestions. The {{ page.cedarw }} keeps the setting with the field but does not generate suggestions.
 
 ##### Hidden
 <a name="opts-hide"></a>

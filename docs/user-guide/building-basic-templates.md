@@ -128,9 +128,6 @@ Clicking Add opens a window for choosing a term, a branch, or a whole ontology o
 values. Repeat to add more. For guidance on finding good terms, see
 [Choosing Controlled Terms](more-fair-templates.md#choosing-controlled-terms).
 
-**Suggestions.** The Suggestions tab marks the field for value suggestions. CEDAR keeps the
-setting with the field but does not generate suggestions.
-
 #### Options for a Numeric Field
 
 **Number Type.** By default a numeric field accepts any number, entered as an integer or a
@@ -307,7 +304,7 @@ types offered where relevant. A blank Data Type column means a text string.
 
 | Field Type | Data Type(s) | Unique Options |
 | --------- | :----- | :-------------- |
-| Short Text |   | Values; Suggestions; Hidden; Default  |
+| Short Text |   | Values; Hidden; Default  |
 | Paragraph Text |   |   |
 | Email |   |   |
 | Phone |   |   |
@@ -363,9 +360,6 @@ single-precision real. The choice constrains what the author may enter.
 
 **Required.** When set to Yes, the Metadata Editor marks the field as required and warns the
 author on save if it is empty. The author can dismiss the warning and save anyway.
-
-**Suggestions.** The Suggestions tab marks the field for value suggestions. CEDAR keeps the
-setting with the field but does not generate suggestions.
 
 **Unit of Measure (numeric).** A free-text label for the field's unit, shown to authors and
 viewers of the metadata, before and after a value is entered.

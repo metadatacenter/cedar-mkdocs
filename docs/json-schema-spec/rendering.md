@@ -76,8 +76,7 @@ alongside `_ui`. Elements can also have these labels.
   "skos:altLabel": ["Name in full", "Given and family names"],
   "_ui": {
     "inputType": "textfield",
-    "continuePreviousLine": true,
-    "valueRecommendationEnabled": true
+    "continuePreviousLine": true
   }
 }
 ```
@@ -87,13 +86,11 @@ alongside `_ui`. Elements can also have these labels.
 | `inputType` | Required. Selects one of the [field types](field-types.md). |
 | `hidden` | Hide the field in the form. Provide an appropriate default if an answer is needed. |
 | `continuePreviousLine` | Place an input beside the preceding input. Omit for static content. |
-| `valueRecommendationEnabled` | Enable CEDAR's value recommendations for a supported input. Distinct from recommending that the user supply an answer. |
 | `temporalGranularity`, `inputTimeFormat`, `timezoneEnabled` | Control [temporal input](value-constraints.md#temporal-values). Only legacy fields keep precision and timezone here. Clock format always belongs in `_ui`. |
 | `_content`, `_size` | Supply static content and its display dimensions. |
 
-The boolean flags `hidden`, `continuePreviousLine`, and `valueRecommendationEnabled`
-default to false. Use the recommendation flag on `textfield` inputs, including controlled terms.
-Hiding a field leaves its schema and its key in the instance unchanged.
+The boolean flags `hidden` and `continuePreviousLine` default to false. Hiding a field leaves its
+schema and its key in the instance unchanged.
 
 ## Static Fields and Page Breaks
 

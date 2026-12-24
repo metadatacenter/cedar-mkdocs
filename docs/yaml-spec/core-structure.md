@@ -181,6 +181,6 @@ attribute-value field, since only the template can say whether the instance hold
 A key there whose value is not a mapping is refused.
 
 A reader also accepts a few keys that earlier writers emitted and that the model has no place for,
-and it discards them. They are a field's settings (`continuePreviousLine`, `valueRecommendation`,
-`hidden`, `required` and `recommended`) stated in an element's `configuration`, and `required` or
-`recommended` stated for a static field or an attribute-value field.
+and it discards them. They include a field's settings (`continuePreviousLine`, `hidden`, `required`
+and `recommended`) stated in an element's `configuration`, and `required` or `recommended` stated
+for a static field or an attribute-value field.

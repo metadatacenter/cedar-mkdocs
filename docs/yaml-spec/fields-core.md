@@ -76,9 +76,8 @@ previous field rather than on a new line.
 | `overrideDescription` | string | optional | A display description for this field in this parent. |
 | `hidden` | boolean | optional | The field is hidden in the form. |
 | `continuePreviousLine` | boolean | optional | Lay the field out on the same line as the previous one. |
-| `valueRecommendation` | boolean | optional | Enable suggestions for text and controlled-term fields. This is independent of `recommended`. |
 
-The three presentation flags default to false. Hiding a field leaves its answer in
+Both flags default to false. Hiding a field leaves its answer in
 the instance. Omit `continuePreviousLine` on static fields. Images and videos
 additionally carry `width` and `height` here; see [Static Fields](field-types/static-fields.md).
 
@@ -89,9 +88,9 @@ A field written as a child of a template or element carries its parent-relative 
 recommended, whether and how often it repeats, the property it binds to, and how it is labelled
 and laid out there. A field written as a top-level definition has no parent, so it has no
 `configuration`, and a reader refuses one. Its own presentation settings (`hidden`,
-`continuePreviousLine`, `valueRecommendation`, and the static-field `width` and `height`) appear
-directly among the field's keys instead. It is neither required nor recommended, and it does not
-repeat, until a parent says so.
+`continuePreviousLine`, and the static-field `width` and `height`) appear directly among the
+field's keys instead. It is neither required nor recommended, and it does not repeat, until a
+parent says so.
 
 ## Semantic Labels
 

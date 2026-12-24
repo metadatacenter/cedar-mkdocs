@@ -396,7 +396,7 @@ Four field types can present a list of answers, as noted in the
 
 | Field type | Options |
 | ---------- | ------- |
-| Basic Text | Values; Suggestions; Hidden; Default |
+| Basic Text | Values; Hidden; Default |
 | Multi-Choice | Default; _no Multiple_ |
 | Checkbox | Default; _no Multiple_ |
 | Pick From List | Single Select vs Multi-Select; Default; _no Multiple_ |

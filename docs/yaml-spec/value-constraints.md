@@ -58,8 +58,7 @@ A few envelope rules distinguish value constraints from templates, elements, and
 A value constraint says only *which answers are valid*, never how a particular form places,
 repeats, or defaults a field. Field-local settings stay on each bound field: `required`,
 `recommended`, `multiple`, `minItems`, `maxItems`, `default`, `configuration`, `actions`,
-`literals`, and presentation keys (`hidden`, `continuePreviousLine`, `valueRecommendation`,
-`inputTimeFormat`).
+`literals`, and presentation keys (`hidden`, `continuePreviousLine`, `inputTimeFormat`).
 
 Readers also reject field-side JSON names (`numberType`, `unitOfMeasure`, `decimalPlace`,
 `temporalType`, `temporalGranularity`, `booleanType`, `durationType`, `ontologies`, `classes`,

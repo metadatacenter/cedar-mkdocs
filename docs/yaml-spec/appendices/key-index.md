@@ -89,7 +89,6 @@ Keys, in alphabetical order, with the page that defines each.
 | `type` | [Core Artifact Structure](../core-structure.md#the-type-discriminator) |
 | `unit` | [Numeric Field](../field-types/numeric-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `value` | [Controlled Term Field](../field-types/controlled-term-field.md#default-value), [Instances: Core Structure](../instances-core.md#field-values), [Annotations](../annotations.md) |
-| `valueRecommendation` | [Fields: Core Structure](../fields-core.md#presentation) |
 | `values` | [Field Types](../field-types/index.md), [Controlled Term Field](../field-types/controlled-term-field.md), [Reusable Value Constraints](../value-constraints.md#controlled-term-constraints) |
 | `version` | [Versioning and Status](../versioning.md), [Reusable Value Constraints](../value-constraints.md), [Pinning a Version](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `width` | [Fields: Core Structure](../fields-core.md), [Static Fields](../field-types/static-fields.md) |

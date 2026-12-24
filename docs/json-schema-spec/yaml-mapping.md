@@ -84,7 +84,7 @@ For a repeated child, its definition is inside `items`.
 | `configuration.overrideLabel`, `configuration.overrideDescription` | Parent `_ui.propertyLabels` and `_ui.propertyDescriptions` keyed by child |
 | `configuration.multiple`, `minItems`, `maxItems` | Array wrapper with `items`, `minItems`, optional `maxItems` |
 | `configuration.required`, `recommended` | Child `_valueConstraints.requiredValue`, `recommendedValue` |
-| `configuration.hidden`, `continuePreviousLine`, `valueRecommendation` | Child `_ui.hidden`, `continuePreviousLine`, `valueRecommendationEnabled` |
+| `configuration.hidden`, `continuePreviousLine` | Child `_ui.hidden`, `continuePreviousLine` |
 | `content`, `configuration.width`, `configuration.height` | `_ui._content`, `_ui._size.width`, `_ui._size.height` |
 
 ## Field Types and Constraints
