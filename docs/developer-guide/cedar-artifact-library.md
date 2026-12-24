@@ -6,7 +6,7 @@ This page gives a feel for the API through a few small examples. The library's [
 
 ## Adding the Library
 
-The library requires Java 17 and is built with Maven. Follow the repository's build instructions to install it into your local Maven repository, then depend on it:
+The library requires Java 21 and is built with Maven. Follow the repository's build instructions to install it into your local Maven repository, then depend on it:
 
 ```xml
 <dependency>

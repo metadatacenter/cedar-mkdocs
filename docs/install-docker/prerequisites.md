@@ -17,7 +17,7 @@ runs the CEDAR command-line helper, and OpenSSL creates certificates that your b
 The installation downloads orchestration code from GitHub and the verified CEDAR image train from
 Nexus, so it needs normal internet access during the initial setup and first start.
 
-You do not need a Java development environment for the normal Docker path. JDK 17 and the complete
+You do not need a Java development environment for the normal Docker path. JDK 21 and the complete
 Java source tree matter only if you deliberately choose to rebuild the backend from source.
 
 Finally, make sure another CEDAR installation is not already running. Native CEDAR and Docker CEDAR

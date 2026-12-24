@@ -149,11 +149,11 @@ cluster.name: opensearch_cedar
 Redis needs no additional development configuration. Its persistent local instance is used for
 CEDAR's queue and cache coordination.
 
-OpenSearch 2.19 must also use JDK 17. Its Homebrew service inherits the launchd environment, so
+OpenSearch 2.19 must also use JDK 21. Its Homebrew service inherits the launchd environment, so
 set this before starting it:
 
 ```bash
-launchctl setenv OPENSEARCH_JAVA_HOME "$(/usr/libexec/java_home -v 17)"
+launchctl setenv OPENSEARCH_JAVA_HOME "$(/usr/libexec/java_home -v 21)"
 ```
 
 This setting lasts for the login session; arrange for it to run at login on a persistent native
@@ -226,7 +226,7 @@ bootstrap credentials only when it creates the master realm.
 ```bash
 export CEDAR_PROFILE=develop
 source "$CEDAR_HOME/cedar-development/bin/templates/cedar-profile-native.sh"
-export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
+export JAVA_HOME="$(/usr/libexec/java_home -v 21)"
 cedarcli dev copy-keycloak-listener
 KC_BOOTSTRAP_ADMIN_USERNAME="$CEDAR_KEYCLOAK_ADMIN_USER" \
 KC_BOOTSTRAP_ADMIN_PASSWORD="$CEDAR_KEYCLOAK_ADMIN_PASSWORD" \

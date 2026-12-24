@@ -294,7 +294,7 @@ want, keep the approach, and the servers keep the output honest.
 ## Appendix: Configuring the MCP Servers
 
 Each server is a standalone MCP server that your LLM launches over stdio.
-The three Java servers require Java 17 and Maven 3.9 or newer; the BioPortal server requires Python
+The three Java servers require Java 21 and Maven 3.9 or newer; the BioPortal server requires Python
 3.14 and `uv`. Clone the four repositories, then build and test them from their repository roots:
 
 ```bash

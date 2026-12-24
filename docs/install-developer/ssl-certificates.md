@@ -48,13 +48,13 @@ sudo security add-trusted-cert -d -r trustRoot \
 Firefox may use its own certificate store, depending on its configuration. If it still rejects the
 local sites, import `$CEDAR_HOME/CEDAR_CA/ca.crt` as a trusted authority in Firefox settings.
 
-## Trust the Authority in JDK 17
+## Trust the Authority in JDK 21
 
 CEDAR services also make HTTPS calls to Keycloak. Add the same CA to the JDK selected for native
 CEDAR:
 
 ```bash
-export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
+export JAVA_HOME="$(/usr/libexec/java_home -v 21)"
 sudo "$JAVA_HOME/bin/keytool" -importcert -trustcacerts -noprompt \
   -storepass changeit \
   -alias cedar-local-ca \

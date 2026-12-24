@@ -1,7 +1,7 @@
 # Prepare the Development Mac
 
 A native installation runs CEDAR directly on the Mac. The CLI prepares the build
-tools and controls the services. You install JDK 17, the data services and nginx.
+tools and controls the services. You install JDK 21, the data services and nginx.
 Check the [required server versions](infrastructure-services.md#check-the-locked-service-versions)
 before proceeding. The native service scripts use Homebrew to start and stop several of them.
 
@@ -16,18 +16,18 @@ brew update
 
 ## Install the Build Tools
 
-With Git and Python 3.14 already installed for the CLI, install JDK 17 and OpenSSL.
+With Git and Python 3.14 already installed for the CLI, install JDK 21 and OpenSSL.
 
 ```bash
-brew install openjdk@17 openssl@3
+brew install openjdk@21 openssl@3
 ```
 
-Homebrew may ask you to register JDK 17 with macOS. If `/usr/libexec/java_home -v 17` cannot find it,
+Homebrew may ask you to register JDK 21 with macOS. If `/usr/libexec/java_home -v 21` cannot find it,
 run:
 
 ```bash
-sudo ln -sfn "$(brew --prefix openjdk@17)/libexec/openjdk.jdk" \
-  /Library/Java/JavaVirtualMachines/openjdk-17.jdk
+sudo ln -sfn "$(brew --prefix openjdk@21)/libexec/openjdk.jdk" \
+  /Library/Java/JavaVirtualMachines/openjdk-21.jdk
 ```
 
 Add OpenSSL to your shell path and keep this setting in your shell profile.
@@ -67,17 +67,17 @@ already on your path, the CLI may have used it directly.
 Confirm that the tools are available before continuing:
 
 ```bash
-/usr/libexec/java_home -v 17
+/usr/libexec/java_home -v 21
 python3.14 --version
 openssl version
 ```
 
-JDK 17 must be installed even if another Java release is your shell default. `cedarcli` selects JDK
-17 for native CEDAR commands. For direct Java commands, including the one-time Neo4j and Keycloak
+JDK 21 must be installed even if another Java release is your shell default. `cedarcli` selects JDK
+21 for native CEDAR commands. For direct Java commands, including the one-time Neo4j and Keycloak
 setup later in this guide, select it in that shell too:
 
 ```bash
-export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
+export JAVA_HOME="$(/usr/libexec/java_home -v 21)"
 export PATH="$JAVA_HOME/bin:$PATH"
 ```
 

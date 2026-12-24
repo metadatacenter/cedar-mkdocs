@@ -84,7 +84,7 @@ start with `--pull never` succeeds only when all 25 runtime images for the selec
 present locally.
 
 To rebuild Java, use a [full development checkout](../install-developer/overview/index.md#get-the-cedar-source)
-with JDK 17. The normal Docker installation only retrieves the CLI and three
+with JDK 21. The normal Docker installation only retrieves the CLI and three
 deployment repositories. Configure Docker mode in the development checkout
 and export both [image prefixes](configuration.md#select-the-cedar-image-repositories)
 in the build shell before constructing images. `--local` stages each checked-out JAR into its Java image. The
