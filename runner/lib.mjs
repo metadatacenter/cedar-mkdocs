@@ -115,7 +115,8 @@ async function openApi(page) {
     ignoreHTTPSErrors: true,
     extraHTTPHeaders: { Authorization: listing.headers().authorization },
   });
-  return { api, homeId, groupServer: origin.replace('//resource.', '//group.') };
+  const server = name => origin.replace('//resource.', `//${name}.`);
+  return { api, homeId, groupServer: server('group'), userServer: server('user') };
 }
 
 async function answer(what, response) {
@@ -163,25 +164,57 @@ async function removeGroup({ api, groupServer }, name, log) {
   }
 }
 
-// Delete every folder in the signed-in user's home folder whose name passes `matches`, with all it
-// holds, then the group called `group`, and return the names of the folders. This opens its own
-// browser, so it also works after the run's browser has closed. It uses the REST API, because a
-// click on the dashboard can be swallowed.
-export async function removeLeftovers(matches, { group, log = console.log } = {}) {
+// The dashboard saves its filters and the state of its information panel in the user's profile. Read
+// them as the dotted paths the user server takes, such as uiPreferences.resourceVersionFilter.version.
+async function readPreferences({ api, userServer }) {
+  const { uiPreferences } = await answer('reading the saved preferences',
+    await api.get(`${userServer}/users/me`));
+  const flat = {};
+  (function walk(node, path) {
+    for (const [key, value] of Object.entries(node)) {
+      if (value && typeof value === 'object' && !Array.isArray(value)) walk(value, `${path}.${key}`);
+      else flat[`${path}.${key}`] = value;
+    }
+  })(uiPreferences, 'uiPreferences');
+  return flat;
+}
+
+async function restorePreferences(session, saved, log) {
+  const now = await readPreferences(session);
+  const changed = Object.entries(saved)
+    .filter(([path, value]) => JSON.stringify(now[path]) !== JSON.stringify(value));
+  if (!changed.length) return;
+  await answer('restoring the saved preferences',
+    await session.api.patch(`${session.userServer}/users/me`, { data: Object.fromEntries(changed) }));
+  for (const [path, value] of changed) log(`  ↺  ${path} is ${JSON.stringify(value)} again`);
+}
+
+// Do `work` as the signed-in user, in a browser of its own, so that it also works after a run's
+// browser has closed. It uses the REST API, because a click on the dashboard can be swallowed.
+async function withSession(work) {
   const { browser, page } = await launch({ ownSignals: true });
   let session;
   try {
     session = await openApi(page);
-    const folders = await homeFolders(session, matches);
-    for (const folder of folders) await removeFolder(session, folder, log);
-    // The folders first: they hold the grants that name the group.
-    if (group) await removeGroup(session, group, log);
-    return folders.map(folder => folder['schema:name']);
+    return await work(session);
   } finally {
     await session?.api.dispose();
     await browser.close();
   }
 }
+
+// Delete every folder in the home folder whose name passes `matches`, with all it holds, then the
+// group called `group`, and return the names of the folders.
+async function removeContent(session, matches, group, log) {
+  const folders = await homeFolders(session, matches);
+  for (const folder of folders) await removeFolder(session, folder, log);
+  // The folders first: they hold the grants that name the group.
+  if (group) await removeGroup(session, group, log);
+  return folders.map(folder => folder['schema:name']);
+}
+
+export const removeLeftovers = (matches, { group, log = console.log } = {}) =>
+  withSession(session => removeContent(session, matches, group, log));
 
 // Let an interrupted run reach its teardown. Closing the browser fails the step the run is on. A
 // second interrupt ends the process at once. The browser must have been launched with ownSignals,
@@ -198,13 +231,13 @@ export function closeOnInterrupt(browser) {
   return interrupt;
 }
 
-// Run `steps`, which build their content in one folder of the home folder, and remove that folder
-// however they end. Steps call `step(name)` as they start, so that a failure can say where it was.
+// Run `steps`, which build their content in one folder of the home folder. However they end, remove
+// that folder and put the user's saved dashboard preferences back. Steps call `step(name)` as they start, so that a failure can say where it was.
 //   name         prefixes the failure screenshot
 //   folderName   the folder the steps create
 //   replace      first remove a folder of that name, which only an earlier run can have made
 //   group        a group the steps create, to remove as well
-//   keep         leave everything in place to inspect
+//   keep         leave the content in place to inspect
 //
 // The folder is found by name, because it can exist before the run has seen it in the listing. A
 // folder that was there already may be the user's own, so without `replace` the run refuses to start.
@@ -212,7 +245,7 @@ export async function captureRun({ name, folderName, replace = false, group, kee
   const { browser, context, page } = await launch({ ownSignals: true });
   const interrupt = closeOnInterrupt(browser);
   let current = 'init';
-  let started = false;
+  let preferences = null; // set once the run may change something
   const step = next => {
     if (interrupt.signal) throw new Error(`stopped before ${next}`);
     current = next;
@@ -229,8 +262,8 @@ export async function captureRun({ name, folderName, replace = false, group, kee
       console.log(`Removing the "${folderName}" an earlier run left…`);
       await removeFolder(session, folder, console.log);
     }
+    preferences = await readPreferences(session);
     await session.api.dispose();
-    started = true;
     await steps({ browser, context, page, step });
   } catch (err) {
     if (!interrupt.signal) {
@@ -248,14 +281,13 @@ export async function captureRun({ name, folderName, replace = false, group, kee
   }
   await browser.close().catch(() => {});
 
-  if (!started) return;
-  if (keep) {
-    console.log(`\n--no-teardown: leaving "${folderName}"`);
-    return;
-  }
-  console.log('\nTearing down…');
+  if (!preferences) return;
+  console.log(keep ? `\n--no-teardown: leaving "${folderName}"` : '\nTearing down…');
   try {
-    await removeLeftovers(folder => folder === folderName, { group });
+    await withSession(async session => {
+      await restorePreferences(session, preferences, console.log);
+      if (!keep) await removeContent(session, folder => folder === folderName, group, console.log);
+    });
   } catch (err) {
     console.error(`❌ Teardown failed: ${err.message}`);
     const command = `node cleanup.mjs ${JSON.stringify(folderName)}`

@@ -296,8 +296,8 @@ export async function step12_history(page, folderId) {
 }
 
 // ── the Latest filter, on and off ─────────────────────────────────────────
-// The setting is a saved user preference rather than a per-session default, so the step reads
-// the state it arrives in, drives both figures from a known position, and puts it back.
+// The setting is a saved user preference rather than a per-session default, so the step drives both
+// figures from a known position. captureRun puts the user's own setting back.
 export async function step13_latestFilter(page, folderId) {
   await listing(page, folderId);
   const section = page.locator(VERSION_SECTION).first();
@@ -308,7 +308,6 @@ export async function step13_latestFilter(page, folderId) {
   }
   const latest = page.locator(LATEST_TOGGLE).first();
   const isOn = async () => (await latest.getAttribute('class') ?? '').includes('active');
-  const entryState = await isOn();
 
   if (!await isOn()) { await latest.click(); await page.waitForTimeout(2000); }
   await ug(page, 'versioning-latest-on');
@@ -316,7 +315,6 @@ export async function step13_latestFilter(page, folderId) {
   await page.waitForTimeout(2000);
   await ug(page, 'versioning-latest-off');
 
-  if (await isOn() !== entryState) { await latest.click(); await page.waitForTimeout(1500); }
   if (await section.locator('i.fa-caret-down').count()) {
     await section.click();
     await page.waitForTimeout(400);

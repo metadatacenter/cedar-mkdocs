@@ -176,11 +176,9 @@ template, edited and propagated into that template, populated, and published a s
 It takes about four minutes. Its folder name is fixed (`Versioning Demo` in `config.mjs`), so a
 re-run deletes a folder an earlier one left behind before building a fresh one.
 
-Two states it captures are saved user preferences rather than session defaults, and the run puts
-both back where it found them: the CATEGORIES section, and the Version section's **Latest**
-filter, which the step drives to a known position before shooting the on and off figures. A
-freshly provisioned CEDAR account starts with Latest off, so neither state can be assumed. A run
-interrupted while it captures the Latest figures can leave that filter changed.
+The Version section's **Latest** filter is a saved user preference. The run sets it to a known
+position before it captures the on and off figures. A freshly provisioned CEDAR account starts with
+Latest off, so its state cannot be assumed.
 
 `manual-run-cadsr.mjs` loads the public caDSR records in `cadsr/` into a folder, publishes them,
 inserts them into a template and an element, and deletes the folder afterwards. Run it against a
@@ -221,6 +219,9 @@ The Workbench runners and the user-guide runners each build their content in one
 folder. They delete that folder and all it holds when they finish, fail or are interrupted. The
 sharing runner also deletes its group, and the categories runner its categories. `Ctrl-C` once
 stops the run and cleans up. A second `Ctrl-C` ends it at once and leaves the folder behind.
+
+The dashboard saves its filters and the state of its information panel in the user's profile. The
+Workbench runners put those preferences back as they were, however the run ends.
 
 A runner that cannot clean up reports what is left and exits with an error. `--no-teardown` keeps
 the content to inspect, on the runners that accept it. `cleanup.mjs` deletes what remains:
