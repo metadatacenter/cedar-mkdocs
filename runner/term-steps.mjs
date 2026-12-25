@@ -7,10 +7,9 @@
 import { mkdir } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BASE, RUN_FOLDER_PREFIX, TERM } from './term-config.mjs';
+import { BASE, TERM } from './term-config.mjs';
 import {
-  enc, gotoFolder, row, openRowMenu, menuItem, idFromUrl, emptyAndDeleteFolder,
-  waitToast, openDesigner,
+  enc, gotoFolder, row, openRowMenu, menuItem, idFromUrl, waitToast, openDesigner,
 } from './lib.mjs';
 import { addField, saveTemplate } from './steps.mjs';
 
@@ -162,8 +161,7 @@ async function constrainClasses(page, { scope, terms }, shots = {}) {
 }
 
 // ── Folder ────────────────────────────────────────────────────────────────
-export async function createFolder(page, runId) {
-  const name = `${RUN_FOLDER_PREFIX} ${runId}`;
+export async function createFolder(page, name) {
   let created = false;
   for (let attempt = 1; attempt <= 4 && !created; attempt++) {
     await page.goto(`${BASE}/dashboard`);
@@ -290,8 +288,4 @@ export async function fillInstance(page, folderId, templateName) {
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await waitToast(page, /metadata (have|has) been created/i);
   return { instanceId: idFromUrl(page.url()) };
-}
-
-export async function teardown(page, { folderId, folderName }) {
-  await emptyAndDeleteFolder(page, folderId, folderName);
 }

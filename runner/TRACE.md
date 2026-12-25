@@ -115,6 +115,7 @@ RRID · Page Break · Pubmed · Section Break.
 - **REST API delete is not an option** here: the cedar-artifact-rest MCP
   authenticates as a *different* CEDAR user → HTTP 401 "no write access".
   Teardown must go through the UI (or an API session authed as the owner).
+  `removeHomeFolders` in `lib.mjs` does the second, with the token of the saved login.
 
 ## In-app-browser quirks (do NOT apply to the Playwright runner)
 These bit the manual mapping run; the runner sidesteps them by controlling its

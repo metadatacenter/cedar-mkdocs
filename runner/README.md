@@ -266,3 +266,7 @@ the regenerated images immediately.
 
 `cleanup.mjs` (`node cleanup.mjs`) deletes any leftover `Tutorial Run …` folders
 from interrupted `--no-teardown` runs.
+
+`term-run.mjs` removes its `Term Tutorial Run …` folder when it finishes, fails or is
+interrupted. If it cannot, it reports the folder and exits with an error. `term-cleanup.mjs`
+(`node term-cleanup.mjs`) deletes any that remain, such as after `--no-teardown`.

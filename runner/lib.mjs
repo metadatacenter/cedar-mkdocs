@@ -1,6 +1,6 @@
 // Shared helpers for the runner. Selector choices marked `CONFIRM` need one
 // verification pass against the live DOM (see TRACE.md).
-import { chromium } from 'playwright';
+import { chromium, request } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import {
@@ -10,11 +10,16 @@ import {
 const NO_ANIM = `*,*::before,*::after{transition:none!important;animation:none!important;
   caret-color:transparent!important;scroll-behavior:auto!important}`;
 
-export async function launch() {
+// Playwright ends the process itself on an interrupt. A runner that has to clean up first passes
+// ownSignals and handles the signal.
+export async function launch({ ownSignals = false } = {}) {
   if (!existsSync(STORAGE_STATE)) {
     throw new Error(`No ${STORAGE_STATE}. Run \`node auth.mjs\` and log in first.`);
   }
-  const browser = await chromium.launch({ headless: !HEADED });
+  const browser = await chromium.launch({
+    headless: !HEADED,
+    handleSIGINT: !ownSignals, handleSIGTERM: !ownSignals, handleSIGHUP: !ownSignals,
+  });
   const context = await browser.newContext({
     storageState: STORAGE_STATE,
     viewport: VIEWPORT,
@@ -168,6 +173,71 @@ export async function emptyAndDeleteFolder(page, folderId, folderName, log = con
   }
   await deleteRowByName(page, folderName, `${BASE}/dashboard`);
   log(`  🗑  folder ${folderName}`);
+}
+
+// The REST collection of each kind of resource, in the order a folder is emptied: an instance has
+// to go before its template, and a template before the elements and fields it uses.
+const COLLECTIONS = {
+  instance: 'template-instances', template: 'templates', element: 'template-elements',
+  field: 'template-fields', folder: 'folders',
+};
+
+// Delete every folder in the signed-in user's home folder whose name passes `matches`, with all it
+// holds, and return their names. The dashboard only supplies the token and the home folder. The
+// deletions go through the REST API, because a click on the dashboard can be swallowed. This opens
+// its own browser, so it also works after the run's browser has failed.
+export async function removeHomeFolders(matches, log = console.log) {
+  const { browser, page } = await launch({ ownSignals: true });
+  let api;
+  try {
+    const isHomeListing = req => /\/folders\/[^/?]+\/contents/.test(req.url())
+      && req.headers().authorization;
+    const [listing] = await Promise.all([
+      page.waitForRequest(isHomeListing, { timeout: 60_000 }),
+      page.goto(`${BASE}/dashboard`),
+    ]);
+    const url = new URL(listing.url());
+    const homeId = decodeURIComponent(url.pathname.match(/\/folders\/([^/]+)\/contents/)[1]);
+    api = await request.newContext({
+      baseURL: url.origin,
+      ignoreHTTPSErrors: true,
+      extraHTTPHeaders: { Authorization: listing.headers().authorization },
+    });
+
+    const contents = async folderId => {
+      const res = await api.get(`/folders/${enc(folderId)}/contents?limit=500`);
+      if (res.status() === 404) return [];
+      if (!res.ok()) throw new Error(`listing ${folderId} answered ${res.status()}`);
+      return (await res.json()).resources ?? [];
+    };
+    const remove = async resource => {
+      const path = `/${COLLECTIONS[resource.resourceType]}/${enc(resource['@id'])}`;
+      const current = await api.get(path);
+      if (current.status() === 404) return;
+      const res = await api.delete(path, { headers: { 'If-Match': current.headers().etag ?? '*' } });
+      if (!res.ok() && res.status() !== 404) {
+        throw new Error(`deleting "${resource['schema:name']}" answered ${res.status()}: ${(await res.text()).slice(0, 200)}`);
+      }
+      log(`  🗑  ${resource['schema:name']}`);
+    };
+    const removeTree = async folder => {
+      const order = Object.keys(COLLECTIONS);
+      const inside = (await contents(folder['@id']))
+        .sort((a, b) => order.indexOf(a.resourceType) - order.indexOf(b.resourceType));
+      for (const resource of inside) {
+        await (resource.resourceType === 'folder' ? removeTree(resource) : remove(resource));
+      }
+      await remove(folder);
+    };
+
+    const folders = (await contents(homeId))
+      .filter(r => r.resourceType === 'folder' && matches(r['schema:name']));
+    for (const folder of folders) await removeTree(folder);
+    return folders.map(folder => folder['schema:name']);
+  } finally {
+    await api?.dispose();
+    await browser.close();
+  }
 }
 
 // Open or close the CATEGORIES section of the dashboard's filter sidebar.
