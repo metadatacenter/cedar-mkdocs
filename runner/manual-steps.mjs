@@ -43,7 +43,6 @@ export async function captureBuildTemplate(page, folderId) {
   await page.waitForTimeout(300);
   await addField(page, BASIC.fields[0]);      // text: Study Name
   await addField(page, BASIC.fields[1]);      // numeric: Number of Participants
-  await ug(page, 'template-two-fields');
   return saveTemplate(page);
 }
 
