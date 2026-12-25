@@ -16,10 +16,9 @@ const FINDER_OPEN = '[ng-click*="showFinderModal"]';
 // CEDAR starts every new artifact as draft 0.0.1, so each record is created that way and then
 // published at the version caDSR gives it. The requests carry the signed-in page's own token.
 //
-// Older caDSR fields take their answers from the CADSR-VS catalog, and a server without that file
-// refuses to index them. A local stack has no copy and nothing regenerates it. The run therefore
-// stores each record without those value sets, and puts them back in the answer when a designer
-// reads the record, so the cards show the constraints caDSR publishes.
+// These records take their answers from the CADSR-VS value sets, which CEDAR no longer serves. The run
+// stores each record without them, and puts them back in the answer when a designer reads the record,
+// so the cards show the constraints the records were published with.
 const CATALOG = 'CADSR-VS';
 const fields = record => [record, ...Object.values(record.properties ?? {})]
   .filter(node => node?._valueConstraints?.valueSets);

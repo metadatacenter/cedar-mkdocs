@@ -185,7 +185,7 @@ inserts them into a template and an element, and deletes the folder afterwards. 
 local stack. It captures the nine figures that show the field editor. The page's other images were
 captured by hand and are kept.
 
-The records take their answers from the `CADSR-VS` value sets, which a local stack does not hold.
+The records take their answers from the `CADSR-VS` value sets, which CEDAR no longer serves.
 The run stores each record without them and restores them in the response the designer reads, so
 the figures show the published constraints. The designer still reports a failed lookup for each
 value set, and the run closes that notice before each capture.

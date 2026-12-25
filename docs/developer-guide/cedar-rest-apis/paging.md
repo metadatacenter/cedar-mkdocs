@@ -50,9 +50,8 @@ The Monitor relays Resource job listings through its own `/jobs` endpoint. Its p
 on the caller-facing Monitor URL, including HTTPS ingress, and preserve the page query parameters.
 OpenView folder-listing links likewise retain the public HTTPS origin.
 
-The terminology catalog routes `GET /bioportal/ontologies`, `GET /bioportal/value-sets`, and
-`GET /bioportal/vs-collections` return arrays without this paging envelope. Check the operation
-schema before treating an arbitrary collection response as a page.
+The terminology catalog route `GET /bioportal/ontologies` returns an array without this paging
+envelope. Check the operation schema before treating an arbitrary collection response as a page.
 
 For `GET /folders/{id}/contents-extract`, `field_names=schema:name,categories` selects the
 name and category identifiers alongside each resource's `@id` and `resourceType`. Every supplied
