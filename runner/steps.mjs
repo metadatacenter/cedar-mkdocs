@@ -2,11 +2,11 @@
 // Verified end-to-end against live CEDAR (see runner/README.md). Each step
 // captures screenshots of every meaningful UI state (menus, dialogs, pickers,
 // autocomplete dropdowns) into ../docs/tutorials/img as 01..20, and returns the IDs
-// later steps / teardown need.
+// later steps need.
 import { BASE, OPENVIEW, BASIC, RICH, RUN_FOLDER_NAME } from './config.mjs';
 import {
-  enc, gotoFolder, shot, waitToast, row, openRowMenu, menuItem, confirmDelete,
-  idFromUrl, emptyAndDeleteFolder, openDesigner,
+  enc, gotoFolder, shot, waitToast, row, openRowMenu, menuItem,
+  idFromUrl, openDesigner,
 } from './lib.mjs';
 
 // VERIFIED (live DOM): palette items are FontAwesome anchors with no accessible
@@ -103,7 +103,7 @@ export async function saveTemplate(page) {
 }
 
 // ── Step 1: create the run folder ─────────────────────────────────────────
-export async function step1_folder(page, runId) {
+export async function step1_folder(page) {
   const name = RUN_FOLDER_NAME;
   // CEDAR occasionally returns a transient "Server Error while creating the
   // folder" toast; re-attempt the whole gesture, polling for the row after each
@@ -297,14 +297,4 @@ export async function step7_openview(page, context, folderId, templateName, temp
   await ov.goto(href, { waitUntil: 'networkidle' });
   await shot(ov, '22-openview');
   await ov.close();
-}
-
-// ── Teardown: delete everything in the run folder, then the folder ────────
-// Deletes instances before templates, since an instance without its template is meaningless,
-// and verifies each delete by re-count. Note that a published template *can* be deleted: the
-// guard against it in the resource server is commented out deliberately (commit 3f26ee7, 2021,
-// "Allow users to delete published resources"), so ordering here is about coherence, not a
-// restriction.
-export async function teardown(page, { folderId, folderName }) {
-  await emptyAndDeleteFolder(page, folderId, folderName);
 }

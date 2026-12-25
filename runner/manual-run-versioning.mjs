@@ -9,78 +9,59 @@
 // into docs/tutorials/img. The run never wipes docs/img/userguide (other kept images live there).
 process.env.SKIP_TUTORIAL_SHOTS = '1';
 
-import { mkdir } from 'node:fs/promises';
-import { FAIL_DIR, VERSIONING } from './config.mjs';
-import { launch } from './lib.mjs';
+import { VERSIONING } from './config.mjs';
+import { captureRun } from './lib.mjs';
 import * as V from './versioning-steps.mjs';
 
-const noTeardown = process.argv.includes('--no-teardown');
-const { browser, page } = await launch();
-let folder = null;
-let stepName = 'init';
-
-try {
-  stepName = 'folder';
-  folder = await V.step1_folder(page);
+await captureRun({
+  name: 'versioning',
+  folderName: VERSIONING.folderName,
+  replace: true,
+  keep: process.argv.includes('--no-teardown'),
+}, async ({ page, step }) => {
+  step('folder');
+  const folder = await V.step1_folder(page);
   console.log(`Folder: ${folder.name}  (${folder.folderId})`);
 
-  stepName = 'element';
+  step('element');
   const { elementId } = await V.step2_element(page, folder.folderId);
 
-  stepName = 'draft-menu';
+  step('draft-menu');
   await V.step3_draftMenu(page, folder.folderId);
 
-  stepName = 'publish';
+  step('publish');
   await V.step4_publish(page, folder.folderId);
 
-  stepName = 'published';
+  step('published');
   await V.step5_published(page, folder.folderId, elementId);
 
   // The draft created from the first release carries the suggested next patch number.
   const { major, minor, patch } = VERSIONING.firstRelease;
   const draftVersion = `${major}.${minor}.${patch + 1}`;
 
-  stepName = 'create-version';
+  step('create-version');
   const { draftId } = await V.step6_createVersion(page, folder.folderId, draftVersion);
 
-  stepName = 'template';
+  step('template');
   const { templateId } = await V.step7_template(page, folder.folderId, draftVersion);
 
-  stepName = 'propagate';
+  step('propagate');
   await V.step8_propagate(page, folder.folderId, draftId, templateId);
 
-  stepName = 'instance';
+  step('instance');
   await V.step9_instance(page, folder.folderId);
 
-  stepName = 'in-use';
+  step('in-use');
   await V.step10_inUse(page, folder.folderId, draftId);
 
-  stepName = 'second-release';
+  step('second-release');
   await V.step11_secondRelease(page, folder.folderId);
 
-  stepName = 'history';
+  step('history');
   await V.step12_history(page, folder.folderId);
 
-  stepName = 'latest-filter';
+  step('latest-filter');
   await V.step13_latestFilter(page, folder.folderId);
 
   console.log('\n✅ versioning screenshots in docs/img/userguide');
-} catch (err) {
-  console.error(`\n❌ Failed at ${stepName}: ${err.message}`);
-  try {
-    await mkdir(FAIL_DIR, { recursive: true });
-    await page.screenshot({ path: `${FAIL_DIR}/FAILED-versioning-${stepName}.png` }).catch(() => {});
-    console.error(`   Saved ${FAIL_DIR}/FAILED-versioning-${stepName}.png`);
-  } catch {}
-  process.exitCode = 1;
-} finally {
-  if (folder && !noTeardown) {
-    console.log('\nTearing down…');
-    try {
-      await V.teardown(page, { folderId: folder.folderId, folderName: folder.name });
-    } catch (e) {
-      console.warn('Teardown incomplete:', e.message, '\n  Leftover folder:', folder?.name);
-    }
-  }
-  await browser.close();
-}
+});

@@ -12,6 +12,7 @@ import { mkdir, copyFile, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
 import { parseArgs } from 'node:util';
+import { closeOnInterrupt } from './lib.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -61,7 +62,11 @@ function ok(what, res, ...codes) {
   return res;
 }
 
-const browser = await chromium.launch({ headless: !values.headed });
+const browser = await chromium.launch({
+  headless: !values.headed,
+  handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false,
+});
+const interrupt = closeOnInterrupt(browser);
 const context = await browser.newContext({
   storageState, viewport: { width: 1296, height: 700 }, deviceScaleFactor: 2, colorScheme: 'light',
   ignoreHTTPSErrors: localHost,
@@ -189,11 +194,15 @@ try {
   for (const image of images) await copyFile(resolve(staging, image), resolve(output, image));
   console.log(`Copied ${images.length} screenshots to ${output}`);
 } catch (error) {
-  await page.screenshot({ path: resolve(staging, `FAILED-${step.replace(/\W+/g, '-')}.png`) }).catch(() => {});
-  console.error(`Failed at "${step}". See ${staging}`);
-  process.exitCode = 1;
-  console.error(error);
+  if (interrupt.signal) {
+    console.error(`Stopped by ${interrupt.signal} at "${step}"`);
+  } else {
+    await page.screenshot({ path: resolve(staging, `FAILED-${step.replace(/\W+/g, '-')}.png`) }).catch(() => {});
+    console.error(`Failed at "${step}". See ${staging}`);
+    console.error(error);
+  }
+  process.exitCode = interrupt.exitCode || 1;
 } finally {
-  await teardown().catch((error) => { process.exitCode = 1; console.error(error.message); });
-  await browser.close();
+  await teardown().catch((error) => { process.exitCode ||= 1; console.error(error.message); });
+  await browser.close().catch(() => {});
 }

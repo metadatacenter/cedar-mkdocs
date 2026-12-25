@@ -9,6 +9,7 @@ import { mkdir, copyFile, access, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
 import { parseArgs } from 'node:util';
+import { closeOnInterrupt } from './lib.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -87,7 +88,11 @@ const classYaml = (code, label, indent) => [
   `${indent}  termLabel: "${label}"`,
 ];
 
-const browser = await chromium.launch({ headless: !values.headed });
+const browser = await chromium.launch({
+  headless: !values.headed,
+  handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false,
+});
+const interrupt = closeOnInterrupt(browser);
 const context = await browser.newContext({
   storageState,
   viewport: { width: 1296, height: 824 },
@@ -479,14 +484,22 @@ try {
   for (const name of images) await copyFile(resolve(staging, name), resolve(output, name));
   console.log(`All 11 screenshots copied to ${output}`);
 } catch (error) {
-  await page.screenshot({ path: resolve(staging, 'FAILED.png') }).catch(() => {});
-  await page.locator('body').ariaSnapshot().then((s) => writeFile(resolve(staging, 'FAILED.aria.yml'), s)).catch(() => {});
-  console.error(`Failed at step "${step}"; diagnostics saved in ${staging}`);
-  throw error;
+  if (interrupt.signal) {
+    console.error(`Stopped by ${interrupt.signal} at step "${step}"`);
+  } else {
+    await page.screenshot({ path: resolve(staging, 'FAILED.png') }).catch(() => {});
+    await page.locator('body').ariaSnapshot().then((s) => writeFile(resolve(staging, 'FAILED.aria.yml'), s)).catch(() => {});
+    console.error(`Failed at step "${step}"; diagnostics saved in ${staging}`);
+    console.error(error);
+  }
+  process.exitCode = interrupt.exitCode || 1;
 } finally {
-  await browser.close();
+  await browser.close().catch(() => {});
   if (!values['no-teardown']) {
     console.log(`Cleaning up demo folder ${values.folder}…`);
-    await removeFolderTree(folderId).catch((e) => console.error('Teardown warning:', e.message));
+    await removeFolderTree(folderId).catch((e) => {
+      console.error(`Teardown failed, and "${values.folder}" is left behind. The next run removes it.`, e.message);
+      process.exitCode ||= 1;
+    });
   }
 }

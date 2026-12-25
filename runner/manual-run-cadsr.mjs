@@ -7,54 +7,38 @@
 //
 // The run publishes CDEs in its own folder, so point CEDAR_BASE at a local stack. It writes only
 // its own figures; the directory's other images were captured by hand and are kept.
-import { mkdir } from 'node:fs/promises';
-import { CADSR, FAIL_DIR, VIEWPORT } from './config.mjs';
-import { launch } from './lib.mjs';
+import { CADSR } from './config.mjs';
+import { captureRun } from './lib.mjs';
 import * as C from './cadsr-steps.mjs';
-import { step1_folder, teardown } from './versioning-steps.mjs';
+import { step1_folder } from './versioning-steps.mjs';
 
-const noTeardown = process.argv.includes('--no-teardown');
 const onlyArg = process.argv.slice(2).find(a => a.startsWith('--only='));
 const only = onlyArg ? new Set(onlyArg.slice('--only='.length).split(',')) : null;
 const wants = figure => !only || only.has(figure);
 
-const { browser, page } = await launch();
-page.on('dialog', dialog => dialog.accept().catch(() => {})); // the designers are left unsaved
-let folder = null;
-let stepName = 'init';
+await captureRun({
+  name: 'cadsr',
+  folderName: CADSR.folderName,
+  replace: true,
+  keep: process.argv.includes('--no-teardown'),
+}, async ({ page, step }) => {
+  page.on('dialog', dialog => dialog.accept().catch(() => {})); // the designers are left unsaved
 
-try {
-  stepName = 'folder';
-  folder = await step1_folder(page, CADSR.folderName);
+  step('folder');
+  const folder = await step1_folder(page, CADSR.folderName);
   console.log(`Folder: ${folder.name}  (${folder.folderId})`);
 
-  stepName = 'seed';
+  step('seed');
   const { formId } = await C.seed(page, folder.folderId);
 
-  stepName = 'template';
+  step('template');
   if (wants('template')) await C.captureTemplate(page, folder.folderId);
 
-  stepName = 'element';
+  step('element');
   if (wants('element')) await C.captureElement(page, folder.folderId);
 
-  stepName = 'imported-form';
+  step('imported-form');
   if (wants('imported-form')) await C.captureImportedForm(page, folder.folderId, formId);
 
   console.log('\n✅ caDSR screenshots in docs/img/userguide/cadsr');
-} catch (err) {
-  console.error(`\n❌ Failed at ${stepName}: ${err.message}`);
-  await mkdir(FAIL_DIR, { recursive: true });
-  await page.screenshot({ path: `${FAIL_DIR}/FAILED-cadsr-${stepName}.png` }).catch(() => {});
-  console.error(`   Saved ${FAIL_DIR}/FAILED-cadsr-${stepName}.png`);
-  process.exitCode = 1;
-} finally {
-  if (folder && !noTeardown) {
-    console.log('\nTearing down…');
-    try {
-      await teardown(page, { folderId: folder.folderId, folderName: folder.name });
-    } catch (e) {
-      console.warn('Teardown incomplete:', e.message, '\n  Leftover folder:', folder.name);
-    }
-  }
-  await browser.close();
-}
+});

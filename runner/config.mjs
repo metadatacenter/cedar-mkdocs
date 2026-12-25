@@ -32,7 +32,7 @@ export const HEADED = !!process.env.HEADED;
 // Content used by the tutorial. Kept here so prose and runner agree.
 export const RUN_FOLDER_PREFIX = 'Tutorial Run';
 // Fixed folder name for the tutorial screenshots (no datestamp, so the folder
-// shown in the shots reads cleanly). Re-runs reuse/expect this exact name.
+// shown in the shots reads cleanly). A run refuses to start while one exists.
 export const RUN_FOLDER_NAME = 'Study Folder';
 
 export const BASIC = {

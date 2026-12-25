@@ -116,8 +116,8 @@ export async function captureImportWindow(page, folderId) {
 }
 
 // The Element and stand-alone Field creation forms. Each is created, captured,
-// and saved (the caller tears them down); pushes {name, kind} onto `artifacts`.
-export async function captureNewArtifactForms(page, folderId, artifacts) {
+// and saved (the caller tears them down).
+export async function captureNewArtifactForms(page, folderId) {
   // Element
   await gotoFolder(page, folderId);
   await page.getByRole('button', { name: 'New' }).click();
@@ -130,7 +130,6 @@ export async function captureNewArtifactForms(page, folderId, artifacts) {
   await ug(page, 'element-designer');
   await page.getByRole('button', { name: 'Save Element' }).click();
   await waitToast(page, /has been (created|updated)/i);
-  artifacts.push({ name: 'Contact', kind: 'element' });
 
   // Stand-alone Field
   await gotoFolder(page, folderId);
@@ -144,7 +143,6 @@ export async function captureNewArtifactForms(page, folderId, artifacts) {
   await ug(page, 'field-designer');
   await page.getByRole('button', { name: 'Save Field' }).click();
   await waitToast(page, /has been (created|updated)/i);
-  artifacts.push({ name: 'Contact Email', kind: 'field' });
 }
 
 // The clean workspace overview: the populated folder in list view.

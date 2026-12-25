@@ -8,8 +8,7 @@ MCPs Tutorial's two CEE previews from pages served by `cedar-cee-mcp`. Built fro
 
 > **Status: verified end-to-end (2026-07-16).** A full `node run.mjs` runs all
 > seven steps against live CEDAR, writes `01`–`08` screenshots, and tears down
-> cleanly (instances before templates, then the folder). Re-runs are
-> self-contained and idempotent.
+> cleanly. Re-runs are self-contained and idempotent.
 
 ## Setup
 
@@ -163,7 +162,7 @@ controller and resets on each page load, so this changes nothing for the account
 the group and Everyone access to a folder, so it needs two accounts on the same host. Run it
 against a local stack (`CEDAR_BASE` as above); `CEDAR_COLLABORATOR` names the second account
 when it is not the stack's default. It deletes the folder tree and the group afterwards, and a
-re-run first removes a group left behind by an interrupted one.
+re-run first removes a group an earlier one left behind.
 
 It captures the dialog twice, on a folder and on a template. The two differ: a folder's dialog
 carries the notice that access reaches the folder's contents, and a template's does not. It also
@@ -175,12 +174,13 @@ membership stays as the figure above it shows.
 the lifecycle: a Principal Investigator element is published, drafted again, reused by a Study
 template, edited and propagated into that template, populated, and published a second time.
 It takes about four minutes. Its folder name is fixed (`Versioning Demo` in `config.mjs`), so a
-re-run tears down a folder an interrupted run left behind before building a fresh one.
+re-run deletes a folder an earlier one left behind before building a fresh one.
 
 Two states it captures are saved user preferences rather than session defaults, and the run puts
 both back where it found them: the CATEGORIES section, and the Version section's **Latest**
 filter, which the step drives to a known position before shooting the on and off figures. A
-freshly provisioned CEDAR account starts with Latest off, so neither state can be assumed.
+freshly provisioned CEDAR account starts with Latest off, so neither state can be assumed. A run
+interrupted while it captures the Latest figures can leave that filter changed.
 
 `manual-run-cadsr.mjs` loads the public caDSR records in `cadsr/` into a folder, publishes them,
 inserts them into a template and an element, and deletes the folder afterwards. Run it against a
@@ -215,10 +215,30 @@ writes `../docs/img/tutorials/mcps-tutorial-template.png` and
 `../docs/img/tutorials/mcps-tutorial-instance.png`. Its 1000×878 viewport at device scale 2 keeps
 the checked-in output at 2000×1756.
 
-Each run creates its own `Tutorial Run <timestamp>` folder, builds everything
-inside it, then deletes artifacts (**instances before templates**) and the
-folder. On failure it saves `failures/FAILED-<step>.png` and leaves the folder
-for inspection (teardown still attempts in `finally`).
+### Cleanup
+
+The Workbench runners and the user-guide runners each build their content in one folder of the home
+folder. They delete that folder and all it holds when they finish, fail or are interrupted. The
+sharing runner also deletes its group, and the categories runner its categories. `Ctrl-C` once
+stops the run and cleans up. A second `Ctrl-C` ends it at once and leaves the folder behind.
+
+A runner that cannot clean up reports what is left and exits with an error. `--no-teardown` keeps
+the content to inspect, on the runners that accept it. `cleanup.mjs` deletes what remains:
+
+```bash
+node cleanup.mjs "Study Folder"                          # the folder with this name, and all it holds
+node cleanup.mjs "Study Folder" --group "ABCD Lab Team"  # and the sharing runner's group
+node term-cleanup.mjs                                    # every "Term Tutorial Run …" folder
+```
+
+`run.mjs`, `manual-run.mjs`, `manual-run-building.mjs` and `manual-run-sharing.mjs` all use the name
+`Study Folder`. They refuse to start while the home folder holds one, because it may be your own.
+The versioning, caDSR and value constraint runners use names of their own, and first delete a folder
+an earlier run left.
+
+The two CEDAR 3 tutorial runners keep their folder, whether or not the run succeeds.
+
+A failed run saves `failures/FAILED-<runner>-<step>.png`.
 
 ## Files
 
@@ -226,9 +246,10 @@ for inspection (teardown still attempts in `finally`).
 |------|------|
 | `config.mjs` | URLs, viewport, and all tutorial content (names, values, ontology) |
 | `auth.mjs`   | one-time login → `storageState.json` |
-| `lib.mjs`    | browser launch, screenshot, toast wait, row/menu helpers |
-| `steps.mjs`  | one function per tutorial section + teardown |
-| `run.mjs`    | orchestrator, CLI flags, failure capture |
+| `lib.mjs`    | browser launch, screenshot, toast wait, row/menu helpers, and the run that cleans up after itself |
+| `steps.mjs`  | one function per tutorial section |
+| `run.mjs`    | the tutorial's steps in order, and its flags |
+| `cleanup.mjs`, `term-cleanup.mjs` | delete what a run left behind |
 | `manual-steps.mjs`, `manual-run.mjs`, `manual-run-building.mjs` | user-guide captures of the workspace, designer, editor and dialogs |
 | `sharing-steps.mjs`, `manual-run-sharing.mjs` | user-guide captures of the Groups page and the Permissions dialog |
 | `versioning-steps.mjs`, `manual-run-versioning.mjs` | user-guide captures of the draft/publish/reuse/propagate cycle |
@@ -255,18 +276,8 @@ for inspection (teardown still attempts in `finally`).
   to close (the success toast text collides with the menu item).
 - ✅ **OpenView**: enable on BOTH the template *and* the instance, else the
   public page 401s ("metadata is open… but the corresponding template is not").
-- ✅ **Deletion order**: instances before templates — a template can't be
-  deleted while an instance of it exists. Deletes are laggy; `deleteRowByName`
-  verifies by reload-and-recount with retries.
 
 Screenshots land in `../docs/tutorials/img/` and `../docs/tutorials/term-img/`,
 which MkDocs serves directly. There is no separate publish step: the runner
 writes into the docs tree in place, so `mkdocs serve` from the repo root shows
 the regenerated images immediately.
-
-`cleanup.mjs` (`node cleanup.mjs`) deletes any leftover `Tutorial Run …` folders
-from interrupted `--no-teardown` runs.
-
-`term-run.mjs` removes its `Term Tutorial Run …` folder when it finishes, fails or is
-interrupted. If it cannot, it reports the folder and exits with an error. `term-cleanup.mjs`
-(`node term-cleanup.mjs`) deletes any that remain, such as after `--no-teardown`.

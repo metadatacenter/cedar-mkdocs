@@ -50,8 +50,8 @@ async function pickTypeahead(page, input, text, label) {
   await settle(page, 300);
 }
 
-// The sweetalert confirmation binds its handlers as it animates in (see confirmDelete in
-// lib.mjs), so wait before clicking either button.
+// The sweetalert confirmation binds its handlers as it animates in. Playwright clicks as soon as a
+// button is visible and stable, and a click before then is swallowed, so wait before either button.
 async function confirmButton(page, name) {
   const button = page.getByRole('button', { name, exact: true });
   await button.waitFor({ state: 'visible', timeout: 10_000 });

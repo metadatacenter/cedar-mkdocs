@@ -7,7 +7,7 @@
 import { BASE, VERSIONING } from './config.mjs';
 import {
   enc, gotoFolder, row, openRowMenu, menuItem, waitToast, idFromUrl,
-  setCategoriesFilter, deleteRowByName,
+  setCategoriesFilter,
 } from './lib.mjs';
 // lib's idFromUrl does not know the /elements/edit/ route and would return the folder from the
 // query string instead, so editor URLs are parsed here.
@@ -68,17 +68,6 @@ async function versionDialog(page, shotName, release) {
 
 // ── the run folder ────────────────────────────────────────────────────────
 export async function step1_folder(page, name = VERSIONING.folderName) {
-  await page.goto(`${BASE}/dashboard`);
-  await page.getByRole('button', { name: 'New' }).waitFor();
-  await page.waitForTimeout(600);
-  if (await row(page, name).count()) {
-    // An interrupted run left the folder behind. The name is fixed, so start from a clean one
-    // rather than building a second series inside the leftovers.
-    console.log(`  ↺ removing a leftover ${name}`);
-    await row(page, name).dblclick();
-    await page.waitForURL(/folderId=/);
-    await teardown(page, { folderId: idFromUrl(page.url()), folderName: name });
-  }
   await page.goto(`${BASE}/dashboard`);
   await page.getByRole('button', { name: 'New' }).click();
   await page.waitForTimeout(400);
@@ -333,33 +322,4 @@ export async function step13_latestFilter(page, folderId) {
     await page.waitForTimeout(400);
   }
   await setCategoriesFilter(page, true);
-}
-
-// ── teardown ──────────────────────────────────────────────────────────────
-// Ordered by what depends on what: an instance without its template is meaningless, and a
-// template can hold a copy of an element. Rows carry their kind as a class, so a partial run
-// tears down as cleanly as a complete one. The two element versions share a title, and
-// deleteRowByName keeps going until no row answers to that name, so one call clears both.
-const KIND_ORDER = ['metadata', 'template', 'element', 'field'];
-
-export async function teardown(page, { folderId, folderName }) {
-  const folderHref = `${BASE}/dashboard?folderId=${enc(folderId)}`;
-  const readRows = async () => {
-    await gotoFolder(page, folderId);
-    await page.waitForTimeout(800);
-    return page.$$eval('div.resource-instance', els => els.map(el => ({
-      title: (el.innerText || '').split('\n')[0].trim(),
-      kind: ['metadata', 'template', 'element', 'field'].find(k => el.classList.contains(k)),
-    })));
-  };
-  for (let guard = 0; guard < 20; guard++) {
-    let rows = await readRows();
-    if (!rows.length) rows = await readRows(); // a listing can read empty for a moment
-    if (!rows.length) break;
-    const next = KIND_ORDER.map(kind => rows.find(r => r.kind === kind)).find(Boolean) ?? rows[0];
-    await deleteRowByName(page, next.title, folderHref);
-    console.log(`  🗑  ${next.title}`);
-  }
-  await deleteRowByName(page, folderName, `${BASE}/dashboard`);
-  console.log(`  🗑  folder ${folderName}`);
 }

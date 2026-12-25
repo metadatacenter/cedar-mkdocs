@@ -11,65 +11,40 @@
 // reused build steps from touching docs/tutorials/img.
 process.env.SKIP_TUTORIAL_SHOTS = '1';
 
-import { FAIL_DIR, BASIC } from './config.mjs';
-import { launch } from './lib.mjs';
+import { BASIC, RUN_FOLDER_NAME, SHARING } from './config.mjs';
+import { captureRun } from './lib.mjs';
 import * as S from './steps.mjs';
 import * as G from './sharing-steps.mjs';
-import { mkdir } from 'node:fs/promises';
 
 const SUBFOLDER = 'Sequencing Data';
 
-const runId = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-const { browser, page } = await launch();
-page.on('dialog', d => d.accept().catch(() => {}));
-let folder = null;
-let stepName = 'init';
+await captureRun({
+  name: 'sharing',
+  folderName: RUN_FOLDER_NAME,
+  group: SHARING.groupName,
+}, async ({ page, step }) => {
+  page.on('dialog', d => d.accept().catch(() => {}));
 
-try {
-  stepName = 'build-folder';
-  folder = await S.step1_folder(page, runId);
+  step('build-folder');
+  const folder = await S.step1_folder(page);
   console.log(`Folder: ${folder.name}  (${folder.folderId})`);
 
-  stepName = 'build-content';
+  step('build-content');
   await S.step2_basicTemplate(page, folder.folderId);
   await S.step3_populateBasic(page, folder.folderId, BASIC.templateName);
   await G.createSubfolder(page, folder.folderId, SUBFOLDER);
 
-  stepName = 'capture-groups';
+  step('capture-groups');
   await G.captureGroups(page, folder.folderId);
 
-  stepName = 'capture-group-confirmations';
+  step('capture-group-confirmations');
   await G.captureGroupConfirmations(page);
 
-  stepName = 'capture-folder-permissions';
+  step('capture-folder-permissions');
   await G.captureFolderPermissions(page, folder.folderId, SUBFOLDER);
 
-  stepName = 'capture-template-permissions';
+  step('capture-template-permissions');
   await G.captureTemplatePermissions(page, folder.folderId, BASIC.templateName);
 
   console.log('\n✅ sharing screenshots in docs/img/userguide');
-} catch (err) {
-  console.error(`\n❌ Failed at ${stepName}: ${err.message}`);
-  try {
-    await mkdir(FAIL_DIR, { recursive: true });
-    await page.screenshot({ path: `${FAIL_DIR}/FAILED-sharing-${stepName}.png` }).catch(() => {});
-    console.error(`   Saved ${FAIL_DIR}/FAILED-sharing-${stepName}.png`);
-  } catch {}
-  process.exitCode = 1;
-} finally {
-  console.log('\nTearing down…');
-  // The folder tree first: deleting it removes the grants that name the group.
-  if (folder) {
-    try {
-      await S.teardown(page, { folderId: folder.folderId, folderName: folder.name });
-    } catch (e) {
-      console.warn('Teardown incomplete:', e.message, '\n  Leftover folder:', folder?.name);
-    }
-  }
-  try {
-    if (await G.deleteGroup(page)) console.log('  🗑  group');
-  } catch (e) {
-    console.warn('Group teardown incomplete:', e.message);
-  }
-  await browser.close();
-}
+});

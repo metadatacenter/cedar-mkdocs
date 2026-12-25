@@ -4,7 +4,7 @@ import { chromium, request } from 'playwright';
 import { mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import {
-  BASE, STORAGE_STATE, IMG_DIR, VIEWPORT, DEVICE_SCALE_FACTOR, HEADED,
+  BASE, STORAGE_STATE, IMG_DIR, FAIL_DIR, VIEWPORT, DEVICE_SCALE_FACTOR, HEADED,
 } from './config.mjs';
 
 const NO_ANIM = `*,*::before,*::after{transition:none!important;animation:none!important;
@@ -100,143 +100,168 @@ export async function menuItem(page, label) {
   await page.locator(`a:text-is(${JSON.stringify(label)}):visible`).first().click();
 }
 
-// Click the delete confirmation, once it can actually do something.
-//
-// The dialog is sweetalert, which binds its click handler as the dialog animates
-// in. Playwright clicks as soon as the button is visible, stable and enabled,
-// none of which implies a handler is attached yet, so the click gets swallowed
-// and the delete is never issued — the same race openRowMenu settles above.
-//
-// Diagnosed in cedar-development/ops/e2e/login-smoke-test.mjs, which shares these
-// gestures: an access log taken during a failure showed 285 requests and not one
-// DELETE across five attempts. Settling here took dropped gestures from two or
-// three per run to none.
-export async function confirmDelete(page) {
-  const yes = page.getByRole('button', { name: 'Yes, delete it!' });
-  await yes.waitFor({ state: 'visible', timeout: 10_000 });
-  await page.waitForTimeout(600);
-  await yes.click({ timeout: 10_000 });
+// The REST API as the signed-in user. The dashboard only supplies the token and the home folder.
+async function openApi(page) {
+  const isHomeListing = req => /\/folders\/[^/?]+\/contents/.test(req.url())
+    && req.headers().authorization;
+  const [listing] = await Promise.all([
+    page.waitForRequest(isHomeListing, { timeout: 60_000 }),
+    page.goto(`${BASE}/dashboard`),
+  ]);
+  const { origin, pathname } = new URL(listing.url());
+  const homeId = decodeURIComponent(pathname.match(/\/folders\/([^/]+)\/contents/)[1]);
+  const api = await request.newContext({
+    baseURL: origin,
+    ignoreHTTPSErrors: true,
+    extraHTTPHeaders: { Authorization: listing.headers().authorization },
+  });
+  return { api, homeId, groupServer: origin.replace('//resource.', '//group.') };
 }
 
-// Delete one dashboard row by name and confirm it's gone, retrying the whole
-// menu→Delete→confirm gesture until the row detaches: any step of it can be
-// swallowed and send no request at all, in which case only another attempt helps.
-//
-// The 3s wait below is not delete propagation, despite how it reads. The delete
-// itself answers promptly; what lags is the search index the listing is drawn
-// from. Now that confirmDelete settles, retries should be rare — if this starts
-// burning attempts again, check whether a DELETE is being sent before assuming
-// the backend is slow.
-export async function deleteRowByName(page, name, reloadHref, attempts = 6) {
-  for (let attempt = 1; attempt <= attempts; attempt++) {
-    // Always (re)load the list the row lives in — the caller may be inside a
-    // now-empty folder, or a prior attempt may have left a stale view.
-    await page.goto(reloadHref);
-    await page.getByRole('button', { name: 'New' }).waitFor();
-    await page.waitForTimeout(400);
-    if (!(await row(page, name).count())) return; // already gone (prior attempt lagged)
-    await openRowMenu(page, name);
-    await menuItem(page, 'Delete');
-    await confirmDelete(page).catch(() => {});
-    await page.waitForTimeout(3000); // let the search index behind the listing catch up
-    // Verify by reloading and re-counting rather than waiting for the specific
-    // element to detach (the list re-renders, which races a detach check).
-    await page.goto(reloadHref);
-    await page.getByRole('button', { name: 'New' }).waitFor();
-    await page.waitForTimeout(400);
-    if (!(await row(page, name).count())) return;
+async function answer(what, response) {
+  if (response.ok()) return response.json();
+  throw new Error(`${what} answered ${response.status()}: ${(await response.text()).slice(0, 200)}`);
+}
+
+async function homeFolders({ api, homeId }, matches) {
+  const found = [];
+  const limit = 500;
+  for (let offset = 0; ; offset += limit) {
+    const { resources = [] } = await answer('listing the home folder',
+      await api.get(`/folders/${enc(homeId)}/contents?limit=${limit}&offset=${offset}`));
+    found.push(...resources.filter(r => r.resourceType === 'folder' && matches(r['schema:name'])));
+    if (resources.length < limit) return found;
   }
-  throw new Error(`row "${name}" would not delete after ${attempts} attempts`);
 }
 
-// Empty a folder (delete every child) then delete the folder itself. Robust to
-// the flaky success toast: verifies each delete by re-counting rows and bails a
-// folder rather than retrying an undeletable row forever.
-export async function emptyAndDeleteFolder(page, folderId, folderName, log = console.log) {
-  const folderHref = `${BASE}/dashboard?folderId=${enc(folderId)}`;
-  const readRows = async () => {
-    await gotoFolder(page, folderId);
-    await page.waitForTimeout(800);
-    return page.$$eval('div.resource-instance', els => els.map(e => ({
-      title: (e.innerText || '').split('\n')[0].trim(),
-      isTemplate: /\btemplate\b/.test(e.className),
-    })));
-  };
-  for (let guard = 0; guard < 20; guard++) {
-    let rows = await readRows();
-    if (!rows.length) { rows = await readRows(); if (!rows.length) break; } // confirm empty (listing flickers)
-    // Delete instances (and any non-template) before templates: a published
-    // template can't be deleted while an instance of it still exists.
-    const next = rows.find(r => !r.isTemplate) ?? rows[0];
-    await deleteRowByName(page, next.title, folderHref);
-    log(`  🗑  ${next.title}`);
+// Delete a folder and all it holds. The server lists the contents first, and deletes them only if
+// that list still holds.
+async function removeFolder({ api }, folder, log) {
+  const name = folder['schema:name'];
+  const path = `/folders/${enc(folder['@id'])}/deletion`;
+  const plan = await answer(`checking the contents of "${name}"`, await api.get(path));
+  if (!plan.allowed) throw new Error(`the server does not allow "${name}" to be deleted`);
+  const outcome = await answer(`deleting "${name}"`,
+    await api.post(path, { data: { token: plan.token }, timeout: 120_000 }));
+  if (outcome.status !== 'completed') throw new Error(`deleting "${name}" stopped: ${outcome.message}`);
+  for (const item of plan.items) log(`  🗑  ${item.type} ${item.name}`);
+}
+
+async function removeGroup({ api, groupServer }, name, log) {
+  for (let next = `${groupServer}/groups`; next;) {
+    const { groups, paging } = await answer('listing the groups', await api.get(next));
+    const group = groups.find(g => g['schema:name'] === name);
+    if (group) {
+      const path = `${groupServer}/groups/${enc(group['@id'])}`;
+      const { etag } = (await api.get(path)).headers();
+      const response = await api.delete(path, { headers: { 'If-Match': etag ?? '*' } });
+      if (!response.ok()) await answer(`deleting the group "${name}"`, response);
+      log(`  🗑  group ${name}`);
+      return;
+    }
+    next = paging?.next;
   }
-  await deleteRowByName(page, folderName, `${BASE}/dashboard`);
-  log(`  🗑  folder ${folderName}`);
 }
-
-// The REST collection of each kind of resource, in the order a folder is emptied: an instance has
-// to go before its template, and a template before the elements and fields it uses.
-const COLLECTIONS = {
-  instance: 'template-instances', template: 'templates', element: 'template-elements',
-  field: 'template-fields', folder: 'folders',
-};
 
 // Delete every folder in the signed-in user's home folder whose name passes `matches`, with all it
-// holds, and return their names. The dashboard only supplies the token and the home folder. The
-// deletions go through the REST API, because a click on the dashboard can be swallowed. This opens
-// its own browser, so it also works after the run's browser has failed.
-export async function removeHomeFolders(matches, log = console.log) {
+// holds, then the group called `group`, and return the names of the folders. This opens its own
+// browser, so it also works after the run's browser has closed. It uses the REST API, because a
+// click on the dashboard can be swallowed.
+export async function removeLeftovers(matches, { group, log = console.log } = {}) {
   const { browser, page } = await launch({ ownSignals: true });
-  let api;
+  let session;
   try {
-    const isHomeListing = req => /\/folders\/[^/?]+\/contents/.test(req.url())
-      && req.headers().authorization;
-    const [listing] = await Promise.all([
-      page.waitForRequest(isHomeListing, { timeout: 60_000 }),
-      page.goto(`${BASE}/dashboard`),
-    ]);
-    const url = new URL(listing.url());
-    const homeId = decodeURIComponent(url.pathname.match(/\/folders\/([^/]+)\/contents/)[1]);
-    api = await request.newContext({
-      baseURL: url.origin,
-      ignoreHTTPSErrors: true,
-      extraHTTPHeaders: { Authorization: listing.headers().authorization },
-    });
-
-    const contents = async folderId => {
-      const res = await api.get(`/folders/${enc(folderId)}/contents?limit=500`);
-      if (res.status() === 404) return [];
-      if (!res.ok()) throw new Error(`listing ${folderId} answered ${res.status()}`);
-      return (await res.json()).resources ?? [];
-    };
-    const remove = async resource => {
-      const path = `/${COLLECTIONS[resource.resourceType]}/${enc(resource['@id'])}`;
-      const current = await api.get(path);
-      if (current.status() === 404) return;
-      const res = await api.delete(path, { headers: { 'If-Match': current.headers().etag ?? '*' } });
-      if (!res.ok() && res.status() !== 404) {
-        throw new Error(`deleting "${resource['schema:name']}" answered ${res.status()}: ${(await res.text()).slice(0, 200)}`);
-      }
-      log(`  🗑  ${resource['schema:name']}`);
-    };
-    const removeTree = async folder => {
-      const order = Object.keys(COLLECTIONS);
-      const inside = (await contents(folder['@id']))
-        .sort((a, b) => order.indexOf(a.resourceType) - order.indexOf(b.resourceType));
-      for (const resource of inside) {
-        await (resource.resourceType === 'folder' ? removeTree(resource) : remove(resource));
-      }
-      await remove(folder);
-    };
-
-    const folders = (await contents(homeId))
-      .filter(r => r.resourceType === 'folder' && matches(r['schema:name']));
-    for (const folder of folders) await removeTree(folder);
+    session = await openApi(page);
+    const folders = await homeFolders(session, matches);
+    for (const folder of folders) await removeFolder(session, folder, log);
+    // The folders first: they hold the grants that name the group.
+    if (group) await removeGroup(session, group, log);
     return folders.map(folder => folder['schema:name']);
   } finally {
-    await api?.dispose();
+    await session?.api.dispose();
     await browser.close();
+  }
+}
+
+// Let an interrupted run reach its teardown. Closing the browser fails the step the run is on. A
+// second interrupt ends the process at once. The browser must have been launched with ownSignals,
+// or with Playwright's own signal handlers off.
+export function closeOnInterrupt(browser) {
+  const interrupt = { signal: null, exitCode: 0 };
+  for (const [signal, number] of [['SIGINT', 2], ['SIGTERM', 15], ['SIGHUP', 1]]) {
+    process.on(signal, () => {
+      if (interrupt.signal) process.exit(128 + number);
+      Object.assign(interrupt, { signal, exitCode: 128 + number });
+      browser.close().catch(() => {});
+    });
+  }
+  return interrupt;
+}
+
+// Run `steps`, which build their content in one folder of the home folder, and remove that folder
+// however they end. Steps call `step(name)` as they start, so that a failure can say where it was.
+//   name         prefixes the failure screenshot
+//   folderName   the folder the steps create
+//   replace      first remove a folder of that name, which only an earlier run can have made
+//   group        a group the steps create, to remove as well
+//   keep         leave everything in place to inspect
+//
+// The folder is found by name, because it can exist before the run has seen it in the listing. A
+// folder that was there already may be the user's own, so without `replace` the run refuses to start.
+export async function captureRun({ name, folderName, replace = false, group, keep = false }, steps) {
+  const { browser, context, page } = await launch({ ownSignals: true });
+  const interrupt = closeOnInterrupt(browser);
+  let current = 'init';
+  let started = false;
+  const step = next => {
+    if (interrupt.signal) throw new Error(`stopped before ${next}`);
+    current = next;
+  };
+
+  try {
+    const session = await openApi(page);
+    const existing = await homeFolders(session, folder => folder === folderName);
+    if (existing.length && !replace) {
+      throw new Error(`the home folder already holds "${folderName}". Rename it, or delete it and `
+        + `all it holds with \`node cleanup.mjs ${JSON.stringify(folderName)}\``);
+    }
+    for (const folder of existing) {
+      console.log(`Removing the "${folderName}" an earlier run left…`);
+      await removeFolder(session, folder, console.log);
+    }
+    await session.api.dispose();
+    started = true;
+    await steps({ browser, context, page, step });
+  } catch (err) {
+    if (!interrupt.signal) {
+      console.error(`\n❌ Failed at ${current}: ${err.message}`);
+      process.exitCode = 1;
+      const shotPath = `${FAIL_DIR}/FAILED-${name}-${current}.png`;
+      await mkdir(FAIL_DIR, { recursive: true });
+      await page.screenshot({ path: shotPath })
+        .then(() => console.error(`   Saved ${shotPath}`), () => {});
+    }
+  }
+  if (interrupt.signal) {
+    console.error(`\n❌ Stopped by ${interrupt.signal} at ${current}`);
+    process.exitCode = interrupt.exitCode;
+  }
+  await browser.close().catch(() => {});
+
+  if (!started) return;
+  if (keep) {
+    console.log(`\n--no-teardown: leaving "${folderName}"`);
+    return;
+  }
+  console.log('\nTearing down…');
+  try {
+    await removeLeftovers(folder => folder === folderName, { group });
+  } catch (err) {
+    console.error(`❌ Teardown failed: ${err.message}`);
+    const command = `node cleanup.mjs ${JSON.stringify(folderName)}`
+      + (group ? ` --group ${JSON.stringify(group)}` : '');
+    console.error(`   Run \`${command}\` to remove what is left.`);
+    process.exitCode ||= 1;
   }
 }
 
