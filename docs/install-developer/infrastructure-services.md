@@ -20,8 +20,8 @@ checks installed server versions before it starts the stack.
 | MySQL | 8.4.x | `mysql@8.4` |
 | Redis | 7.2.7 | `redis` at the pinned version |
 | OpenSearch | 2.19.1 | `opensearch` at the pinned version |
-| Neo4j Community | 5.26.32 | Distribution under `$CEDAR_HOME/neo4j` |
-| Keycloak | 26.8.2 | Distribution under `$CEDAR_HOME/keycloak` |
+| Neo4j Community | 5.26.35 | Distribution under `$CEDAR_HOME/neo4j` |
+| Keycloak | 26.8.4 | Distribution under `$CEDAR_HOME/keycloak` |
 
 MySQL accepts any 8.4 patch. The other five versions must match exactly. Inspect
 Homebrew’s available versions and the versions already installed.
@@ -167,9 +167,9 @@ community distribution:
 
 ```bash
 cd "$CEDAR_HOME"
-curl -fLO https://dist.neo4j.org/neo4j-community-5.26.32-unix.tar.gz
-tar -xzf neo4j-community-5.26.32-unix.tar.gz
-mv neo4j-community-5.26.32 neo4j
+curl -fLO https://dist.neo4j.org/neo4j-community-5.26.35-unix.tar.gz
+tar -xzf neo4j-community-5.26.35-unix.tar.gz
+mv neo4j-community-5.26.35 neo4j
 ```
 
 Enable the bundled APOC procedures and set the development password before the first start:
@@ -183,14 +183,14 @@ printf '\ndbms.security.procedures.unrestricted=algo.*,apoc.*\n' \
 
 ## Install Keycloak
 
-Keycloak provides login and shared browser sessions. Install Keycloak 26.8.2
+Keycloak provides login and shared browser sessions. Install Keycloak 26.8.4
 under `$CEDAR_HOME/keycloak` for native development.
 
 ```bash
 cd "$CEDAR_HOME"
-curl -fLO https://github.com/keycloak/keycloak/releases/download/26.8.2/keycloak-26.8.2.tar.gz
-tar -xzf keycloak-26.8.2.tar.gz
-mv keycloak-26.8.2 keycloak
+curl -fLO https://github.com/keycloak/keycloak/releases/download/26.8.4/keycloak-26.8.4.tar.gz
+tar -xzf keycloak-26.8.4.tar.gz
+mv keycloak-26.8.4 keycloak
 ```
 
 Copy the supplied CEDAR configuration, realm, and login theme:
