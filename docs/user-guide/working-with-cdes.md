@@ -1,109 +1,108 @@
 # Working with CDEs
 
-CEDAR contains nearly 60,000 Common Data Elements imported from the National Cancer Institute's caDSR Data Element repository. 
-These are represented as Fields in CEDAR, as each CDE
-describes a single question and its possible answers.
+A common data element (CDE) is a standard question with a defined set of answers. When studies ask
+a question with the same CDE, their answers can be compared and combined. CEDAR holds about 60,000
+CDEs from the caDSR, the National Cancer Institute's registry of CDEs. Each one is a published field
+that you can add to your own templates and elements.
 
-Because all of these CDEs are managed by caDSR following the same metadata model, 
-we can offer some tips for working with them efficiently in the CEDAR system.
+[CEDAR for caDSR Users](cedar-for-cadsr.md) covers building templates and elements from CDEs.
 
-## **Finding and Browsing CDEs** 
+## What a CDE Contains
 
-The same practices used for [finding other CEDAR resources](finding-resources.md) will work with CDEs as well.
-However, there are a few additional strategies that may be particular helpful for 
-those working with CDEs in CEDAR on a regular basis.
+A CDE keeps its caDSR wording and numbering in CEDAR. The table shows CDE 5 as an example.
 
-### Searching from the CEDAR Desktop
+| CEDAR | caDSR | Example |
+| --- | --- | --- |
+| Name | Long name, then the public ID in parentheses | Patient Vital Status (5) |
+| Identifier | Public ID | 5 |
+| Version | Version | 5.0.0 |
+| Preferred label | Question text | Vital Status |
+| Alternate labels | Alternate question texts | Living Status, Patient Status |
+| Help text | Definition | the survival state of the person registered on the protocol. |
 
-As described in the section [Finding Resources](finding-resources.md)
-you can search for resources by name or description. 
-In the case of CDEs, it is also possible to search by their CDE identifier.
-This number is shown at the top middle of the CEDAR field in the Template Editor 
-(or between parentheses in a Desktop resource list). 
+caDSR calls the rules for a CDE's answers a value domain. The rules can be a list of permitted
+answers, a number range with a unit, or a limit on the length of a text. CEDAR stores each value
+domain as a [value constraint](value-constraints.md), a published artifact that many fields can
+share. CDEs with the same value domain share one constraint. Its name ends with the public ID and
+version of the value domain, as in *Vital Status (2015151v4.1)*.
 
-For very short version numbers (like '5' or '58'), the indexing does not provide an
-obvious way to find the whole number, instead finding all the numbers containing that string.
-As a workaround, you can enter the number surrounded by spaces, and within quotes. 
-This may find other occurrences of the number by itself, for example in the description 
-of the CDE. You can then search within the results set in your browser by scrolling 
-the results until they are all displayed, then enter into your browser 
-your identifier surrounded by parentheses (e.g., `(5)`).
+A CDE uses one specific version of its value constraint. Its answers stay the same when a newer
+version of the constraint is published.
 
-Another useful attribute for some searches is the version attribute.
-Entering the exact version number will find all artifacts with that version, 
-most of which will be CDEs. 
-Entering version numbers with wildcards can find many CDEs at once; 
-for example, `*0.0` will find all CDEs (and other artifacts) 
-with version numbers ending in 0.0.
+## Finding CDEs
 
-### Browsing All CDEs
+You can find a CDE by its name, its public ID, its question text, or its category. The same searches
+work in the workspace and in the search window of the Template Designer.
 
-If you search for the string "CDE" from the Desktop, 
-one of the first entries you'll see is the shared CDE folder.
-This is the location of all the imported CDEs from caDSR.
+### Searching by Name or Public ID
 
-Double-click on the CDE folder to open it. You must wait a while (10-15 seconds) 
-before the first screen of CDEs is displayed.
+The public ID is the most direct way to a CDE. If you know something else about it, use one of the
+other searches in the table.
 
-![](../img/userguide/cde-folder-20191212.png){:width="80%" class="centered"}
+| What you know | What to type |
+| --- | --- |
+| Public ID | `2003301` |
+| Long name | `"Patient Vital Status"` |
+| Long name and public ID | `"Patient Vital Status (5)"` |
+| Words from the definition | `"the survival state of the person"` |
+| Question text | `"Vital Status":` |
 
-You will quickly discover that navigating through this list isn't practical, as only a small 
-number can be presented at any one time. Instead, use the search bar to narrow down the list, 
-as described above.
+Keep the quotation marks around several words. Without them, a search returns every artifact that
+contains any one of the words.
 
-### Browsing by CDE Categories
+A short public ID such as `5` also occurs in many other names and descriptions. Search for the long
+name and the public ID together instead.
 
-![](../img/userguide/category-dropdown-20191212.png){:width="20%" class="right"}
-In caDSR, CDEs and forms can be classified using Classifications, more specifically 
-Classification Schemes and Classification Scheme Item. The caDSR classifications have been
-imported into CEDAR as hierarchical categories under the NCI caDSR category, 
-as shown in the image on the right. 
+The colon after the question text makes CEDAR search the labels of fields, as
+[Finding Resources](finding-resources.md#finding-templates-elements-and-fields-by-field-name)
+explains. A search does not look at a CDE's alternate labels or at its permitted answers.
 
-You can find CDEs in a particular category by using the CEDAR categories menu 
-in the left-hand navigation panel. Selecting an item at any level of the category
-hierarchy will show all the CDEs contained within that level, and all lower levels.
+CEDAR also holds CDEs from other collections, and they can appear in the same results. The name of a
+caDSR CDE ends with a number in parentheses.
 
-The [new CEDAR Workspace](../tutorials/cedar3/index.md) does not have this menu.
+### Browsing by Category
 
-You can view the Category or Categories for any CDE you see in the Desktop by clicking on
-the CDE, [bringing up the information metadata tab](viewing-resource-information.md#viewing-resource-metadata), and selecting the Categories tab.
-CEDAR lists all the Categories to which the selected CDE belongs.
+caDSR groups its CDEs by context and classification. CEDAR keeps these groups as categories. In the
+left column of the workspace, open **CATEGORIES**, then **CDE**, then **NCI caDSR**. The arrow beside
+a category opens the level below it. Click the name of a category to list its CDEs, including those
+in all the levels below it.
 
-### When Creating a Template
+![The CDEs of a category in the CEDAR Workbench](../img/userguide/cadsr/category-leaf-node.png){:width="90%" class="centered"}
 
-On bringing up the search pop-up display, searching results should be the same as 
-when searching from the CEDAR Desktop. The returned results list is somewhat shorter,
-so searching using the identifier is the best approach.
+The [new CEDAR Workspace](../tutorials/cedar3/index.md) does not list artifacts by category.
 
-### Advanced: Search for Templates Using A CDE
+To see which categories a CDE belongs to, select it, open the information panel with the **i** icon,
+and choose the **Category** tab.
 
-If you are trying to find all the templates (or instances) that are using a particular CDE,
-you could try using the field name of the CDE if it is relatively uncommon. 
-By using the [Advanced Searching—Field Names](finding-resources.md#advanced-searching-search-fields)
-strategies, you can search by the name of the field for templates and/or instances
-containing that field. (You must use the actual name of the field, not the displayed label.)
+### Opening the CDE Folder
 
-## **Obtaining and Maintaining CDEs**
+All the caDSR CDEs are in one folder, **caDSR CDE Fields**, which every CEDAR user can view. Click
+**Shared with Everyone** to find it, or search for `"caDSR CDE Fields"`. The folder is too large to
+read through, so a search or a category is usually quicker. The value constraints are in a second
+folder, **caDSR Value Constraints**.
 
-By importing the XML-defined CDEs from the caDSR system into JSON Schema-defined fields in CEDAR, 
-we make these specifications available to any CEDAR user. 
-CEDAR imports only the released CDEs, not those in earlier stages of preparation.
-The CEDAR team runs each import. Imports do not follow a fixed schedule, so a recent
-change in caDSR may not have reached CEDAR yet.
+### Finding CDEs With the Same Answers
 
-The import works from a caDSR export. It publishes the rules for a CDE's answers as a
-[value constraint](value-constraints.md), which every CDE with the same rules shares. It then adds the
-new CDEs as fields. When a CDE that CEDAR already holds needs a new constraint, the import publishes
-a new version of its field, so templates that use the earlier version do not change. CDEs that the
-import cannot convert exactly are left as they were for the team to review. Some fields from
-earlier imports still take their answers from the CDE value sets in BioPortal.
+CDEs that share a value constraint accept the same answers. To list them, open the new CEDAR
+Workspace and search for the public ID of the value domain, such as `2015151`. Select the value
+constraint in the results. The **Used by** section of its details lists the fields that use that
+version.
 
-The categories are updated separately, from the classifications in caDSR.
+## How CDEs Reach CEDAR
 
-We do not manage the entire content of the CDE specification. CDEs in caDSR contain a comprehensive implementation of the ISO/IEC 11179 standard, but focus instead on core functionality that relates to the precise specification of questions and the values used to answer those questions.
+The CEDAR team imports CDEs from a caDSR export. Imports do not follow a fixed schedule, so a recent
+change in caDSR may not have reached CEDAR yet. Only released CDEs are imported. A small number of
+released CDEs are missing because CEDAR cannot represent their answer rules exactly.
 
-## **References**
+When a CDE changes in caDSR, the import publishes a new version of its field. Templates that use the
+earlier version do not change. The categories are updated separately.
 
-* [CEDAR for caDSR Users](cedar-for-cadsr.md)—a separate section of this manual targeting users of caDSR systems
-* [CEDAR Announcement of CDE Support](https://metadatacenter.org/happenings/news/cedar-announces-cde-support/)—Blog post describing CEDAR's support for CDEs
-* [Unleashing the value of Common Data Elements through the CEDAR Workbench](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7153094/). Published in [Proceedings of AMIA 2019 Annual Symposium](https://knowledge.amia.org/69862-amia-1.4570936), 681-690.
+CEDAR keeps the parts of a CDE that define the question and its answers. The full record, which
+follows the ISO/IEC 11179 standard, remains in [caDSR](https://cadsr.cancer.gov/onedata/Home.jsp){:target="_blank"}.
+
+## References
+
+* [CEDAR Announcement of CDE Support](https://metadatacenter.org/happenings/news/cedar-announces-cde-support/),
+  a blog post describing CEDAR's support for CDEs
+* [Unleashing the Value of Common Data Elements Through the CEDAR Workbench](https://pmc.ncbi.nlm.nih.gov/articles/PMC7153094/),
+  published in the [Proceedings of the AMIA 2019 Annual Symposium](https://knowledge.amia.org/69862-amia-1.4570936), 681–690

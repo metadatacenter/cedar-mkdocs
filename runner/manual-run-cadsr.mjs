@@ -1,12 +1,12 @@
-// Generates the caDSR page's field-editor figures into docs/img/userguide/cadsr/.
+// Generates the CDE figures of the user guide into docs/img/userguide/cadsr/.
 //   node manual-run-cadsr.mjs                 load the content, capture, tear down
-//   node manual-run-cadsr.mjs --only=element  capture only the named figures: template,
-//                                             element, imported-form
-//   node manual-run-cadsr.mjs --no-teardown   keep the folder to inspect
+//   node manual-run-cadsr.mjs --only=element  capture only the named figures: category,
+//                                             template, element
+//   node manual-run-cadsr.mjs --no-teardown   keep the folder and categories to inspect
 //   HEADED=1 node manual-run-cadsr.mjs        watch it in a real browser
 //
-// The run publishes CDEs in its own folder, so point CEDAR_BASE at a local stack. It writes only
-// its own figures; the directory's other images were captured by hand and are kept.
+// The run publishes value constraints and CDEs in its own folder, so point CEDAR_BASE at a local
+// stack. The category figure also needs CEDAR_ADMIN_USER_API_KEY, to add the categories it shows.
 import { CADSR } from './config.mjs';
 import { captureRun } from './lib.mjs';
 import * as C from './cadsr-steps.mjs';
@@ -29,7 +29,13 @@ await captureRun({
   console.log(`Folder: ${folder.name}  (${folder.folderId})`);
 
   step('seed');
-  const { formId } = await C.seed(page, folder.folderId);
+  const content = await C.seed(page, folder.folderId);
+
+  step('category');
+  if (wants('category')) {
+    await C.categorize(content);
+    await C.captureCategory(page);
+  }
 
   step('template');
   if (wants('template')) await C.captureTemplate(page, folder.folderId);
@@ -37,8 +43,6 @@ await captureRun({
   step('element');
   if (wants('element')) await C.captureElement(page, folder.folderId);
 
-  step('imported-form');
-  if (wants('imported-form')) await C.captureImportedForm(page, folder.folderId, formId);
-
-  console.log('\n✅ caDSR screenshots in docs/img/userguide/cadsr');
+  console.log('\n✅ CDE screenshots in docs/img/userguide/cadsr');
 });
+if (!process.argv.includes('--no-teardown')) await C.removeCategories();

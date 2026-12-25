@@ -28,7 +28,6 @@ plugins:
 extra:
   page:
     cedarw: "CEDAR Workbench"
-    cdeb: "CDE Browser"
     fb: "caDSR Form Builder"
 
 extra_css:

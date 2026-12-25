@@ -138,7 +138,7 @@ node manual-run-sharing.mjs           # the Groups page and the Permissions dial
 node manual-run-versioning.mjs        # the draft, release, reuse and update-propagation figures
 node manual-run-value-constraints.mjs # CEDAR 3 value constraints, composition, binding and OpenView figures
 node manual-run-categories.mjs        # CEDAR 3 categories: the page and the tab
-node manual-run-cadsr.mjs             # the caDSR page's field-editor figures
+node manual-run-cadsr.mjs             # the CDE figures: a category, the search window, the designers and a form
 ```
 
 `manual-run.mjs` builds its content either way, so `--only=` re-captures a few figures without
@@ -150,8 +150,7 @@ node manual-run.mjs --only=resource-menu
 ```
 
 `manual-run-building.mjs` takes the same flag with `import-window`, `values-and-picker` and
-`new-artifact-forms`. `manual-run-cadsr.mjs` takes it with `template`, `element` and
-`imported-form`.
+`new-artifact-forms`. `manual-run-cadsr.mjs` takes it with `category`, `template` and `element`.
 
 Every dashboard capture closes the sidebar's CATEGORIES section first, through
 `setCategoriesFilter` in `lib.mjs`. A CEDAR install accumulates categories and a development
@@ -180,15 +179,15 @@ The Version section's **Latest** filter is a saved user preference. The run sets
 position before it captures the on and off figures. A freshly provisioned CEDAR account starts with
 Latest off, so its state cannot be assumed.
 
-`manual-run-cadsr.mjs` loads the public caDSR records in `cadsr/` into a folder, publishes them,
-inserts them into a template and an element, and deletes the folder afterwards. Run it against a
-local stack. It captures the nine figures that show the field editor. The page's other images were
-captured by hand and are kept.
+`manual-run-cadsr.mjs` loads the public caDSR records in `cadsr/` into a folder. Each file holds a
+CDE and the value constraint that CDE takes its answers from. The run publishes the constraint first,
+then the CDE bound to it. It adds the CDEs to a template and an element, opens the template as a form,
+and deletes the folder afterwards. Run it against a local stack. It captures every image in
+`../docs/img/userguide/cadsr/`.
 
-The records take their answers from the `CADSR-VS` value sets, which CEDAR no longer serves.
-The run stores each record without them and restores them in the response the designer reads, so
-the figures show the published constraints. The designer still reports a failed lookup for each
-value set, and the run closes that notice before each capture.
+A local stack can hold its own copies of the same CDEs, so the run limits each search result to the
+CDEs it published. The category figure needs `CEDAR_ADMIN_USER_API_KEY`. The run adds the categories
+that are missing, and removes only those when it ends.
 
 Run one user-guide or tutorial runner at a time. Several of them share a folder name, and a second
 run would delete the first one's content.
@@ -254,7 +253,7 @@ A failed run saves `failures/FAILED-<runner>-<step>.png`.
 | `manual-steps.mjs`, `manual-run.mjs`, `manual-run-building.mjs` | user-guide captures of the workspace, designer, editor and dialogs |
 | `sharing-steps.mjs`, `manual-run-sharing.mjs` | user-guide captures of the Groups page and the Permissions dialog |
 | `versioning-steps.mjs`, `manual-run-versioning.mjs` | user-guide captures of the draft/publish/reuse/propagate cycle |
-| `cadsr-steps.mjs`, `manual-run-cadsr.mjs`, `cadsr/` | user-guide captures of caDSR CDEs and a caDSR form in the designers, and the records they load |
+| `cadsr-steps.mjs`, `manual-run-cadsr.mjs`, `cadsr/` | user-guide captures of caDSR CDEs in a category, the search window, the designers and a form, and the records they load |
 | `manual-run-value-constraints.mjs` | user-guide captures of standalone value constraints, composition, binding, and OpenView |
 | `manual-run-categories.mjs` | user-guide captures of the Categories page and the Categories tab; needs `CEDAR_ADMIN_USER_API_KEY` |
 | `mcp-capture.mjs` | CEE preview URLs → the two MCP tutorial screenshots |
