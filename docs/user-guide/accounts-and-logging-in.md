@@ -2,7 +2,7 @@
 
 ## Creating a CEDAR Account
 
-Using the CEDAR Workbench starts with a free account. Go to
+Using CEDAR starts with a free account. Go to
 [workspace.metadatacenter.org](https://workspace.metadatacenter.org "CEDAR Workspace") and click the
 **Register** link below the password field.
 
@@ -11,7 +11,7 @@ name become the label on your user folder, so choose what you want others to see
 creating a second account, give it a different name from the first, so you can tell the two
 apart in CEDAR.
 
-Click **REGISTER**. CEDAR emails a validation link to the address you gave, usually within a
+Click **Register**. CEDAR emails a validation link to the address you gave, usually within a
 few minutes. If it does not arrive, check your spam folder or resend it from the registration
 screen. Click the link to finish creating the account.
 
@@ -22,6 +22,6 @@ screen. Click the link to finish creating the account.
 To sign in, return to [workspace.metadatacenter.org](https://workspace.metadatacenter.org "CEDAR
 Workspace") and enter your email and password. If you have forgotten your password, use the
 **Forgot Password?** link below the password field. Once you sign in, you arrive at your CEDAR
-workspace.
+Workspace.
 
 ![](../img/userguide/login.png){:width="50%" class="centered"}

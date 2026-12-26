@@ -7,8 +7,8 @@ Only the owner of the latest published version can create the next draft. That o
 role alone does not grant these
 versioning actions.
 
-Each version has its own owner, folder and sharing settings. When creating a draft, the owner can
-copy the published version's sharing settings. The draft also inherits access from its destination
+Each version has its own owner, folder and sharing settings. A draft created in the Workspace starts
+with the published version's sharing settings. The draft also inherits access from its destination
 folder. Later changes to one version's direct sharing settings do not change the settings on other
 versions.
 

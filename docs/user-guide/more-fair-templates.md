@@ -1,7 +1,7 @@
 # More FAIR Templates Using Semantics
 
-The FAIR principles — Findability, Accessibility, Interoperability, and Reusability — capture
-what good metadata should achieve. Semantics is a key technology in CEDAR because it supports
+The FAIR principles are Findability, Accessibility, Interoperability, and Reusability. They
+capture what good metadata should achieve. Semantics is a key technology in CEDAR because it supports
 all four.
 
 ## Why Semantics Are Important
@@ -42,123 +42,124 @@ same topic and suggest relationships between them.
 
 ### Using Semantics in CEDAR
 
-The sections that follow show how to build more rigorous metadata forms that are also *easier*
-to understand and fill out. The process is rarely perfect, but it brings far more precision and
-recall to whoever finds or reuses the data, and it can make your collection system easier to set
-up.
+In CEDAR, you add semantics to a form mainly by choosing where its answers come from. A field
+whose answers are drawn from an ontology is more rigorous than free text, and it is often
+*easier* to understand and fill out. The process is rarely perfect, but it brings far more
+precision and recall to whoever finds or reuses the data.
 
 ## Defining Your Answers with Term Lists
 
-You do not need to know semantics to use these tools. This section walks through the CEDAR
-interfaces that work hand-in-hand with the
-[BioPortal ontology repository](https://bioportal.bioontology.org), which holds over 800 public
-terminologies you can draw on. If BioPortal lacks a terminology you want, you can add it.
+A **Controlled Terms** field takes its answers from ontologies. You do not need to know
+semantics to set one up. CEDAR searches terms from hundreds of public terminologies, most of
+them from the [BioPortal ontology repository](https://bioportal.bioontology.org) and the
+[OBO Foundry](https://obofoundry.org), and shows where each term comes from.
 
-Each part below assumes you have created a basic text field, opened its Values tab, and clicked
-Add to bring up the term search dialog, as described in
-[Adding Fields](building-basic-templates.md#adding-fields).
+To choose the answers, add a **Controlled Terms** field to your template, as described in
+[Adding Fields](building-basic-templates.md#adding-fields). Open the field's **Constraint** tab
+and click **Select**. In the dialog, the table at the top lists what the field accepts so far,
+and you search for more beneath it.
 
 ### Searching for Terms
 
-When you click Add in a field's Values tab, CEDAR opens a search window pre-filled with the
-field's name and runs the search at once. Here the name is "Study Type", and results have come
-back in a scrollable list, most likely terms first.
+Type what you are looking for in the search box. Here a search for "Study Type" has found terms,
+branches and ontologies, each on its own tab with a count. The best matches come first. Each row
+says how many ontologies contain a term with that name, and more rows load as you scroll.
 
 ![](../img/userguide/search-for-terms-list-results-20191229.png){:width="80%" class="centered"}
 
-Change the search by typing in the search field; if it does not run on its own, click the
-magnifying glass. The list updates as results arrive, with higher-value matches sometimes moving
-to the top. Results usually return quickly, up to a maximum of 500.
+A term can have several names. When your words match one of its other names, the row shows the
+name that matched. In the example, "Research Design" appears because one of its other names is
+"Study Type".
 
-To refine the search, click the settings gear at the right of the search field for the Advanced
-Search Options. The first option, searching anywhere in BioPortal, is pre-selected. The other
-"I want to…" options are covered further on.
+To search only some ontologies, open **Narrow search to**. The panel lists the ontologies that
+contain matching terms and how many matches each one has. You can sort the list, or type a name
+or acronym to find an ontology.
 
 ![](../img/userguide/search-for-term-advanced-options-20191229.png){:width="80%" class="centered"}
 
-The "Narrow your search to specific ontologies" field restricts the search. Start typing an
-ontology's acronym or name and CEDAR offers matches; click one to add it. Add as many as you
-need. Here the ontologies CTO and NCIT have been selected. Restricting this way lets you see
-more terms from those ontologies, or exclude all others.
+Select the ontologies you want and click **Apply**. Click the **✕** beside the filter to search
+all of them again.
 
 ![](../img/userguide/search-for-term-restrict-ontologies-20191229.png){:width="80%" class="centered"}
 
 ### Reviewing Found Terms
 
-With results in hand, you may want a closer look. Earlier terms in the list are exact matches
-for your string and later ones match less closely; that ordering is the first way results are
-ranked.
-
-Clicking Show Details at the right of a term opens a display beneath the list for inspecting the
-term. On the left is the ontology's list of terms, usually scrolled to the one you chose.
-Sometimes a term appears in several places in the ontology, and you will need to look around to
-find it.
+Click a term to see which ontologies contain it, then click an ontology to see the term in its
+place. The tree shows the broader terms above it and the narrower ones beneath it. The term's
+other names are listed under the tree. Each ontology also shows its release, and a link such as
+**of 20** lists the earlier releases you can choose instead.
 
 ![](../img/userguide/search-for-terms-show-details-20191229.png){:width="80%" class="centered"}
 
-Click any term to see its details in the Term Details tab on the right; the Ontology Details
-tab describes the whole ontology. Scroll the tree with the mouse, and open or close branches
-with the + and - boxes. Below, the classes under the Study Type branch have been opened.
+Terms with the same name can mean different things in different ontologies, or be organized
+differently. The **Branches** tab makes this easy to compare, because it shows how many terms lie
+beneath each match. In the example, "Study Type" has 6 descendants in the National Cancer
+Institute Thesaurus and 375 in an ontology about neurodegenerative disease trials.
 
 ![](../img/userguide/search-for-terms-open-branch-20191229.png){:width="80%" class="centered"}
 
-Here you might decide a class is not right, because it holds many study types specific to plant
-science. Clicking the Study Type term in the CTO ontology instead shows, from its branch, a much
-more generic set of study types.
+### Selecting Terms, Branches, or Ontologies
+
+The tab you select from decides what you add to the field:
+
+| Tab | What **Select** Adds |
+| --- | --- |
+| **Terms** | That one term. |
+| **Branches** | The term and everything beneath it in the hierarchy. |
+| **Ontologies** | Every term in the ontology. |
+
+A branch is the usual choice, because most fields need a set of related answers. Choose single
+terms when you need only a few. Choose a whole ontology only when all of it is devoted to one
+concept, as the Human Disease Ontology is to diseases.
+
+The next example narrows the search to the Human Disease Ontology (DOID) and looks for branches
+that match "disease".
 
 ![](../img/userguide/search-for-branch-20191229.png){:width="80%" class="centered"}
 
-### Selecting Terms, Branches, or Ontologies
-
-Scrolling down in the Term Finder reveals more controls, including the `TERM`, `BRANCH`, and
-`ONTOLOGY` tabs, which decide what you add to the field's values. If the selected term has no
-subclasses, the Branch tab is hidden and only Term and Ontology appear.
+Opening the first result shows that the branch has 12,467 descendants. Click **Select** to add
+it.
 
 ![](../img/userguide/select-branch-for-addition-20191229.png){:width="80%" class="centered"}
 
-With the BRANCH tab selected, the description reads "Click to add all the descendants of the
-selected term." Clicking ADD adds every class under "Study Type" as an allowed answer. With the
-TERM tab, ADD adds only the Study Type term itself, a less common choice, since usually you want
-a set of related terms. With the ONTOLOGY tab, ADD adds every term in the ontology; choose this
-only when the whole ontology is devoted to one concept, as the Disease Ontology is to diseases.
+You can keep searching and add more. The field accepts any answer that belongs to at least one of
+your selections. Click **Done** when you have finished.
 
-To search for ontologies or value sets by name instead, return to the gear in the search box, as
-described next.
+### Searching for Ontologies
 
-### Searching for Ontologies and Value Sets
-
-The other two "I want to…" buttons in the Advanced Search Options search explicitly for
-ontologies or value sets, matching the top search field against their acronym or name. Below, a
-search for a Study Type ontology finds nothing, since BioPortal has no such ontology.
+The **Ontologies** tab lists ontologies whose name or acronym matches your search, followed by
+those that contain matching terms. Here it shows the results for "Disease Ontology".
 
 ![](../img/userguide/search-for-ontology-20191229.png){:width="80%" class="centered"}
 
-A value set is like a very simple ontology: a set of terms with identifiers and labels. Value
-sets tend to be smaller than ontologies and focused on one topic, and are often created
-specifically to fill out forms. The search below finds several value sets dealing with Study
-Type. The Source column names the ontology that holds each value set, since in BioPortal value
-sets are grouped into organizational ontologies for easier management.
+### Customizing What You Have
+
+The **Constraints** table at the top of the dialog lists your selections. Click one to see its
+source, definition and release. For a branch, **Branch scope** decides which of its terms are
+allowed, for example only those beneath the top term, and **Branch depth** limits how many levels
+are included. Click the trash icon to remove a selection.
+
+![](../img/userguide/arrange-terms-20210807.png){:width="80%" class="centered"}
+
+To leave out particular terms from a branch or an ontology, create a value constraint, which can
+[exclude unwanted terms](value-constraints.md#excluding-unwanted-terms).
+
+### Using a Published Value Constraint
+
+Someone may already have defined the list of answers you need. CEDAR stores such lists as
+[value constraints](value-constraints.md), which can be shared and used in any number of
+templates. On the field's **Constraint** tab, click **Use published value constraint…**, search
+by name, and click **Bind** beside the one you want.
 
 ![](../img/userguide/search-for-value-set-20191229.png){:width="80%" class="centered"}
 
 ### Adding Your Own Terms
 
-When you cannot find a term, or a sensible list of terms, you can create or modify an ontology in
-BioPortal. This is straightforward as a SKOS vocabulary if you follow BioPortal's practices for
-one. Collaborators from our center and the FAIR Data Collective have written
+When you cannot find a term, or a sensible list of terms, you can create an ontology of your own
+in BioPortal. This is straightforward as a SKOS vocabulary if you follow BioPortal's practices
+for one. Collaborators from our center and the FAIR Data Collective have written
 [a tutorial on building a simple SKOS vocabulary](https://excel2rdf.readthedocs.io/en/latest/)
 that is easy to build, register in BioPortal, and maintain in GitHub.
-
-### Customizing What You Have
-
-Once you have added terms, you may want to remove some. Use the Arrange button on the field's
-Values tab, which opens this dialog.
-
-![](../img/userguide/arrange-terms-20210807.png){:width="60%" class="centered"}
-
-#### Rejecting Terms
-
-To hide a term from users, hover over it and click the X that appears.
 
 ## Choosing Controlled Terms
 
@@ -166,8 +167,8 @@ This is a brief primer on choosing controlled terms. A thorough treatment would 
 chapters, but the advice here will take you a long way.
 
 Perfect terms, or perfect lists, can be elusive, much like perfect software. You can often find
-many lists on a topic and none exactly right. CEDAR helps: you can add, remove, and reorder
-terms, and combine lists. When you find a list that is almost right, use it and tweak it.
+many lists on a topic and none exactly right. CEDAR lets you combine lists and add or leave out
+terms. When you find a list that is almost right, use it and tweak it.
 
 It helps to know the domain you need terms for, and to know vocabularies or people you can ask.
 Finding good vocabularies, and choosing the best terms even when you have options, is genuinely
@@ -206,8 +207,8 @@ specific criteria. Some are objective; many are subjective or hard to measure.
   * Quality, by metrics and by independent qualitative assessment
 * Analytics of the ontology's content and structure
 
-Because few of these are readily visible in CEDAR, the next sections focus on concrete checks a
-CEDAR user can make.
+Few of these are readily visible in CEDAR. A CEDAR user can, however, check the names, structure
+and definitions of the terms themselves.
 
 ### What Makes a Term Better?
 
@@ -218,7 +219,7 @@ that is not in your core list.
 
 #### Naming
 
-Look at the term's name — its *label*, in semantic terms. It should be clear and match how your
+Look at the term's name, which semantic tools call its *label*. It should be clear and match how your
 users think of the concept. Names are usually short; if one is long, ask whether it needs to be.
 
 Sometimes the label must match what users expect exactly: taxonomists would not look for
@@ -230,49 +231,44 @@ options.
 
 #### The Order of Results
 
-CEDAR orders search results as follows:
+CEDAR orders search results by how well each term's names match what you typed:
 
-* exact matches for your phrase;
-* close matches, such as terms that begin with your phrase and continue; then
-* poorer matches, including terms whose definition contains your phrase, or synonyms of it.
+* exact matches for the term's preferred name;
+* exact matches for one of its other names; then
+* names that contain your words, or that begin with them.
 
-Among equally good matches, terms from the ontologies most widely used in BioPortal come first.
-These are usually common, credible ontologies, and this works surprisingly well at surfacing
-better terms. Still, check that a term makes sense for its ontology, so you do not take the "eye"
-of a hurricane from a biomedical ontology.
+Terms that an ontology has marked obsolete come after the others, even when they match exactly.
+The order does not say how well a term fits its ontology, so check its place in the hierarchy.
+That way you do not take the "eye" of a hurricane from a biomedical ontology.
 
 #### Definition and Structure
 
-CEDAR shows each term's definition in the results. A term without one is hard to interpret, both
-for you now and for anyone who later looks it up by its identifier, so avoid terms that lack
-definitions.
+A term without a definition is hard to interpret, both for you now and for anyone who later
+looks it up by its identifier, so avoid terms that lack one. To read a term's definition, select
+the term and click it in the **Constraints** table. You can remove it again if it is not what
+you want.
 
-Context is the other way to understand a term. Click a term and choose Show Details to open a
-tree browser, usually with the term highlighted. If it is not, scroll to find it; a term may
-appear in several places if it has more than one parent. The hierarchy tells you a great deal.
-Siblings under the same parent show related concepts, a plus sign reveals children that further
-define the concept, and the parents above show which category it belongs to.
+Context is the other way to understand a term. Open the term in the results to see its place in
+the ontology. A term may appear in several places if it has more than one parent. The hierarchy
+tells you a great deal. Siblings under the same parent show related concepts, the terms beneath
+it further define the concept, and the parents above show which category it belongs to.
 
-It may not matter here, but BioPortal hierarchies can express "subclass" relations (B is a type
+Hierarchies can express "subclass" relations (B is a type
 of A), "part of" relations (B is part of A), or, for SKOS vocabularies, plain "narrower than"
 relations (B is narrower than A in some unspecified way).
-
-To learn more, visit the term in BioPortal.
 
 #### More Context
 
 For more detail on a term, look outside CEDAR. Often a page describing the term opens if you
-enter its full identifier. Find that ID by clicking the term and reading the Term Details tab
-below the results; copy the ID into your browser.
+enter its full identifier in your browser. The identifier is among the details that appear when
+you select the term and click it in the **Constraints** table.
 
-If that does not work, go to [BioPortal](https://bioportal.bioontology.org). Paste the ID into
-the Class Search box on the front page, or into the
-[class search page](https://bioportal.bioontology.org/search) with "Exact matches" selected
-under Advanced Search, and open the first result. As a last resort, paste the ontology acronym
-from the Source column into "Find an ontology", open that ontology, go to its Classes tab, and
-use the "Jump to" box to find the term.
+If that does not work, go to [BioPortal](https://bioportal.bioontology.org). Paste the
+identifier into the search box on the front page, or into the
+[class search page](https://bioportal.bioontology.org/search), and open the first result. As a
+last resort, find the ontology by its acronym, open it, and look for the term among its classes.
 
-A well-defined term shows a Details tab with plenty of information. If only two or three items
+A well-defined term has a page with plenty of information. If only two or three items
 appear, the term is thinly defined, and you might prefer one with more. BioPortal does not list
 everything it knows, but it presents most of what the source ontology holds.
 
@@ -284,14 +280,12 @@ ontology branches.
 
 #### Finding Ontologies with Branches
 
-You cannot always tell at a glance whether a term tops a branch. The quickest check is to click
-it and see whether a BRANCH tab appears alongside TERM and ONTOLOGY; if not, the term is not the
-top of a branch. Click through the list to see which terms are. Choosing Hide Details for a
-selected term speeds this up.
+The **Branches** tab lists only terms that have others beneath them, so start there. Each result
+shows how many descendants it has in each ontology. A small number may be exactly the list you
+need, and a very large one may offer authors far more than they can use.
 
-If a term is not the top of a branch, choose Show Details to open the ontology's tree, often with
-the term highlighted, and look one or two levels up and down for a good branch. Roaming the whole
-ontology is rarely worth it; the strategies below tend to work better.
+If no branch looks right, open a close match on the **Terms** tab and look one or two levels up
+and down its tree for a better one. Roaming the whole ontology is rarely worth it.
 
 #### Likely Branch Names
 
@@ -308,28 +302,27 @@ down, searching for things *in* the category rather than the category itself.
 
 Because category names can be specialized or arbitrary, an effective strategy is to search for
 the entities you want in the user's drop-down. Rather than "gender", try "female". When you find
-a matching term, use Show Details to open its ontology tree, navigate up to its parent category,
-and examine the terms under that category. If they are the ones you want, select the parent term
-to get a branch that contains them.
+a matching term, open it to see its parent category in the tree, and examine the terms under that
+category. If they are the ones you want, search for the parent on the **Branches** tab and
+select it.
 
 ## Whole Ontologies
 
 Some branch-finding strategies also find good ontologies. Instead of searching for "location" or
 "city" as an ontology name, search for a distinctively named instance such as "Sacramento" to
-see which ontologies contain it. You might find that BioPortal has only one good location
-ontology (GAZ), and that it is flat, so you may prefer to
-[create your own vocabulary](#defining-your-answers-with-term-lists).
+see which ontologies contain it. If none of them suits you, you can
+[create your own vocabulary](#adding-your-own-terms).
 
 ### Serendipity and Reuse
 
-As you use CEDAR and search for your concepts, you learn what is already in BioPortal and what
-ontologies others use in their templates. Searching CEDAR for templates like yours can turn up
+As you use CEDAR and search for your concepts, you learn which ontologies cover them and which
+ones others use in their templates. Searching CEDAR for templates like yours can turn up
 fields, or whole elements, to reuse. CEDAR itself is a responsive way to browse a wide range of
 terms and ontologies.
 
 ### Browsing BioPortal
 
-CEDAR is fast, but [BioPortal](https://bioportal.bioontology.org) is more thorough. Search from
+[BioPortal](https://bioportal.bioontology.org) says more about each ontology than CEDAR does. Search from
 its front page or [search page](https://bioportal.bioontology.org/search) to see the context of
 many matching terms at once. The [BioPortal Annotator](https://bioportal.bioontology.org/annotator)
 searches for many terms at once; its advanced features are worth exploring.
@@ -339,10 +332,8 @@ searches for many terms at once; its advanced features are worth exploring.
 To find the best ontology, or combination of ontologies, for a set of related terms, the
 [BioPortal Recommender](https://bioportal.bioontology.org/recommender) is very effective. Its use
 is largely self-explanatory, and its advanced options can match your terms to the best
-*combination* of ontologies. A full discussion is beyond this guide (see
-[General Criteria](#general-criteria) above), but the Recommender is a good way to narrow your
-options. You can then use CEDAR's advanced search to restrict your term search to those
-ontologies.
+*combination* of ontologies. Once you know which ontologies you want, use **Narrow search to** in
+CEDAR to search only those.
 
 ### Browsing Elsewhere
 
@@ -352,15 +343,15 @@ into BioPortal resources can be tricky, so email the
 
 ## Creating Lists for Users to Choose From
 
-CEDAR offers several ways to present a list of terms for a user to choose from, but only one, the
-controlled-term values described above, is truly semantic. The others store plain option labels.
+CEDAR offers several ways to present a list for an author to choose from. Only a Controlled Terms
+field gives each answer an identifier from an ontology. The others store plain text that you type
+as you build the template. The [Field Type Reference](building-basic-templates.md#field-type-reference)
+describes all of them.
 
-Four field types can present a list of answers, as noted in the
-[Field Type Reference](building-basic-templates.md#field-type-reference).
-
-| Field type | Options |
-| ---------- | ------- |
-| Basic Text | Values; Hidden; Default |
-| Multi-Choice | Default; _no Multiple_ |
-| Checkbox | Default; _no Multiple_ |
-| Pick From List | Single Select vs Multi-Select; Default; _no Multiple_ |
+| Field Type | Where the Options Come From | How Many the Author Can Choose |
+| --- | --- | --- |
+| Controlled Terms | Ontologies | One, or several if the field allows multiple entries |
+| Multiple Choice | A list you type | One |
+| Checkboxes | A list you type | Any number |
+| List | A list you type | One, or several if the field allows multiple entries |
+| Multi-select List | A list you type | Any number |

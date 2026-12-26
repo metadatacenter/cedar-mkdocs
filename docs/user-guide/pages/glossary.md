@@ -4,8 +4,8 @@ author: John Graybeal
 # Glossary
 
 <br />
-**artifact**: a template, element, field, or instance. The
-[CEDAR model](../../yaml-spec/cedar-model.md) defines these four kinds of artifact.
+**artifact**: a template, element, field, value constraint, or instance. The
+[CEDAR model](../../yaml-spec/cedar-model.md) defines these kinds of artifact.
 The [JSON Schema Specification](../../json-schema-spec/structure.md) describes their
 structure in JSON.
 
@@ -23,11 +23,6 @@ manage these resources.
 ---
 
 **copy**: make a copy of an artifact to a given folder.
-
----
-
-**details panel**: right-hand panel that shows the details of a particular 
-template or folder.
 
 ---
 
@@ -59,11 +54,6 @@ construct fields.
 
 ---
 
-**finder**: dialog which allows you to select a library component to add to 
-your template or element.
-
----
-
 **folder**: storage space where CEDAR artifacts and other folders can be 
 placed together.
 
@@ -78,14 +68,25 @@ public, FAIR.
 
 ---
 
+**home folder**: folder that belongs to one user and holds the resources that user creates, unless
+they choose another folder.
+
+---
+
+**import window**: window of the Template Designer where you search for existing fields and
+elements to add to a template or element.
+
+---
+
+**information panel**: right-hand panel of the Workspace that shows the details and the version
+history of the selected resource.
+
+---
+
 **instance**: set of metadata values resulting from a populated template.
 
 *e.g.: title = "Study about CRC", start date = "03/07/2014", 
 ZIP code = "94305", etc.*
-
----
-
-**library component**: a reusable field or element.
 
 ---
 
@@ -96,17 +97,11 @@ create metadata by populating templates with values.
 
 **metadata repository**: centralized place where all CEDAR artifacts are 
 stored. CEDAR's metadata repository stores templates, elements, fields, 
-and instances.
+value constraints, and instances.
 
 ---
 
 **move**: change the location of a resource (an artifact or a folder) to a selected folder.
-
----
-
-**notification**: information shown by the CEDAR Workbench to a particular 
-user or group of users to inform them when a particular event related to their 
-CEDAR resources occurs.
 
 ---
 
@@ -123,13 +118,7 @@ Published artifacts cannot be modified.
 
 ---
 
-**resource**: any of template, element, field, instance, folder, user, group 
-(CEDAR RESTful resources).
-
----
-
-**resource manager**: primary front-end component of the CEDAR Workbench that 
-allows users to search, browse, and manage CEDAR resources.
+**resource**: an artifact or a folder.
 
 ---
 
@@ -139,8 +128,8 @@ level of nesting.
 
 ---
 
-**side navigation panel**: left-hand panel that shows create and search 
-options.
+**side navigation panel**: left-hand panel of the Workspace, with the **New** button and links to
+your home folder and to shared content.
 
 ---
 
@@ -157,14 +146,13 @@ construct templates, also known as a form builder.
 
 ---
 
-**toolbar**: template designer's vertical selection of tools, used 
-to select a library component to add to the template or to find other elements
-or fields; found floating on the right-hand side of the user interface.
+**user**: a person who has created an account on the CEDAR Workbench and who 
+uses any of its tools.
 
 ---
 
-**user**: a person who has created an account on the CEDAR Workbench and who 
-uses any of its tools.
+**value constraint**: a reusable set of rules for the answers a field accepts. Several fields can
+use the same one. See [Value Constraints](../value-constraints.md).
 
 ---
 
@@ -174,6 +162,5 @@ assigned.
 
 ---
 
-**workspace**: folder that acts as the default storage location for all the 
-CEDAR reources created by a user.
-
+**Workspace**: component of the CEDAR Workbench where you search, browse, and manage your
+resources.

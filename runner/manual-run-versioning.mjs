@@ -5,9 +5,8 @@
 //   versioning-published-locked.png, versioning-create-version-dialog.png,
 //   versioning-series-listing.png, versioning-import-window.png,
 //   versioning-template-with-element.png, versioning-update-bubbling.png,
-//   versioning-template-updated.png, versioning-element-in-use.png,
-//   versioning-version-history.png, versioning-latest-on.png,
-//   versioning-latest-off.png
+//   versioning-template-updated.png, versioning-version-history.png,
+//   versioning-latest-on.png, versioning-latest-off.png
 //
 // Usage:
 //   node manual-run-versioning.mjs
@@ -231,26 +230,7 @@ await runWorkspaceCapture({
   await page.evaluate(() => document.activeElement?.blur?.());
   await capture('versioning-template-updated');
 
-  // ── 11. Template with existing metadata instance (in-use notice / published child banner) ──
-  step('versioning-element-in-use');
-  // Create a metadata instance from Study template so Study is in use
-  await client.createYaml(auth, 'template-instances', folderId, [
-    'type: instance',
-    'name: "Study metadata"',
-    `isBasedOn: "${studyTplId}"`,
-    'children:',
-    '  studyName:',
-    `    value: "${VERSIONING.template.values['Study Name']}"`,
-    '',
-  ].join('\n')).catch(() => {});
-  // Show the Study template with the published embedded element warning banner visible
-  await page.goto(`${designer.origin}/templates/edit/${enc(studyTplId)}`);
-  await textbox(page, 'Template name').waitFor({ state: 'visible' });
-  await page.locator('.published-warning').first().waitFor({ state: 'visible', timeout: 15_000 }).catch(() => {});
-  await page.evaluate(() => document.activeElement?.blur?.());
-  await capture('versioning-element-in-use');
-
-  // ── 12. Version History tab in Workspace Information panel ─────────────────
+  // ── 11. Version History tab in Workspace Information panel ─────────────────
   step('versioning-version-history');
   await page.goto(folderUrl({ version: 'all' }));
   await page.locator(`tbody tr[data-resource-id="${piV111Id}"]`).waitFor({ state: 'visible', timeout: 15_000 });

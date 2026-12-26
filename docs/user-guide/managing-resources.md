@@ -1,61 +1,75 @@
 # Managing Resources
 
-In CEDAR, resources are the artifacts (templates, elements, fields, and metadata instances)
-and the folders that hold them. You manage them from your
-[workspace](your-cedar-workspace.md). Management covers copying, moving, renaming, and deleting
-resources, and setting who can reach them.
+Resources in CEDAR are artifacts and the folders that hold them. The artifacts are templates,
+elements, fields, value constraints, and metadata instances. You manage them in the
+[Workspace](your-cedar-workspace.md), where you can copy, move, rename, and delete them and decide who
+has access to them.
 
-To fill out metadata for a template, the **Populate** command opens the Metadata Editor set
-up for that template. To edit an artifact, including a filled-out instance, the **Open**
-command opens the right tool: the Template Designer for templates, elements, and fields, and
-the Metadata Editor for instances. For a folder, **Open** shows that folder in the middle
-pane. The version commands are covered in [Artifact Versioning](artifact-versioning.md), and the
-OpenView commands in [OpenView](openview.md).
+## The Resource Menu
 
-Every command lives on a resource's menu, opened by the vertical dots (the kebab menu, **⋮**)
-at the right of the resource. From it you can move, copy, rename, and delete the resource, and
-set who can reach it. A grayed-out item is unavailable for that resource, such as Copy folder
-Id on an artifact, which only folders have, or Create version on a template that has never been
-published. If *every* item is grayed out, no resource is selected, or there is a permissions
-inconsistency.
+Every resource has a menu. Click the vertical dots (**⋮**) at the right of its row to open it.
+
+![The menu of a template](../img/userguide/resource-menu.png){:width="75%" class="centered"}
+
+The menu lists the commands that apply to that kind of resource. Only a template has **Populate**, for
+example, and a folder has no **Copy**. A command is grayed out when you cannot use it now, either
+because your role does not allow it or because of the state of the resource. **Create Draft** is
+grayed out on an artifact that is already a draft.
+
+**Open** shows a folder's contents, or opens an artifact in its editor. A template, element, or field
+opens in the Template Designer, a value constraint in the Value Constraint Designer, and an instance
+in the Metadata Editor. **Populate** opens an empty form for the template, as
+[Filling Out Metadata](filling-out-metadata.md) describes.
+
+Three groups of commands are described elsewhere. **Permissions** shows who has access, which
+[Sharing Resources](sharing-resources.md) explains. **Publish** and **Create Draft** belong to
+[Artifact Versioning](artifact-versioning.md), and the commands for showing a resource on the web to
+[OpenView](openview.md).
 
 ## Choosing a Destination
 
-The **Copy to…** and **Move to…** commands open a window for choosing where the resource
-should go, starting from your current folder. Click the left arrow to move up the hierarchy,
-the right arrow on a folder to move into it, and the Home icon at the upper left to return to
-your workspace. Navigating to a folder you lack permission for shows an error.
+**Copy** and **Move** both ask where the resource should go. The dialog starts at the current folder
+and shows its path under **Destination**, with the folder's subfolders beneath it. Click a subfolder to
+go into it, or click a folder in the path to go back up. The last folder in the path is the
+destination.
 
-A destination is always selected. With no folder highlighted, the destination is the folder on
-display; with one highlighted, that folder is the destination.
+![Choosing where to move a template](../img/userguide/destination-dialog.png){:width="50%" class="centered"}
 
-![](../img/userguide/destination-dialog.png){:width="50%" class="centered"}
+You need the Editor role on the destination. If you do not have it, the dialog says that you cannot use
+the folder, and **Save** stays disabled.
 
-### Copy To
+## Copying
 
-After choosing **Copy to…**, select the destination folder and click COPY. Copying needs the
-Viewer role on the resource and the Editor role on the destination. You can copy any artifact
-to a folder where you are an Editor, but you cannot copy a whole folder in one command.
+Choose **Copy**, change the suggested name if you like, choose a destination, and click **Save**. You
+need the Viewer role on the artifact. The copy is yours, whoever owns the original.
 
-### Move To
+A folder cannot be copied.
 
-After choosing **Move to…**, select the destination folder and click MOVE. Moving needs the
-Manager role on the resource and the Editor role on the destination. You can move any artifact
-or folder to a folder where you are an Editor.
+## Moving
 
-## Rename
+Choose **Move**, choose a destination, and click **Save**. You need the Manager role on the resource.
+Moving a folder moves everything in it.
 
-After choosing **Rename…**, enter the new name. Renaming needs the Editor role on the
-resource.
+A move can change who has access to a resource, because access also comes from the folders that contain
+it. [Access Through Folders](sharing-resources.md#access-through-folders) explains how.
 
-## Permissions
+## Renaming
 
-The **Permissions…** command opens the Permissions dialog, which shows who can reach the
-resource and lets its owner or a Manager grant, change, and remove access. See
-[Sharing Resources](sharing-resources.md) for details.
+Choose **Rename**, enter the new name, and click **Save**. The dialog also lets you change the
+description. You need the Editor role on the resource.
 
-## Delete
+## Deleting
 
-**Delete** shows a confirmation box, then removes the item. Use it with care: there is no undo.
+A deletion cannot be undone.
 
-![](../img/userguide/resource-menu.png){:width="75%" class="centered"}
+To delete an artifact, choose **Delete** and confirm. You need the Editor role on it. A template that
+has instances cannot be deleted until those instances are gone, including any that you cannot see.
+
+To delete several resources at once, select them and click the trash icon above the list. Hold **Ctrl**
+(**Command** on a Mac) while you click to add a resource to the selection, or **Shift** to select
+everything in between.
+
+Only the owner of a folder can delete it, and doing so deletes everything inside. CEDAR first checks
+the whole folder and lists what would be deleted. It refuses if anything stands in the way, such as an
+item you may not delete or a template with instances outside the folder. The dialog says what the
+obstacle is, and nothing is deleted.

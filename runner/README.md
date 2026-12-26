@@ -83,7 +83,7 @@ node manual-run-fair.mjs              # controlled-term picker search, filtering
 node manual-run-sharing.mjs           # Groups page, Permissions dialog, confirmations
 node manual-run-versioning.mjs        # draft, publish, create draft, import, upgrade, version history, version filter
 node manual-run-value-constraints.mjs # standalone value constraints, composition, binding, OpenView
-node manual-run-categories.mjs        # Categories page and Categories tab (needs CEDAR_ADMIN_USER_API_KEY)
+node manual-run-categories.mjs        # Categories page and an artifact's categories (needs CEDAR_ADMIN_USER_API_KEY)
 node manual-run-cadsr.mjs             # caDSR CDEs in Categories, Template/Element designers, and Metadata Editor
 ```
 

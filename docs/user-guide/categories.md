@@ -9,25 +9,27 @@ the right role on that category and permission to edit the artifact. The
 [Category Model](advanced-topics/category-permission-model.md) defines what each role
 permits.
 
-You add and manage categories in the CEDAR Workspace, at
-[workspace.metadatacenter.org](https://workspace.metadatacenter.org).
+You browse and manage categories in the [CEDAR Workspace](https://workspace.metadatacenter.org). You
+add them to artifacts through the CEDAR REST API.
+
+## Seeing an Artifact's Categories
+
+Select the artifact in the Workspace and open the information panel. The **Details** tab lists the
+artifact's categories. Each is shown with the categories above it, so that two categories with the
+same name can be told apart. An artifact without categories has no such list.
+
+![The information panel, listing one category for the selected template](../img/userguide/categories-details.png){:width="95%" class="centered"}
 
 ## Adding a Category to an Artifact
 
-Select the artifact in the Workspace and open the information panel. The **Categories** tab lists the
-categories the artifact has. Each is shown with the categories above it, so that two categories with
-the same name can be told apart.
+The Workspace shows an artifact's categories but does not change them. To add or remove one, call the
+CEDAR REST API, as described in
+[Categories and Users](../developer-guide/cedar-rest-apis/resource-changes.md#categories-and-users).
+The Categories page tells you whether your role lets you add the category you have selected.
 
-![The Categories tab in the information panel, with one category added and a search for another](../img/userguide/categories-tab.png){:width="95%" class="centered"}
-
-To add a category, type part of its name under **Add a category** and choose it from the list. The
-list holds only the categories you are allowed to use. To remove a category, click the trash icon beside
-it.
-
-CEDAR saves each change as you make it. A change of category does not create a new version of the
-artifact, and you can change the categories of a published version.
-
-A new draft starts with the categories of the version it was made from. A copy starts with none.
+A change of category does not create a new version of the artifact, and you can change the categories
+of a published version. A new draft starts with the categories of the version it was made from. A copy
+starts with none.
 
 ## Creating and Changing Categories
 

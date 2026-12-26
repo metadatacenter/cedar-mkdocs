@@ -1,8 +1,8 @@
 # Filling Out Metadata
 
 A template becomes a form you can fill out. The filled-out form is a **metadata instance**, or
-just an instance. This page covers how to start an instance from a template, how to fill it
-out, and how CEDAR saves and validates it.
+just an instance. You create instances in the Metadata Editor, which opens when you start one
+from a template.
 
 ## What an Instance Holds
 
@@ -22,9 +22,10 @@ involved.
 
 ### From the Workspace
 
-This is the most common way. Bring the template into view in the workspace, navigating or
-searching for it if needed. Then either click the metadata tag on the right of the
-template's row, or open its dropdown menu (the kebab `⋮`) and choose Populate.
+This is the most common way. Bring the template into view in the Workspace, navigating or
+searching for it if needed. Then click the clipboard icon at the right of the template's row, or
+open the template's menu (**⋮**) and choose **Populate**. The new instance is saved in the folder
+you have open.
 
 ![](../img/userguide/resource-menu.png){:width="75%" class="centered"}
 
@@ -76,112 +77,116 @@ for authentication, validation, and ETag requirements.
 
 ## Filling Out the Form
 
-When the instance opens, click in any field to start entering metadata. To move to the next
-field, press Return, once or twice depending on the field type; in a few cases you click the
-next field instead.
+The form opens with the instance's name at the top. CEDAR suggests one, which is the template's
+name followed by "metadata". Change it to something that identifies this instance, then click in
+any field to start entering metadata.
 
 ![](../img/userguide/metadata-empty-form.png){:width="80%" class="centered"}
 
-Some instances show elements as a collapsed outline, with their fields hidden. Click an
-element's header to expand it and fill out the fields inside.
+An asterisk marks a required field. A question mark icon beside a field's name shows help text for
+it. To clear a field, click the **✕** inside it.
 
-Your metadata is not stored until you click **SAVE**, in the lower-right corner; you may need
-to scroll to the end of a long form to reach it. Save often, so little is lost if the browser
-window closes. See [Saving and Validating](#saving-and-validating) for details.
+An element appears as a box around its fields. Click the arrow at the right of its header to
+collapse or expand it. The two buttons above the form expand or collapse every element at once. A
+long form can be split into pages, with page numbers above the first field.
+
+Your metadata is not stored until you click **Save** at the upper right. Save often, so little is
+lost if the browser window closes. See [Saving and Validating](#saving-and-validating) for details.
 
 ### Multiple Values
 
 ![](../img/userguide/multientry-text-field-20191124.png){:width="40%" class="right"}
-The template creator can mark most field types as accepting multiple values. When a field is
-set to multiple, you see controls for adding further values.
+The template creator can let a field accept more than one value. Beside such a field's name is the
+number of values it accepts, where **∞** means there is no limit. The buttons at the right of its
+name add and remove values.
 
 ![](../img/userguide/multientry-text-field-copying-20191124.png){:width="40%" class="right"}
-Click the Copy icon (black tip) to add another entry. It duplicates the value in view and
-inserts the copy after it.
+The first button adds an empty entry after the one you are looking at. The second adds a copy of
+that entry, which saves typing when two values are similar. The trash icon deletes the entry.
 
 ![](../img/userguide/multientry-text-field-two-20191124.png){:width="40%" class="right"}
-The result is a second entry, into which you type the value you want. The numbers in the
-right-hand controls are the array navigator, which steps through the entries.
+The form shows one entry at a time. Once there are two or more, numbered circles appear. Click a
+number to go to that entry.
 
 ![](../img/userguide/multientry-text-field-array-20191124.png){:width="40%" class="right"}
-Many multi-valued fields can also be viewed and edited as a table, in "spreadsheet view", by
-clicking the Format icon (a three-item bullet list). Click it again (now two opposed arrows) to
-return to the list view. Changes in one view appear in the other.
+You cannot add more entries than the template allows. The buttons that add an entry are unavailable
+when you reach the limit.
 
 ### Multiple Elements
 
-An element can also be set to accept multiple entries, letting you fill out a group of fields
-more than once. A repeatable element shows controls on the right of its header.
+An element can also accept multiple entries, letting you fill out a group of fields more than once.
+Its header has the same buttons and numbered circles as a field's.
 
 ![](../img/userguide/entering-metadata-multiple-elements-20191126.png){:width="70%" class="centered"}
 
-Filling out multiple elements works as it does for fields, with one exception. Spreadsheet
-view is available only when the element contains simple fields. If it contains other elements,
-or fields that themselves allow multiple entries, the table view is not offered. See the
-Spreadsheet-compatible Elements part of
-[Adding Elements](building-basic-templates.md#adding-elements) to set this up.
-
-Spreadsheet view validates and auto-completes controlled-term lists as you go, and supports
-cutting and pasting blocks of cells. You can paste from Excel, Numbers, or a Google
-spreadsheet directly into it. CEDAR does not import spreadsheets or CSV files directly, but
-such data can be reshaped into the structure a template expects and then loaded.
+The Metadata Editor has no table view, and CEDAR does not import spreadsheets or CSV files directly.
+To load many instances from a spreadsheet, convert its rows to the structure the template expects
+and create the instances [through the API](#from-the-api).
 
 ### Tips for Specific Field Types
 
-**Multiple free-text fields.** Multiple free-text entries are shown together, separated by
-commas.
+**Fields with several values.** Only the current entry is visible, so check the numbered circles to
+see how many a field holds.
 
 ![](../img/userguide/entering-metadata-multiple-free-text-20191126.png){:width="70%" class="centered"}
 
-Click the field to edit it and bring up the array navigator, which shows each entry
-separately.
-
-**Dropdown fields.** A dropdown offers a set of terms, often controlled terms from one or more
-ontologies. A field may draw on hundreds, thousands, or hundreds of thousands of terms.
+**Fields that search for terms.** Some fields accept only terms from ontologies that the template
+creator chose. There may be a handful of terms or hundreds of thousands.
 
 ![](../img/userguide/entering-metadata-dropdown-plain-20191126.png){:width="35%" class="right"}
-The dropdown cannot list them all, so it shows a sample. To narrow it, start typing the term,
-or any part of it.
+Click the field to see some of the terms it accepts. To find another, start typing its name, or any
+part of it.
 
 ![](../img/userguide/entering-metadata-dropdown-autocomplete-20191126.png){:width="35%" class="right"}
-Within a second or two of your stopping, a list of matching labels appears. Click the term you
-want, or keep typing to refine the search. Synonyms are not matched, so it helps to know which
-label the vocabulary uses, for instance "human" versus "homo sapiens".
+A list of matching terms appears when you pause. Click the one you want, or keep typing to refine
+the search. The search also matches a term's other names, so you may find what you need even if the
+ontology calls it something else. Text that is not one of the listed terms is cleared.
+
+Fields for identifiers, such as ORCID and DOI, work the same way. Type a name or an identifier and
+choose from the results.
 
 **Attribute-value fields.** Some forms let you add your own attributes, capturing metadata the
 template did not anticipate.
 
 ![](../img/userguide/entering-metadata-attribute-value-field-20191126.png){:width="70%" class="centered"}
 
-In an attribute-value field you enter both the attribute name and its value, which is always
-free text. You can usually add as many as you need, though the template creator may cap the
-number.
+In an attribute-value field you enter both the attribute's name and its value, which is always free
+text. Each name can be used only once in an instance.
 
 ## Saving and Validating
 
 ### Saving
 
-To save the instance, click the Save button at the lower right.
+To save the instance, click **Save** at the upper right.
 
 ![](../img/userguide/metadata-filled-form.png){:width="75%" class="centered"}
 
-You can save at any time while editing. If you try to leave with unsaved changes, CEDAR warns
-you: Continue discards the changes, Go Back returns you to the instance to save. There is no
-undo, so if you need an earlier version, contact the CEDAR team, who can restore one from
-before your edits. Before making significant or experimental changes, save a copy first.
+The word beside the button says where your work stands. **Unmodified** means nothing has changed
+since you opened the instance, **Modified** means you have unsaved changes, and **Saved** means your
+last changes are stored. **Read only** means you cannot save changes to this instance.
 
-Three icons at the top right show the instance's status. The circle is filled when the
-instance is saved and a hollow yellow circle when there are unsaved changes. When the lock is
-yellow and closed, you cannot save your changes.
+If you try to leave with unsaved changes, CEDAR asks whether to discard them. There is no undo, so
+save a copy before making significant or experimental changes. If you need an earlier state of the
+instance, contact the CEDAR team, who may be able to restore it.
 
 ### Validation
 
-CEDAR continuously checks that the instance is well-formed, shown by a checkmark icon. A white
-checkmark means all is well. A yellow one signals a problem inside CEDAR itself; you may still
-be able to work, but it is worth alerting the CEDAR team.
+CEDAR checks your answers against the template's rules as you type. A message appears under a field
+whose answer breaks a rule, and a bar across the top of the form says how many problems there are.
+Click the bar to list them, then click a problem to go to its field.
 
-When you save an instance with content, CEDAR also checks the content against the template's
-rules. This catches missing required fields and malformed values, such as a link field holding
-something that is not a link. A successful check shows a green "Instance saved successfully"
-notice. If required fields are missing, CEDAR lists them. If something more fundamental is
-wrong, it shows a red "Instance not saved" message with the errors.
+| Problem | Examples | Can You Save? |
+| --- | --- | --- |
+| Warning | A required field is empty. A number is outside the allowed range. A text is too long or too short. An email address or a phone number is not written correctly. | Yes |
+| Error | A link is not a complete web address. A field for whole numbers holds a fraction. | No, until you fix it |
+
+An instance with warnings is saved, so you can finish it later. CEDAR shows "Saved." once the
+instance is stored.
+
+## Downloading an Instance
+
+The download button above the form saves the instance as a file on your computer. The formats are
+JSON-LD, Turtle, N-Quads and YAML. You can also download the template, or a report on the quality of
+the data. See
+[Metadata in the Raw Artifact Views](viewing-resource-information.md#metadata-in-the-raw-artifact-views)
+for how these formats differ.

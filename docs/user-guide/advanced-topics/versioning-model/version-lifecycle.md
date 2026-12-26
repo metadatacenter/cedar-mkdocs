@@ -1,7 +1,7 @@
 # Version Lifecycle
 
-CEDAR supports versioning for templates, elements and fields, collectively called **schema artifacts**.
-Instances are not versioned in CEDAR.
+CEDAR supports versioning for templates, elements, fields and value constraints, collectively called
+**schema artifacts**. Instances are not versioned in CEDAR.
 
 Each **version** of a schema artifact has its own identifier, version number and publication status.
 The identifier lets users refer to that specific version. The number distinguishes it from earlier
@@ -75,16 +75,15 @@ series and the copy can then develop independently.
 
 ## Version History
 
-As the series grows, CEDAR keeps the current work and the current release visible. Its
-default **Latest** filter shows the newest published version and any draft. Turning the filter off also
-shows older versions. The selected folder, access permissions and other filters still determine
-which results appear. These filters do not promote an older version when the current one is outside
-the folder or is inaccessible to the user.
+The **latest version** of a series is the draft when one exists. Otherwise it is the newest
+published version.
 
-The **latest version** is the draft when one exists. Otherwise it is the newest published version.
-The default filter can therefore show two artifacts: the latest version and its published
-predecessor.
+The Workspace lists every version unless you choose otherwise. Changing its version filter from
+**All versions** to **Latest version** leaves only the latest version of each series, so a published
+version is hidden while a newer draft exists. The selected folder, access permissions and other
+filters still determine which results appear. These filters do not promote an older version when the
+current one is outside the folder or is inaccessible to the user.
 
-The version-history view lists the linked versions in the series. Users can select an earlier
-version to inspect it, but still need read access to open it. Selecting an older version does not
+The **Version** tab of the Workspace's information panel lists the linked versions in the series.
+Users can select an earlier version to inspect it, but still need read access to open it. Selecting an older version does not
 make it the latest or allow development to restart from it.

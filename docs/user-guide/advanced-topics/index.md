@@ -1,11 +1,15 @@
 # Advanced Topics
 
-These chapters cover topics beyond the basic use of the workbench.
+The advanced topics explain how CEDAR works in more detail than everyday use requires.
 
-They include the [permission model](permission-model/) for owning, sharing and making CEDAR content public; viewing a resource's contents and metadata — within CEDAR, on the web, and as raw JSON; template versioning — updating templates and managing their versions over time; how CEDAR identifies each resource with a persistent IRI, and how to construct an IRI that opens a metadata form for a given template; interacting with the system programmatically through CEDAR's REST API; and [working with caDSR CDEs](../working-with-cdes.md) — finding, browsing, and building templates and elements from standardized Common Data Elements (CDEs).
+Three topics state CEDAR's rules in full. The [permission model](permission-model/index.md) covers
+owning and sharing resources and making them public. The [category model](category-permission-model.md)
+defines who can browse, use, change, and control categories. The
+[versioning model](versioning-model/index.md) defines drafts, publication, and version histories.
 
-The [Category Model](category-permission-model.md) defines who can browse, use, change
-and control categories.
-
-The [versioning model](versioning-model/index.md) defines drafts, publication and version histories for
-templates, elements and fields.
+The others explain particular tasks. [Viewing Resource Information](../viewing-resource-information.md)
+describes the ways to look at a resource's content and metadata, on screen and as a file.
+[CEDAR Identifiers and IRIs](../cedar-identifiers-and-iris.md) explains how CEDAR identifies each
+resource, and how to build a link that opens a form for a given template.
+[Working with caDSR CDEs](../working-with-cdes.md) shows how to find the Common Data Elements of the caDSR and
+build templates from them.

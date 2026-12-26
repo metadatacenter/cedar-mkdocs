@@ -1,13 +1,13 @@
 # Sharing Resources
 
-A resource in CEDAR, whether a folder, a template, an element, a field, or a metadata instance,
-starts out reachable only by its owner. To let other people see or work on it, you grant them a
+A resource in CEDAR, whether a folder, a template, an element, a field, a value constraint, or a
+metadata instance, starts out reachable only by its owner. To let other people see or work on it, you grant them a
 role on the resource, or on a folder that contains it. Sharing rests on those roles, on the
 Permissions dialog that assigns them, on groups that let you grant access to a whole team at
 once, and on ownership. To publish a resource to the open web, for readers without a CEDAR
 account, use [OpenView](openview.md) instead.
 
-The Workbench applies the rules of the
+CEDAR applies the rules of the
 [CEDAR permission model](advanced-topics/permission-model/index.md). That specification is the
 authority on what each role permits. The Permissions dialog and the Groups page put it to work.
 
@@ -49,22 +49,22 @@ evaluation order.
 
 ## The Permissions Dialog
 
-**Permissions…** on a resource's menu, the vertical dots (**⋮**) at the right of its row, opens
-the dialog. The command is available to the resource's owner and to anyone with the Manager role
-on it, and grayed out for everyone else.
+To open the dialog, choose **Permissions** from the resource's menu, the vertical dots (**⋮**) at the
+right of its row. Anyone who can view a resource can open its Permissions dialog and see who has
+access. Only the owner and users with the Manager role can change anything there.
 
 ![](../img/userguide/permissions-menu.png){:width="75%" class="centered"}
 
 The dialog names the resource and its type. On a folder, a notice reminds you that whatever you
-grant here applies to the folder's contents as well. The table under **Access on this resource**
-lists the owner and every role assigned directly to this resource. Roles that reach the resource
-through a containing folder are not listed, so to learn who else can reach it, look at the
-folders above it.
+grant here applies to the folder's contents as well. **Your access** states your own role and whether
+you can change the roles of others. The table under **Owner and direct role assignments** lists the
+owner and every role assigned directly to this resource. Roles that reach the resource through a
+containing folder are not listed, so to learn who else can reach it, look at the folders above it.
 
 ![](../img/userguide/permissions-dialog.png){:width="75%" class="centered"}
 
 Every change made in the dialog is saved as soon as you make it. **Done** closes the dialog and
-refreshes the workspace.
+refreshes the Workspace.
 
 ### Granting Access
 
@@ -83,14 +83,14 @@ colleague created, and the built-in group Everyone.
 
 The built-in group **Everyone** contains every CEDAR user. Granting it the Viewer role makes a
 resource readable by anyone who is signed in, and the resource then appears under *Shared with
-Everyone* in the left pane of every user's workspace. Everyone can hold no role other than
+Everyone* in the left pane of every user's Workspace. Everyone can hold no role other than
 Viewer, so nobody can open a resource to editing by all users at once. The grant reaches
 signed-in users only. Readers without an account need [OpenView](openview.md).
 
 ### Changing and Removing Access
 
-To change a grant, choose another role in its row. To remove one, click the trash icon at the
-end of the row. Both take effect at once. Removing a grant removes only that grant. A user who
+To change a grant, choose another role in its row. The change takes effect at once. To remove a grant,
+click the trash icon at the end of the row and confirm. Removing a grant removes only that grant. A user who
 also belongs to a group with access, or who holds a role on a containing folder, keeps the
 access those grants supply.
 
@@ -121,7 +121,7 @@ member, so someone who joins the group gains that access and someone who leaves 
 a group whenever a set of people should have the same access to some content, such as a lab team
 or a set of curators.
 
-Groups have a page of their own. Open the menu at the top right of the Workbench, the vertical
+Groups have a page of their own. Open the menu at the top right of the Workspace, the vertical
 dots (**⋮**) next to your user icon, and choose **Groups**.
 
 ![](../img/userguide/header-more-menu.png){:width="75%" class="centered"}
@@ -135,19 +135,18 @@ first member and its Group Administrator. A group name must be unique across CED
 
 ### Managing a Group
 
-On the **Manage groups** tab, type the group's name into **Find a group** and pick it. The page
-then shows the group's name and description, which a Group Administrator can edit and **Save**,
-and its members.
+On the **Manage groups** tab, type the group's name into **Find a group** and pick it. Any CEDAR user
+can see a group's name and description. Its Group Administrators also see its members, and can change
+the name and description and click **Save**.
 
 ![](../img/userguide/groups-manage.png){:width="75%" class="centered"}
 
 To add someone, search for them under **Add a member** and click **Add member**. To remove
-someone, click the trash icon in their row. Every member can view the group, and the
-**Group Administrator** checkbox in each row marks those who may also change its name,
-membership, and administrators.
+someone, click the trash icon in their row. The **Group Administrator** checkbox in each row marks
+the members who can change the group.
 
-Granting that role, or taking it away, asks you to confirm and names both the member and the
-group. Nothing is saved until you confirm, so the checkbox stays as it was if you cancel.
+CEDAR asks you to confirm before it gives a member that role or takes it away. Nothing is saved until
+you confirm, so the checkbox stays as it was if you cancel.
 
 ![](../img/userguide/groups-administrator-confirm.png){:width="75%" class="centered"}
 
@@ -155,9 +154,11 @@ A group must always have at least one Group Administrator, so the last one can n
 removed from the group nor lose the role. Their checkbox and their trash icon are disabled, and
 hovering over either says why.
 
-The trash icon beside the group's name and description deletes the whole group, after a
-confirmation that states the consequence. Every grant that named the group stops applying to
-its former members, though a member may still have access through another grant.
+### Deleting a Group
+
+On the **Delete group** tab, find the group, click the trash icon beside its description, and confirm.
+Only a Group Administrator can delete a group. Every grant that named the group stops applying to its
+former members, though a member may still have access through another grant.
 
 ![](../img/userguide/groups-delete-confirm.png){:width="75%" class="centered"}
 
@@ -167,11 +168,11 @@ rules for groups in full.
 
 ## Seeing What Is Shared with You
 
-The left pane of the workspace has two entries for content other people have opened to you.
+The left pane of the Workspace has two entries for content other people have opened to you.
 *Shared with Me* lists resources shared with you directly or through a group you belong to, and
-*Shared with Everyone* lists those shared with every CEDAR user. Selecting a resource and opening
-the information panel, the **i** icon above the listing, shows its owner and, in the **Access**
-row, the role you hold on it.
+*Shared with Everyone* lists those shared with every CEDAR user. To see who owns a resource and what
+role you have on it, select it and look at the **Owner** and **Your access** rows of the information
+panel. The button at the far right of the header opens and closes the panel.
 
 ## Sharing Via the Web
 
@@ -191,9 +192,10 @@ collaborator, or a group, the Editor role on that folder. Grant the Manager role
 should also share the folder onward or move resources out of it.
 
 **Why can't I save metadata in the folder that holds its template?** Templates are often kept in
-folders their users can only view. Filling out a template creates a new instance, which needs
-the Editor role on the destination folder, so CEDAR saves the instance in your home folder. From
-there you can move it into any folder where you are an Editor.
+folders their users can only view. Filling out a template creates a new instance in the folder you
+are looking at, which needs the Editor role on that folder. Open the template from *Shared with Me* or
+from search results instead. CEDAR then saves the instance in your home folder, and you can move it
+into any folder where you are an Editor.
 
 **How can I tell who else can reach a resource?** The Permissions dialog lists its owner and the
 grants made directly on it. Grants on the folders above it apply as well, so check their dialogs

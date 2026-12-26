@@ -32,8 +32,8 @@ The descendants may have different owners, but the user deleting the folder must
 permission on every descendant. Home and system folders cannot be deleted.
 
 Before confirmation, Workspace inventories the complete folder tree, checks permissions and
-template references, and shows the number of folders, templates, elements, fields and instances
-that will be deleted. A failed check blocks the entire deletion. If ownership, permissions or
+template references, and shows the number of folders, templates, elements, fields, value
+constraints and instances that will be deleted. A failed check blocks the entire deletion. If ownership, permissions or
 contents change after deletion starts, it can stop partway through; Workspace reports confirmed
 deletions and requires a fresh inventory and confirmation before continuing.
 

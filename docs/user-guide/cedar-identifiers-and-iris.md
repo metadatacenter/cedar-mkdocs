@@ -47,10 +47,11 @@ illustrative UUIDs; they are not links to resources you can necessarily open.
 | Template | `templates` |
 | Reusable element definition | `template-elements` |
 | Reusable field definition | `template-fields` |
+| Value constraint | `value-constraints` |
 | Metadata instance | `template-instances` |
 | Folder | `folders` |
 
-Templates, elements, fields, and instances are the four artifact kinds in the
+Templates, elements, fields, value constraints, and instances are the artifact kinds in the
 [CEDAR model](../yaml-spec/cedar-model.md). Folders organize those artifacts and
 control access; they are resources with identifiers of their own.
 
@@ -141,6 +142,7 @@ The route determines what CEDAR opens:
 | Open a template definition | Designer | `/templates/edit/<template-selector>` |
 | Open an element definition | Designer | `/elements/edit/<element-selector>` |
 | Open a field definition | Designer | `/fields/edit/<field-selector>` |
+| Open a value constraint | Designer | `/value-constraints/edit/<value-constraint-selector>` |
 | Open an existing metadata instance | Workspace | `/instances/edit/<instance-selector>` |
 | Start a new instance from a template | Workspace | `/instances/create/<template-selector>` |
 

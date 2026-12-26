@@ -1,52 +1,55 @@
 # OpenView
 
-OpenView publishes a CEDAR resource to the web, where anyone holding its address can read it
-without a CEDAR account. It works for templates, elements, fields, and metadata instances. Reach
-for it when the people who need to read your work are not people you would add to a group:
+OpenView shows a CEDAR resource on the web, where anyone who has its address can read it without a
+CEDAR account. Use it when the people who need to read your work are not CEDAR users, such as
 reviewers, collaborators at another institution, or readers of a paper that cites the metadata.
 
-Publishing stays under your control. You must own a resource to publish it, and you can withdraw
-it at any time.
+You can open templates, elements, fields, value constraints, metadata instances, and folders in this
+way. You must own the resource or have the Manager role on it, and you can withdraw it at any time.
 
-## Publishing a Resource
+## Making a Resource Public
 
-To publish a template, element, or field, choose Enable OpenView from its menu. CEDAR confirms the
-share.
+Choose **Enable Openview** from the resource's menu (**⋮**) and click **Ok**.
 
-![](../img/userguide/enable-openview-menu-20190908.png){:width="25%" class="centered"}
+![The menu of a template, with the OpenView commands at the end](../img/userguide/enable-openview-menu-20190908.png){:width="25%" class="centered"}
 
-A metadata instance needs its template published as well, because the page draws the instance
-through the template that gave it structure. Until the template is published, a reader opening the
-instance sees an error in place of the metadata.
+A metadata instance is shown on the form of its template, so the template must be public too. If it is
+not, a reader who opens the instance sees a message in place of the metadata.
 
-Enabling OpenView on a folder publishes that folder and everything below it, through every level of
-nesting. A resource inside such a folder stays published even if OpenView is disabled on the
-resource itself, so the folder is the thing to check when a resource is readable and you expected
-it not to be.
+Making a folder public also makes everything in it public, through every level of nested folders.
+Anything you add to the folder later becomes public as well.
 
-## Reading a Published Resource
+## Sharing the Address
 
-Choose Visit OpenView from a resource's menu to open its public page in a new tab. The address of
-that page is what you give to a reader, and it asks them for neither an account nor a permission.
+Choose **Open in OpenView** from the resource's menu to see its public page. You can copy the address
+from the browser, or from the **OpenView** row of the [information panel](your-cedar-workspace.md#the-information-panel).
+Readers need nothing else.
 
-A template, element, or field appears as an empty form showing its fields, and a metadata instance
-appears as a filled one. The down-arrow in the title bar unfolds the resource's metadata, among it
-a link that opens the document in CEDAR — which resolves only for a reader whose account may
-already view it. The foot of the page offers the raw representations, in JSON-LD and RDF, for
-anyone who wants the source rather than the rendering.
+## What a Reader Sees
+
+The public page of a template, element, or field shows it as an empty form, with its title, version,
+and status at the top. The page of an instance shows the form with its answers. The pages of templates
+and instances have buttons that expand or collapse every group of fields and download the resource in
+[several formats](viewing-resource-information.md#viewing-a-resource-as-raw-json).
+
+![A template in OpenView](../img/userguide/openview-template-header-metadata-2019117.png){:width="90%" class="centered"}
+
+The page of a value constraint lists its rules. For controlled terms, the reader can also look through
+the terms it allows.
+
+The page of a folder shows its contents as tiles. The eye icon on a tile opens a preview without
+leaving the folder. In the preview of a template, **Try out** lets the reader type into the form.
+Nothing typed there is saved.
+
+A reader cannot see who has access to the resource, where it is stored, or who belongs to your groups,
+and cannot change anything. [The permission model](advanced-topics/permission-model/openview.md)
+states these limits in full.
 
 ## Withdrawing a Resource
 
-Choose Disable OpenView from the menu of a published resource to withdraw it. Readers holding the
-address lose access from that moment.
+Choose **Disable Openview** from the resource's menu and click **Ok**. Its public page stops working
+at once.
 
-Withdrawing a resource that a published folder contains takes more than the resource's own setting,
-since the folder continues to publish everything below it. Either move the resource out of that
-folder or disable OpenView on the folder.
-
-## What a Reader Never Sees
-
-OpenView shows the published resource and nothing surrounding it. A reader sees no access control
-list, no folder path, no group membership and no user profile data, and no API reachable through
-OpenView permits a write. [The permission model](advanced-topics/permission-model/openview.md)
-states these limits in full, alongside how a move between folders changes what is published.
+If a folder above the resource is public, the resource stays public. The dialog tells you when this is
+so and names the folder. To withdraw the resource, disable OpenView on that folder or move the
+resource out of it.

@@ -37,8 +37,9 @@ while copying an artifact starts a fresh series of its own. Ordinary edits and a
 repairs leave version numbers, publication status, and predecessor links untouched — those change
 only through lifecycle operations.
 
-In the Workspace, the default **Latest** filter matches artifacts where either
-`isLatestDraftVersion` or `isLatestPublishedVersion` is true, and then applies folder, search, and
-access filters. If you cannot read the newest version in a series, an older readable version is not
-promoted to "latest" for your view. Filtering on `isLatestVersion` alone returns at most one
-artifact per series.
+In the Workspace, the **Latest version** filter matches artifacts where `isLatestVersion` is true, so
+it shows at most one artifact per series. Folder, search, and access filters apply as well. If you
+cannot read the newest version in a series, an older readable version is not promoted to "latest" for
+your view. The REST API offers the same filter as `version=latest`. It also offers
+`version=latest-by-status`, which matches artifacts where either `isLatestDraftVersion` or
+`isLatestPublishedVersion` is true and can therefore return two artifacts per series.

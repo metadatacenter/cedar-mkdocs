@@ -132,7 +132,7 @@ try {
     return id;
   }
   const surveys = await category('Coastal Surveys', 'Field studies of the coast and its sediments');
-  await category('Sediment Samples', 'Cores and surface samples', surveys);
+  const sediment = await category('Sediment Samples', 'Cores and surface samples', surveys);
   await category('Water Quality', 'Salinity, temperature and nutrient readings', surveys);
   const permissions = `/categories/${enc(surveys)}/permissions`;
   const etag = ok('read roles', await api(admin, 'GET', permissions), 200).headers.get('etag');
@@ -174,22 +174,19 @@ try {
   await capture('categories-page');
   await page.setViewportSize({ width: 1296, height: 700 });
 
-  // ── 2. The Categories tab in the information panel ─────────────────────────
-  step = 'categories-tab';
+  // ── 2. An artifact's categories in the information panel ───────────────────
+  // Workspace shows them and does not change them, so the REST API attaches the category.
+  step = 'categories-details';
+  ok('attach a category', await api(auth, 'POST', '/command/attach-categories',
+    { artifactId: templates['Core Sample'], categoryIds: [sediment] }), 200);
   const folderUrl = `${workspace.origin}/dashboard?${new URLSearchParams({ folderId, sort: 'name', view: 'list' })}`;
   await page.goto(folderUrl);
   await page.locator(`[data-resource-id="${templates['Core Sample']}"]`).click();
   const toggle = page.locator('[aria-controls="workspace-information"]');
   if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
   const information = page.getByRole('complementary', { name: 'Resource information' });
-  await information.getByRole('tab', { name: 'Categories', exact: true }).click();
-  const add = information.getByRole('combobox', { name: 'Add a category', exact: true });
-  await add.fill('Sediment');
-  await information.getByRole('option', { name: 'Coastal Surveys / Sediment Samples', exact: true }).click();
-  await information.getByRole('listitem').filter({ hasText: 'Coastal Surveys / Sediment Samples' }).waitFor();
-  await add.fill('Water');
-  await information.getByRole('option', { name: 'Coastal Surveys / Water Quality', exact: true }).waitFor();
-  await capture('categories-tab');
+  await information.getByRole('listitem').filter({ hasText: 'Sediment Samples' }).waitFor();
+  await capture('categories-details');
 
   for (const image of images) await copyFile(resolve(staging, image), resolve(output, image));
   console.log(`Copied ${images.length} screenshots to ${output}`);

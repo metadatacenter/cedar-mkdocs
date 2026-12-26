@@ -24,10 +24,13 @@ You compose a template from fields and elements using the Template Designer, des
 Contact element, for example, might hold a name, an email address, and a phone number. Because
 an element can also contain other elements, a template nests to any depth.
 
-Elements are reusable. When you add an element that you or someone else already created, CEDAR
-copies it into the template, and the same element can be reused across as many templates as you
-like. You can reorder the elements and top-level fields in a template. Fields inside an element
-are reordered within that element, not from the template.
+Elements are reusable. You can create an element once and import it into as many templates as you
+like. If the element is published, each template links to it. Its questions are then the same
+everywhere, and a template can change only how it uses them, such as whether an answer is required. If
+the element is still a draft, the template receives a copy that you can edit freely.
+
+You can put the fields and elements of a template in any order. Fields inside an element stay inside
+it, and you can reorder them there.
 
 ## Template Metadata and Hidden Fields
 
@@ -42,5 +45,6 @@ form. This is useful for recording a constant value on every instance without as
 
 CEDAR checks that every template is well-formed, and that every instance conforms to the
 template it is based on, so problems surface early rather than in downstream systems.
-Validation errors appear in the Template Designer as you work; see
-[Filling Out Metadata](filling-out-metadata.md#saving-and-validating).
+The Template Designer points out problems in a template as you build it. The Metadata Editor points
+out problems in the answers, as
+[Saving and Validating](filling-out-metadata.md#saving-and-validating) describes.

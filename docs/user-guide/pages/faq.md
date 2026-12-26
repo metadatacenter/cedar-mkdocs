@@ -21,7 +21,7 @@ Go to [the CEDAR Workspace](https://workspace.metadatacenter.org), where you wil
 
 **I can't figure out what to do! How do I create a template or fill one out?**
 
-**[Building Basic Templates](../building-basic-templates.md)** — To create a template that people can use, go to your Workspace home folder, click **New+** in the upper left, and choose **Template** (or any other resource you want to create).
+**[Building Basic Templates](../building-basic-templates.md)** — To create a template that people can use, go to your Workspace home folder, click **New** in the upper left, and choose **Template** (or any other resource you want to create).
 
 **[Filling Out Metadata](../filling-out-metadata.md)** — To fill out metadata for a template, find the template in your Workspace (see [Finding Resources](../finding-resources.md)), then click its **Populate** action (or open its **⋮** menu and choose **Populate**) to open a new metadata form. If someone has shared a metadata creation link for a CEDAR template, opening that link takes you straight to the form once you sign in.
 

@@ -204,17 +204,14 @@ await runWorkspaceCapture({
   // Switch to Configuration tab on Patient Vital Status -> set Required + Allow multiple
   step('cde-options-multi');
   await secondCard.getByRole('tab', { name: 'Configuration', exact: true }).click();
-  const reqSelect = secondCard.locator('select[name="requirement"]');
-  if (await reqSelect.isVisible().catch(() => false)) {
-    await reqSelect.selectOption('required');
-  }
-  const allowMult = secondCard.getByRole('checkbox', { name: /Allow multiple|Multiple/i }).first();
-  if (await allowMult.isVisible().catch(() => false)) {
-    if (!(await allowMult.isChecked())) await allowMult.check();
-  }
+  await secondCard.locator('select[name="requirement"]').selectOption('required');
+  await secondCard.getByRole('checkbox', { name: 'Allow multiple', exact: true }).check();
   await page.waitForTimeout(350);
   await page.evaluate(() => document.activeElement?.blur?.());
   await capture('cde-options-multi');
+  // The form picture shows the CDE as an ordinary optional question.
+  await secondCard.getByRole('checkbox', { name: 'Allow multiple', exact: true }).uncheck();
+  await secondCard.locator('select[name="requirement"]').selectOption('optional');
 
   // Save template and open in Metadata Editor (CEE) showing permitted answers dropdown
   step('metadata-editor-view');

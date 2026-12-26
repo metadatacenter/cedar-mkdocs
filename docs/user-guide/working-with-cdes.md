@@ -19,10 +19,10 @@ The two systems use different names for similar parts.
 | Form | Template |
 | Module | Element |
 | Question, CDE | Field |
-| Question text | Preferred label |
-| Alternate question text | Alternate label |
-| Definition | Help text |
-| Permissible values | Values |
+| Question text | Display name |
+| Alternate question text | Alternate question |
+| Definition | Display description |
+| Permissible values | Permitted answers in a value constraint |
 | Context, classification scheme, classification scheme item | Category |
 
 A question on a caDSR form belongs to a module. In CEDAR, a field can sit directly in a template or
@@ -37,9 +37,9 @@ A CDE keeps its caDSR wording and numbering in CEDAR. The table shows CDE 5 as a
 | Name | Long name, then the public ID in parentheses | Patient Vital Status (5) |
 | Identifier | Public ID | 5 |
 | Version | Version | 5.0.0 |
-| Preferred label | Question text | Vital Status |
-| Alternate labels | Alternate question texts | Living Status, Patient Status |
-| Help text | Definition | the survival state of the person registered on the protocol. |
+| Display name | Question text | Vital Status |
+| Alternate questions | Alternate question texts | Living Status, Patient Status |
+| Display description | Definition | the survival state of the person registered on the protocol. |
 
 caDSR calls the rules for a CDE's answers a value domain. The rules can be a list of permitted
 answers, a number range with a unit, or a limit on the length of a text. CEDAR stores each value
@@ -53,7 +53,7 @@ version of the constraint is published.
 ## Finding CDEs
 
 You can find a CDE by its name, its public ID, its question text, or its category. The same searches
-work in the workspace and in the search window of the Template Designer.
+work in the Workspace and in the import window of the Template Designer.
 
 ### Searching by Name or Public ID
 
@@ -75,11 +75,11 @@ contains any one of the words.
 A short public ID such as `5` also occurs in many other names and descriptions. Search for the long
 name and the public ID together instead.
 
-The colon after the question text makes CEDAR search the labels of fields, as
+The colon after the question text makes CEDAR search the names of fields, as
 [Finding Resources](finding-resources.md#finding-templates-elements-and-fields-by-field-name)
 explains. `[pv]` before an answer makes CEDAR search the
 [answers that CDEs and value constraints list](finding-resources.md#advanced-searching-listed-answers).
-A search does not look at a CDE's alternate labels.
+A search does not look at a CDE's alternate questions.
 
 CEDAR also holds CDEs from other collections, and they can appear in the same results. The name of a
 caDSR CDE ends with a number in parentheses.
@@ -92,8 +92,8 @@ the actions menu (**⋮**) at the top right of the Workspace and choose **Catego
 
 ![The NCI caDSR category hierarchy in the CEDAR Workspace](../img/userguide/cadsr/category-leaf-node.png){:width="90%" class="centered"}
 
-To see which categories a CDE belongs to, select it, open the information panel, and choose the
-**Categories** tab.
+To see which categories a CDE belongs to, select it and open the information panel. The **Details**
+tab lists them.
 
 ### Opening the CDE Folder
 
@@ -104,37 +104,36 @@ folder, **caDSR Value Constraints**.
 
 ### Finding CDEs With the Same Answers
 
-CDEs that share a value constraint accept the same answers. To list them, open the CEDAR
-Workspace and search for the public ID of the value domain, such as `2015151`. Select the value
+CDEs that share a value constraint accept the same answers. To list them, search the Workspace for the public ID of the value domain, such as `2015151`. Select the value
 constraint in the results. The **Used by** section of its details lists the fields that use that
 version.
 
 ## Building a Template From CDEs
 
-1. In your workspace, click **New** and choose **Template**. Enter a name and a description, and
-   leave the identifier empty.
+1. In the Workspace, click **New** and choose **Template**. Enter a name and a description.
 
-2. Click the magnifying glass in the toolbar on the right. A search window opens.
+2. Click **Import fields and elements**. A search window opens.
 
-3. Type the public ID of a CDE and press Enter. Click the CDE in the results to read its description,
-   then click **Select**. [Finding CDEs](#finding-cdes) lists other ways to find a CDE.
+3. Type the public ID of a CDE and click **Search**, then click the CDE in the results. It joins the
+   selected items at the top of the window. Repeat the search for each CDE you need. There are
+   [other ways to find a CDE](#finding-cdes) if you do not know its public ID.
 
     ![A search for a CDE by its public ID](../img/userguide/cadsr/element-search-dialog.png){:width="90%" class="centered"}
 
-4. The CDE appears at the end of the template. Its header shows its version and public ID. Repeat the
-   search for each CDE you need.
+4. Click **Done**. The CDEs appear at the end of the template. Each one has a notice saying that it is
+   published, so only its configuration can change.
 
     ![A CDE in a template](../img/userguide/cadsr/add-cde-to-template.png){:width="90%" class="centered"}
 
-5. Drag a CDE by its header to move it, or click the **✖** in its header to remove it.
+5. Drag a CDE by the handle at its lower right to move it, or click the trash icon to remove it.
 
-6. Click **Save Template**.
+6. Click **Save**.
 
 A template can also hold fields that are not CDEs. [Building Basic Templates](building-basic-templates.md)
 describes the other field types.
 
-To see the form, return to the workspace and click **Populate** beside the template. The form shows
-the preferred label of each CDE and offers its permitted answers.
+To see the form, return to the Workspace and click the clipboard icon beside the template. The form
+shows the question text of each CDE and offers its permitted answers.
 
 ![A form with two CDEs](../img/userguide/cadsr/metadata-editor-view.png){:width="80%" class="centered"}
 
@@ -143,60 +142,67 @@ the preferred label of each CDE and offers its permitted answers.
 
 ## Setting Options on a CDE
 
-A CDE is published, so its name, help text, and answer rules cannot be changed. You can still choose
-how your template uses it. Click the header of a CDE to open it.
+A CDE is published, so its question, definition, and answer rules cannot be changed. You can still
+choose how your template uses it. Click the arrow at the bottom of the CDE to open its settings.
 
-### Preferred Label
+### Display Name and Description
 
-The preferred label is the question text that people see on the form. Click it to choose one of the
-CDE's alternate labels. If the CDE has no alternate labels, you can type your own text.
+The **Configuration** tab holds the settings that belong to your template. **Display name** is the
+question people see on the form, and **Display description** is the help text beside it. They start
+out as the CDE's own question text and definition. You can type something else without changing the
+CDE.
 
-The **Options** tab shows all the alternate labels. It also shows the limits on the answer, such as
-the maximum length of a text or the unit of a number. They cannot be changed here.
+![The Configuration tab of a CDE](../img/userguide/cadsr/cde-options.png){:width="80%" class="centered"}
 
-![The Options tab of a CDE](../img/userguide/cadsr/cde-options.png){:width="70%" class="centered"}
-
-### Values
-
-A CDE with a list of permitted answers has a **Values** tab.
-
-![The Values tab of a CDE](../img/userguide/cadsr/cde-values-link.png){:width="70%" class="centered"}
-
-Keep the whole list. CEDAR refuses to save a template if a value has been deleted from one of its
-CDEs. To offer different answers, [change a copy of the CDE](#changing-a-cde).
-
-You can choose one of the values as the default answer in the **Options** tab.
+If the question text does not suit your form, look at the CDE's alternate questions on the
+**Presentation** tab. caDSR has approved each of them, so using one as the display name keeps your
+question equivalent to everyone else's.
 
 ### Required, Multiple, and Hidden
 
-- **Required** marks the question as one that must be answered. A red asterisk appears in the header.
-- **Multiple** lets people give more than one answer. Choose the minimum and maximum number.
-- **Hidden** leaves the question out of the form. Numeric CDEs do not have this tab.
+The **Configuration** tab also decides how the question behaves on the form. **Required** marks the
+question as one that should be answered, and an asterisk appears beside it on the form. **Allow
+multiple** lets people give more than one answer, from the minimum to the maximum number you set.
+**Hidden** leaves the question out of the form.
 
-![The Multiple tab of a required CDE](../img/userguide/cadsr/cde-options-multi.png){:width="70%" class="centered"}
+![A CDE that is required and allows several answers](../img/userguide/cadsr/cde-options-multi.png){:width="80%" class="centered"}
+
+### Permitted Answers
+
+The **Constraint** tab shows the rules for the CDE's answers, along with the value constraint they
+come from. For a CDE with a list of permitted answers, the tab lists them. For others, it shows
+limits such as the maximum length of a text or the unit of a number.
+
+![The Constraint tab of a CDE](../img/userguide/cadsr/cde-values-link.png){:width="80%" class="centered"}
+
+You cannot change the rules here. To offer different answers, [change a copy of the CDE](#changing-a-cde).
 
 ## Grouping CDEs in an Element
 
 An element holds a group of fields that you can add to many templates in one step, as you would reuse
 a module in caDSR. To create one, click **New** and choose **Element**. Add CDEs and set their options
-as you would in a template, then click **Save Element**.
+as you would in a template, then click **Save**.
 
 ![An element with five CDEs](../img/userguide/cadsr/element-with-cdes.png){:width="80%" class="centered"}
 
-To add the element to a template, search for it by name in the Template Designer's search window. Set
-the options of its CDEs before you add it, because they cannot be changed inside a template.
+To add the element to a template, search for it by name in the Template Designer's import window. Set
+the options of its CDEs and publish the element first if several templates will share it. A template
+links to a published element, so everyone who uses it gets the same questions.
 [Updating Imported Elements](artifact-versioning.md#updating-imported-elements) explains how a later
-change to an element reaches the templates that use it.
+version of the element reaches those templates.
 
 ## Changing a CDE
 
-To use different wording or different answers, change a copy of the CDE. Open the CDE's menu (**⋮**) in
-the workspace, choose **Copy to…**, and select a folder of your own. The copy is a draft that you can
-edit. It has no public ID, because it is no longer the caDSR CDE.
+To use different wording or different answers for every template you build, change a copy of the CDE.
+Open the CDE's menu (**⋮**) in the Workspace, choose **Copy**, and select a folder of your own. The copy
+is a draft that you can edit.
 
-You can change the name, preferred label, and help text of the copy. Its answers still come from the
-CDE's [value constraint](value-constraints.md). To change them, open the copy and detach the
-constraint, as
+To change it in one template only, open the CDE's **Version** tab in the Template Designer and click
+**Detach to edit**. The template then has a copy of its own.
+
+Either way, the copy is no longer the caDSR CDE. You can change its name, question text, and
+definition. Its answers still come from the CDE's [value constraint](value-constraints.md). To change
+them, detach the constraint from the copy, as
 [Using a Value Constraint in a Template](value-constraints.md#using-a-value-constraint-in-a-template)
 describes.
 
