@@ -9,7 +9,7 @@ the right role on that category and permission to edit the artifact. The
 [Category Permission Model](advanced-topics/category-permission-model.md) defines what each role
 permits.
 
-You add and manage categories in the new CEDAR Workspace, at
+You add and manage categories in the CEDAR Workspace, at
 [workspace.metadatacenter.org](https://workspace.metadatacenter.org).
 
 ## Adding a Category to an Artifact

@@ -143,43 +143,7 @@ sets are grouped into organizational ontologies for easier management.
 
 ### Adding Your Own Terms
 
-When you cannot find a term, or a sensible list of terms, CEDAR helps you add your own.
-
-#### About Provisional Terms
-
-A provisional term is one you propose for an existing resource, or add on its own as a stopgap.
-In principle it lasts only until the proposal is acted on: accepted and added to the resource
-(the provisional term is then deprecated in favor of the new one), or rejected or declared no
-longer needed (the provisional term is deprecated). A provisional term should not be deleted, so
-that existing and archived uses can still reference it.
-
-CEDAR lets you *create* provisional terms and link them to related resources and classes. It
-does not yet act on them — notifying the owners of related resources, or annotating deprecations
-and their replacements — because that needs support in BioPortal for managing provisional terms.
-
-#### Adding Your Own Single Terms
-
-New terms you add are created as provisional classes in BioPortal and cannot be modified once
-defined. To start, click the Add New Terms link at the top of the term selection dialog,
-highlighted below.
-
-![](../img/userguide/create-new-terms-20191229.png){:width="60%" class="centered"}
-
-The next dialog collects the term's text.
-
-![](../img/userguide/create-term-20191229.png){:width="70%" class="centered"}
-
-![](../img/userguide/create-term-description-20191229.png){:width="70%" class="centered"}
-
-Turning on the "Link to existing terms (optional)" switch leads through further dialogs for
-relating your term to existing terms in existing ontologies. In future, this may help inform the
-owners of those ontologies of your proposed addition.
-
-![](../img/userguide/create-term-linked-to-existing-20191229.png){:width="70%" class="centered"}
-
-#### Adding a New List of Terms
-
-CEDAR cannot add a whole list of terms directly. To do that, create or modify an ontology in
+When you cannot find a term, or a sensible list of terms, you can create or modify an ontology in
 BioPortal. This is straightforward as a SKOS vocabulary if you follow BioPortal's practices for
 one. Collaborators from our center and the FAIR Data Collective have written
 [a tutorial on building a simple SKOS vocabulary](https://excel2rdf.readthedocs.io/en/latest/)

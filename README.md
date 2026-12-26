@@ -80,24 +80,13 @@ https://python-markdown.github.io/extensions/
 
 ## Regenerating tutorial screenshots
 
-The screenshots in the CEDAR Tutorial and CEDAR Controlled Term Tutorial are
-generated, not captured by hand, by a Playwright step-driver that walks the live
-CEDAR Workbench. It lives in [`runner/`](runner/) and writes straight into
-`docs/tutorials/img/` and `docs/tutorials/term-img/`. This is local authoring
+The screenshots in the CEDAR Tutorial, CEDAR Controlled Term Tutorial, and the
+User Guide are generated, not captured by hand, by Playwright step-drivers that
+walk the live CEDAR Workspace, Template Designer, Metadata Editor, and OpenView.
+They live in [`runner/`](runner/) and write straight into `docs/tutorials/img/`,
+`docs/tutorials/term-img/`, and `docs/img/userguide/`. This is local authoring
 tooling (Node/Playwright); it never runs during a Read the Docs build. See
 [`runner/README.md`](runner/README.md) for setup and usage.
-
-The **CEDAR 3 Tutorial** has its own Angular runner, `runner/cedar3-run.mjs`,
-which captures Workspace, CED, CEE, and the controlled-term picker into
-`docs/tutorials/cedar3-img/`. It defaults to the local stack and retains the
-synthetic tutorial artifacts, including the published OpenView template. See
-the [Angular capture workflow](runner/README.md#cedar-3-tutorial-angular).
-
-The **CEDAR 3 Controlled Term Tutorial** uses `runner/cedar3-term-run.mjs` to
-capture its Tissue Sample and PFAS Test templates, vocabulary and value-set
-selections, and populated forms
-into `docs/tutorials/cedar3-term-img/`. See the
-[controlled-term capture workflow](runner/README.md#cedar-3-controlled-term-tutorial).
 
 The two screenshots in the CEDAR MCPs Tutorial come from the local browser pages served by
 `cedar-cee-mcp`, not from the Workbench. Build the current MCP JAR, use its `show_template` and

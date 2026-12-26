@@ -61,8 +61,8 @@ the clearer group spellings are `frontends` and `microservices`.
 
 | Mode | Runtime selected by the CLI |
 | --- | --- |
-| `docker` | All 25 core containers, including the seven frontend applications |
-| `hybrid` | The 18-container Docker backend, with Docker nginx routing to seven native frontend servers |
+| `docker` | All 24 core containers, including the six frontend applications |
+| `hybrid` | The 18-container Docker backend, with Docker nginx routing to six native frontend servers |
 | `native` | The complete host-based deployment; Docker commands are unavailable |
 
 ## Image Selection and Pulling
@@ -125,9 +125,7 @@ cedarcli build split-frontends --server-payload
 The ordinary development build automatically builds and verifies current local component producers,
 including uncommitted edits, without registry publication or manual pin updates. `--server-payload`
 explicitly selects the separate pinned workflow and generates the static trees nginx serves on a
-native staging or production host. On a host that also serves the legacy Template Editor,
-`cedar-template-editor`, `cedarcli build server-frontends --server-payload` generates all three
-trees. Workspace and Template Designer publish with the other frontends, through
+native staging or production host. Workspace and Template Designer publish with the other frontends, through
 `cedarcli publish frontends` and `cedarcli publish all`.
 
 ## Immutable Development Trains

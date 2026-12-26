@@ -83,7 +83,7 @@ export CEDAR_BASE_IMAGE_PREFIX=nexus.bmir.stanford.edu/docker-cedar-internal
 
 Anonymous reads are enabled for these repositories, so an ordinary installation does not need a
 Nexus login. The values use Docker image syntax, not web addresses: do not add `https://`, an image
-tag, or a trailing slash. The runtime prefix controls the 25 images Compose pulls and starts. The
+tag, or a trailing slash. The runtime prefix controls the 24 images Compose pulls and starts. The
 base prefix identifies the two Java base images used only while constructing images. CLI image
 cleanup covers both prefixes, so keep them unchanged throughout a build and deployment.
 
@@ -109,7 +109,7 @@ cedarcli env status
 
 The CLI verifies the runtime during this transition. Docker and hybrid selection reject native
 backend or infrastructure listeners that would compete for the same host ports. Hybrid permits the
-seven native frontend servers but rejects a leftover Docker frontend project. Clearing native mode
+six native frontend servers but rejects a leftover Docker frontend project. Clearing native mode
 requires its applications and infrastructure to be stopped; clearing hybrid requires both its
 native frontends and Docker projects to be stopped; clearing Docker requires its Docker projects to
 be stopped. Stop commands on an allowed surface remain usable if saved state and the runtime

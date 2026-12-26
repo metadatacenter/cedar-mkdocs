@@ -21,7 +21,7 @@ means. Where standards *do* exist, investigators
 The result is a mass of data that is technically available but practically
 unusable.
 
-[CEDAR](https://cedar.metadatacenter.org) — the Center for Expanded Data
+[CEDAR](https://workspace.metadatacenter.org) — the Center for Expanded Data
 Annotation and Retrieval — addresses this by letting a scientific community
 capture its **reporting guideline** (the set of attributes that ought to
 describe a given class of experiment) as a
@@ -43,7 +43,7 @@ you act as the *investigator*, filling those templates out to produce clean,
 standards-adherent metadata. Along the way you'll bind fields to a real
 biomedical ontology and to global registries for people and organizations, so
 that the values you record are resolvable, machine-actionable identifiers rather
-than free text. Finally you'll version a template and share an instance on the
+than free text. Finally you'll version a template and share the template on the
 public web.
 
 Concretely, you will:
@@ -53,41 +53,40 @@ Concretely, you will:
 3. Design a richer **Clinical Study** template that binds fields to controlled
    terms and external authorities (ORCID and ROR)
 4. Publish a versioned release of the template
-5. Share a completed instance on the open web with **OpenView**
+5. Share the published template on the open web with **OpenView**
 
 You need a CEDAR account and about 30 minutes. If you don't have an account
-yet, see [Accounts and Logging In](https://metadatacenter.readthedocs.io/en/latest/user-guide/accounts-and-logging-in/)
-in the [CEDAR user guide](https://metadatacenter.readthedocs.io/en/latest/user-overview/)
-for how to register and sign in. Everything you create
-lives inside a single folder, so nothing here disturbs the rest of your
-workspace.
+yet, open [workspace.metadatacenter.org](https://workspace.metadatacenter.org)
+and choose **Register** on the sign-in page. Everything you create lives inside
+a single folder, so nothing here disturbs the rest of your workspace.
 
 ---
 
 ## 1. Create a Folder
 
-When you log in, CEDAR opens in your [**Workspace**](https://metadatacenter.readthedocs.io/en/latest/user-guide/your-cedar-workspace/) — your home for folders, templates, and
-metadata.
+Open [**workspace.metadatacenter.org**](https://workspace.metadatacenter.org) and sign in.
+CEDAR opens in your **Workspace** — your home for folders, templates, and
+metadata instances.
 
 First, create a folder to hold everything you build in this tutorial.
 
 Click **New +** at the top left. The menu lists the things CEDAR lets you create
-— a **Folder**, a **Field**, an **Element**, or a **Template** — plus **Import**.
+— a **Folder**, a **Field**, an **Element**, or a **Template**.
 Choose **Folder**.
 
-![The New menu, showing Folder, Field, Element, Template, and Import](img/01-new-menu.png)
+![The New menu, showing Folder, Field, Element, and Template](img/01-new-menu.jpg)
 
 Name the folder something you'll recognize, such as `CEDAR Tutorial`, and click
 **Save**.
 
-![Naming the new folder](img/02-folder-dialog.png)
+![Naming the new folder](img/02-folder-dialog.jpg)
 
 Double-click the new folder to open it. Everything you build in this tutorial
 will land in this folder.
 
 ## 2. Design a Study Template
 
-A [**template**](https://metadatacenter.readthedocs.io/en/latest/user-guide/description-of-a-template/)
+A [**template**](../user-guide/description-of-a-template.md)
 is a reusable blueprint that defines the shape of your metadata: which fields
 exist, what type each one is, and any rules about their values. In CEDAR's model
 a template *is* a formal reporting guideline: authoring one is the act of writing
@@ -100,35 +99,35 @@ plain fields with no controlled values yet; that comes in Section 4. For now the
 goal is to learn how a template is assembled in the designer. The steps below walk
 through it.
 
-Inside your folder, click **New → Template**. The CEDAR
-[**Template Designer**](https://metadatacenter.readthedocs.io/en/latest/user-guide/building-basic-templates/) opens.
+Inside your folder, click **New → Template**. The CEDAR **Template Designer** opens.
 
 First, set the **Name** field to `Study`. CEDAR starts the **Version** at `0.0.1`
 and tracks it for you.
 
-On the right is the **field palette**. Each icon adds a field of a given type:
-**A** for text, **#** for a number, a calendar for dates, an envelope for email,
-and **⋯** for a variety of other field types.
+![The empty Template Designer](img/03-template-designer.jpg)
 
-![The empty Template Designer with the field palette](img/03-template-designer.png)
+Click **Add field** to open the field chooser. It offers **Text**, **Number**,
+**Temporal**, **Email**, and the other field types, including controlled terms
+and external authorities.
 
-Click the **A** (text) icon to add your first field. In the field editor, set
-**Enter Field Name** to `Study Name`, and add **Field Help Text** such as
-`The full name of the study`. Help text becomes the guidance shown to whoever
-fills out the form later.
+Choose **Text** to add your first field and name it `Study Name`. Expand the
+field settings with the chevron below the field. On **Configuration**, set
+**Display description** to `The full name of the study`. This becomes the
+guidance shown to whoever fills out the form later.
 
-![Adding and naming a text field](img/04-name-a-field.png)
+![Adding and naming a text field](img/04-name-a-field.jpg)
 
-Now click the **#** (number) icon to add a second field named
-`Number of Participants`, with help text like
+Collapse the field settings, then choose **Add field → Number** to add a second field named
+`Number of Participants`, with a **Display description** like
 `How many participants are enrolled in the study`. Because it's numeric, CEDAR
-will accept only numbers. Each field also carries **Options**, **Required**, and
-**Multiple** controls for making a field mandatory or repeatable — the defaults
-are fine here.
+will accept only numbers. The **Configuration** tab also offers
+a **Requirement** selector (Optional, Recommended, or Required) and
+**Allow multiple** for repeatable values — the defaults are fine here.
 
-With both fields in place, click **Save Template**.
+With both fields in place, click **Save** at the top right. Once the status
+reads **Saved**, click **Workspace** to return to your folder.
 
-![The Study template with a text field and a numeric field](img/05-two-fields.png)
+![The Study template with a text field and a numeric field](img/05-two-fields.jpg)
 
 ## 3. Fill Out the Form
 
@@ -139,17 +138,17 @@ annotates one dataset and inherits the template's structure and constraints.
 
 Here you'll fill out the `Study` template to create your first metadata instance.
 
-Back in your folder, open the **⋮** menu on the `Study` row and choose
+Back in your folder, open the **⋮** menu on the `Study` item and choose
 **Populate**.
 
-![The row menu with the Populate action](img/06-populate-menu.png)
+![The item menu with the Populate action](img/06-populate-menu.jpg)
 
 CEDAR generates a fillable Web form from a template on the fly with the CEDAR
-[**Metadata Editor**](https://metadatacenter.readthedocs.io/en/latest/user-guide/filling-out-metadata/).
+**Metadata Editor**.
 
 Here, it shows the empty form to be filled in.
 
-![The empty Study metadata form](img/07-empty-form.png)
+![The empty Study metadata form](img/07-empty-form.jpg)
 
 Enter a **Study Name** — `Wearable Sensor Pilot Study` — and a
 **Number of Participants** — `40`. The number field won't accept text.
@@ -159,19 +158,20 @@ JSON Schema and instances as JSON-LD, which can be converted to RDF. The downloa
 menu at the top of the form saves either form, along with the data quality report,
 so you can watch the machine-readable metadata take shape.
 
-![The filled-out Study form](img/08-filled-form.png)
+![The filled-out Study form](img/08-filled-form.jpg)
 
-Click **Save**. Back in your folder, the new `Study metadata` instance sits next
-to the `Study` template it was built from.
+Click **Save**. When the status reads **Saved**, click **Workspace** to return
+to your folder. The new `Study metadata` instance sits next to the `Study`
+template it was built from.
 
-![The folder holding the Study template and its metadata instance](img/09-study-metadata.png)
+![The folder holding the Study template and its metadata instance](img/09-study-metadata.jpg)
 
 ## 4. A Richer Template: Controlled Terms and External Authorities
 
 Free text is easy to type but hard to compute over: "Stanford," "Stanford
 University," and "Stanford Univ." mean one thing to a person and three things to
 a machine. Instead of leaving values open, you can bind a field to a
-[**controlled terminology** or an **external authority**](https://metadatacenter.readthedocs.io/en/latest/user-guide/more-fair-templates/),
+[**controlled terminology**](cedar_term_tutorial.md) or an **external authority**,
 so every value is drawn from a shared, globally resolvable
 namespace. The instance then records both the human-readable label *and* the
 underlying identifier (IRI), so the metadata is unambiguous, interoperable, and
@@ -187,11 +187,10 @@ Create a second template (**New → Template**), name it `Clinical Study`, and
 describe it as `A richer study template using controlled terms and external
 authorities`.
 
-The everyday text/number/date/email types sit on the palette directly; the rest
-live under **⋯**. Click on the **⋯** to reveal the full set — including the
+Click **Add field** to reveal the full field chooser — including the
 authority-backed types you want: **ORCID**, **ROR**, and more.
 
-![The full field-type palette under the More menu](img/10-field-palette-more.png)
+![The field chooser, including ORCID and ROR](img/10-field-palette-more.jpg)
 
 Add three fields:
 
@@ -201,53 +200,56 @@ Add three fields:
 - **Institution** — a **ROR** field, backed by the
   [Research Organization Registry](https://ror.org), which gives every research
   organization a stable identifier.
-- **Disease** — a plain **text** field that you'll constrain to an ontology next.
-  Give it help text like `The disease studied, from the Human Disease Ontology`.
+- **Disease** — a **Controlled Terms** field that you'll constrain to an ontology
+  next. In **Configuration**, set its **Display description** to
+  `The disease studied, from the Human Disease Ontology`.
 
-![The Clinical Study template with ORCID, ROR, and a Disease field](img/11-rich-fields.png)
+![The Clinical Study template with ORCID, ROR, and a Disease field](img/11-rich-fields.jpg)
 
 Now constrain **Disease** so its values must come from a real biomedical
-ontology rather than free text. With the Disease field's editor open, switch to
-its **Values** tab — this is where you declare where the field's allowed values
-come from.
+ontology rather than free text. Expand the Disease field's settings and switch
+to **Constraints** — this is where you declare where its allowed values come from.
 
-![The Values tab of the Disease field](img/12-values-tab.png)
+![The Constraints tab of the Disease field](img/12-values-tab.jpg)
 
-Click **Add** to open CEDAR's **BioPortal term picker**.
+Click **Edit** under **Choose a vocabulary constraint** to open CEDAR's
+**controlled-term picker**.
 
-BioPortal is an open
-repository of nearly all the world's public biomedical ontologies and controlled
-terminologies; CEDAR reaches into it directly. Here you'll tie the Disease field
-to the **Human Disease Ontology (DOID)**, a curated standard vocabulary of
+The picker searches ontologies from **BioPortal**, an open repository of
+biomedical ontologies and controlled terminologies. Here you'll tie the Disease
+field to the **Human Disease Ontology (DOID)**, a curated standard vocabulary of
 diseases, and restrict it to the ontology's disease branch. Every value entered
 will then be a real disease concept with a resolvable identifier, not free text.
 
-![The BioPortal term picker](img/13-term-picker.png)
+![The controlled-term picker](img/13-term-picker.jpg)
 
-Open **Advanced Search Options** (the gear) and choose **Search for an ontology
-in BioPortal**. Search for `Human Disease Ontology`; CEDAR finds **Human Disease
-Ontology (DOID)**.
+Results also show source releases, with an **of N** control for the release
+history. Leave the default **latest** selection for this tutorial.
 
-Click on it to explore its class tree.
+In **Find terms**, search for `Human Disease Ontology` and choose the
+**Ontologies** results tab. To restrict the next search to that ontology, open
+the **Ontologies** filter button, check **DOID Human Disease Ontology**, and
+click **Apply**.
 
-![Searching for the Human Disease Ontology (DOID)](img/14-ontology-picker.png)
+![Narrowing the search to the Human Disease Ontology (DOID)](img/14-ontology-picker.jpg)
 
-DOID's tree includes a few imported upper-level classes (Cell, Anatomy, ChEBI,
-…) that aren't themselves diseases, so rather than bind the whole ontology you
-constrain the field to just the **disease** branch. Select the **Disease** class
-(`DOID:4`, the root of the disease hierarchy) — its Term Details appear on the
-right — choose **Branch**, which allows that class and all of its descendants,
-and click **Add**.
+Replace the search text with `disease` and switch to **Branches**. Open the
+**disease** result, then click its **DOID · Human Disease Ontology** entry to
+show the hierarchy. Check that **Branch details** identifies `DOID_4`, the root
+of the disease hierarchy. This branch allows that class and its descendants,
+rather than every class imported into the ontology. Click **Select**, then
+**Done** to apply the selection to the field.
 
-![Selecting the disease branch of DOID](img/15-select-branch.png)
+![Selecting the disease branch of DOID](img/15-select-branch.jpg)
 
-The Values tab now shows the field constrained to the disease **Branch** (source
-DOID, identifier `DOID_4`). From here on, anyone filling in Disease can pick only
-a term from within that branch — the constraint travels with the template.
+The Constraints tab now shows the field constrained to the disease **Branch**
+from DOID. From here on, anyone filling in Disease can pick only a term from
+within that branch — the constraint travels with the template.
 
-![The Disease field constrained to the DOID disease branch](img/16-constraint-added.png)
+![The Disease field constrained to the DOID disease branch](img/16-constraint-added.jpg)
 
-Click **Save Template**.
+Click **Save**. When the status reads **Saved**, click **Workspace** to return
+to your folder.
 
 ## 5. Fill Out the Rich Template
 
@@ -258,10 +260,10 @@ stores a resolvable identifier instead of whatever you typed.
 **Populate** the template (**⋮ → Populate**) to begin.
 
 In **Principal Investigator**, start typing `Mark Musen`. The field searches
-ORCID and offers matching researchers, each with their ORCID iD and affiliation.
+ORCID and offers matching researchers, each with their ORCID iD.
 Pick the right one and CEDAR stores the resolvable identifier, not just a name.
 
-![The ORCID lookup offering matching researchers](img/17-orcid-lookup.png)
+![The ORCID lookup offering matching researchers](img/17-orcid-lookup.jpg)
 
 **Institution** works the same way against ROR — type `Stanford University` and
 choose the match (`https://ror.org/00f54p054`).
@@ -271,12 +273,12 @@ DOID disease branch, the dropdown offers only real disease terms; you cannot
 enter a value that isn't in that branch. This is where the template's constraint
 pays off at data-entry time.
 
-![The Disease field offering DOID terms as you type](img/18-disease-lookup.png)
+![The Disease field offering DOID terms as you type](img/18-disease-lookup.jpg)
 
 With all three fields filled, every value is a resolvable identifier rather than
-free text. Click **Save**.
+free text. Click **Save**, then **Workspace** after the status reads **Saved**.
 
-![The completed Clinical Study instance with resolved identifiers](img/19-rich-filled.png)
+![The completed Clinical Study instance with resolved identifiers](img/19-rich-filled.jpg)
 
 ## 6. Publish a Version
 
@@ -285,38 +287,39 @@ for others to build on, you **publish** an immutable version. Because CEDAR
 templates are first-class, versioned knowledge artifacts, a published version
 gives a community a fixed reference to standardize on — people can rely on it
 while you keep evolving a new draft without disturbing them. (See
-[Artifact Versioning](https://metadatacenter.readthedocs.io/en/latest/user-guide/artifact-versioning/)
+[CEDAR Versioning Model](../user-guide/advanced-topics/versioning-model/index.md)
 in the CEDAR user guide for a description of the versioning model.)
 
 Here you'll publish version **1.0.0** of your `Clinical Study` template.
 
-Open the **⋮** menu on the `Clinical Study` row and choose **Publish version…**.
+Open the **⋮** menu on the `Clinical Study` item and choose **Publish**.
 Set the version — `1` `0` `0` for **1.0.0** (major, minor, patch) — and click
-**OK**.
+**Ok**.
 
-![The Publish Version dialog set to 1.0.0](img/20-publish-dialog.png)
+![The Publish Version dialog set to 1.0.0](img/20-publish-dialog.jpg)
 
-The row now carries a globe icon and its version number. A published version is
+The item now shows **1.0.0 · Published**. A published version is
 frozen; further edits start a fresh draft, leaving the release intact.
 
-![Clinical Study published at version 1.0.0](img/21-versioned.png)
+![Clinical Study published at version 1.0.0](img/21-versioned.jpg)
 
 ## 7. Share It on the Web with OpenView
 
-[**OpenView**](https://metadatacenter.readthedocs.io/en/latest/user-guide/sharing-resources/) turns a CEDAR template into a read-only public web page that
+[**OpenView**](../user-guide/openview.md) turns a CEDAR template into a read-only public web page that
 anyone can open with no CEDAR account required. It's the simplest way to point a
 collaborator, a reviewer, or a data repository at your work.
 
 Here you'll make your published `Clinical Study` template public.
 
 Open the **⋮** menu on the `Clinical Study` template and choose **Enable
-OpenView**. The row gains a ↗ link; open it to view the public page.
+Openview**. Confirm with **Ok**. The item gains an OpenView link; open it to
+view the public page.
 
-The page shows the template's name, a **Legend** of its field types, and an
-**Advanced View** that exposes the template's underlying JSON Schema. Anyone with
-the link can inspect exactly how the template is defined, with no account needed.
+The page shows the template's name, its published version, and its fields,
+descriptions, and controlled-term constraints. Anyone with the link can inspect
+how the template is defined, with no account needed.
 
-![The public OpenView page for the Clinical Study template](img/22-openview.png)
+![The public OpenView page for the Clinical Study template](img/22-openview.jpg)
 
 ---
 

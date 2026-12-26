@@ -118,10 +118,10 @@ controlled-vocabulary identifiers.
 A folder can be opened with a URL such as:
 
 ```text
-https://cedar.metadatacenter.org/dashboard?folderId=https%3A%2F%2Frepo.metadatacenter.org%2Ffolders%2F4036e319-5bb7-493f-8fe5-31a004f65a94
+https://workspace.metadatacenter.org/dashboard?folderId=https%3A%2F%2Frepo.metadatacenter.org%2Ffolders%2F4036e319-5bb7-493f-8fe5-31a004f65a94
 ```
 
-Here, `https` is the scheme, `cedar.metadatacenter.org` is the application host,
+Here, `https` is the scheme, `workspace.metadatacenter.org` is the application host,
 `/dashboard` is the application path, and `folderId` is a query parameter. Its
 value is the folder IRI encoded for use inside the URL. The exact parameter name
 is **`folderId`**, with a lowercase `d`.
@@ -149,10 +149,9 @@ local UUID or the full IRI. Older bookmarks may contain a full IRI directly afte
 `/edit/` or `/create/`; current route handling retains compatibility with those
 addresses.
 
-The examples here use `https://cedar.metadatacenter.org` as the Workbench address.
-Deployments with separate Workspace and Designer applications use their
-configured application addresses for the corresponding routes. Prefer the links
-CEDAR generates rather than guessing an application's host from the repository
+The examples here use `https://workspace.metadatacenter.org` as the Workspace address.
+Designer routes use the configured Designer application address (`https://designer.metadatacenter.org`).
+Prefer the links CEDAR generates rather than guessing an application's host from the repository
 IRI.
 
 A URL can also carry navigation context. `returnTo` identifies the Workspace
@@ -169,7 +168,7 @@ A metadata creation link names a **template** and opens a new form based on it.
 It does not name an existing instance. For example:
 
 ```text
-https://cedar.metadatacenter.org/instances/create/https%3A%2F%2Frepo.metadatacenter.org%2Ftemplates%2Ff7d62955-ed10-4912-b4db-1b366ad4ff00
+https://workspace.metadatacenter.org/instances/create/https%3A%2F%2Frepo.metadatacenter.org%2Ftemplates%2Ff7d62955-ed10-4912-b4db-1b366ad4ff00
 ```
 
 Replace the illustrative template IRI with the identifier of a template the
@@ -188,7 +187,7 @@ When constructing a link in JavaScript, encode the route argument and let
 `URLSearchParams` encode the query value:
 
 ```javascript
-const workspaceBase = 'https://cedar.metadatacenter.org';
+const workspaceBase = 'https://workspace.metadatacenter.org';
 const templateIri =
   'https://repo.metadatacenter.org/templates/f7d62955-ed10-4912-b4db-1b366ad4ff00';
 const folderIri =

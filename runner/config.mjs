@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-export const BASE = process.env.CEDAR_BASE ?? 'https://cedar.metadatacenter.org';
+export const BASE = process.env.CEDAR_BASE ?? 'https://workspace.metadatacenter.org';
 export const OPENVIEW = 'https://openview.metadatacenter.org';
 
 // Fixed for screenshot consistency across runs (see TRACE.md "Global").
@@ -20,7 +20,7 @@ export const DEVICE_SCALE_FACTOR = 2;
 // otherwise. Both are git-ignored.
 const HOST = new URL(BASE).hostname;
 export const STORAGE_STATE = resolve(__dirname,
-  HOST === 'cedar.metadatacenter.org' ? 'storageState.json' : `storageState.${HOST}.json`);
+  HOST === 'workspace.metadatacenter.org' ? 'storageState.json' : `storageState.${HOST}.json`);
 export const IMG_DIR = resolve(__dirname, '..', 'docs', 'tutorials', 'img');
 // User-guide (manual) screenshots. This directory also holds hand-captured
 // images we keep, so the manual runner adds to it and never wipes it.

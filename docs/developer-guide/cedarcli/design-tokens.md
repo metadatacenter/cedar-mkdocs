@@ -15,7 +15,7 @@ applications that host them:
 | `cedar-bridging` | Bridging |
 | `mcp/cedar-cee-mcp` | The session page `cedar-cee-mcp` serves |
 
-The legacy Template Editor, `cedar-template-editor`, is excluded. The default scan visits these
+The default scan visits these
 repositories when present under `CEDAR_HOME`; an explicitly selected repository must exist. Keep the
 CLI and `cedar-design-tokens` checkouts up to date: the CLI runs the checker from the token
 repository. No frontend build, running stack, registry credential or network connection is needed.

@@ -63,8 +63,8 @@ cedarcli mode --clear
 
 ## Register the Local Names
 
-Browser requests enter through names such as `cedar.metadatacenter.orgx` and
-`workspace.metadatacenter.orgx`. Add the complete set to `/etc/hosts`:
+Browser requests enter through names such as `workspace.metadatacenter.orgx` and
+`designer.metadatacenter.orgx`. Add the complete set to `/etc/hosts`:
 
 ```bash
 cedarcli dev add-hosts

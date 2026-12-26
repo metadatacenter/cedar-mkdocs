@@ -44,7 +44,6 @@ The browser-facing applications are:
 
 | Application | URL |
 | --- | --- |
-| CEDAR | `https://cedar.metadatacenter.orgx` |
 | Workspace | `https://workspace.metadatacenter.orgx` |
 | Template Designer | `https://designer.metadatacenter.orgx` |
 | OpenView | `https://openview.metadatacenter.orgx` |
@@ -54,7 +53,7 @@ The browser-facing applications are:
 
 ## Log In and Verify the Installation
 
-Open `https://cedar.metadatacenter.orgx` and log in. A reset development installation provides
+Open `https://workspace.metadatacenter.orgx` and log in. A reset development installation provides
 `test1@test.com` with password `test1` and `test2@test.com` with password `test2`.
 
 Open a folder, create or edit a template, and open a metadata instance. That path exercises shared
@@ -71,7 +70,7 @@ For a frontend problem, follow the relevant managed log. Every frontend is named
 keeps it apart from the like-named microservice:
 
 ```bash
-cedarcli native logs ui-main
+cedarcli native logs ui-workspace
 cedarcli native logs ui-openview
 cedarcli native logs ui-content
 ```

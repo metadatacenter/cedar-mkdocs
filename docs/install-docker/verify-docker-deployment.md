@@ -9,11 +9,11 @@ its health check:
 cedarcli docker status
 ```
 
-For a Docker deployment, the grouped table should contain 25 healthy, `current` service rows with
+For a Docker deployment, the grouped table should contain 24 healthy, `current` service rows with
 the expected ports and zero unexplained restarts, followed by successful authentication and
 frontend-route checks. `MISMATCH` is a failure even when health is green because the container is
 not running the configured image set. `hybrid` mode expects 18 containers and additionally checks
-the seven routes served by native frontend processes.
+the six routes served by native frontend processes.
 
 If no mode is configured, repeat the [catalog, image and mode settings](configuration.md)
 before starting Docker. If another mode is already configured, stop it and run
@@ -25,9 +25,9 @@ CEDAR provides several browser applications, each at its own local HTTPS address
 all resolve to your computer, where the infrastructure nginx container is the single public entry
 point for the Docker deployment.
 
-For example, a request to `https://cedar.metadatacenter.orgx` reaches nginx on port 443. Nginx
-handles the HTTPS connection, recognizes the `cedar` hostname, and forwards the request across
-the private `cedarnet` Docker network to the main editor frontend container. That container returns
+For example, a request to `https://workspace.metadatacenter.orgx` reaches nginx on port 443. Nginx
+handles the HTTPS connection, recognizes the `workspace` hostname, and forwards the request across
+the private `cedarnet` Docker network to the Workspace frontend container. That container returns
 the HTML, JavaScript, and other files that your browser displays. Authentication and API requests
 from the application also return through the public nginx entry point to the appropriate backend
 containers. Compose also publishes their development ports on localhost for diagnostics, but the
@@ -37,7 +37,6 @@ You can open any of the browser applications directly:
 
 | Application | URL |
 | --- | --- |
-| Main editor | [https://cedar.metadatacenter.orgx/](https://cedar.metadatacenter.orgx/) |
 | Workspace | [https://workspace.metadatacenter.orgx/](https://workspace.metadatacenter.orgx/) |
 | Template Designer | [https://designer.metadatacenter.orgx/](https://designer.metadatacenter.orgx/) |
 | OpenView | [https://openview.metadatacenter.orgx/](https://openview.metadatacenter.orgx/) |
@@ -47,13 +46,13 @@ You can open any of the browser applications directly:
 
 ## Log In to CEDAR
 
-Start with the [main editor](https://cedar.metadatacenter.orgx/). When you sign in, CEDAR sends
+Start with [Workspace](https://workspace.metadatacenter.orgx/). When you sign in, CEDAR sends
 you to the local Keycloak service at `auth.metadatacenter.orgx`. After Keycloak accepts your
-credentials, it returns you to the main editor.
+credentials, it returns you to Workspace.
 
 The browser applications that require a sign-in share that Keycloak session. Each registers its own
 client in the same `CEDAR` realm, so opening [Monitoring](https://monitoring.metadatacenter.orgx/)
-after signing in to the main editor does not ask you to sign in again.
+after signing in to Workspace does not ask you to sign in again.
 
 The local realm provides these accounts:
 

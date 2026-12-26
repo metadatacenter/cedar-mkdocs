@@ -62,17 +62,14 @@ caDSR CDE ends with a number in parentheses.
 
 ### Browsing by Category
 
-caDSR groups its CDEs by context and classification. CEDAR keeps these groups as categories. In the
-left column of the workspace, open **CATEGORIES**, then **CDE**, then **NCI caDSR**. The arrow beside
-a category opens the level below it. Click the name of a category to list its CDEs, including those
-in all the levels below it.
+caDSR groups its CDEs by context and classification. CEDAR keeps these groups as categories. Open
+the actions menu (**⋮**) at the top right of the Workspace and choose **Categories**, then expand
+**CDE** and **NCI caDSR** to explore the hierarchy.
 
-![The CDEs of a category in the CEDAR Workbench](../img/userguide/cadsr/category-leaf-node.png){:width="90%" class="centered"}
+![The NCI caDSR category hierarchy in the CEDAR Workspace](../img/userguide/cadsr/category-leaf-node.png){:width="90%" class="centered"}
 
-The [new CEDAR Workspace](../tutorials/cedar3/index.md) does not list artifacts by category.
-
-To see which categories a CDE belongs to, select it, open the information panel with the **i** icon,
-and choose the **Category** tab.
+To see which categories a CDE belongs to, select it, open the information panel, and choose the
+**Categories** tab.
 
 ### Opening the CDE Folder
 
@@ -83,7 +80,7 @@ folder, **caDSR Value Constraints**.
 
 ### Finding CDEs With the Same Answers
 
-CDEs that share a value constraint accept the same answers. To list them, open the new CEDAR
+CDEs that share a value constraint accept the same answers. To list them, open the CEDAR
 Workspace and search for the public ID of the value domain, such as `2015151`. Select the value
 constraint in the results. The **Used by** section of its details lists the fields that use that
 version.

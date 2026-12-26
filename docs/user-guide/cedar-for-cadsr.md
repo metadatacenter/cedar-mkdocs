@@ -111,8 +111,8 @@ the workspace, choose **Copy to…**, and select a folder of your own. The copy 
 edit. It has no public ID, because it is no longer the caDSR CDE.
 
 You can change the name, preferred label, and help text of the copy. Its answers still come from the
-CDE's [value constraint](value-constraints.md). To change them, open the copy in the
-[new CEDAR Workspace](../tutorials/cedar3/index.md) and detach the constraint, as
+CDE's [value constraint](value-constraints.md). To change them, open the copy and detach the
+constraint, as
 [Using a Value Constraint in a Template](value-constraints.md#using-a-value-constraint-in-a-template)
 describes.
 

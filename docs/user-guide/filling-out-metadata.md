@@ -39,7 +39,7 @@ community's minimum information model (MiAIRR). The string after `templates/` is
 identifier.
 
 ```
-https://cedar.metadatacenter.org/instances/create/https://repo.metadatacenter.org/templates/ea716306-5263-4f7a-9155-b7958f566933
+https://workspace.metadatacenter.org/instances/create/https://repo.metadatacenter.org/templates/ea716306-5263-4f7a-9155-b7958f566933
 ```
 
 A logged-in user goes straight to the Metadata Editor with the new instance open. A user

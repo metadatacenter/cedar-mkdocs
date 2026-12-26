@@ -1,7 +1,7 @@
 // Log in to CEDAR once and save the browser state (git-ignored) for the runner to reuse.
 //   node auth.mjs                                   opens a browser; sign in by hand
 //   CEDAR_LOGIN=… CEDAR_PASSWORD=… node auth.mjs    signs in headlessly at the Keycloak form
-// The headless form is for a local stack (CEDAR_BASE=https://cedar.metadatacenter.orgx and
+// The headless form is for a local stack (CEDAR_BASE=https://workspace.metadatacenter.orgx and
 // its test accounts); no credential lives in this repository. The state file is chosen per
 // host by config.mjs, so a local login never replaces the production one.
 import { chromium } from 'playwright';

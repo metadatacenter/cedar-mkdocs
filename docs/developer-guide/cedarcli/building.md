@@ -118,9 +118,7 @@ cedarcli build split-frontends --server-payload
 
 The payload build uses locked packages, refuses dirty source, records source and content hashes in each generated
 `app/config/build-info.json`, and exits after producing the static trees. It does not start a
-development server or require Docker. On a host that also serves the legacy Template Editor,
-`cedar-template-editor`, `cedarcli build server-frontends --server-payload` generates all three
-trees.
+development server or require Docker.
 
 ## Build Everything
 

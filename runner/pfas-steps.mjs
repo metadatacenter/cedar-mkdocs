@@ -1,6 +1,6 @@
 // PFAS value sets: each method list, their union, and chemical identifier lookup.
-import { newTemplate, saveTemplate, populate } from './cedar3-steps.mjs';
-import { addControlledField, search, collapseSettings } from './cedar3-term-steps.mjs';
+import { newTemplate, saveTemplate, populate } from './steps.mjs';
+import { addControlledField, search, collapseSettings } from './term-steps.mjs';
 
 const button = (scope, name) => scope.getByRole('button', { name, exact: true });
 const methods = {

@@ -17,7 +17,7 @@ entering real data.
 Detailed instructions are available in our 
 CEDAR User Manual's [Accounts and Logging In chapter](https://metadatacenter.github.io/cedar-manual/basic_topics/a1_accounts_and_logging_in/).
 
-Just go to [the CEDAR application](https://cedar.metadatacenter.org), where you will see a login screen. You can register for the system using the Register link on that screen (just above the red Google icon), using your social media account or email address.
+Just go to [the CEDAR application](https://workspace.metadatacenter.org), where you will see a login screen. You can register for the system using the Register link on that screen with your email address.
 
 **I can't figure out what to do! How do I create a template or fill one out?**
 
@@ -84,11 +84,11 @@ for more information on field types.
 
 We mint UUID-based IRIs to identify all our artifacts (metadata templates, metadata instances, folders, and even users). You can see the identifier in the URL for the page you’re on. In a CEDAR page with a URL that looks like this:
 ```
-https://cedar.metadatacenter.net/templates/edit/https://repo.metadatacenter.net/templates/226d6778-5978-4d55-a284-d8e7ec522ca5?folderId=https:%2F%2Frepo.metadatacenter.net%2Ffolders%2F4036e319-5bb7-493f-8fe5-31a004f65a94
+https://designer.metadatacenter.org/templates/edit/https://repo.metadatacenter.org/templates/226d6778-5978-4d55-a284-d8e7ec522ca5?folderId=https:%2F%2Frepo.metadatacenter.org%2Ffolders%2F4036e319-5bb7-493f-8fe5-31a004f65a94
 ```
-you will see the first identifier string, like `https://repo.metadatacenter.net/templates/226d6778-5978-4d55-a284-d8e7ec522ca5`. This is the identifier for your artifact, in this case a template.
+you will see the first identifier string, like `https://repo.metadatacenter.org/templates/226d6778-5978-4d55-a284-d8e7ec522ca5`. This is the identifier for your artifact, in this case a template.
 
-Note that the template identifier will not (yet) resolve in your browser if you do not prefix it with the appropriate CEDAR context, e.g., in this case `https://cedar.metadatacenter.net/templates/edit/`.
+Note that the template identifier will not (yet) resolve in your browser if you do not prefix it with the appropriate CEDAR context, e.g., in this case `https://designer.metadatacenter.org/templates/edit/`.
 
 Detailed information on our identifiers is available at [How CEDAR Defines and Applies IRIs (URIs, URLs)](https://metadatacenter.github.io/cedar-manual/sections/c4/how_cedar_defines_and_accesses_identifiers/)
 
