@@ -67,6 +67,7 @@ other searches in the table.
 | Long name and public ID | `"Patient Vital Status (5)"` |
 | Words from the definition | `"the survival state of the person"` |
 | Question text | `"Vital Status":` |
+| A permitted answer | `[pv]="Not Reported"` |
 
 Keep the quotation marks around several words. Without them, a search returns every artifact that
 contains any one of the words.
@@ -76,7 +77,9 @@ name and the public ID together instead.
 
 The colon after the question text makes CEDAR search the labels of fields, as
 [Finding Resources](finding-resources.md#finding-templates-elements-and-fields-by-field-name)
-explains. A search does not look at a CDE's alternate labels or at its permitted answers.
+explains. `[pv]` before an answer makes CEDAR search the
+[answers that CDEs and value constraints list](finding-resources.md#advanced-searching-listed-answers).
+A search does not look at a CDE's alternate labels.
 
 CEDAR also holds CDEs from other collections, and they can appear in the same results. The name of a
 caDSR CDE ends with a number in parentheses.

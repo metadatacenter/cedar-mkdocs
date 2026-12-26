@@ -334,6 +334,23 @@ curl --get "$CEDAR_API/search" \
 `datatype` has no `datatype` in its result, and no `datatype` filter matches it until the search
 index is rebuilt.
 
+A query can also name an answer. `[pv]` before a word or a quoted phrase finds the value constraints
+and fields that list an answer containing it. `[pv]=` matches a whole answer or the identifier of an
+ontology term. This request finds the value constraints that list the answer *Former Smoker*:
+
+```bash
+curl --get "$CEDAR_API/search" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  --data-urlencode 'q=[pv]="Former Smoker"' \
+  --data-urlencode "resource_types=value-constraint"
+```
+
+A field bound to a value constraint holds a copy of its rules, so leaving out `resource_types`
+returns the bound fields as well. `[pv]` with no answer directly after it returns
+`400 Bad Request`.
+[Finding Resources](../../user-guide/finding-resources.md#advanced-searching-listed-answers)
+describes the query forms.
+
 ### List the Schemas That Use a Revision
 
 `GET /value-constraints/{id}/references` lists the saved fields, elements, templates, and value

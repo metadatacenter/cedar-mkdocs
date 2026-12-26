@@ -36,7 +36,7 @@ You can also sort the different resources based on their titles, creation dates,
 
 ## Constraining the Results by Type
 
-When you search for resources (for example, all resources that mention "Antibody"), by default all types of matching resources are shown, including folders, templates, elements, fields, and metadata instances. If you have access to many resources, you may find it hard to navigate these lists of matching resources. 
+When you search for resources (for example, all resources that mention "Antibody"), by default all types of matching resources are shown, including folders, templates, elements, fields, value constraints, and metadata instances. If you have access to many resources, you may find it hard to navigate these lists of matching resources. 
 
 The type filter constrains the results by resource type. Click the icons in the left sidebar,
 highlighted below; from left to right they are Template, Element, Field, and Metadata, and
@@ -102,7 +102,7 @@ Examples of queries that will retrieve the instance above:
   
 - Wildcard queries: 
 
-  - One or more characters: `title:stat*`
+  - Any number of characters, including none: `title:stat*`
   
   - Single character: `title:stat?stics`
   
@@ -138,6 +138,40 @@ Here are some examples of queries that can be used to find the template above:
 
   `to?ic:`
 
+## Advanced Searching - Listed Answers
+
+A [value constraint](value-constraints.md) can list the answers a field accepts, such as *Female*
+and *Male*. A field can also list its answers itself, as a CDE does. Type `[pv]` directly before an
+answer to find the value constraints and fields that list it. The letters stand for *permissible
+value*, the caDSR term for an answer.
+
+`[pv]` finds the answers that contain a word or phrase. `[pv]=` finds only the answers that match
+in full. Neither distinguishes capital letters from small ones.
+
+| Query | What it finds |
+| --- | --- |
+| `[pv]female` | **Female** and **Female** person, but not Females |
+| `[pv]"eye and orbit"` | **Eye and Orbit** Anatomic Site, but not Orbit and Eye |
+| `[pv]=female` | **Female**, but not Female person |
+| `[pv]="Eye and Orbit"` | **Eye and Orbit**, but not Eye and Orbit Anatomic Site |
+| `[pv]fem*` | **Female** and **Female** person |
+| `[pv]fem?le` | **Female** |
+| `[pv]=female AND [pv]=male` | Lists that hold both answers |
+| `[pv]=female OR [pv]=woman` | Lists that hold either answer |
+| `smoking AND [pv]=never` | Lists that hold **Never**, in artifacts whose title or description mentions smoking |
+| `[pv]=http://purl.obolibrary.org/obo/DOID_9256` | Lists that hold the ontology term with this address |
+
+Put quotation marks around an answer of several words. Without them, `[pv]` applies to the first
+word only.
+
+A `*` or `?` stands for characters within one word of an answer. `[pv]smok*` finds *Former Smoker*,
+but `[pv]former*smoker` does not.
+
+A field that uses a value constraint holds a copy of its answers, so a search can return both. To see
+only the value constraints, [filter the results by type](#constraining-the-results-by-type). A search
+does not look inside a rule that admits a whole ontology or a branch of one, because such a rule
+names no single answer.
+
 ## Advanced Searching - Patterns
 
 This section describes the more complex search patterns available in CEDAR. 
@@ -148,6 +182,16 @@ Regular expressions (beyond the ones described below) are not yet available in C
 ### Multi-Word Strings
 
 To search for a literal string that contains spaces (e.g., a multi-word phrase), surround the phrase with double quotes, like this: "Injury Type".
+
+### Punctuation and Web Addresses
+
+Most punctuation is ordinary text in a search. You can type `p<0.05`, `mg/dL`, `50%`, or
+`help@example.org` as it is. A web address finds the resources whose title or description holds that
+address.
+
+These characters have a meaning of their own: `"`, `(`, `)`, `*`, `?`, `:`, `\`, `&&`, `||`, and a
+`+`, `-`, or `!` at the start of a word. To search for one of them as text, put a backslash before
+it, as in `ratio\:2`.
 
 ### Boolean Queries
 
@@ -178,7 +222,7 @@ best way to be sure you will get what you want in your returned results.
 
 ### Wildcard Queries
 
-You can use special characters to replace a single character, or any number of characters. However, you can only use each special character once in each word.
+You can use special characters to replace a single character, or any number of characters. A word can hold several of them, as in `*neo*plasm?`.
 
 #### Replacing Multiple Characters
 
@@ -191,4 +235,5 @@ CEDAR treats single-word search patterns as if they have an asterisk at the begi
 #### Replacing a Single Character
 
 The question mark (?) replaces any single character when searching in the resources.
-`injur?` will find anything containing the word injury, injured, or injuries.
+`injur?` finds the word injury. It does not find injured or injuries, which have more than one
+character after `injur`.

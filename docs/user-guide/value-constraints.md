@@ -219,6 +219,10 @@ filter a folder or search results by **Value constraint**, click the preview ico
 row to inspect a constraint read-only without leaving your folder, or open its menu (**⋮**) to
 copy, move, share, publish, or delete it.
 
+You can find a constraint by its title or description, or by an answer it lists. Searching for
+`[pv]=Female` finds every constraint you can read that lists the answer *Female*.
+[Finding Resources](finding-resources.md#advanced-searching-listed-answers) describes these searches.
+
 Selecting a constraint opens its **Details** panel on the right, showing a summary of its rules
 (**Value constraint type**), its identifier, and an editable description. Below that, the **Used
 by** section lists every template, field, or other value constraint that references that version.
