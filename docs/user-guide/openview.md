@@ -9,7 +9,7 @@ way. You must own the resource or have the Manager role on it, and you can withd
 
 ## Making a Resource Public
 
-Choose **Enable Openview** from the resource's menu (**⋮**) and click **Ok**.
+Choose **Enable OpenView** from the resource's menu (**⋮**) and click **Ok**.
 
 ![The menu of a template, with the OpenView commands at the end](../img/userguide/enable-openview-menu-20190908.png){:width="25%" class="centered"}
 
@@ -47,7 +47,7 @@ states these limits in full.
 
 ## Withdrawing a Resource
 
-Choose **Disable Openview** from the resource's menu and click **Ok**. Its public page stops working
+Choose **Disable OpenView** from the resource's menu and click **Ok**. Its public page stops working
 at once.
 
 If a folder above the resource is public, the resource stays public. The dialog tells you when this is

@@ -163,8 +163,8 @@ export async function publishTemplate(page, capture) {
 
 export async function openView(page, context, capture) {
   await button(page, `Actions for ${RICH.templateName}`).click();
-  await button(page, 'Enable Openview').click();
-  const dialog = page.getByRole('dialog', { name: 'Enable Openview', exact: true });
+  await button(page, 'Enable OpenView').click();
+  const dialog = page.getByRole('dialog', { name: 'Enable OpenView', exact: true });
   await button(dialog, 'Ok').click();
   await dialog.waitFor({ state: 'hidden' });
   const row = page.getByRole('row').filter({ has: button(page, `Actions for ${RICH.templateName}`) });

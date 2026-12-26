@@ -312,7 +312,7 @@ collaborator, a reviewer, or a data repository at your work.
 Here you'll make your published `Clinical Study` template public.
 
 Open the **⋮** menu on the `Clinical Study` template and choose **Enable
-Openview**. Confirm with **Ok**. The item gains an OpenView link; open it to
+OpenView**. Confirm with **Ok**. The item gains an OpenView link; open it to
 view the public page.
 
 The page shows the template's name, its published version, and its fields,

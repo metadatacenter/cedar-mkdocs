@@ -16,20 +16,20 @@ await runWorkspaceCapture({
 }, async ({
   page, auth, homeId, workspace, client, capture, step, onCleanup,
 }) => {
+  // Groups are on the group server, beside the resource server the client calls by default.
+  const groupsUrl = `${workspace.origin.replace('//workspace.', '//group.')}/groups`;
+
   // Remove any leftover group with the demo name first
   async function deleteGroupByName(name) {
-    const res = await client.api(auth, 'GET', '/groups');
-    if (res.status !== 200) return;
-    const groups = res.body?.groups ?? [];
-    for (const g of groups) {
-      if (g['schema:name'] === name) {
-        const gRes = await client.api(auth, 'GET', `/groups/${enc(g['@id'])}`);
-        if (gRes.status === 200) {
-          await client.api(auth, 'DELETE', `/groups/${enc(g['@id'])}`, undefined, {
-            headers: { 'If-Match': gRes.headers.get('etag') ?? '*' },
-          });
-        }
-      }
+    const res = await client.api(auth, 'GET', `${groupsUrl}?limit=500`);
+    if (res.status !== 200) throw new Error(`Listing groups answered ${res.status}`);
+    for (const g of res.body.groups.filter((group) => group['schema:name'] === name)) {
+      const url = `${groupsUrl}/${enc(g['@id'])}`;
+      const current = await client.api(auth, 'GET', url);
+      const deleted = await client.api(auth, 'DELETE', url, undefined, {
+        headers: { 'If-Match': current.headers.get('etag') ?? '' },
+      });
+      if (deleted.status !== 204) throw new Error(`Deleting the group ${name} answered ${deleted.status}`);
     }
   }
 
