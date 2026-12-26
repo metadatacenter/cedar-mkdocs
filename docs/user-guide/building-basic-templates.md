@@ -82,7 +82,8 @@ They start out the same as the field's own name and description, which are on th
 
 **Optional, Recommended or Required.** A required field is marked with an asterisk on the form,
 and the Metadata Editor warns the author while it is empty. The author can still save.
-Recommended records that a value is encouraged. The form does not mark a recommended field.
+A recommended field shows the word "recommended" after its name, to encourage an answer. The author
+gets no warning while it is empty.
 
 **Hidden.** Keeps the field out of the form while leaving it in the template.
 

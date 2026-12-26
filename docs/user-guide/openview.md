@@ -28,8 +28,8 @@ Readers need nothing else.
 ## What a Reader Sees
 
 The public page of a template, element, or field shows it as an empty form, with its title, version,
-and status at the top. The page of an instance shows the form with its answers. The pages of templates
-and instances have buttons that expand or collapse every group of fields and download the resource in
+and status at the top. The page of an instance shows the form with its answers. Where
+fields are grouped, buttons expand or collapse every group. The download button saves the resource in
 [several formats](viewing-resource-information.md#viewing-a-resource-as-raw-json).
 
 ![A template in OpenView](../img/userguide/openview-template-header-metadata-2019117.png){:width="90%" class="centered"}

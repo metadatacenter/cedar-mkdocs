@@ -69,22 +69,23 @@ CEDAR stores every artifact as a JSON document. Templates, elements, and fields 
 Schema, and value constraints as JSON. Metadata instances are stored as JSON-LD, a form of JSON that can
 also be read as RDF.
 
-To download a metadata instance, open it in the Metadata Editor and click the download button above the
-form. The same button downloads the instance's template. The public pages of templates, instances, and
-value constraints in OpenView have a download button too. These formats are available:
+To download any artifact you can read, open its menu (**⋮**) in the Workspace, choose **Download**, and
+click a format:
 
 | Artifact | Formats |
 |---|---|
-| Template | YAML, compact YAML, JSON Schema |
-| Metadata instance | YAML, compact YAML, JSON-LD, Turtle, N-Quads |
-| Value constraint | YAML, JSON |
+| Template, element, or field | YAML, compact YAML, JSON Schema |
+| Metadata instance | YAML, compact YAML, JSON-LD, N-Quads |
+| Value constraint | YAML, compact YAML, JSON |
 
-Elements and fields have no download button.
+You can also download an artifact while you look at it. In the Metadata Editor, the download button above
+the form saves the instance or its template, and it offers the instance as Turtle too. In OpenView, the
+public page of every artifact has a download button, so readers need no account.
 
 YAML is the easiest to read. [CEDAR YAML](../yaml-spec/index.md) describes the same artifact as the JSON
 document does, without the parts that only programs need.
 
-You can retrieve any artifact, including an element or a field, through the
+Programs can retrieve any artifact through the
 [CEDAR REST APIs](../developer-guide/cedar-rest-apis/working-with-artifacts.md#retrieve-an-artifact).
 
 ## Viewing Resource Metadata

@@ -83,8 +83,8 @@ any field to start entering metadata.
 
 ![](../img/userguide/metadata-empty-form.png){:width="80%" class="centered"}
 
-An asterisk marks a required field. A question mark icon beside a field's name shows help text for
-it. To clear a field, click the **✕** inside it.
+An asterisk marks a required field, and the word "recommended" marks a field its template encourages
+you to fill in. A question mark icon beside a field's name shows help text for it. To clear a field, click the **✕** inside it.
 
 An element appears as a box around its fields. Click the arrow at the right of its header to
 collapse or expand it. The two buttons above the form expand or collapse every element at once. A
