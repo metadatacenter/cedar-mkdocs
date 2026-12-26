@@ -1,6 +1,6 @@
 # Resource Changes and API Conventions
 
-These examples use the CEDAR 3.0.6 resource and terminology APIs. Check the
+These examples use the CEDAR 3.0.13 resource and terminology APIs. Check the
 target deployment's [interactive reference](interactive-api.md) before migrating
 a client from an earlier release.
 
@@ -70,18 +70,36 @@ individual authorization and response rules.
 | Operation | Current Request | Input |
 | --- | --- | --- |
 | Validate without storing | `POST /artifact-validations/{resource_type}` | Artifact JSON or YAML; type is `template`, `element`, `field`, `instance`, or `value-constraint` |
-| Convert supplied JSON-LD | `POST /artifact-conversions?format=json` | JSON artifact; formats are `jsonld`, `json`, and `rdf-nquad` |
+| Convert a supplied artifact | `POST /artifact-conversions?format=json` | JSON artifact, or full/minimal YAML for a standalone value constraint; formats are `jsonld`, `json`, `rdf-nquad`, and `yaml` (with optional `compact=true`) for value constraints or bound schemas |
 | Check a proposed template update | `POST /template-update-checks/{id}` | Proposed template |
-| Publish and create a template draft | `POST /template-drafts/{id}` | `template`, with optional `newFolderName` and `draftId` |
+| Publish and create a template draft | `POST /template-drafts/{id}` (requires `If-Match`) | `template`, with optional `newFolderName` and `draftId` |
 | Preview the inclusion subgraph | `POST /inclusion-subgraphs/query` | Inclusion query body described in Swagger |
 | Update the inclusion subgraph | `POST /command/update-inclusion-subgraph` | Update body described in Swagger |
+| Preview or run recursive folder deletion | `GET` and `POST /folders/{id}/deletion` | `GET` returns the deletion inventory, blockers, and a confirmation token; `POST` submits that token |
 
-Conversion of supplied JSON-LD has its own format choices; use an artifact GET with `format=yaml`
-to retrieve stored content as YAML. The replaced `/command/validate`, `/command/convert`,
+On `POST /artifact-conversions`, standalone value constraints accept JSON or full/minimal YAML
+(compact YAML is refused with 400) and convert to `jsonld`, `json`, or full/compact `yaml` via
+`format`/`compact` or `Accept` (they have no `rdf-nquad` form and return 406 for it). Verified JSON
+fields, elements, and templates with value-constraint bindings also support full or compact `yaml`
+output. Other artifacts must be sent as JSON (non-object JSON or unconvertible JSON-LD returns 400)
+and convert to `jsonld`, `json`, or `rdf-nquad`; use an artifact `GET` with `format=yaml` to
+retrieve stored content as YAML. The replaced `/command/validate`, `/command/convert`,
 `/command/check-update-template/{id}`, `/command/publish-create-draft-template/{id}`,
-`/command/inclusions-subgraph-preview`, and `/command/inclusions-subgraph-update` routes are
-withdrawn in 3.0.6. The former rename, ownership, DOI, and publication
+`/command/inclusions-subgraph-preview`, and `/command/inclusions-subgraph-update` routes were
+withdrawn starting in 3.0.6. The former rename, ownership, DOI, and publication
 command routes are likewise replaced by the PATCH routes above.
+
+## Categories and Users
+
+Attach or detach categories on an artifact with `POST /command/attach-categories` and
+`POST /command/detach-categories`. Authorization is checked before any change is applied. An
+artifact may carry a category together with its subcategories; attaching a category that is already
+attached returns `409 Conflict` (`categoryAlreadyAttached`), and the root category cannot be
+attached (`400`). Categories have no `attachable` flag (sending one is refused with `400`).
+`GET /categories/tree` includes `currentUserPermissions` on each node.
+
+`GET /users` on the resource server returns a paged list of users, ordered by identifier, or
+filtered and ordered by name when `q` is supplied. Email addresses are omitted from the listing.
 
 ## Terminology Parameters
 
@@ -89,21 +107,29 @@ The terminology API uses `source_acronym`, `version_id`, `property_iri`, and `te
 strings where those concepts are accepted. JSON bodies use `sourceAcronym`, `versionId`,
 `propertyIri`, and `termIri`. Do not apply query-string spelling to a JSON body or artifact model.
 
-The first-generation BioPortal routes use `/bioportal/property-search`,
-`/bioportal/search?source_acronym=...&term_iri=...`, and
-`/bioportal/classes/version-current?term_iri=...`. The search parameter `sources` retains its
-separate meaning; it is not an alias for `source_acronym`.
+The first-generation BioPortal routes use `/bioportal/property-search` and
+`/bioportal/search?source_acronym=...&term_iri=...`. The search parameter `sources` retains its
+separate meaning; it is not an alias for `source_acronym`. Current local release resolution is
+unified under `GET /versions/current`, which accepts one of `source_acronym`, `term_iri`, or
+`collection` (with optional `source_system`, defaulting to `bioportal`), or `source_acronym`
+together with `term_iri` to resolve that source's latest local release only when it contains that
+exact term.
 
-In 3.0.6 the hierarchy endpoint rejects the former camelCase query parameters
-with HTTP 400. `POST /bioportal/validate-term` also rejects the old `iri` request
-key. Use `termIri` with `valueConstraints`. Preserve the model's `termUri` inside
+Since 3.0.6, the hierarchy endpoint (`GET /search/hierarchy`) rejects the former camelCase query
+parameters with HTTP 400. `POST /bioportal/validate-term` also rejects the old `iri` request
+key. Use `termIri` (or `system` and `code`, with optional `version` and `codeMapping`) with
+`valueConstraints`. Preserve the model's `termUri` inside
 an action. These names apply at different levels.
 
 ### Verify a Term
 
 Use the [terminology service address](authentication.md) to check the exact
-term against the field's constraints. In the request body, `valueConstraints`
-contains the contents of the field's `_valueConstraints` object. This example
+term (by `termIri`, or by `system` and `code` with optional `version` and `codeMapping`) against
+the field's constraints. In the request body, `valueConstraints`
+contains the contents of the field's `_valueConstraints` object — either grouped constraints
+(`ontologies`, `branches`, `classes`, `valueSets`, optional `actions`) or a composed rule
+(`values` and optional `exclude`), with optional `includeInactive` and branch operators (`is-a`,
+`descendant-of`, `descendant-leaf`). This example
 checks membership in the Cell Ontology.
 
 ```bash
@@ -128,14 +154,21 @@ curl "$CEDAR_TERMINOLOGY_API/bioportal/validate-term" \
 Read `status` in the response. `passed` and `failed` report a membership
 decision. `notChecked` and `unavailable` mean the service could not establish
 one. For example, an unavailable pinned release yields `unavailable` on this
-endpoint. See [Controlled Terms and External Authorities](../cedar-artifact-validation-architecture.md#controlled-terms-and-external-authorities)
+endpoint. For `system` and `code` checks, `resolution` reports the release and
+`codeMapping` used, and ambiguous codes return `controlledTermCodeAmbiguous`
+with `candidates`. Rate-limited requests — including upstream BioPortal
+rate-limit refusals — answer `429 Too Many Requests` with a `Retry-After`
+header. See [Controlled Terms and External Authorities](../cedar-artifact-validation-architecture.md#controlled-terms-and-external-authorities)
 for how those outcomes affect saving.
 
 ### Retrieve a Class
 
 For `GET /bioportal/ontologies/{acronym}/classes/{id}`, percent-encode the full term IRI as one
 path segment, including `%25` for a literal percent sign. Literal `+`, `%2B`, `%25` and `%2F`
-remain distinct identifiers after that single transport decode. An existing locally served class
+remain distinct identifiers after that single transport decode. An optional `lang` query parameter
+(BCP 47 tag, such as `fr`) selects the returned label language for locally served ontologies and is
+ignored for BioPortal-proxied ones; `POST /bioportal/integrated-search` accepts the same `lang`
+parameter. An existing locally served class
 returns 200 with its identifier and label. A term
 absent from a known local ontology returns 404 with the standard CEDAR JSON error body;
 backend and upstream failures retain their distinct error responses.

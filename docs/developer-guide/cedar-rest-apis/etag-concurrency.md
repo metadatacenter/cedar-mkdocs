@@ -57,6 +57,12 @@ Some `PUT` routes can either create a resource at a client-supplied identifier o
 resource already there. Omit `If-Match` only when creating at an identifier that does not yet exist;
 if it exists, replacement requires its current ETag.
 
+## Conditional Reads With `If-None-Match`
+
+Every artifact `GET` and `/{id}/download` on the resource server honors `If-None-Match`. Sending
+the `ETag` from an earlier read returns `304 Not Modified` when that representation is still
+current. On the terminology server, `GET /resources/revision` honors `If-None-Match` the same way.
+
 ## Handle 428 and 412 Responses
 
 An update or delete that requires a validator but omits `If-Match` returns
@@ -68,8 +74,8 @@ current revision, the error body's `parameters.currentETag` reports its tag. Do 
 that newer tag to the body you had already prepared: retrieve the current representation, reconcile
 the other client's change with yours, and then retry using the ETag that accompanied that body.
 
-Representation-specific tags such as `"7-yaml"`, `"7-yaml-compact-v2"`, `"7-json"`, or
-`"7-resource-record"` distinguish byte-different renderings of the same stored revision. They are
+Representation-specific tags such as `"7-yaml"`, `"7-yaml-compact-v2"`, `"7-json"`, `"7-rdf-nquad"`,
+or `"7-resource-record"` distinguish byte-different renderings of the same stored revision. They are
 valid `If-Match` values. A valid tag identifies the revision. To replace an
 artifact, edit a [full representation](working-with-artifacts.md#retrieve-an-artifact)
 and use the tag returned with that read.
@@ -82,14 +88,15 @@ are independently revisioned. Read the same REST resource that the later operati
 
 | Change | Read first | Send its ETag with |
 | --- | --- | --- |
-| Template, element, field, value constraint, or instance content | `GET` the artifact | `PUT`, rename/description `PATCH`, `PATCH .../publication`, `PATCH .../annotations`, or `DELETE` that artifact |
+| Template, element, field, value constraint, or instance content | `GET` the artifact | `PUT`, rename/description `PATCH`, `PATCH .../publication`, `PATCH .../annotations`, `POST /template-drafts/{id}` (templates), or `DELETE` that artifact |
 | Artifact or folder open state | `GET` the artifact or folder | `PATCH` with `isOpen` |
+| Move an artifact or folder | `GET .../details` (or `GET /folders/{id}`) | `POST /command/move-resource-to-folder` |
 | Artifact, folder, or category permissions | `GET .../permissions` | `PUT .../permissions` to replace grants, or `PATCH .../permissions` to transfer ownership |
 | Folder properties | `GET` the folder | `PUT`, `PATCH`, or `DELETE` that folder |
 | Category properties | `GET` the category | `PUT`, `PATCH`, or `DELETE` that category |
 | Group properties | `GET /groups/{id}` on the group service | `PUT`, `PATCH`, or `DELETE /groups/{id}` |
 | Group membership | `GET /groups/{id}/users` on the group service | `PUT /groups/{id}/users` |
-| Message status | `GET /messages/{id}` on the messaging service | `PATCH /messages/{id}` |
+| Message status | `GET /messages/{id}` (or `POST /messages`) on the messaging service | `PATCH /messages/{id}` |
 
 An artifact's content ETag is not a substitute for its permissions ETag, and a group's ETag is not
 a substitute for its membership ETag. For other mutation commands, use the read operation named by

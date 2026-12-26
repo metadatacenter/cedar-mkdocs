@@ -67,11 +67,12 @@ it.
 
 The Template Instance API can create or update an instance:
 
-* [PUT of an existing metadata instance](https://resource.metadatacenter.org/api/#!/Template32Instances/put_template_instances_template_instance_id)
-* [POST of a new metadata instance](https://resource.metadatacenter.org/api/#!/Template32Instances/post_template_instances)
+* [PUT of an existing metadata instance](https://resource.metadatacenter.org/api/#/Template%20Instances/updateTemplateInstance)
+* [POST of a new metadata instance](https://resource.metadatacenter.org/api/#/Template%20Instances/createTemplateInstance)
 
 Each call includes the instance content. To copy an existing instance, GET it first, then POST
-your copy as a new instance.
+your copy as a new instance. See [Working With Artifacts](../developer-guide/cedar-rest-apis/working-with-artifacts.md#create-and-validate-metadata)
+for authentication, validation, and ETag requirements.
 
 ## Filling Out the Form
 

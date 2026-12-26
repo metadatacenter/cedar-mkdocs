@@ -1,10 +1,10 @@
 # CEDAR REST APIs
 
 CEDAR exposes repository operations through REST APIs. The resource API covers search, validation,
-content negotiation, and permission-aware CRUD for templates, elements, fields, instances, folders,
-and categories. It also exposes artifact versioning and sharing operations.
+content negotiation, and permission-aware CRUD for templates, elements, fields, value constraints,
+instances, folders, and categories. It also exposes artifact versioning and sharing operations.
 
-These examples target the 3.0.6 service contracts. Use the resource API for
+These examples target the 3.0.13 service contracts. Use the resource API for
 artifact reads and writes. The artifact service is internal. For terminology
 operations, send requests to the [terminology service](resource-changes.md#terminology-parameters).
 The same path can have different meanings on different services. For example,

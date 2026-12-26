@@ -46,12 +46,19 @@ resource server or `collection` on the terminology server. A client walks a list
 `paging.next` until it is absent, or by adding the number of rows it received to `currentOffset` and
 asking again.
 
-The Monitor relays Resource job listings through its own `/jobs` endpoint. Its paging links stay
-on the caller-facing Monitor URL, including HTTPS ingress, and preserve the page query parameters.
-OpenView folder-listing links likewise retain the public HTTPS origin.
+The Monitor relays Resource job listings (search index rebuilds) through its own `/jobs` endpoint.
+Its paging links stay on the caller-facing Monitor URL, including HTTPS ingress, and preserve the
+page query parameters. OpenView folder-listing links likewise retain the public HTTPS origin.
+`GET /groups` on the group server and `GET /users` on the resource server (with optional `q` name
+filtering) also use this paging envelope and refuse out-of-range limits or offsets with 400.
 
 The terminology catalog route `GET /bioportal/ontologies` returns an array without this paging
-envelope. Check the operation schema before treating an arbitrary collection response as a page.
+envelope; each entry's `details` includes `categories` and `numberOfClasses` when available. Value
+constraint expansion (`GET /value-constraints/{id}/expand` and its `/open` and OpenView relays) uses
+its own compact paging envelope (`limit` or `count` from 1 to 200, default 50, with `total`,
+`totalCapped`, and `members`), described in
+[List Admitted Terms](working-with-artifacts.md#list-admitted-terms). Check the operation schema
+before treating an arbitrary collection response as a page.
 
 For `GET /folders/{id}/contents-extract`, `field_names=schema:name,categories` selects the
 name and category identifiers alongside each resource's `@id` and `resourceType`. Every supplied
@@ -80,14 +87,19 @@ and omitted or zero depth is unlimited. The branch root is excluded. Depth-limit
 the upstream descendant ordering and combine with other sources under the same offset contract.
 
 Integrated retrieval honors an explicit `version` on each ontology, branch, value-set or class
-source. A release the server cannot serve returns 422 `pinnedVersionUnavailable`, with no fallback
-to latest. A pinned class absent from that release is omitted. Mixing pinned and unpinned sources
-preserves their source order, overlaps and the global offset/count contract.
+source, as well as branch operators (`is-a`, `descendant-of`, `descendant-leaf`) and composed rules
+(`values` and optional `exclude`). A pinned release, a value-set collection or non-BioPortal source
+that is not served locally, or a `descendant-leaf` branch whose ontology is not served locally
+returns 422 (for example `pinnedVersionUnavailable`), with no fallback to latest. A pinned class
+absent from that release is omitted. Mixing pinned and unpinned sources preserves their source
+order, overlaps and the global offset/count contract.
 
 `POST /bioportal/integrated-search` applies the field's
-[exclusions](../../json-schema-spec/controlled-terms.md#actions) across the combined
+[exclusions](../../json-schema-spec/controlled-terms.md#actions) (or a composed rule's `exclude`
+operands) across the combined
 search results before paging. Use `inputText` for the search text and `valueConstraints` for the
-field constraints. Counts and pages reflect the list after exclusion. A page of integrated
+field constraints, with an optional `lang` query parameter (BCP 47 tag, honored for locally served
+single-source constraints). Counts and pages reflect the list after exclusion. A page of integrated
 retrieval enumerates the sources and can have a different order.
 
 Supply raw absolute term IRIs in JSON. Literal `+` and percent escapes such as `%2B` retain their
@@ -117,9 +129,12 @@ source; leaves do not consume this limit. `totalCount` counts the retained branc
 `countCapped` is true only if a source has additional matching branches. Exactly 1,000 matches in
 one source is an exact count. Page through the retained window with `limit` and `offset`.
 
-**The bridge keys its rows by term IRI.** An authority search returns its rows under `results` as an
+**The bridge keys its rows by term IRI.** An authority search
+(`GET /ext-auth/{authority}/search-by-name`, where `authority` is `doi`, `nih-grant`, `orcid`,
+`comp-tox`, `pmid`, `ror`, or `rrid`) returns its rows under `results` as an
 object keyed by each term's IRI, rather than as a list, because the embeddable editor looks a term up
-by its IRI. The envelope beside them is the same.
+by its IRI. The envelope beside them is the same. `nih-grant` refuses offsets beyond 14,999, and
+rate-limited calls answer `429 Too Many Requests` with `Retry-After`.
 
 ## Walks That Use a Cursor
 

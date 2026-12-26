@@ -33,9 +33,15 @@ curl --get "$CEDAR_API/search" \
 ```
 
 Replace `*` with a title or other search text to narrow the result. Search can also include
-elements, instances, and folders. Search is permission-scoped: the result contains only resources
-that the account identified by the API key may read, including resources shared directly, through a
-group, or through a folder. The result provides the stable identifiers needed for later requests.
+elements, fields, value constraints, instances, and folders (`resource_types` accepts `folder`,
+`field`, `element`, `template`, `instance`, and `value-constraint`). Search is permission-scoped:
+the result contains only resources that the account identified by the API key may read, including
+resources shared directly, through a group, or through a folder. The result provides the stable
+identifiers needed for later requests.
+
+`/search` and `/search-deep` also accept `is_based_on` to list instances of a specific template
+revision (optionally narrowed with `boolean_path` and `boolean_answer`), and ISO-8601
+`modified_after` (inclusive) and `modified_before` (exclusive) bounds.
 
 Combine `category_id` with `sharing=shared-with-me` or `sharing=shared-with-everybody`
 to return their intersection. Both `/search` and `/search-deep` apply these filters before sorting,
@@ -50,9 +56,10 @@ curl --get "$CEDAR_API/search" \
   --data-urlencode "limit=20"
 ```
 
-`GET /folders/{id}/contents` and `GET /folders/{id}/contents-extract` also take `category_id`. The
-response holds the artifacts directly in the folder that have the category or any category beneath it.
-It contains no folders, because a folder has no categories.
+`GET /folders/{id}/contents` and `GET /folders/{id}/contents-extract` also take `category_id`,
+`modified_after`, and `modified_before`. When `category_id` is supplied, the response holds the
+artifacts directly in the folder that have the category or any category beneath it. It contains no
+folders, because a folder has no categories.
 
 ## Retrieve an Artifact
 
@@ -83,12 +90,20 @@ export loses JSON-LD information. [Compact YAML](../../yaml-spec/minimal-and-ful
 omits nested identifiers and repository metadata, and `compact=true` is rejected
 on writes. Use the full representation even when a compact read returned an ETag.
 
-The response also carries an `ETag` header identifying the revision just read. Retain it alongside
-the body when the retrieved artifact is about to be changed.
+The response also carries an `ETag` header identifying the revision and representation just read.
+Retain it alongside the body when the retrieved artifact is about to be changed. Every artifact
+`GET` and `/{id}/download` also honors `If-None-Match`: sending a matching `ETag` returns
+`304 Not Modified` when that representation has not changed.
+
+To list the metadata instances based on a template revision, use `GET /templates/{id}/references`.
+It returns `totalCount`, `restrictedCount` for unreadable instances, and up to 50 readable
+`instances` without disclosing identifiers or names of unreadable ones.
 
 ## Create and Validate Metadata
 
-An instance must name its template in `schema:isBasedOn`. CEDAR also supplies its repository
+An instance must name its template in `schema:isBasedOn`. Creating an instance, updating it to a
+different template, or validating it against a stored template requires read access to that
+template. CEDAR also supplies its repository
 identifier and provenance when the instance is stored. Include the following provenance properties
 with `null` values in a new instance so the server can fill them in:
 
@@ -293,10 +308,10 @@ curl "$CEDAR_API/value-constraints/<UUID>?exact_version=1.0.0" \
 ```
 
 The route checks the caller's read access first. It then returns the revision only if it is
-published at exactly that version. A draft, another version, a blank value, and a repeated
-`exact_version` all return the same `404 Not Found`. Content negotiation works as for an ordinary
-read. `GET /value-constraints/{id}` and its `/download` route also honor `If-None-Match`. Sending
-the `ETag` of an earlier read returns `304 Not Modified` while that representation is current.
+published at exactly that version. A draft, another version, a blank, repeated, or malformed
+`exact_version`, or sending `exact_version` together with `version` all return the same
+`404 Not Found`. Content negotiation and `If-None-Match` conditional reads work as for any artifact
+`GET` or `/download`.
 
 ### Find Value Constraints
 
@@ -391,20 +406,23 @@ and `diagnostics`, which explains an unavailable or capped answer. Each member c
 `code`, `display`, `system`, `version`, `inactive`, and `sourceAcronym`. Members are ordered active
 before inactive, then by label ignoring case, then by IRI.
 
-An open value constraint, or one inside an open folder, can also be expanded anonymously at
-`GET /open/value-constraints/{id}/expand` with the same parameters. The route decides openness
+An open value constraint, or one inside an open folder, can also be read at
+`GET /open/value-constraints/{id}`, downloaded at `GET /open/value-constraints/{id}/download`, and
+expanded anonymously at `GET /open/value-constraints/{id}/expand` with the same parameters. The
+expand route decides openness
 before it reads any parameter, and user credentials never broaden it. A value constraint that is not
 open returns `401` whatever the parameters, while an open one with a malformed or out-of-range
 parameter returns `400`. An unknown identifier returns `404`. Every answer from this route,
 including a refusal, carries `Cache-Control: no-store`, because openness can be revoked at any
-time. The OpenView service relays the same route at `/value-constraints/{id}/expand`, forwarding
-only these parameters and no credential.
+time. The OpenView service relays these routes at `/value-constraints/{id}`,
+`/value-constraints/{id}/download`, and `/value-constraints/{id}/expand`, forwarding only the
+declared parameters and no credential.
 
 #### Check a Term
 
 `POST /value-constraints/{id}/validate-term` checks whether the value constraint admits one term.
 The JSON body identifies the term in one of two forms: `termIri` alone, or `system` and `code` with
-an optional `version`.
+an optional `version` and optional `codeMapping`.
 
 ```bash
 curl -X POST "$CEDAR_API/value-constraints/<UUID>/validate-term" \
@@ -413,12 +431,20 @@ curl -X POST "$CEDAR_API/value-constraints/<UUID>/validate-term" \
   --data '{"system":"http://purl.obolibrary.org/obo/hp.owl","code":"HP:0000118"}'
 ```
 
-`system` is a canonical code-system URI or the acronym of a locally served vocabulary. `version`
-selects a release by identifier, tag, or release date. Without it, the latest release the
-terminology server holds is read. A body that mixes the two forms, sends neither, or holds any
-other key returns `400`.
+`system` is a canonical code-system URI (which may carry an inline `|version`) or the acronym of a
+locally served vocabulary. `version` selects a release by identifier, tag, or release date. Without
+it, the latest release the terminology server holds is read. `codeMapping` accepts either the
+mapping identifier or the full object reported under `resolution.codeMapping` by an earlier check,
+re-resolving the code under that mapping (or reporting `unavailable` if the mapping is no longer
+held); a full `codeMapping` object names its release, so `version` may be omitted. A body that sends
+`termIri` together with `system`, `code`, `version`, or `codeMapping`, sends neither form, or holds
+any other key returns `400`.
 
-The response gives `status`, `code`, `message`, and `iri`, the term that was checked. `status` is
+The response gives `status`, `code`, `message`, and `iri` (the term that was checked, or `null` when
+a code resolved to no unique term). For `system` and `code` checks, `resolution` reports the release
+and `codeMapping` used. When a code matches several terms, the check fails with
+`controlledTermCodeAmbiguous`, `iri` is `null`, and `candidates` lists each matching term with the
+status it would receive. `status` is
 `passed` when the value constraint admits the term, `failed` when it does not, `notChecked` when it
 states no constraint, and `unavailable` when the answer cannot be established, for example because
 the terminology server does not hold a release the rules need. An unavailable release never yields

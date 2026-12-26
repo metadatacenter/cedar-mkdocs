@@ -1,4 +1,4 @@
-# CEDAR Category Permission Model
+# Category Model
 
 CEDAR categories form a hierarchy used to classify artifacts.
 

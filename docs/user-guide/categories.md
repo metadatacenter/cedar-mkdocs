@@ -6,7 +6,7 @@ fields, value constraints and metadata instances can all have categories. Folder
 
 Categories form a hierarchy that every CEDAR user can see. To add a category to an artifact, you need
 the right role on that category and permission to edit the artifact. The
-[Category Permission Model](advanced-topics/category-permission-model.md) defines what each role
+[Category Model](advanced-topics/category-permission-model.md) defines what each role
 permits.
 
 You add and manage categories in the CEDAR Workspace, at
