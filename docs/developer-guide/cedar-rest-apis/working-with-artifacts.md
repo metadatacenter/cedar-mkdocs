@@ -46,7 +46,8 @@ revision (optionally narrowed with `boolean_path` and `boolean_answer`), and ISO
 Combine `category_id` with `sharing=shared-with-me` or `sharing=shared-with-everybody`
 to return their intersection. Both `/search` and `/search-deep` apply these filters before sorting,
 pagination and `totalCount`. Omitting `q` and supplying `q=*` produce the same matching set for
-this combination. An unknown category returns an empty list with `totalCount: 0`.
+this combination. An unknown category returns an empty list with `totalCount: 0`. A `category_id`
+that is not the full identifier of a category, such as a UUID alone, returns `400 Bad Request`.
 
 ```bash
 curl --get "$CEDAR_API/search" \
@@ -60,6 +61,9 @@ curl --get "$CEDAR_API/search" \
 `modified_after`, and `modified_before`. When `category_id` is supplied, the response holds the
 artifacts directly in the folder that have the category or any category beneath it. It contains no
 folders, because a folder has no categories.
+
+A request address can be up to 8 KB long, including the encoded search text. A longer one returns
+`414` with a CEDAR error as its body.
 
 ## Retrieve an Artifact
 
@@ -190,6 +194,10 @@ the responses a missing or stale validator produces.
 
 To change a name, description, or sharing state without replacing the complete artifact, use the
 PATCH routes in [Resource Changes and API Conventions](resource-changes.md).
+
+The name of an artifact, folder, category, or group can have up to 1,000 characters. A create,
+replacement, rename, or copy that gives a longer name returns `400 Bad Request`, and nothing is
+stored.
 
 ## Create and Read a Draft
 
