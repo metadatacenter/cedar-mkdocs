@@ -36,19 +36,21 @@ You can also sort the different resources based on their titles, creation dates,
 
 ## Constraining the Results by Type
 
-When you search for resources (for example, all resources that mention "Antibody"), by default all types of matching resources are shown, including folders, templates, elements, fields, value constraints, and metadata instances. If you have access to many resources, you may find it hard to navigate these lists of matching resources. 
+A search returns resources of every type: folders, templates, elements, fields, metadata instances,
+and value constraints. The type filter limits the results to the types you choose.
 
-The type filter constrains the results by resource type. Click the icons in the left sidebar,
-highlighted below; from left to right they are Template, Element, Field, and Metadata, and
-hovering over one shows its type. A white icon hides that type from the results; the figure
-below hides Field resources. Click the icon again to turn it green and show that type once
-more.
-
-There is no way to disable the folder resource, as it is used to navigate to lower levels of content.
-
-These settings also apply to any other view of resources in the Workspace window, for example in the user's home directory. Note the settings persist from one session to the next, as long as the user stays logged in, so subsequent searches will have the same resource type constraints.
+Click **Type** above the results, select the types you want to see, and click **Apply**. The figure
+below selects templates, elements, and metadata instances, which the menu calls **Instance**.
 
 ![](../img/userguide/filter.png){:width="75%" class="centered"}
+
+The button then shows the chosen types, for example **Template, Element**. To see every type again,
+click the **×** beside them.
+
+The filter also applies when you open a folder or browse shared resources. If you choose types
+without **Folder**, folders are hidden there too.
+
+CEDAR saves the filter in your profile, so it is still set the next time you sign in.
 
 ## Advanced Searching - Search Fields
 
