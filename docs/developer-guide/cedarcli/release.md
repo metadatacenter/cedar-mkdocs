@@ -176,23 +176,22 @@ content check that gates `start`. It finishes with `No changes made.`
 The plan checks five groups of prerequisites.
 
 **The machine can run a release.** Java 21 and Node 24.24.0 are active, `git`, `mvn`, and `npm` are
-on PATH, Git author name and email are configured, the CLI has resolved the CEDAR profile, and there is disk
-for the train, the attempt tree, and the archives. Plan also inspects the effective npm user
-configuration by key name only. It never prints values or registry tokens: obsolete authentication
-settings block once, while harmless author-setting deprecations appear as one advisory instead of
-being repeated by every install.
-Export `CEDAR_HOME` before invoking the wrapper. Use `cedarcli env status` to
-check the mode and profile, and `cedarcli check toolchain` to verify the pinned
-tools. The default Maven suites supply their own test configuration.
+on `PATH`, Git author name and email are configured, the CLI has resolved the CEDAR profile, and
+there is enough disk space for the train, the attempt workspace, and the archives. Planning also
+checks npm's configuration keys without printing values or tokens: obsolete authentication keys
+block the release once, while harmless author-setting warnings are summarized as a single advisory
+rather than repeated on every install. Export `CEDAR_HOME` before calling the CLI, use
+`cedarcli env status` to confirm the active mode and profile, and run `cedarcli check toolchain` to
+verify the pinned tool versions. The default Maven test suites provide their own test configuration.
 
-**The source is ready.** Every participating repository, including independent CEE consumers, is
-clean and pushed. The exact train commit contains every declared wrapper, manifest, lock, build,
-preserve, version, and Docker stamp input. For each commit with required workflows, check the
-[hosted or local CI evidence](local-ci.md). CI on a newer commit cannot establish
-that the captured revision passed. The release also requires matching smoke
-evidence for all four tiers (REST, browser, split frontends, and artifact search).
-It checks the local record first and can verify the completed train's remote
-smoke evidence when the local record does not cover the source.
+**The source is ready.** Every participating repository — including independent CEE consumers — is
+clean and pushed, and every build wrapper, manifest, lockfile, and Docker version file declared for
+the train exists at the exact captured commit. For each repository with required workflows, `plan`
+checks the [hosted or local CI evidence](local-ci.md) for that exact revision (passing CI on a
+newer commit does not establish that the captured commit passed). It also requires passing
+whole-stack smoke evidence covering all four tiers (REST, browser, split frontends, and artifact
+search), checking the local record first and falling back to the completed train's remote smoke
+record when local evidence does not cover those commits.
 
 Every frontend lockfile is checked against the `allowScripts` policy from that exact captured
 `package.json`. Each dependency with an install script must have an exact package/version true or
@@ -278,16 +277,16 @@ Nexus writable status and one real repository object. It does this before changi
 or beginning request-heavy verification. A direct connection failure remains retryable; an HTTP
 refusal opens the circuit.
 
-The CLI scales concurrency to host CPU and memory. The 3.0.6 release used four
-build jobs, twelve frontend workers per job, ten Maven threads per variant and
-eight remote jobs. Set build limits with `--jobs`, `--workers`, and
-`--maven-threads` on `release start`. Resume uses the recorded limits.
+The CLI scales parallelism to host CPU and memory — for example, the 3.0.6 release ran with four
+build jobs, twelve frontend workers per job, ten Maven threads per variant, and eight remote jobs.
+You can override those limits on `release start` with `--jobs`, `--workers`, and `--maven-threads`,
+and `release resume` reuses whatever limits were recorded at the start.
 
-The release runs Maven tests on the release build and produces frontend builds.
-For changes confined to version stamps and proven equivalent pins it can reuse
-the train's frontend verification. Add `--full-frontend-tests` to repeat those
-suites. The CLI can verify mechanical next-development changes locally. Use
-`--remote-development-ci` to require remote development CI instead.
+The release runs the Maven test suites against the stamped release tree and rebuilds the frontends.
+When the only changes between the train and the release are version stamps and verified equivalent
+component packages, it can reuse the train's frontend verification; pass `--full-frontend-tests` to
+run those frontend suites again. Similarly, the CLI can verify mechanical next-development version
+bumps locally unless you pass `--remote-development-ci` to wait for remote CI instead.
 
 ## Phases and the Ledger
 
@@ -318,19 +317,20 @@ first means those builds find what they are looking for. Deployed afterwards, as
 they arrived minutes too late and left a tail of red `develop` builds that said nothing about the
 code.
 
-For distribution repositories, the local-ref phase is the boundary at which generated output
-becomes release content. The CLI retains the package metadata, replaces everything else in the
-tracked distribution with the inventoried production build, and records additions, changes, and
-deletions in the release commit. OpenView receives an extra proof: its distributed CEE JavaScript
-must equal the public CEE selected by `--cee-version` after only the declared production endpoint
-normalization.
+For distribution repositories, the `creating-local-refs` phase is where generated output becomes
+tracked release content. The CLI keeps the package metadata, replaces the rest of the tracked
+distribution directory with the verified production build, and records all additions, updates, and
+removals in the release commit. OpenView gets an extra check: its bundled CEE JavaScript must match
+the public CEE release named by `--cee-version` apart from the expected production endpoint
+settings.
 
-Publication packs the integrated commit rather than overlaying another build afterward. OpenView's
-CEE and Web Components runtime files live under `node_modules`, which npm normally omits; the release
-packer explicitly retains those declared runtime assets and verifies their hashes again after
-downloading the registry tarball. Final acceptance binds the OpenView distribution and npm package
-to the proven CEE bytes. Deployment remains a separate operational boundary, so the environment
-smoke check must still confirm what the web server is serving.
+Publication then packs that integrated commit directly rather than rebuilding later. Because
+OpenView's CEE and Web Components runtime files sit under `node_modules` — which npm normally omits
+when packing — the release packer explicitly includes those declared runtime files and re-verifies
+their checksums after downloading the published tarball. Final acceptance confirms that both the
+OpenView repository distribution and its npm package match the verified CEE bundle. Deploying that
+release to a server remains a separate step, so environment smoke checks still verify what the live
+web server actually serves.
 
 Follow a running release with:
 
@@ -384,18 +384,22 @@ it; every other status remains incomplete.
 
 ## After Acceptance
 
-Preview the workstation updates before running them.
+Once a release reaches `accepted`, your local workstation still holds pre-release branches and
+snapshots. `cedarcli release follow-through` brings the development environment back into sync;
+preview the steps first with `--dry-run`:
 
 ```bash
 cedarcli release follow-through --dry-run
 cedarcli release follow-through
 ```
 
-The second command pulls the checkouts, restores development package pins,
-updates and commits lock baselines, dispatches stale contracts, builds Java,
-restarts services, and runs the frontend reactor and smoke checks. It can
-change remote repositories. After fixing a failed step, use `--from` with the
-step shown in the preview. Add `--ui-review` to capture screenshots.
+Running `follow-through` pulls the updated repository checkouts, switches component consumers back
+to development packages, refreshes and commits any updated npm lockfile baselines, triggers
+follow-up CI workflows where needed, rebuilds Java, restarts the local services, and runs the
+frontend build and smoke checks. Because some of these steps push commits or trigger remote
+workflows, review the `--dry-run` plan before running it. If a step fails, fix the issue and resume
+from that step using `--from` with the step name shown in the preview, or pass `--ui-review` to
+capture UI review screenshots at the end of the frontend build.
 
 ## When a Phase Fails
 

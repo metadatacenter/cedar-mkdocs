@@ -38,10 +38,10 @@ Investigators”. The label does not change the element's own name or the key in
 }
 ```
 
-List each child exactly once in `order`, including static content. Use the same keys
-in the label and description maps. Keep the keys synchronized with `properties`.
-The reader discards order entries without a corresponding child and reads overrides
-in the retained order.
+Every child — including static fields — should appear exactly once in `order`, using the same keys
+as `properties`, `propertyLabels`, and `propertyDescriptions`. When reading an artifact, CEDAR
+ignores any `order` entry that has no matching child in `properties` and reads label and
+description overrides in the remaining order.
 
 ## Template Element Rendering Information
 
@@ -110,13 +110,14 @@ properties.
 }
 ```
 
-Use `section-break` for a divider within a page. Both breaks take their label from the
-field definition and can have null `_content`. Page order follows the position of the
-breaks in `order`. The template UI has no `pages` property.
+A `section-break` divides content within a page, while a `page-break` starts a new page; both take
+their heading from the field definition and may leave `_content` as `null`. Because page order is
+determined by the position of page breaks in `order`, the template `_ui` has no separate `pages`
+property.
 
-A `richtext` field stores HTML in `_content`. An `image` or `youtube` field stores a
-URL there and can provide an optional `_size` object with integer pixel dimensions.
-The reader can recover older flat `width` and `height` values. Write them under `_size`.
+A `richtext` field stores HTML in `_content`, while an `image` or `youtube` field stores a URL
+there and may specify pixel dimensions inside `_size` (older flat `width` and `height` properties
+are still accepted on read, though new schemas should group them under `_size`).
 
 ```json
 {
@@ -166,9 +167,9 @@ A field called “My User-Defined Fields” has the following structure under it
 }
 ```
 
-The group is optional, so its key is absent from the parent's `required` list.
-The minimum must be zero. An embedded group can specify `maxItems`. A standalone
-attribute-value field has no maximum. The group has no `_valueConstraints`.
+Because the group is optional, its key is omitted from the parent's `required` list, its
+`minItems` must be `0`, and it carries no `_valueConstraints`. An embedded group may set
+`maxItems`, whereas a standalone attribute-value field has no upper bound.
 
 The group key must also respect the [additional reserved names](../yaml-spec/field-types/attribute-value-field.md#reserved-keys)
 that keep the group distinct from its parent's metadata when exchanged as YAML.
@@ -210,10 +211,9 @@ and “Alias” could contain the following entries.
 }
 ```
 
-Templates and elements can contain several attribute-value groups. Each name must be
-nonblank, unique within the parent, and distinct from declared children and
-[reserved keys](structure.md#child-keys). Each listed name must identify a sibling
-value object in that parent. The group array identifies the source field and preserves
-the order of the attributes. When an attribute is deleted, remove its name, value,
-and context entry together. The group key also has [additional reservations](../yaml-spec/field-types/attribute-value-field.md#reserved-keys)
-because the YAML form places groups beside the parent's metadata.
+A template or element may include several attribute-value groups. Every user-supplied attribute
+name must be nonblank, unique within its parent, and distinct from both declared child keys and
+[reserved keys](structure.md#child-keys), and each listed name must have a matching sibling value
+object in the parent. The group array records which attribute-value field owns each attribute and
+preserves their display order; deleting an attribute requires removing its name from the array
+along with its sibling value object and `@context` entry.

@@ -7,13 +7,13 @@ YAML carries the complete identity and metadata tree.
 
 ## What an Artifact Requires
 
-For a template, element, or field, start with `type` and `name`. List any children
-under `children` and give each one a `key`. Omit an empty sequence. Include the
-settings required by the [field type](field-types/index.md). A standalone
-[value constraint](value-constraints.md) starts with `type: value-constraint`, `name`,
-`datatype`, and its rules. A template instance
-also identifies its template with `isBasedOn`. The examples without `modelVersion`
-use the compact reader. A full schema document requires `modelVersion` at its root.
+A minimal template, element, or field begins with `type` and `name`, followed by any type-specific
+settings required by the [field type](field-types/index.md) and, for parents with members, a
+`children` sequence whose entries each carry a `key` (omit `children` when empty). A standalone
+[value constraint](value-constraints.md) requires `type: value-constraint`, `name`, `datatype`,
+and its rules, while a template instance also names its template with `isBasedOn`. Examples
+without `modelVersion` use the compact form; a full schema document requires `modelVersion` at its
+root.
 
 A minimal template, of the kind a person might author directly, carries just its structure:
 
@@ -96,6 +96,6 @@ identity:
 - An `id` used as a link value or controlled-term value in an instance (along with its fill-time vocabulary provenance).
 - A bound field's `constraint` (`id` and `version`), and any `reference` entry inside a coded value constraint.
 
-To rename a child key, use the full form and keep its `propertyIri`. Without that
-mapping a renamed key can look like a new child. The JSON writer leaves out a
-mapping that has no assigned IRI. The repository can assign one on upload.
+When renaming a child's `key`, work in full YAML and retain its `propertyIri` so the renamed child
+keeps its semantic binding rather than looking like a brand-new child (in JSON, a child without an
+assigned property IRI omits its mapping until the repository mints one on upload).

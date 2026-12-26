@@ -1,34 +1,48 @@
 # Duration Field
 
-Use `duration-field` for an amount of time. Use a [temporal field](temporal-field.md)
-for a date, clock time or timestamp.
+A duration field collects a span of time expressed as an XSD 1.1 duration literal — such as
+`PT1H30M` for one hour and thirty minutes — rather than a calendar date or clock time (for those,
+use a [temporal field](temporal-field.md)). In YAML its `type` is `duration-field`, and an inline
+definition sets `datatype: xsd:duration`. A [bound field](../value-constraints.md#binding-a-field)
+inherits its datatype, bounds, and granularity limits from a standalone value constraint while
+keeping any field-local `default`.
+
+| Key | Value | Presence | Meaning |
+| --- | --- | --- | --- |
+| `datatype` | `xsd:duration` | required | The field's XSD datatype (omitted on a bound field). |
+| `minValue` | XSD 1.1 duration string | optional | Inclusive minimum duration. |
+| `maxValue` | XSD 1.1 duration string | optional | Inclusive maximum duration. |
+| `coarsestGranularity` | unit token | optional | Largest unit permitted when expressing a value. |
+| `finestGranularity` | unit token | optional | Smallest unit permitted when expressing a value. |
+| `default` | XSD 1.1 duration string | optional | Default duration offered by the form. |
 
 ```yaml
-type: duration-field
-name: "Processing time"
-description: "Time spent processing the sample."
-modelVersion: 1.6.0
-datatype: xsd:duration
-minValue: "PT0S"
-coarsestGranularity: hour
-finestGranularity: minute
+- key: "processing-time"
+  type: duration-field
+  name: "Processing Time"
+  description: "Time spent processing the sample."
+  datatype: xsd:duration
+  minValue: "PT0S"
+  coarsestGranularity: hour
+  finestGranularity: minute
 ```
 
-An inline field specifies `datatype: xsd:duration`. A [bound field](../value-constraints.md#binding-a-field)
-gets its datatype and rules from the definition. The field can supply a `default`.
+The permitted granularity units, from coarsest to finest, are `year`, `month`, `day`, `hour`,
+`minute`, `second`, and `decimalSecond`. Leave either endpoint out to leave that end
+unrestricted, or set both to the same unit to allow only that unit. Any answer must be expressible
+exactly within the permitted unit range — for example, the field above accepts both `PT90M` and
+`PT1H30M`. Because a calendar month has no fixed length in days, `minValue` and `maxValue` must be
+comparable: month-or-year bounds cannot be mixed directly with day-or-time bounds.
 
-| Key | Meaning |
-| --- | --- |
-| `minValue`, `maxValue` | Optional inclusive bounds expressed as XSD duration strings. |
-| `coarsestGranularity` | Largest unit allowed when expressing the amount. |
-| `finestGranularity` | Smallest unit allowed when expressing the amount. |
+In a YAML instance, a duration answer is stored as a typed string literal:
 
-The units in order are `year`, `month`, `day`, `hour`, `minute`, `second` and
-`decimalSecond`. Omit either endpoint to leave that end unrestricted. Set both
-to the same unit to allow only that unit. The amount must be expressible exactly
-using the permitted units. For example, the field above accepts both `PT90M`
-and `PT1H30M`. A calendar month has no fixed length in days.
+```yaml
+  processing-time:
+    value: "PT1H30M"
+    datatype: xsd:duration
+```
 
-An instance stores one typed literal, for example
-`{"@type":"xsd:duration","@value":"PT1H30M"}`. A malformed literal blocks saving.
-A well-formed answer outside the allowed range is flagged and can still be saved.
+A malformed duration literal prevents saving the instance, whereas a well-formed duration outside
+the configured bounds is reported as a validation warning while still allowing the instance to be
+saved. See [Duration Values](../../json-schema-spec/value-constraints.md#duration-values) for the
+JSON Schema representation.

@@ -189,10 +189,11 @@ When unanswered or cleared, it stores `{"@value": null, "@type": "xsd:boolean"}`
 
 ## Temporal Values
 
-A temporal field specifies `temporalType` in `_valueConstraints`.
-`temporalGranularity` sets the finest precision for acquisition and display.
-Keep precision and any timezone setting together in `_valueConstraints`.
-Legacy fields keep both settings in `_ui`. See [Preserving the Rule Location](../yaml-spec/field-types/temporal-field.md#preserving-the-rule-location).
+A temporal field declares `temporalType` in `_valueConstraints` to select a date, a clock time,
+or a combined timestamp, and pairs it with `temporalGranularity` to set the finest unit collected.
+Current fields keep `temporalGranularity` and any `timezoneEnabled` setting together inside
+`_valueConstraints`, while legacy fields keep both in `_ui` (see
+[Preserving the Rule Location](../yaml-spec/field-types/temporal-field.md#preserving-the-rule-location)).
 
 | `temporalType` | `temporalGranularity` | Example instance `@value` |
 | --- | --- | --- |
@@ -200,9 +201,10 @@ Legacy fields keep both settings in `_ui`. See [Preserving the Rule Location](..
 | `xsd:time` | `hour`, `minute`, `second`, `decimalSecond` | `"09:30:00"` |
 | `xsd:dateTime` | `day`, `hour`, `minute`, `second`, `decimalSecond` | `"2024-05-17T09:30:00Z"` |
 
-The boolean `timezoneEnabled` controls timezone input at clock precision.
-The optional `_ui.inputTimeFormat` selects a `12h` or `24h` clock.
-Omit both at year, month or day granularity. This example shows a legacy field.
+At clock precision (`hour` through `decimalSecond`), the boolean `timezoneEnabled` controls
+whether a timezone is recorded, and the optional `_ui.inputTimeFormat` chooses a `12h` or `24h`
+clock; omit both at `year`, `month`, or `day` granularity. The excerpt below shows a legacy
+temporal field whose granularity and timezone still sit in `_ui`:
 
 ```json
 {
@@ -220,16 +222,15 @@ Omit both at year, month or day granularity. This example shows a legacy field.
 }
 ```
 
-A default can express just the components the author will enter. The stored instance
-uses the datatype's lexical form. For example, if a finest granularity of month is
-specified for a date field and a user enters `1999-12`, that value is padded to
-`1999-12-01`. A year starts on January 1. Use zeros for uncollected time components
-and include fractional seconds for `decimalSecond`. The example above can produce
-`{"@value": "2024-05-17T09:30:00Z", "@type": "xsd:dateTime"}`.
+A default value may stop at the configured granularity, whereas a stored instance always records
+the datatype's full lexical form — padding a month-precision entry such as `1999-12` to
+`1999-12-01`, starting a year-only entry on January 1, filling omitted time components with zeros,
+and including fractional seconds for `decimalSecond`. For the field above, a saved answer looks
+like `{"@value": "2024-05-17T09:30:00Z", "@type": "xsd:dateTime"}`.
 
-Specify `numberType` and `temporalType` explicitly on their respective fields. The
-reader supplies `xsd:decimal` and `xsd:dateTime` when those keys are absent. These
-reader defaults do not establish that an incomplete schema will pass validation.
+Always specify `numberType` on numeric fields and `temporalType` on temporal fields explicitly:
+although CEDAR's readers default missing values to `xsd:decimal` and `xsd:dateTime` when loading
+older documents, an incomplete schema may still fail validation.
 
 ## Default Values
 

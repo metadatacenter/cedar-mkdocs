@@ -50,10 +50,10 @@ model library, CEE, CED and CEVCD follow a [separate npmjs procedure](release.md
 
 ## Publish Component Development Packages
 
-Local development builds already supply current component source to consumers automatically,
-including uncommitted changes. Run `cedarcli build frontends`, or `cedarcli test frontends` for
-checks only; no publication, manual pin update or follow-up approval is required. See
-[Building CEDAR](building.md#build-the-frontends).
+Local development builds automatically use your checked-out component sources, including uncommitted
+edits, via `cedarcli build frontends` (or `cedarcli test frontends` for checks without deployment).
+You do not need to publish development packages or edit version pins in `package.json` just to test
+local changes; see [Building CEDAR](building.md#build-the-frontends).
 
 Standalone `npm ci` and registry-based CI consume the exact versions their lockfiles name.
 Delivering a component change through that route requires publishing a new version and updating
@@ -154,12 +154,13 @@ promotions too. The final proofs use the completed train during release planning
 accepts a file that only `main` carries, as [`release plan`](release.md) does. The acceptance
 applies to this command alone, so repeat it for `release plan` and `release start`.
 
-The exact-SHA probe gives only a short GitHub indexing absence and transient network or 502/503/504
-failures bounded retries, naming the repository, SHA, attempt, and delay. Pending/red CI, 401/403,
-malformed data, and a persistently absent run remain early failures; pending output includes the
-workflow URL. Local preflight also inspects npmrc key names once without exposing values or tokens:
-obsolete authentication semantics block, while harmless author-setting deprecations are one
-advisory.
+When checking GitHub Actions status for an exact commit SHA, preflight retries briefly if GitHub
+has not yet indexed a fresh run or returns a transient network or 502/503/504 error, logging the
+repository, commit SHA, attempt, and backoff delay. Pending or failing CI runs, 401/403
+authorization errors, malformed responses, and runs that stay missing fail immediately, with the
+workflow URL printed for pending jobs. Preflight also scans `.npmrc` key names without printing
+values or tokens: deprecated authentication keys stop the run, while harmless author-metadata
+warnings are reported once as an advisory.
 
 Then create the train with:
 
@@ -181,23 +182,23 @@ active job/step and elapsed time. Omit `--watch` for a one-shot view. Both forms
 job and step when available, the workflow URL, how much publication is verified, and the safe next
 command.
 
-Before creating state or starting the long Maven build, the workflow validates the exact captured
-files and cross-repository configuration, checks exact-source CI wherever a repository defines a
-workflow, and requires the Docker image, Maven, and application suite-version
-selectors to equal the captured source snapshot. It repeats the same read-only Nexus/npm/Docker
-probe and proves Nexus is writable and can serve the `cedar-maven-dev` repository root. The train
-repository uses a Release version policy, so artifact-level `maven-metadata.xml` is not expected and
-is not used as a health probe. Probe failures name the target and distinguish rejected credentials,
-missing access,
-an absent endpoint/repository contract, rate limiting, and service failure.
-The hosted controller loads the CI and lifecycle-script policy from the exact captured cedar-cli
-commit, so it cannot silently disagree with the local rehearsal.
+Before writing train state or starting the long Maven build, the hosted workflow repeats these
+preflight checks against the captured commits. It verifies cross-repository configuration, confirms
+that exact-commit CI passed for every repository with workflows, and checks that the Docker image,
+Maven, and suite-version settings match the captured snapshot. It also re-runs the Nexus, npm, and
+Docker registry checks — confirming that Nexus is writable and serving the `cedar-maven-dev`
+repository root (because that repository uses a Release version policy, it does not rely on
+artifact-level `maven-metadata.xml` for health checks). Any probe failure names the target service
+and distinguishes bad credentials, missing permissions, a missing repository endpoint, rate
+limiting, and server outages. Because the workflow loads its CI and install-script policies from the
+exact `cedar-cli` commit captured in the train, its rules always match the local dry run.
 
-The same early gate binds the reviewed npm advisory counts to each lockfile's SHA-256. Any changed
-dependency graph must be audited and have its baseline updated before Maven starts. Required npm 11
-install scripts are approved by exact package version, and strict policy makes an unreviewed new
-lifecycle script fail. The historical frontend counts remain visible as debt; the baseline prevents
-them increasing silently, while CEE's production dependency audit remains a blocking zero gate.
+That same preflight step verifies that every frontend lockfile's SHA-256 digest and reviewed
+`npm audit` counts match the recorded baseline, so any dependency change must be audited and
+recorded before the Maven build begins. Under npm 11, required install scripts are approved by
+exact package version, and strict policy rejects any newly introduced unreviewed install script.
+Existing advisory counts in older frontend lockfiles remain visible so they cannot grow unnoticed,
+while CEE's production dependency audit must remain at zero advisories.
 
 `cedarcli publish baselines` lists the baselines that no longer match their lockfiles, which are
 the locks a train would refuse:
@@ -277,21 +278,19 @@ provenance.
 
 ### CEE CI Reports a Missing Development Model Tarball
 
-CEE's source manifests and locks pin one exact development model package in both the repository root
-and `visual/`. Nexus cleanup can remove an old tarball while those otherwise-valid locks still name
-it; the CEE workflow then fails early with an npm 404. Do not republish the missing immutable version
-or switch the dependency to a moving npm tag. Select a model package recorded and byte-verified by
-an appropriate completed train in
-`npm/model/completed/<TRAIN_ID>.json` on the `build-trains` branch, and first confirm that package
-still installs.
+Both the root of `cedar-embeddable-editor` and its `visual/` workspace pin a specific development
+build of the TypeScript model package. If Nexus retention cleanup removes an older tarball while
+those lockfiles still point to it, CEE's CI workflow fails early with an npm 404. Rather than
+republishing the deleted version or pointing the dependency at a moving npm tag, pick a newer
+verified model package recorded in `npm/model/completed/<TRAIN_ID>.json` on the `build-trains`
+branch and verify that it still installs cleanly.
 
-Update the model alias in CEE's root and visual manifests and regenerate both lockfiles with Node
-24.24.0. Run both installs with `NPM_CONFIG_STRICT_ALLOW_SCRIPTS=true`, review the dependency graphs,
-and update the matching lockfile SHA-256 baselines in
-`cedar-development/ops/build/frontend-train.json` (including advisory counts if they changed). The local
-train dry-run and the pushed CEE workflow must then pass. Because this is a source correction, start
-a new train rather than resuming an existing immutable ID. During that new train, the isolated CEE
-checkout is wired again to the newly built train model package.
+Point both the root and `visual/` manifests at that model package, regenerate both lockfiles with
+Node 24.24.0 using `NPM_CONFIG_STRICT_ALLOW_SCRIPTS=true`, review the dependency changes, and
+update the matching lockfile SHA-256 and advisory baselines in
+`cedar-development/ops/build/frontend-train.json`. Once the pushed CEE workflow and a local
+`publish train --dry-run` pass, start a new build train rather than resuming the old ID — during
+that run, the isolated CEE build will automatically consume the newly built train model package.
 
 A build train is not a formal CEDAR release. Releases change versions, branches, and tags and are
 handled through [Releasing CEDAR](release.md).

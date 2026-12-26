@@ -15,15 +15,17 @@ applications that host them:
 | `cedar-bridging` | Bridging |
 | `mcp/cedar-cee-mcp` | The session page `cedar-cee-mcp` serves |
 
-The default scan visits these
-repositories when present under `CEDAR_HOME`; an explicitly selected repository must exist. Keep the
-CLI and `cedar-design-tokens` checkouts up to date: the CLI runs the checker from the token
-repository. No frontend build, running stack, registry credential or network connection is needed.
+By default, the check visits each of these repositories that exists under `CEDAR_HOME`; naming a
+repository explicitly requires that checkout to be present. Keep both `cedar-cli` and
+`cedar-design-tokens` up to date, since the CLI runs the checker directly from the token
+repository. The check works locally and does not need a frontend build, a running stack, registry
+credentials, or network access.
 
-Local `cedarcli build frontends` and `cedarcli test frontends` apply the same style rules against
-the current token source that their consumers will actually build with. New, unpublished tokens
-work immediately without a pin update, publication or follow-up approval. Standalone checks and
-CI retain registry-pin validation; vendored copies retain their checksum checks.
+During local frontend work, `cedarcli build frontends` and `cedarcli test frontends` run the same
+style checks against the current local `cedar-design-tokens` source rather than the last published
+package, so newly added tokens can be tested right away before publishing. Standalone checks and CI
+still check the versions pinned in each repository's `package.json`, and vendored stylesheets
+continue to verify their checksums.
 
 ## Run the Check
 
@@ -42,26 +44,26 @@ swatch can be appropriate.
 
 | Option | Effect |
 | --- | --- |
-| `--repo NAME` | Select a repository under `CEDAR_HOME`; repeat to select several. |
-| `--all` | Include existing and excepted findings in the text details. The JSON report always includes all findings. |
-| `--strict` | Fail on a new gated finding, a missing baseline, an inexact or unknown token pin, a pinned package that lacks a token the repository uses, a baseline allowance that is no longer needed, or a shared token that no scanned repository reads or only one does. A difference from the local token checkout's version remains advisory. |
-| `--runtime` | Compare current sources and package hashes with the selected frontend build. With `--strict`, missing or stale evidence fails the check. Use the reactor deployment check to verify the bytes served over HTTP. |
-| `--json` | Emit a machine-readable report with per-repository findings and errors. Combine with `--strict` for a gate. |
-| `--init-baseline` | Create an initial baseline after review. Refuses to overwrite an existing baseline. |
-| `--prune-baseline` | Remove resolved findings or reduce their occurrence allowances; never add or increase an allowance. |
-| `--sync-surfaces` | Regenerate each scanned frontend's copy of the surface contract helper before reporting on it. |
-| `--surface-inventory FILE` | Write the Markdown hierarchy of the modern UI's pages and surfaces to `FILE`. |
+| `--repo NAME` | Scan only the named repository under `CEDAR_HOME`; repeat to scan several. |
+| `--all` | Include existing baseline entries and documented exceptions in the text output (JSON output always includes every finding). |
+| `--strict` | Exit non-zero if the scan finds an enforced style violation, a missing baseline file, an invalid or out-of-date token dependency, a token used by stylesheets that the pinned package does not define, an unused baseline allowance, or a shared token referenced by fewer than two scanned repositories. Differing from the local `cedar-design-tokens` checkout version remains advisory. |
+| `--runtime` | Check that the current sources and package hashes match the active local frontend build; with `--strict`, missing or out-of-date build records fail the check. To confirm the files served over HTTP, use the frontend deployment check. |
+| `--json` | Write a machine-readable JSON report with per-repository findings and errors. Combine with `--strict` in CI checks. |
+| `--init-baseline` | Write an initial `.design-tokens-baseline.json` file after reviewing findings; refuses to overwrite an existing baseline. |
+| `--prune-baseline` | Remove findings that have been fixed or lower their occurrence counts without ever adding or raising an allowance. |
+| `--sync-surfaces` | Regenerate each scanned frontend's local copy of the shared UI-surface test helper before running the check. |
+| `--surface-inventory FILE` | Write a Markdown inventory of pages and UI surfaces across the modern frontends to `FILE`. |
 
-The baseline-writing options are mutually exclusive. Normal reporting does not change files.
-[Keep Surface Contracts Current](#keep-surface-contracts-current) explains the two surface options.
-Exit status **0** means the selected reporting or gate conditions passed; **1** means strict mode
-found one of the conditions it fails on; **2** means the check could not run correctly, such
-as a missing checker, invalid baseline or invalid arguments. Without `--strict`, findings alone
-do not fail the command.
+Normal reporting does not modify any files, and the baseline-writing options cannot be combined in
+one run. [Keep Surface Contracts Current](#keep-surface-contracts-current) covers the two surface
+options in detail. The command exits with **0** when reporting succeeds or strict checks pass,
+**1** when `--strict` encounters a failure condition, and **2** when the check itself cannot run
+(for example, due to a missing checker script, malformed baseline file, or invalid arguments).
+Without `--strict`, reporting findings does not return a non-zero status.
 
-Which findings gate depends on the policy level each baseline records. At level 1, color and
-typography findings gate, while spacing and geometry findings are advisory. From level 2, every
-finding gates.
+Each baseline file records a policy level that controls which categories fail in strict mode. At
+level 1, color and typography findings fail strict checks while spacing and layout findings remain
+advisory; from level 2 onward, every category is enforced.
 
 ## Work Down Existing Findings
 
@@ -79,27 +81,30 @@ cedarcli check design-tokens --repo cedar-embeddable-designer --prune-baseline
 cedarcli check design-tokens --repo cedar-embeddable-designer --strict
 ```
 
-For an intentional local value, the baseline's `exceptions` object maps the reported finding ID
-to a specific written reason. Exceptions apply to the exact declaration, not a whole file or rule.
-The [token usage guide](https://github.com/metadatacenter/cedar-design-tokens/blob/develop/README.md#monitor-adoption)
-explains common role choices and exceptions. Do not delete and regenerate a baseline to hide new drift.
+For an intentional local value, record the reported finding ID and a clear written justification in
+the baseline's `exceptions` object. Each exception applies only to that exact declaration rather
+than to an entire file or rule. The
+[token usage guide](https://github.com/metadatacenter/cedar-design-tokens/blob/develop/README.md#monitor-adoption)
+describes common token choices and exception examples. Avoid deleting and regenerating a baseline
+just to silence new hardcoded values.
 
 ## Keep Surface Contracts Current
 
-The token repository also holds rendered-style contracts for the registered surfaces of the modern
-UI, which each frontend's browser tests check at desktop and phone widths. Each frontend declares
-its surfaces in `.ui-surfaces.json` and carries a generated copy of the contract helper under
-`browser/tests/` or `visual/tests/`. After the central rules change, or when the check reports a
-stale helper, regenerate the copies and commit them in each frontend:
+`cedar-design-tokens` also defines expected rendered styles for the registered UI surfaces across
+the modern applications, which each frontend's browser tests verify at both desktop and mobile
+widths. Every frontend lists its surfaces in `.ui-surfaces.json` and keeps a generated copy of the
+shared test helper under `browser/tests/` or `visual/tests/`. Whenever the central rules change — or
+when the check flags an out-of-date helper — regenerate the helpers and commit the updates in each
+frontend:
 
 ```bash
 cedarcli check design-tokens --sync-surfaces
 ```
 
-`--surface-inventory` writes the current hierarchy of pages and surfaces as Markdown, generated from
-the registries rather than maintained by hand. It first validates the registries of all eight
-frontends that must have one, and writes nothing if any is invalid. A relative path resolves
-against the directory the command runs in:
+You can also generate a Markdown summary of all registered pages and surfaces directly from those
+registries rather than maintaining a list by hand. The command validates every required frontend
+registry before writing anything, and resolves relative output paths from the current working
+directory:
 
 ```bash
 cedarcli check design-tokens --surface-inventory ui-surfaces.md
@@ -107,16 +112,17 @@ cedarcli check design-tokens --surface-inventory ui-surfaces.md
 
 ## Use It in CI
 
-The component workflows call the shared `adoption.yml` workflow in `cedar-design-tokens`. It runs
-the same checker in strict mode and uploads `adoption.json` for inspection, including when the
-gate fails. Pull requests use the base revision's baseline and exceptions: increasing an allowance
-in the same pull request cannot conceal a new finding. An intentional exception therefore needs
-a separately reviewed baseline change before the styling change it permits.
+Each component repository calls the shared `adoption.yml` workflow from `cedar-design-tokens`,
+which runs the checker in strict mode and uploads `adoption.json` for review even when the job
+fails. On pull requests, the workflow compares against the base branch's baseline and exceptions so
+that a styling PR cannot silently raise its own allowances; an intentional new exception should be
+reviewed and merged in the baseline beforehand.
 
-The first rollout uses the new baseline when the base revision has none and emits a review notice.
-Merge the shared checker/workflow first, then the consumer baselines/workflows. Require the
-adoption job in branch protection if it must block merging. This workflow consumes source from the
-token repository; it does not require publishing a new npm package.
+When rolling the check out to a repository that does not yet have a baseline on its base branch,
+the workflow uses the incoming baseline and prints a notice for reviewers. Merge changes to the
+shared checker and workflow before merging consumer baselines and workflow updates, and mark the
+adoption job as required in branch protection if it should block merges. Because the workflow reads
+directly from the `cedar-design-tokens` repository, it does not wait for a new npm package release.
 
 ## Understand the Scope
 

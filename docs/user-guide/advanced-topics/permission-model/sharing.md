@@ -10,8 +10,9 @@ The owner and any user with the **Manager** role may add, change or remove a dir
 **Editor** or **Manager** grant. An ACL change does not change ownership or roles that apply because
 of containing folders. Ownership transfer is a separate operation.
 
-An ACL change must be atomic. The request must carry the ACL revision that the caller read. The
-server rejects the change if that revision is stale.
+Permission updates are applied all at once and protected against conflicting edits: if another
+user changes the resource's sharing settings after you loaded them, CEDAR rejects the outdated
+update so you can review the latest permissions before saving again.
 
 Any user who can read the resource may read an **access report** containing:
 

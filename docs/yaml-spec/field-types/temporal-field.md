@@ -36,18 +36,22 @@ timezone rules from its definition.
 | `xsd:time` | `hour`, `minute`, `second`, `decimalSecond` | `"09:30"` | `"09:30:00"` |
 | `xsd:dateTime` | `day`, `hour`, `minute`, `second`, `decimalSecond` | `"2024-05-17T09:30Z"` | `"2024-05-17T09:30:00Z"` |
 
-A default can stop at the chosen granularity. An instance carries the datatype
-and a string in its full lexical form. Use January 1 for a year, the first day
-for a month, zeros for omitted time components, and fractional seconds for
-`decimalSecond`. The Java reader uses `xsd:dateTime` when the datatype is absent.
+A default value can stop at the field's chosen granularity, while a stored instance always carries
+the datatype alongside a full lexical string: January 1 for a year-only date, the first of the
+month for a year-and-month date, zeros for omitted time components, and fractional seconds for
+`decimalSecond`. Always state `datatype` explicitly (when omitted in older documents, CEDAR
+defaults to `xsd:dateTime`).
 
 ## Preserving the Rule Location
 
-A field with `timezoneEnabled` stores precision and timezone together in
-`_valueConstraints`. At year, month or day precision, omit the clock settings.
-Use `temporalRules: true` to keep precision in the rules when the field has no
-timezone setting. For example, the following field stores
-`_valueConstraints.temporalGranularity` as `day`.
+Older CEDAR JSON Schemas kept `temporalGranularity` and `timezoneEnabled` under `_ui`, whereas
+current schemas keep both together in `_valueConstraints` alongside `temporalType`. YAML lets an
+inline temporal field preserve whichever location its JSON counterpart uses.
+
+When a clock-precision field uses `timezoneEnabled`, both precision and timezone belong in
+`_valueConstraints`. At year, month, or day precision — where timezone keys are omitted — adding
+`temporalRules: true` records that `granularity` still belongs in `_valueConstraints` rather than
+`_ui`:
 
 ```yaml
 type: temporal-field
@@ -58,16 +62,16 @@ granularity: day
 temporalRules: true
 ```
 
-Use the marker only on an inline field without either timezone key. Older
-readers can reject the marker. Keep existing legacy fields in their original
-form when exchanging them with older clients.
+Include `temporalRules: true` only on an inline field that carries neither timezone key (keep
+legacy fields in their original form when exchanging documents with older clients that do not
+recognize the marker).
 
-Legacy fields use `inputTimeZone` for the clock setting. Without either
-`timezoneEnabled` or `temporalRules`, the field keeps precision in `_ui`.
-An explicit `inputTimeZone: false` disables timezone input, while omission
-leaves it unspecified. Conflicting timezone keys are invalid.
+Legacy inline fields record clock timezone behavior with `inputTimeZone` and omit both
+`timezoneEnabled` and `temporalRules`, which keeps precision and timezone under `_ui`. Setting
+`inputTimeZone: false` explicitly disables timezone input, whereas omitting it leaves the setting
+unspecified; combining conflicting timezone keys is invalid.
 
-Standalone temporal definitions use `granularity` and, for clock precision,
-`timezoneEnabled`. Readers also accept `inputTimeZone` as an alias for a clock
-definition with explicit precision. See [Temporal Values](../../json-schema-spec/value-constraints.md#temporal-values)
-for the JSON mapping.
+Standalone temporal value constraints always use `granularity` and, at clock precision,
+`timezoneEnabled` (readers also accept `inputTimeZone` as an alias when `granularity` is explicit).
+See [Temporal Values](../../json-schema-spec/value-constraints.md#temporal-values) for the
+corresponding JSON Schema representation.

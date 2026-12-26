@@ -77,11 +77,11 @@ which may come from different ontologies. Here an Assay Type field offers two te
 }
 ```
 
-The `source` string names the source, commonly by acronym. The source's preferred term
-is `prefLabel`. The form can use a customized `label`. Supply both even if they are
-identical. Use `OntologyClass` for a class and `Value` for a value-set member. These
-are values of `type` inside a constraint entry, independent of JSON Schema `type` and
-JSON-LD `@type`.
+Here `source` identifies the originating vocabulary (commonly by acronym), `prefLabel` holds the
+term's preferred label from that vocabulary, and `label` holds the display label shown in the form
+(supply both even when they are identical). Inside a class entry, `type` distinguishes an ontology
+class (`OntologyClass`) from a value-set member (`Value`), independent of JSON Schema's `type` and
+JSON-LD's `@type`.
 
 ## Branches
 
@@ -164,21 +164,22 @@ terminology service when pinning a real entry.
 | `version` | A pin to a particular state of the vocabulary. Omission means the latest available state. |
 | `links` | An object with optional `landingPage` and `icon` HTTP or HTTPS URLs for display. |
 
-A version object requires a nonblank `id`, the content hash identifying a snapshot within
-its source vocabulary. The optional strings `effectiveDate` and `declaredVersion` describe
-the snapshot for display. Only the identifier selects the version within the source.
-The reader treats `"version": "latest"` as unpinned and the writer omits it. Each entry
-can pin a different version. This version is independent of the
+A `version` object requires a nonblank `id` — the content hash identifying one snapshot within its
+source vocabulary — while `effectiveDate` and `declaredVersion` are optional display labels. Only
+`id` selects the snapshot; `"version": "latest"` is treated as unpinned and omitted on write.
+Each entry can pin its own vocabulary release independently of the
 [template's version](provenance.md#schema-artifact-versions).
 
 ## Combining Sources and Inactive Terms
 
-Use several entries in an array or combine arrays on one field. A branch includes its root
-and descendants within `maxDepth` (subject to its `operator`). A value set contributes its
-direct members. To include just one value-set member, put its IRI in `classes` with
-`"type": "Value"`. Use `"type": "OntologyClass"` for one ontology class.
-The [YAML form](../yaml-spec/field-types/controlled-term-field.md#combining-specifications)
-places all four kinds in one `values` sequence. Search determines the order of mixed results.
+A field can combine multiple entries within an array or across all four source arrays: an ontology
+contributes all of its terms, a branch contributes its root and descendants within `maxDepth`
+(subject to its `operator`), a value set contributes its direct members, and `classes` contributes
+explicitly listed ontology classes (`"type": "OntologyClass"`) or individual value-set members
+(`"type": "Value"`). Whereas the
+[YAML form](../yaml-spec/field-types/controlled-term-field.md#combining-specifications) places all
+four kinds in a single `values` sequence, JSON groups them by array, and search ranking determines
+the order of mixed results.
 
 By default, controlled-term search and validation exclude terms their vocabulary marks
 obsolete or retired. Set `"includeInactive": true` inside `_valueConstraints` to admit
@@ -235,15 +236,15 @@ assay. Compare the
 | `type` | `OntologyClass` for a class or `Value` for a value-set member. |
 | `source`, `sourceUri` | Source acronym and address. Include both for validation even though the Java JSON reader accepts omissions. |
 
-Integrated search applies the actions before splitting results into pages. It removes every
-result whose IRI matches any `termUri`, from every source that returns that IRI. Deleting a
-branch root leaves its descendants eligible. For example, “assay”, “imaging assay”, “Other”
-becomes “assay”, “Other”. Use one action per IRI.
+Integrated search applies these actions before splitting results into pages, removing every result
+whose IRI matches a `termUri` across every source (deleting a branch root leaves its descendants
+eligible — for example, "assay", "imaging assay", "Other" becomes "assay", "Other"). List each
+excluded IRI at most once.
 
-Older artifacts can carry `"action": "move"` entries with a `to` position. CEDAR no longer
-authors them. Readers accept them and writers keep them unchanged, so such an artifact stays
-valid.
-The Java writer does not preserve per-source `exclusions` arrays.
+Older artifacts may still contain `"action": "move"` entries with a `to` position. Although CEDAR
+no longer authors move actions, readers accept them and writers preserve them unchanged so
+existing artifacts remain valid. Legacy per-source `exclusions` arrays are not preserved when
+writing JSON; place exclusions in `actions` instead.
 
 ## Default Term
 
@@ -277,5 +278,5 @@ fill-time vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`):
 }
 ```
 
-Use an array of these objects for a repeated controlled-term field. The array wrapper
-determines repetition. `multipleChoice` is reserved for literal choice fields.
+For a repeating controlled-term field, wrap the field schema in an array so the instance holds an
+array of these term objects (`multipleChoice` is reserved for literal choice fields).

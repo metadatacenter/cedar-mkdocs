@@ -10,28 +10,28 @@ from a single JavaScript bundle:
 - `<cedar-embeddable-term-picker>` searches ontologies, branches, individual terms,
   value sets, and ontology properties and returns structured selections.
 
-Following the same dual-element packaging model as
+Following the same two-element bundle design as
 [CEDAR Embeddable Editor (CEE)](../cedar-embeddable-editor/index.md) and its
-sibling `<cedar-embeddable-field>`, loading the CEVCD bundle registers both custom
-elements from one zoneless Angular runtime. Controlled-term search requires a
-compatible CEDAR terminology service supplied by the host.
+sibling `<cedar-embeddable-field>`, loading the CEVCD script registers both
+custom elements together. Controlled-term search requires a compatible CEDAR
+terminology service configured by the host.
 
 <a id="why-use-cevcd"></a>
 
 ## Why Use CEVCD?
 
-Templates and standalone value-constraint artifacts often share vocabularies and
-datatype rules across many fields. CEVCD separates value-constraint authoring and
-vocabulary selection from the template layout designer:
+Templates often reuse the same vocabularies and datatype rules across many
+fields. CEVCD separates value-constraint authoring and vocabulary browsing from
+template layout:
 
-- **Standalone value constraints:** authors define reusable controlled-term, text,
-  numeric, temporal, duration, or boolean constraints with live validation,
-  compositional references, intersection groups, exclusions, admitted-term
-  preview with CSV/JSON export, and semantic revision diffs.
-- **Controlled-term picking:** one query updates match counts across enabled
-  categories (ontologies, branches, terms, value sets, and ontology properties),
-  supports vocabulary scoping and ontology-release inspection, and returns
-  structured selections for the host or CED to apply.
+- **Standalone value constraints.** Curators can define reusable controlled-term,
+  text, numeric, temporal, duration, and Boolean rules in one place, complete
+  with live validation, references to other published constraints, intersection
+  groups, exclusions, admitted-term preview and export, and revision comparisons.
+- **Controlled-term selection.** A single search updates match counts across
+  ontologies, branches, individual terms, value sets, and ontology properties,
+  letting authors inspect releases and return structured selections to a host or
+  to CED.
 
 ## How the Components Fit Together
 
@@ -63,16 +63,17 @@ to collect metadata from the resulting template.
 
 ## What Goes In and What Comes Out
 
-- **`<cedar-embeddable-value-constraint-designer>`** accepts an existing value
-  constraint (JSON-LD object or [CEDAR YAML](../yaml-spec/value-constraints.md)
-  string) or starts a new draft for a chosen datatype family (`iri`, `text`,
-  `numeric`, `temporal`, `duration`, `boolean`), validates rules continuously,
-  and emits updated artifacts through `artifactChange`, `dirtyChange`, and
-  `validationChange`. See [Artifacts and Validation](artifacts-and-validation.md)
-  and [Composition, Term Preview, and Revisions](composition-and-revisions.md).
-- **`<cedar-embeddable-term-picker>`** accepts a terminology endpoint, selection
-  mode, and any existing constraints or vocabulary scopes, and returns structured
-  selections through events:
+`<cedar-embeddable-value-constraint-designer>` loads an existing value
+constraint (as a JSON-LD object or [CEDAR YAML](../yaml-spec/value-constraints.md)
+string) or creates a new draft for a chosen datatype family (`iri`, `text`,
+`numeric`, `temporal`, `duration`, or `boolean`). As the author edits, it
+validates the rules continuously and dispatches `artifactChange`, `dirtyChange`,
+and `validationChange`. See [Artifacts and Validation](artifacts-and-validation.md)
+and [Composition, Term Preview, and Revisions](composition-and-revisions.md).
+
+`<cedar-embeddable-term-picker>` takes a terminology service URL, a selection
+mode, and any existing constraints or vocabulary scopes, and returns structured
+selections through its events:
 
 | Picker Workflow | Result |
 |---|---|

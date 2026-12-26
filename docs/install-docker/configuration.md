@@ -107,25 +107,24 @@ Confirm the recorded mode, profile, and image repositories:
 cedarcli env status
 ```
 
-The CLI verifies the runtime during this transition. Docker and hybrid selection reject native
-backend or infrastructure listeners that would compete for the same host ports. Hybrid permits the
-six native frontend servers but rejects a leftover Docker frontend project. Clearing native mode
-requires its applications and infrastructure to be stopped; clearing hybrid requires both its
-native frontends and Docker projects to be stopped; clearing Docker requires its Docker projects to
-be stopped. Stop commands on an allowed surface remain usable if saved state and the runtime
-disagree, so the mismatch can be repaired before the mode is cleared. Stop the optional admin
-project separately with `cedarcli docker stop admin` when it is running.
+Before changing modes, the CLI checks that nothing from another topology is still running on the
+same ports. Selecting `docker` or `hybrid` rejects running native backend or infrastructure
+services, and `hybrid` rejects leftover Docker frontend containers while allowing the six native
+frontend servers. Before running `cedarcli mode --clear`, stop whatever the current mode manages
+(native services for `native`, Docker containers for `docker`, or both for `hybrid`, plus the
+optional admin stack via `cedarcli docker stop admin` if it is running). If the saved mode and the
+live machine ever get out of sync, stop commands remain available so you can bring everything down
+cleanly before clearing the mode.
 
-Keep Docker running until `cedarcli docker stop all` completes. If Docker was deliberately shut down
-first, the CLI cannot confirm teardown. `cedarcli mode --clear --force` discards the inactive Docker
-deployment record so another mode can be selected. It does not stop containers and cannot bypass
-running CEDAR Compose projects.
+Leave Docker running until `cedarcli docker stop all` finishes. If Docker was already shut down
+beforehand, the CLI cannot confirm that containers stopped; use `cedarcli mode --clear --force` to
+clear the saved mode record so you can pick another topology (this only updates CLI state and
+cannot bypass still-running CEDAR Compose projects).
 
-The other choices are `native`, for the complete host-based stack, and `hybrid`, for native
-frontend development servers with the Docker backend. Docker commands are rejected in native
-mode, native commands are rejected in Docker mode, and hybrid mode permits only native frontend
-operations alongside Docker backend operations. Hybrid also permits stopping stale Docker
-frontends, although starting Docker frontends remains prohibited.
+The three available topologies are `docker` (everything in containers), `native` (everything on the
+host), and `hybrid` (Docker backend with native frontend dev servers). Each mode restricts commands
+to the services it manages, though `hybrid` also allows stopping leftover Docker frontend
+containers while preventing you from starting them.
 
 ## Check the Result
 

@@ -1,17 +1,15 @@
 # Resource Types
 
-CEDAR permissions apply to resources.
+CEDAR permissions apply to four kinds of resources: **users**, **groups**, **artifacts**, and
+**folders**.
 
-The permission model recognizes four resource types: **users**, **groups**, **artifacts** and
-**folders.**
+A **user** is an authenticated CEDAR account, and a **group** is a named set of users. Every
+signed-in user automatically belongs to the built-in **Everyone** group.
 
-A **user** is an authenticated CEDAR account. A **group** is a named set of users. **Everyone** is a
-built-in group. Every authenticated user belongs to the **Everyone** group.
+An **artifact** is a resource that defines or holds metadata — a **template**, **element**,
+**field**, **value constraint**, or **metadata instance** (templates, elements, fields, and value
+constraints define metadata structure and rules, while instances hold populated metadata). A
+**folder** organizes artifacts and nested folders.
 
-An **artifact** is a resource that defines or contains metadata. An artifact is a **template**,
-**element**, **field** or **metadata instance**. Templates, elements and fields define metadata.
-Metadata instances contain populated metadata. A **folder** is a resource that contains artifacts
-and other folders.
-
-Every resource has an **owner**. The owner is the user recorded as responsible for the resource.
-Exactly one user can own a resource at a time. A group cannot own a resource.
+Every resource has a single **owner** — the individual user recorded as responsible for it. A group
+cannot own a resource.

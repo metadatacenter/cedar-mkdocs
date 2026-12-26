@@ -9,12 +9,12 @@ and later versions of the same artifact. Its status is either **Draft** or **Pub
 
 ## Developing a Draft
 
-A new CEDAR artifact starts in the **Draft** state at version `0.0.1`. The author can edit and
-save it throughout development. Each save updates the same artifact, so its identifier stays the
-same and its version number does not automatically increase. Individual saves do not appear as
-separate versions in the history. The normal creation API starts a separate series at Draft `0.0.1`;
-importing a definition does not import its publication authority or attach it to an existing history.
-Lifecycle metadata cannot be changed through an ordinary save.
+A new CEDAR artifact starts in the **Draft** state at version `0.0.1`. You can edit and save it
+as many times as needed while working on it: each save updates the same draft, keeping its
+identifier and version number unchanged rather than adding separate entries to the version
+history. Creating or importing a definition always starts its own independent series at Draft
+`0.0.1`, and version numbers, publication status, and predecessor links change only through
+lifecycle actions rather than ordinary saves.
 
 CEDAR uses the `major.minor.patch` number format from **Semantic Versioning**. The author chooses the
 number to assign to a release. CEDAR does not determine the number from the changes or guarantee

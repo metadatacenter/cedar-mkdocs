@@ -24,9 +24,9 @@ registration.
 
 | Option | Purpose |
 |---|---|
-| `terminologyBaseUrl` | Base URL for controlled-term search and default stateless term expansion. Unset or invalid, search fails closed without network requests. |
+| `terminologyBaseUrl` | Base URL for controlled-term search and default stateless term expansion. When unset or invalid, search stays disabled and sends no network requests. |
 | `previewMode` | When `true`, omits the identity header card, outer frame, and tab strip, showing the constraint rules directly (for host preview dialogs). |
-| `searchValueConstraints` | Searches published controlled-term value constraints for composition or exclusion. Unset, curators enter an IRI and exact version manually. |
+| `searchValueConstraints` | Searches published controlled-term value constraints for composition or exclusion. When omitted, curators enter an IRI and exact version manually. |
 | `loadValueConstraint` | Loads name, description, and publication status for a referenced revision (cached once per page); see [Composition, Term Preview, and Revisions](composition-and-revisions.md#connect-host-repository-callbacks). |
 | `openValueConstraint` | Adds an icon-only Open button on each reference row to open the referenced artifact in the host. |
 | `expandValueConstraint` | Expands admitted terms for the Preview tab (enabling reference resolution on saved revisions); falls back to `POST {terminologyBaseUrl}/value-constraints/expand`. |
@@ -58,7 +58,7 @@ Set the service and selection mode before assigning a query:
 |---|---|
 | `terminologyBaseUrl` | Base URL of the CEDAR terminology service, as an absolute `http` or `https` URL or a path such as `/terminology/`. Set it explicitly. |
 | `query` | Search text; assigning it starts or updates the search. |
-| `termTypes` | Enabled categories: `ontology`, `branch`, `class`, `valueSet`, `property`. When omitted, `constraints` mode enables all five, `constraint` mode all but `property`, and `term` mode `class` alone; `[]` enables none. |
+| `termTypes` | Enabled categories: `ontology`, `branch`, `class`, `valueSet`, or `property`. By default, `constraints` mode enables all five, `constraint` mode enables all except `property`, and `term` mode enables only `class`; passing `[]` enables none. |
 | `maximumTerms` | Optional positive whole-number limit on table entries. |
 | `constraintSet` | Existing constraints, actions, and optional `includeInactive` flag to edit in the table workflow. |
 | `selectionMode` | `constraints`, `constraint`, or `term`; see [Controlled-Term Selections](selections.md). |
@@ -72,31 +72,34 @@ Set the service and selection mode before assigning a query:
 | `disableSelectionTelemetry` | Suppresses selection telemetry reporting without disabling search. Defaults to `false`. |
 | `validationReport` | Read-only `CetpValidationReport` (`{ valid, issues }`) for the editable constraint set. |
 
-In `constraint` mode, assigning `termTypes` or `maximumTerms` selects the table
-workflow. Term mode never shows the table, so leave both unset when choosing a
-default term. A `selectionMode` other than the three modes is read as
-`constraints`. String and boolean settings (`language`, `query`,
-`selection-mode`, `terminology-base-url`, `inline`, `read-only`,
-`ontology-exclusions`, and `inactive-policy`) are also available as HTML
-attributes; arrays, objects, and numbers must be properties rather than HTML
-attributes. The picker emits `constraintsChanged`, `constraintsSelected`,
-`selected`, `cancelled`, and `diagnostic` (`CetpDiagnostic`).
+Assigning `termTypes` or `maximumTerms` while `selectionMode` is `'constraint'`
+switches the picker to the table workflow. Because `'term'` mode chooses a
+single default term and never displays a table, leave both unset in that mode.
+Any unrecognized `selectionMode` falls back to `'constraints'`.
+
+String and boolean options (`language`, `query`, `selection-mode`,
+`terminology-base-url`, `inline`, `read-only`, `ontology-exclusions`, and
+`inactive-policy`) can also be set as HTML attributes, whereas arrays, objects,
+and numbers must be assigned as JavaScript properties. The picker dispatches
+`constraintsChanged`, `constraintsSelected`, `selected`, `cancelled`, and
+`diagnostic` (`CetpDiagnostic`) events.
 
 ## Terminology Service Requirements
 
-Use the base of a compatible CEDAR terminology server, not BioPortal's own URL.
-Controlled-term search uses version-aware search, hierarchy, and version routes.
-Property selection additionally needs the server's property routes and extracted
-property data for the requested snapshots. Constrained default selection uses the
-integrated-search route.
+Point `terminologyBaseUrl` at a compatible CEDAR terminology server rather than
+directly at BioPortal. Controlled-term search relies on version-aware search,
+hierarchy, and release routes; property browsing additionally requires the
+server's property routes and extracted property data for the requested
+snapshots; and constrained default selection calls the integrated-search route.
 
-Without `terminologyBaseUrl`, controlled-term search fails closed without sending
-requests to the host page's origin, shows an unconfigured-endpoint notice, and
-emits a `diagnostic` warning event. To target a same-origin development or reverse
-proxy, set `terminologyBaseUrl` explicitly to `'/'` (or a path prefix such as
-`'/terminology/'`). A value that is neither an `http` or `https` URL nor a path,
-or a URL with credentials, a query, or a fragment, is reported as a configuration
-error, emits a `diagnostic` error event, and sends no request while it stands.
+If `terminologyBaseUrl` is omitted, controlled-term search stays disabled rather
+than sending requests to the host page's origin, displays an unconfigured-service
+notice, and dispatches a `diagnostic` warning event. To route through a
+same-origin proxy, set `terminologyBaseUrl` explicitly to `'/'` or a path prefix
+such as `'/terminology/'`. A malformed value — anything other than an `http`/
+`https` URL or path prefix, or any URL carrying credentials, a query string, or
+a fragment — is flagged as a configuration error, dispatches a `diagnostic`
+error event, and prevents network requests until corrected.
 
 Keep BioPortal and other upstream credentials on the server. A host on a separate
 origin needs appropriate CORS responses. A request the server has not answered

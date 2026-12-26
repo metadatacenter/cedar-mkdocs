@@ -43,7 +43,6 @@ validating responses or generating clients; do not coerce a timestamp to a strin
 with empty objects or arrays. Error envelopes also contain nullable fields. Their `parameters`
 map can contain scalars, arrays, objects or null; its values are not restricted to objects.
 
-Each server ships its generated OpenAPI JSON and YAML with its application. Development verification
-checks both operation completeness and selected real response bodies against those schemas, with
-non-empty regression fixtures for nested nulls and incorrect types. Completeness alone does not
-prove that a response matches its schema.
+Each server bundles its generated OpenAPI JSON and YAML documents with the application, and CEDAR's
+test suites check both operation coverage and real response bodies against those schemas to catch
+unexpected nulls or mismatched types.

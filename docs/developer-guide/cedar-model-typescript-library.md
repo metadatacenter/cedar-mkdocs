@@ -245,17 +245,20 @@ const yamlResult = CedarReaders.yaml()
 
 The reader facades also expose readers for fields, elements, and instances. Compact YAML is intentionally explicit: use `CedarReaders.yaml().getStrictForCompact()` when reading the compact form.
 
-## Verify Stored-Artifact Compatibility
+## Stored-Artifact Compatibility
 
-The strict readers accept validator-valid stored schemas with open context declarations or children
-omitted from `required`, recording compatibility warnings. A warning does not authorize rewriting
-the stored schema: canonical output can strengthen constraints and must be checked against its
-existing instances.
+Older schemas stored in a CEDAR repository can still pass validation even when they contain
+minor structural quirks — such as open JSON-LD `@context` declarations or child fields omitted from
+a parent's `required` array. The strict readers accept these valid stored schemas while recording
+compatibility warnings in the parsing report. Treat those warnings as informational rather than a
+prompt to overwrite stored artifacts automatically, because re-rendering a schema into canonical
+form can tighten constraints that existing instances might not satisfy.
 
-For an offline snapshot comparison, build the exact Java JAR and TypeScript bundle supplied to
-`cedar-development/ops/artifacts/cedar_snapshot_read_audit.py`. Run `cedarcli build java` and `npm run build`
-in the TypeScript library before using its root `dist/index.js`. The frontend reactor builds isolated
-packages, so a successful frontend build does not refresh that root bundle. Pass `--java-identity`
-and `--ts-identity` to retain the built source identities, and use `--fail-on-disagreement` to check
-reader, validation and YAML compatibility. The audit records input hashes and changes no deployment
-data.
+CEDAR maintainers can also compare how the Java and TypeScript libraries read, write, and validate
+every artifact in an offline production snapshot using `cedar-development/ops/artifacts/cedar_snapshot_read_audit.py`.
+Before running that script, build both the Java artifacts (`cedarcli build java`) and the
+TypeScript library's own root bundle (`npm run build` inside `cedar-model-typescript-library`,
+since `cedarcli build frontends` builds into isolated directories rather than updating the root
+`dist/index.js`). Pass `--java-identity` and `--ts-identity` to record which revisions were tested,
+and `--fail-on-disagreement` to stop on any difference between the two libraries. The audit runs
+entirely offline and never modifies deployment data.

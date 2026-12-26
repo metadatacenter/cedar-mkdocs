@@ -11,9 +11,10 @@ branches, and tags across the repositories and publishing to Nexus.
 
 ## AI Review of Captured Designer Screens
 
-The coordinator accepts existing captures from Designer, Field Designer,
-Workspace, Metadata Editor and OpenView. For example, to review a Designer capture
-without changing the application, use the following commands.
+Frontend builds can capture screenshots of key application states (for Designer, Field Designer,
+Workspace, Metadata Editor, and OpenView) so they can be reviewed later for visual regressions or
+layout issues. `cedarcli test ui-review-coordinate` runs an automated AI visual review over an
+existing capture directory without modifying the application or the original screenshots:
 
 ```bash
 cedarcli test ui-review-coordinate \
@@ -24,33 +25,34 @@ cedarcli test ui-review-coordinate \
   --output /absolute/path/to/designer-review
 ```
 
-`--plan` checks evidence hashes and lists every captured state without contacting AI or writing
-files. Execution copies the packet to a separate output directory and sends its images and selected
-supporting evidence to the reviewer's service. `--reviewer` chooses Codex, the default, or `claude`
-for Claude Code, which must be on `PATH` or named by `CEDAR_UI_REVIEW_CLAUDE`. Either must be
-installed and signed in, and the command refuses to start with a signed-out Claude Code. The frontend
-build can capture evidence automatically. Running the reviewer is separate.
-Repeat `--state` to target selected states and their linked sequences.
+Running with `--plan` verifies the captured image hashes and lists every state that would be
+reviewed without contacting an AI service or writing any output. A full run copies the capture into
+the separate `--output` directory (which must sit outside the input directory) and sends the
+screenshots and supporting metadata to the configured reviewer. By default this uses Codex; pass
+`--reviewer claude` to use Claude Code (found on `PATH` or via `CEDAR_UI_REVIEW_CLAUDE`). Whichever
+reviewer you choose must already be installed and signed in, and you can narrow a run to specific
+screens by repeating `--state`.
 
-Each state and crop receives a structured assessment, candidate findings receive independent
-verification, and each reviewer is calibrated after its assessment is sealed. A subset of states is
-also reviewed independently to check initially clean assessments. The report presents grouped
-actionable findings and design decisions; the coverage ledger retains every state's image hashes,
-assessment and delivery receipt. This records complete assessment coverage, not proof that the
-model detected every defect.
+Each captured screen and cropped detail is reviewed individually, any candidate problems are checked
+by a second verification pass, and a sample of initially clean screens is double-checked independently.
+Once the review finishes, the coordinator runs a calibration check on the reviewer and writes three
+files to the output directory: `report.html` for grouped findings and design questions, `report.json`
+for the full machine-readable output, and `coverage.json` recording the image hashes and review
+status of every captured state. Complete coverage confirms that every screen was inspected, not that
+every possible visual defect was caught.
 
-Use `--resume` with the same input and output to continue interrupted work. `--batch-size` defaults
-to 8 states (1–12), `--workers` to 2 (1–4), and `--timeout` to 900 seconds per model turn. A batch
-whose evidence exceeds the reviewer's limits is refused before any call. `--model` selects the
-reviewer's model, and omission uses its default. Failed calibration is retained rather
-than retried until it passes. Output must be outside the input capture, which is never modified.
+If a review is interrupted, pass `--resume` with the same `--capture` and `--output` paths to pick
+up where it left off. You can tune execution with `--batch-size` (default 8 states, range 1–12),
+`--workers` (default 2, range 1–4), `--timeout` (default 900 seconds per reviewer turn), and
+`--model` to override the reviewer's default model. Batches that exceed the reviewer's size limits
+are rejected before any request is sent, and a failed calibration check is recorded in the report
+rather than retried automatically.
 
-Open `report.html` for findings and decisions, `report.json` for full results, and `coverage.json`
-for the per-state ledger. Exit 0 means `REVIEWED`, 1 means `FINDINGS` or `DESIGN_REVIEW`, and 2 means
-`INCOMPLETE`. Missing images or assessments, changed evidence, original capture blockers and
-calibration failures prevent a pass. The report assesses the recorded capture, not the current
-deployment. The frontend runbook in `cedar-development/ops/FRONTEND-RUNBOOK.md` documents the full
-evidence, isolation, calibration and interruption contract.
+The command exits with `0` for `REVIEWED`, `1` when `FINDINGS` or `DESIGN_REVIEW` items need
+attention, and `2` for `INCOMPLETE` — for instance when images or assessments are missing, input
+files changed mid-run, the original capture recorded errors, or calibration failed. Because the
+review operates on a saved capture, it reflects that snapshot rather than any later deployment. See
+`cedar-development/ops/FRONTEND-RUNBOOK.md` for the complete capture and review workflow.
 
 ## Triaging Retained UI Reviews
 
@@ -282,10 +284,11 @@ covers the order of the first deployment and sharing one key across several host
 
 ## Remote Deployment
 
-Use `cedarcli deploy` from the operator's workstation for a routine, already-tested release.
-The [deployment runbook](https://github.com/metadatacenter/cedar-development/blob/develop/ops/DEPLOYMENT-RUNBOOK.md#automated-deployment)
-covers personal SSH keys, sudo and recovery. Keep migrations, changes to infrastructure
-and releases requiring a coordinated cutover on the manual path.
+Use `cedarcli deploy` from an operator workstation to roll out a routine, already-tested release.
+Releases that involve database migrations, infrastructure changes, or a coordinated cutover should
+follow the manual procedure in the
+[deployment runbook](https://github.com/metadatacenter/cedar-development/blob/develop/ops/DEPLOYMENT-RUNBOOK.md#automated-deployment),
+which also covers SSH key setup, `sudo` configuration, and recovery.
 
 ```bash
 cedarcli deploy staging --plan
@@ -294,12 +297,14 @@ cedarcli deploy staging
 cedarcli deploy staging --status
 ```
 
-Use `--user sunid` or put your SUNet ID in `$CEDAR_HOME/.cedar/deploy-user`. The plan is
-offline. Other commands use your personal SSH login and an interactive sudo prompt to run
-as `cedar`. The check inspects the server without updating repositories or restarting
-services. A deployment follows the detached tmux job in the same sudo session. Use
-`--detach` to return after launch. After a disconnect, use `--status` before retrying.
+Pass `--user sunid` or save your SUNet ID in `$CEDAR_HOME/.cedar/deploy-user`. While `--plan`
+runs locally without contacting the remote host, the remaining commands connect over your personal
+SSH login and prompt interactively for `sudo` to act as the `cedar` user. `--check` inspects the
+remote host without updating repositories or restarting services. A live deployment runs inside a
+detached `tmux` session that your terminal follows automatically; pass `--detach` to return to your
+shell once the job starts, and check `--status` after a dropped connection before retrying.
 
-After browser acceptance, `cedarcli deploy production` verifies the staging success record,
-requires typed confirmation and checks that the fetched commits match staging. The same
-options apply to both targets. Neither target uses the workstation's CEDAR profile.
+Once staging passes browser verification, `cedarcli deploy production` accepts the same options: it
+checks that staging completed successfully, asks for typed confirmation, and verifies that the
+commits fetched on production match staging. Neither target depends on the workstation's own CEDAR
+profile.

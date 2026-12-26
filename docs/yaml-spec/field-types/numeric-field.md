@@ -27,12 +27,12 @@ omits `datatype`, bounds, precision, and `unit`.
   default: 0
 ```
 
-The bounds are inclusive, must fit the datatype and precision, and must be in
-ascending order or equal. `decimalPlaces` is a nonnegative maximum. For integer
-types omit it or use zero. Specify the datatype explicitly. The Java reader
-uses `xsd:decimal` if it is absent.
+Both `minValue` and `maxValue` are inclusive, must fit the chosen datatype and precision, and must
+satisfy `minValue` ≤ `maxValue`. `decimalPlaces` is a nonnegative integer limit and should be
+omitted or `0` for integer datatypes. Always declare `datatype` explicitly (when omitted in older
+documents, CEDAR defaults to `xsd:decimal`).
 
-A numeric default can be a number or a quoted numeric string. The
-[JSON Schema default](../../json-schema-spec/value-constraints.md#numeric-values)
-is a string. The instance also uses a string, for example `value: "42"` with
-`datatype: xsd:int`. Keep the unit separate.
+In YAML, a numeric `default` may be written as a bare number or as a quoted string, whereas the
+[JSON Schema default](../../json-schema-spec/value-constraints.md#numeric-values) is always a
+string. In an instance, the value is likewise stored as a typed string (such as `value: "42"`
+with `datatype: xsd:int`), kept separate from `unit`.

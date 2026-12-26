@@ -1,14 +1,16 @@
 # Controlled-Term Selections
 
-The sibling `<cedar-embeddable-term-picker>` element registered by CEVCD supports
-a table of constraints, a single default term, or a single legacy constraint
-selection. Choose the workflow before assigning a search query. The result is
-structured selection data; the host's model library writes it into the appropriate
-artifact representation.
+The `<cedar-embeddable-term-picker>` element registered by CEVCD supports three
+workflows: assembling a table of constraints for a controlled-term field,
+picking a single default term, or picking a single legacy constraint or ontology
+property. Configure the workflow before assigning a search `query`. The picker
+returns structured selection data so the host application can write it into a
+template or standalone value constraint using CEDAR's model library.
 
 ## Collect a Set of Constraints
 
-Use the table workflow when an author is defining a controlled-term field:
+Use the table workflow (`selectionMode = 'constraints'`, the default) when an
+author is defining the permitted vocabularies for a controlled-term field:
 
 ```javascript
 picker.termTypes = ['ontology', 'branch', 'class', 'valueSet'];
@@ -18,56 +20,58 @@ picker.addEventListener('constraintsSelected', (event) => {
 });
 ```
 
-Supply an existing set instead of empty arrays to edit it. Selections are added
-to the draft table, where the author can inspect and remove entries, edit
-branch depth and branch `operator` (`is-a`, `descendant-of`, or
-`descendant-leaf`), and toggle `includeInactive` to admit obsolete or retired
-terms. Pressing **Done** emits the complete draft; cancellation leaves the
-host's original set unchanged. When `inline = true`, the picker hides its
-Cancel/Done footer and emits `constraintsSelected` live after each edit.
+Pass an existing `constraintSet` instead of empty arrays when editing an
+existing field. As the author selects vocabularies, entries appear in the draft
+table where they can remove rows, adjust branch depth and branch `operator`
+(`is-a`, `descendant-of`, or `descendant-leaf`), and toggle `includeInactive` to
+admit obsolete or retired terms. Clicking **Done** dispatches
+`constraintsSelected` with the finished draft, while cancelling leaves the
+host's original data untouched. When `inline = true`, the Cancel and Done footer
+is hidden and `constraintsSelected` fires immediately after each edit.
 
-Set `ontologyExclusions = false` to hide per-ontology exclusions (for example,
-when a host manages exclusions at a higher level, as standalone value
-constraints do), and set `inactivePolicy = false` to hide the inactive-term
-policy toggle. Set `readOnly = true` to display the constraint table without
-search or editing controls.
+Hosts can tailor the table controls when needed: set `ontologyExclusions = false`
+if exclusions are managed at a higher level (as standalone value constraints do),
+set `inactivePolicy = false` to hide the inactive-term toggle, or set
+`readOnly = true` to display the table without search or editing controls.
 
 | Event | Detail | Host Action |
 |---|---|---|
-| `constraintsChanged` | No payload | Invalidate any pending assessment of the earlier draft. The author's edits raise it; a draft the host sets does not. |
-| `constraintsSelected` | `ControlledTermSet` | Apply the completed set. |
-| `cancelled` | No payload | Close the picker without applying its draft. |
+| `constraintsChanged` | No payload | Marks any prior assessment of the draft out of date; fires on author edits, not when the host assigns `constraintSet`. |
+| `constraintsSelected` | `ControlledTermSet` | Applies the completed set of constraints and actions. |
+| `cancelled` | No payload | Closes the picker without applying changes. |
 
-A `ControlledTermSet` contains `constraints`, `actions`, and optional
-`includeInactive` (absent means `false`, excluding obsolete terms). Preserve
-all fields. An action excludes a term from the results. Keep `termUri`,
-`sourceUri`, `source` and `type` with each action. Older artifacts can also
-carry move actions with a `to` position. CEDAR no longer authors them, so pass
-them through unchanged. See the
-[YAML and JSON Schema Mapping](../yaml-mapping.md#actions-defaults-and-answers)
-when saving the set in a template.
+A `ControlledTermSet` carries `constraints`, `actions`, and an optional
+`includeInactive` boolean (defaulting to `false`, which excludes obsolete terms).
+Preserve every property on both constraints and actions when saving: each action
+excludes an individual term and requires `termUri`, `sourceUri`, `source`, and
+`type`. Older artifacts may also include `move` actions with a `to` position;
+although CEDAR no longer creates them, pass existing ones through unchanged. See
+the [YAML and JSON Schema Mapping](../yaml-mapping.md#actions-defaults-and-answers)
+for how these fields map into template definitions.
 
 ## Understand Constraint Kinds
 
 | Search Category | Selection `sourceType` | Meaning |
 |---|---|---|
-| `ontology` | `ontology` | Terms from a whole ontology. |
-| `branch` | `ontology-branch` | A branch root and its descendants to the selected depth and `operator` (`is-a`, `descendant-of`, or `descendant-leaf`; absent means `is-a`). |
-| `class` | `ontology-term` | An individual ontology term or value. |
-| `valueSet` | `value-set` | Values in a named value set. |
+| `ontology` | `ontology` | Terms from an entire ontology. |
+| `branch` | `ontology-branch` | A branch root and its descendants up to the chosen depth and `operator` (`is-a`, `descendant-of`, or `descendant-leaf`; defaults to `is-a`). |
+| `class` | `ontology-term` | An individual ontology term or value-set member. |
+| `valueSet` | `value-set` | Direct members of a named value set. |
 | `property` | `ontology-property` | An ontology property, handled separately by the host. |
 
-Do not infer a selection's identity from its displayed label. Keep the IRI,
-source, and version information. Identically named terms can belong to
-different vocabularies or releases.
+Always identify selections by their IRI, source, and version metadata rather
+than by display label, because identically named terms can come from different
+vocabularies or releases.
 
-`maximumTerms` limits table entries, not the number of terms represented by an
-ontology or branch. It must be a positive whole number. Omit it for no limit.
-Changing the limit does not silently discard existing entries.
+If you want to cap how many rows an author can add to the table, set
+`maximumTerms` to a positive whole number (or leave it unset for no limit). The
+limit counts table rows rather than how many terms an ontology or branch
+contains, and lowering it later does not silently discard existing rows.
 
 ## Choose a Default Term
 
-Use a fresh picker in term mode and give it the field's own constraints:
+To pick one default term from the values a field already permits, configure a
+fresh picker in `'term'` mode and pass the field's constraints:
 
 ```javascript
 picker.selectionMode = 'term';
@@ -77,42 +81,41 @@ picker.addEventListener('selected', (event) => {
 });
 ```
 
-Here `fieldConstraints` is a `ControlledTermSet` supplied by the host. Search
-uses the terminology server's integrated-search route to offer values within
-those constraints, honoring branch depths, pinned versions, value sets, and
-exclusions. `fieldConstraints` takes precedence over `sources`. A set with no
-constraints leaves the search to `sources`. A set whose constraints the search
-can take none of, such as an ontology with no acronym, is refused as invalid
-rather than searched more widely.
+Here `fieldConstraints` is the field's `ControlledTermSet`. The picker queries
+the terminology server's integrated-search route so suggestions honor branch
+depths, pinned releases, value sets, and exclusions. When `fieldConstraints` is
+nonempty it takes precedence over `sources` (an empty constraint set falls back
+to `sources`, while a set with unusable constraints — such as an ontology entry
+missing its acronym — is reported as invalid rather than widening the search).
 
-Leave `termTypes` and `maximumTerms` unset in this mode. Term mode chooses one
-term and never shows the table. A `selected` event carries a `SelectedConstraint`, rather
-than a `ControlledTermSet`. Its `type` identifies the result kind. A term result
-carries its identifier and label, and every result carries the name and IRI of
-its source, as `sourceName` and `sourceIri`, where the terminology server gave
-them. The published declarations describe the full shape.
-
-Before applying a default, the host should verify it against the field's current
-constraints, which may have changed while the picker was open.
+Leave `termTypes` and `maximumTerms` unset in `'term'` mode, which picks a
+single term and never opens the constraint table. The `selected` event carries a
+`SelectedConstraint` whose `type` identifies the result kind, along with the
+term's IRI, label, and source metadata (`sourceName` and `sourceIri` when
+returned by the server; see the TypeScript declarations for the full shape).
+Before storing the chosen default, verify that it still matches the field's
+current constraints in case they changed while the picker was open.
 
 ## Select Ontology Properties
 
-Use `picker.termTypes = ['property']` for a property-only table. Results include
-object, datatype, and annotation properties. Their hierarchy supports multiple
-parents.
+Assign `picker.termTypes = ['property']` when you want authors to choose object,
+datatype, or annotation properties from a vocabulary (including hierarchies with
+multiple parents).
 
-Property selections contain `sourceType: 'ontology-property'`, the property's
-IRI in `sourceId`, its `sourceName`, `ontologyId`, `propertyKind`, and a version
-identity. They are not class/value constraints for a controlled-term field.
-The host decides where to apply and store them.
+Property selections use `sourceType: 'ontology-property'` and include the
+property IRI in `sourceId`, along with `sourceName`, `ontologyId`,
+`propertyKind`, and version metadata. Because these represent RDF properties
+rather than allowed field values, the host decides where to store them — for
+example as a child field's `propertyIri`.
 
-Property search, hierarchy, and version requests use the terminology server's
-versioned store. A snapshot without extracted properties produces a reported
-failure rather than silently using another ontology release or BioPortal.
+Property search, hierarchy browsing, and version lookups all rely on the
+terminology server's local versioned store. If a vocabulary snapshot does not
+include extracted properties, the picker reports the failure rather than falling
+back silently to another release or BioPortal.
 
 ## Restrict Sources and Versions
 
-`sources` accepts vocabulary selectors. For example:
+Use `sources` to scope searches to specific vocabularies or pinned snapshots:
 
 ```javascript
 picker.sources = [
@@ -120,25 +123,24 @@ picker.sources = [
 ];
 ```
 
-To use a particular snapshot, replace `'latest'` with `{ id: versionId }`, using
-the identity returned by the terminology service. A selector can also name a
-`sourceSystem`. An empty source list searches all available sources.
-
-When several scopes are supplied, the vocabulary/release selector searches one
-at a time, including separate pinned releases of the same ontology. Preserve
-the `version.id` returned with a pinned constraint. Without a pin, the server
-resolves the current vocabulary release when the constraint is used.
+To search a specific release, replace `'latest'` with `{ id: versionId }` using
+the snapshot identifier returned by the terminology service; you can also include
+`sourceSystem`, or pass an empty array to search all available vocabularies.
+When multiple scopes are supplied, the selector searches one vocabulary release
+at a time — including separate pinned releases of the same ontology. Preserve
+`version.id` whenever a constraint is pinned; leaving it unpinned lets the
+terminology server resolve the latest active release when the constraint is used.
 
 ## Existing Single-Selection Integrations
 
-`selectionMode = 'constraint'` retains the single-selection `selected` event
-for existing hosts. New integrations that assemble several constraints should
-use `constraintSet` and `constraintsSelected`.
+Setting `selectionMode = 'constraint'` keeps the single-selection `selected`
+event available for existing integrations. New hosts that let authors combine
+several vocabularies should use `constraintSet` and `constraintsSelected`.
 
 ## TypeScript
 
-The package exports declarations for both custom elements and all selection and
-artifact types:
+The package ships TypeScript declarations for both custom elements and every
+selection and artifact type:
 
 ```typescript
 import type {
@@ -158,12 +160,11 @@ export function configurePicker(
 }
 ```
 
-`ControlledTermConfig` is one of five constraint types, `OntologyConstraint`,
-`BranchConstraint`, `ClassConstraint`, `ValueSetConstraint` and
-`PropertyConstraint`, and the package exports each of them along with
-`BranchOperator`, `ControlledTermVersionRef`, and `ConstraintLinks`. A listener
-added through one of either element's typed `addEventListener` overloads can be
-removed through the matching `removeEventListener`.
+`ControlledTermConfig` is a union of `OntologyConstraint`, `BranchConstraint`,
+`ClassConstraint`, `ValueSetConstraint`, and `PropertyConstraint`, all exported
+alongside `BranchOperator`, `ControlledTermVersionRef`, and `ConstraintLinks`.
+Event listeners added through either element's typed `addEventListener`
+overloads can be removed cleanly with the matching `removeEventListener`.
 
-These are type-only imports. Load the classic JavaScript bundle to register the
-elements; the script does not export runtime constructors or helper functions.
+These exports are types only; load the classic JavaScript bundle at runtime to
+register the custom elements.

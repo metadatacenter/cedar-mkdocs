@@ -20,9 +20,8 @@ Check `isDirty` before replacing unsaved work. Loading also works when
 `readOnly` is `true`, so a host can switch inspected artifacts without
 temporarily enabling edits.
 
-Switching a draft's datatype family asks for confirmation before discarding
-incomplete input. Recreating a control preserves its selected datatype,
-granularity, and duration bounds.
+Switching a draft's datatype family asks for confirmation before discarding any
+rules or unfinished inputs already entered.
 
 ## Read the Current Document
 
@@ -85,18 +84,20 @@ cleared branch depth) remains visible while blocking saves.
 Listen for `validationChange` to refresh the host's save button. Its detail is
 the updated `CevcdValidationReport`.
 
-Text patterns preserve leading/trailing whitespace and line breaks, and run in
-a bounded worker with whole-value semantics matching CEDAR's server validation.
-While a pattern check is in flight, `pendingValidation` is `true` and `canSave`
-is `false`. Hosts with a Content Security Policy need `worker-src blob:` for
-text-pattern checks; see [Configuration and Appearance](configuration.md#hosts-with-a-content-security-policy).
+Text regular expressions keep leading and trailing whitespace and line breaks
+and are evaluated in a Web Worker against the whole value, matching CEDAR's
+server-side checks. While that check is running, `pendingValidation` is `true`
+and `canSave` stays `false`. Hosts enforcing a Content Security Policy need
+`worker-src blob:` to allow pattern checks; see
+[Configuration and Appearance](configuration.md#hosts-with-a-content-security-policy).
 
-Each issue carries `message`, `severity` (`'error'` or `'warning'`), `source`
-(`'model'`, `'draft'`, or `'host'`), `code`, `tab`, `setting`, optional
-`location`, optional `unmapped`, and `shown`. Display `message` to users and
-key application logic off `code`. An untouched required field can keep
-`canSave` false even when every issue currently has `shown: false`, so always
-gate saves on `canSave`.
+Each issue includes a localized `message`, a `severity` (`'error'` or
+`'warning'`), its `source` (`'model'`, `'draft'`, or `'host'`), a stable `code`,
+its `tab` and `setting`, a `shown` flag, and optional `location` and `unmapped`
+fields. Show `message` in the UI and branch on `code` in application logic.
+Because an untouched required field can keep `canSave` false even when every
+current issue has `shown: false`, always base the host's save button on
+`canSave`.
 
 Local validation complements server-side validation, authorization, and
 publication rules; it does not authorize a repository write on its own.
@@ -136,9 +137,9 @@ control for a JSON Pointer. It switches tabs, focuses the control, and returns
 `true` when matched; for an unknown pointer it changes nothing and returns
 `false`.
 
-Accepted edits and document loads retire host findings; assign `[]` to clear
-them explicitly. Discard responses from superseded submissions before assigning
-`validationFindings`.
+Host findings clear automatically on the next accepted edit or document load, or
+when you assign `[]`. Discard replies from earlier superseded submissions before
+assigning `validationFindings`.
 
 ## Validate an Arbitrary Payload
 
@@ -157,25 +158,29 @@ model validation without changing the open document. It returns a
 
 ## Track Changes, Locking, Preview Mode, and Reloads
 
-- **`isDirty` and `dirtyChange`:** `isDirty` reflects unsaved edits, including
-  unfinished inputs that have not yet emitted `artifactChange`. Listen for
-  `dirtyChange` (`CustomEvent<boolean>`) to guard navigation away from unsaved
-  work.
-- **Read-only and published locking:** Set `designer.readOnly = true` to
-  inspect an artifact without edits. Published revisions
-  (`bibo:status === 'bibo:published'`) remain locked independently of the host
-  `readOnly` flag.
-- **Preview mode:** Set `config = { ..., previewMode: true }` when embedding
-  CEVCD inside a dialog or card that already supplies its own title header.
-  Preview mode hides the identity header card, outer frame, and tab strip,
-  showing the constraint rules directly.
-- **Adopting saved responses:** After a successful save, call:
+**Unsaved changes.** `isDirty` reflects any unsaved edits, including unfinished
+inputs that have not yet dispatched `artifactChange`. Listen for `dirtyChange`
+(`CustomEvent<boolean>`) before letting the user navigate away from unsaved
+work.
+
+**Read-only and published locking.** Set `designer.readOnly = true` to inspect
+an artifact without allowing edits. Published revisions
+(`bibo:status === 'bibo:published'`) remain locked regardless of the host's
+`readOnly` setting.
+
+**Preview mode.** Set `previewMode: true` inside `designer.config` when
+embedding CEVCD in a dialog or card that already supplies its own title bar.
+Preview mode hides the identity header card, outer frame, and tab strip so only
+the constraint rules are shown.
+
+**Adopting saved responses.** After a successful save, reload the returned
+document while preserving the author's current tab:
 
 ```javascript
 designer.loadArtifact(savedArtifact, { preserveView: true });
 ```
 
-This adopts server-assigned identifiers, provenance, and version metadata while
-keeping the active tab (and preserving cached preview/diff state when the rules
-and family are unchanged). Verify that the response belongs to the current
-submission and does not overwrite newer edits before calling `loadArtifact`.
+This applies server-assigned identifiers, provenance, and version metadata while
+keeping the active tab (and cached preview or diff results when the rules and
+family did not change). Confirm that the server response belongs to the current
+submission and will not overwrite newer edits before calling `loadArtifact`.

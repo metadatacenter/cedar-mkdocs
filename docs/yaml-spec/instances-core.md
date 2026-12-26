@@ -44,21 +44,19 @@ children:
     label: "eyelid disease"
 ```
 
-Write string, numeric, temporal, and duration answers as strings. Native Boolean answers
+Write string, numeric, temporal, and duration answers as strings, while native Boolean answers
 (`datatype: xsd:boolean`) use YAML booleans (`true` or `false`, or `null` when cleared in a
-repeating list). For a language-tagged string use
-`value: "Étude"` and `language: "fr"`. A link or external identifier uses `id`.
-A field value cannot supply both `id` and `value`.
+repeating list). Language-tagged strings add `language` alongside `value` (for example
+`value: "Étude"` with `language: "fr"`), and link or external-authority answers use `id`; a single
+field value cannot carry both `id` and `value`.
 
-In both full and compact YAML the writer omits an unanswered field with no label or
-notation, even if it has a datatype. When producing JSON, supply the template to
-restore property mappings and empty answers. An empty literal has `"@value": null`
-and keeps its datatype for numeric and temporal fields. An empty IRI answer is `{}`.
-See [Representing Template Fields](../json-schema-spec/structure.md#representing-template-fields).
-
-The reader also accepts a nonempty list of datatypes on an answer. Check the field's
-schema before using that form. The generated JSON field schemas allow only one
-datatype per answer.
+Both full and compact YAML omit unanswered fields that have no label or notation, even when they
+have a datatype. When converting back to JSON, supply the template to restore child property
+mappings and empty placeholders (`{"@value": null}` — keeping `@type` on typed fields — or `{}`
+for IRI fields); see
+[Representing Template Fields](../json-schema-spec/structure.md#representing-template-fields).
+Although YAML readers also accept a nonempty list of datatypes on a single answer, generated JSON
+field schemas permit only one datatype per value.
 
 A controlled term value can carry two further labels drawn from its vocabulary. `prefLabel`
 holds the term's preferred label, the canonical name the vocabulary assigns it, which may

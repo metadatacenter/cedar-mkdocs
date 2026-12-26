@@ -177,12 +177,11 @@ children:
 Read down the `children` and you can see the request answered field by field: two
 plain `text-field`s, then three `controlled-term-field`s whose `values` hold the
 three constraint shapes, each pointing at an IRI the BioPortal server returned in
-Step 2. The quoting is the canonical CEDAR style: plain scalars for the structural
-keys whose vocabulary CEDAR controls — `type`, `datatype`, `status`, `version`,
-`modelVersion` — and double quotes on every other string. A reader accepts either,
-but this is what a CEDAR writer emits. This is minimal CEDAR YAML — the form you author in. It carries no
-identifier because the template does not have one yet: CEDAR assigns that when
-the template is saved.
+Step 2. Notice the canonical quoting style: CEDAR's own structural keywords (`type`,
+`datatype`, `status`, `version`, and `modelVersion`) appear unquoted while all other
+strings are double-quoted (readers accept either, and CEDAR writes this form). This
+is minimal CEDAR YAML — the form you author in. It carries no identifier because the
+template does not have one yet: CEDAR assigns that when the template is saved.
 
 ## Step 4: Save the Template
 
@@ -304,11 +303,12 @@ mvn verify                                       # cedar-cee-mcp
 mvn verify                                       # cedar-artifact-rest-mcp
 ```
 
-The Maven builds produce fixed client-facing paths under `target/`:
-`cedar-artifact-mcp.jar`, `cedar-cee-mcp.jar`, and `cedar-artifact-rest-mcp.jar`. The artifact and
-CEE servers resolve released `cedar-artifact-library` 3.0.6 from the anonymous-read BMIR Nexus, so
-they need no sibling library checkout. The CEE server also embeds stable CEE 2.0.46 in its JAR; a
-form session does not need npmjs or a CDN at runtime.
+Each Maven build writes its runnable JAR to a stable path under `target/`:
+`cedar-artifact-mcp.jar`, `cedar-cee-mcp.jar`, and `cedar-artifact-rest-mcp.jar`.
+Because the artifact and CEE servers pull the released `cedar-artifact-library`
+3.0.6 directly from BMIR's public Maven repository, you do not need to check out
+or build that library separately. The CEE server also bundles CEE 2.0.46 inside
+its JAR so preview sessions work without fetching scripts from npmjs or a CDN.
 
 You register the four in your client's MCP configuration once. The shape is the
 same across MCP-capable clients (Claude Desktop, Claude Code, and others); the

@@ -122,10 +122,10 @@ cedarcli build split-frontends
 cedarcli build split-frontends --server-payload
 ```
 
-The ordinary development build automatically builds and verifies current local component producers,
-including uncommitted edits, without registry publication or manual pin updates. `--server-payload`
-explicitly selects the separate pinned workflow and generates the static trees nginx serves on a
-native staging or production host. Workspace and Template Designer publish with the other frontends, through
+The ordinary development build compiles and checks your checked-out local components — including
+uncommitted edits — without requiring registry publication or version-pin edits. `--server-payload`
+runs the separate locked build that generates the static bundles nginx serves on a native staging
+or production host. Workspace and Template Designer publish alongside the other frontends through
 `cedarcli publish frontends` and `cedarcli publish all`.
 
 ## Immutable Development Trains
@@ -147,17 +147,15 @@ cedarcli publish train --resume "$TRAIN_ID" --dry-run
 cedarcli publish train --resume "$TRAIN_ID"
 ```
 
-`cedarcli publish train --dry-run` rehearses dispatch without reserving an ID.
-The real dispatch allocates an identifier such as `3.0.6-dev.20261211.1429`. `train-status` reduces
-the workflow to its Maven, npm, and Docker stages, names a failed subcheck, and prints whether to
-start a new ID, resume, or do nothing; `--watch` follows compact matrix counts and emits a quiet
-one-minute active-step heartbeat during unchanged stages. Local dry-run also checks CI for each
-exact remote `develop` commit, giving only GitHub indexing delay and transient 502/503/504 failures
-a bounded retry, and validates npmrc key names without printing values. It
-performs the live read-only publication probe using environment credentials or
-`~/.m2/settings.xml`. Resume uses the exact source manifest already recorded for that train; preview
-it with `--dry-run` when diagnosing an interruption.
-Create a new train when newer source commits must be included.
+`cedarcli publish train --dry-run` checks prerequisites without starting a workflow or reserving an
+ID. A live run allocates an identifier such as `3.0.6-dev.20261211.1429`. `train-status` summarizes
+the Maven, npm, and Docker stages, points to any failed job or step, and tells you whether to
+resume, start a new train, or wait; adding `--watch` prints live progress and a one-minute status
+update during long steps. The dry run checks CI status on every captured `develop` commit (retrying
+briefly on GitHub indexing delays or 502/503/504 errors), checks `.npmrc` keys without exposing
+values, and runs read-only Nexus, npm, and Docker registry checks using environment credentials or
+`~/.m2/settings.xml`. Use `--resume` only to continue an interrupted train from the exact commits
+it already recorded; start a new train whenever newer commits need to be included.
 
 ## Formal Release
 
@@ -192,19 +190,21 @@ cedarcli release resume --verbose   # stream raw task output
 To abandon an eligible failed release, set `WHY` to the reason and run
 `cedarcli release abandon --version "$VER" --reason "$WHY"`.
 
-`plan` is the complete read-only release gate. `start` reruns that gate and advances the
-manifest-owned ledger. It requires exact package/version decisions for every npm install script and
-runs release installs in strict mode. Compact progress is the default; `--verbose` streams the raw
-output that is otherwise retained in task logs, and `status --watch` follows the ledger with a
-one-minute heartbeat. Transient transport retries are automatic; after a hard failure, fix the
-cause and use `resume`. If a corrected train must replace an attempt that has not
-begun snapshot publication, `abandon` retains its evidence and frees the release slot. It is refused
-after external publication may have begun. Only an accepted status means the release is complete.
+`plan` checks every release prerequisite without modifying repositories or registries, and `start`
+runs those same checks before recording progress in the release ledger. Every npm install script
+must have an explicit allow/deny decision in the captured `package.json`, and release builds run
+with strict install-script checking. By default `start` and `resume` print compact progress while
+writing full output to per-task logs (`--verbose` streams raw output instead), and `status --watch`
+follows progress with a one-minute status line. Transient network errors retry automatically; after
+a non-transient failure, fix the underlying issue and run `resume`. If a train issue forces you to
+replace an attempt before snapshot publication has started, `abandon` keeps the logs and frees the
+release slot (once external publication may have begun, abandonment is refused). A release is
+finished only when its status reads `COMPLETE`.
 
 ## Local CI
 
-A passing local run of a repository's own workflows answers for its commit wherever a gate would
-wait for green GitHub Actions:
+A passing local run of a repository's own workflows satisfies CI checks for that exact commit
+without waiting for GitHub Actions:
 
 ```bash
 cedarcli ci coverage                  # which repositories local CI answers for

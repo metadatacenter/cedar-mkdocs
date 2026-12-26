@@ -152,14 +152,14 @@ Inside `version`, `id` is the nonblank snapshot content hash; `effectiveDate` an
 [Controlled-Term Provenance in JSON-LD](semantics.md#controlled-term-provenance-in-json-ld)
 for a complete template instance example.
 
-The writer omits `required` on an IRI field so an unfilled field can be
-`{}`. A supplied `@id` must be an IRI string. This differs from the nullable identifier of
-a template or element occurrence. Vocabulary provenance keys are valid only alongside an `@id`
-and have no JSON-LD `@context` mapping, so RDF conversion omits them. CEDAR's validators also
-accept and shape-validate `sourceSystem`, `sourceIri`, and `version` on IRI field values when
-validating instances against older published templates that predate those declarations. Use the
-actual stored field schema for other optional keys: for example, the reader also understands
-`skos:prefLabel` on an answer, but the value schema shown above has no such property.
+Because an unfilled IRI field is represented as `{}`, its value schema omits `required`; when
+`@id` is present it must be an IRI string (unlike the nullable `@id` of a template or element
+occurrence). Vocabulary provenance keys (`sourceSystem`, `sourceIri`, and `version`) are permitted
+only alongside `@id` and carry no `@context` mapping, so converting an instance to RDF omits them;
+CEDAR's validators also accept and validate those three provenance keys on instances of older
+published templates that predate their declaration. Check the stored field schema before adding
+other optional keys — for instance, CEDAR recognizes `skos:prefLabel` on an answer when a field
+schema permits it, even though the generated schema above does not include it.
 
 ### Standalone and Nested Fields
 
@@ -198,10 +198,10 @@ element instances contain provenance fields.
 
 ### Standalone Element Instances
 
-An element instance can stand alone. Use the element instance reader for this
-document. The writer includes `@context` (possibly empty) and `@id` (possibly
-null). It can also include `@type`, `schema:name`, `schema:description`, and
-creation and modification metadata. Only a template instance uses `schema:isBasedOn`.
+An element instance can also stand on its own outside any template instance. Such a document
+carries `@context` (which may be empty) and `@id` (which may be `null`), and may optionally
+include `@type`, `schema:name`, `schema:description`, and provenance metadata, while omitting
+`schema:isBasedOn` (which belongs only to template instances).
 
 ```json
 {
@@ -227,11 +227,11 @@ For example, the key `pi` identifies the Investigator element even though its di
 is “Principal Investigators”. Changing a label leaves the binding intact. Renaming a key
 requires updating all of its uses.
 
-Use unique, nonblank keys. A key cannot begin with `@`, take a name reserved for instance
-metadata, or be `__proto__`, `constructor`, or `prototype`. The model's
+Child keys must be unique and nonblank within their parent, and cannot start with `@`, match a
+reserved instance metadata key, or use `__proto__`, `constructor`, or `prototype` (these same
 [reserved child keys](../yaml-spec/templates-core.md#reserved-child-keys) also apply to
-user-defined attribute names. Each nested element has its own set of keys. Only elements
-and fields can be children. A template is always the root.
+user-defined attribute names). Each nested element defines its own key namespace; only elements
+and fields may appear as children, since a template is always the root.
 
 ## Representing Templates
 
@@ -272,12 +272,11 @@ are stored as an array of objects containing `@value` or `@id` fields.
 }
 ```
 
-For a repeated field or element, put `"type": "array"`, `minItems`, and any `maxItems`
-on the wrapper. Place the complete single-occurrence schema under `items`. The writer
-states `minItems` explicitly, using zero if no minimum was given. Omit `maxItems` when
-there is no upper bound. A field with no entries and a minimum of zero can be written
-as `[]`. An array of answers contains objects of one kind. Do not mix fields, elements,
-or bare nulls in the same array.
+A repeating field or element wraps its complete single-occurrence schema inside an array schema
+with `"type": "array"`, an explicit `minItems` (defaulting to `0` when unbounded below), and an
+optional `maxItems` (omitted when there is no upper limit). An empty repeating field whose minimum
+is zero is written as `[]`. Every item in the array must share the same kind — never mix field
+values, element occurrences, or bare `null` entries in one array.
 
 For example, an investigation can have between one and four principal investigators.
 The following excerpt from `properties.pi` shows the bounds and the start of the

@@ -161,10 +161,9 @@ the annotations allowed on an instance. That generated instance schema admits nu
 booleans, and null as literal values too. The CEDAR validator and the Java reader both
 require a string for a literal annotation's `@value`.
 
-The template permits an instance context entry `"_annotations": "@nest"`. When this
-alias is present, a JSON-LD 1.1 processor treats the nested properties as properties of
-the containing object. The annotation data goes under `_annotations`. The writer does
-not automatically add the alias to the standard instance context.
+A template's instance context also permits `"_annotations": "@nest"` so that a JSON-LD 1.1
+processor lifts entries under `_annotations` onto the containing object, though CEDAR does not add
+that alias to the standard instance context automatically.
 
 ### Schema Extensions
 
@@ -179,12 +178,13 @@ For example, a protocol catalog may associate several identifiers with one templ
 }
 ```
 
-The Java reader preserves namespace-bound extension properties, including objects and
-arrays. Use an absolute namespace IRI and a prefix matching `[A-Za-z_][A-Za-z0-9_-]*`.
-The standard prefixes above and `_annotations` are reserved. An extension does not add
-an instance property to the template. Standalone value constraints permit custom namespace
-prefixes in `@context` but no custom top-level extension properties (`additionalProperties: false`).
-Compare the [YAML extensions block](../yaml-spec/core-structure.md#schema-extensions).
+CEDAR preserves namespace-bound extension properties — including nested objects and arrays — when
+each custom prefix matches `[A-Za-z_][A-Za-z0-9_-]*` and maps to an absolute namespace IRI (the
+standard prefixes above and `_annotations` are reserved). Extension properties describe the schema
+artifact itself rather than adding instance fields. Standalone value constraints allow custom
+namespace prefixes in `@context` but do not allow custom top-level extension properties
+(`additionalProperties: false`). Compare the
+[YAML extensions block](../yaml-spec/core-structure.md#schema-extensions).
 
 ## A Complete Template Instance
 

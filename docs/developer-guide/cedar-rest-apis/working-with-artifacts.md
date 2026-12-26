@@ -142,17 +142,15 @@ attempting a write.
 For example, an instance with a missing required answer can be structurally
 saveable with `isValid` set to `false`. See [the save policy](../cedar-artifact-validation-architecture.md#structural-validity-quality-and-saving).
 
-A JSON request may supply both the template and instance as
-`{"schema": <template>, "instance": <instance>}`. A raw JSON-LD instance can have ordinary fields
-named `schema` or `instance`; they remain part of that document. Only the surrounding composite
-object treats those names as wrapper keys. If the composite omits `schema` or sets it to `null`,
-the enclosed instance's `schema:isBasedOn` selects the stored template. Non-object composite
-schemas or instances are refused with 400. YAML requests carry the artifact itself.
-Declared field and element names such as `schema`, `schemaValue`, `pavilion`, and `schema:custom`
-are legal. Exact metadata keys such as `schema:name` remain reserved. If a template child uses a
-fixed context-prefix name such as `schema`, its property IRI must agree with that namespace's
-existing binding (`http://schema.org/` for `schema`); the artifact libraries preserve the binding
-and reject conflicting mappings. Element contexts retain their existing local scope.
+A JSON request can also submit both the template and instance together as
+`{"schema": <template>, "instance": <instance>}` (when `schema` is omitted or `null`, the server
+loads the stored template named by the instance's `schema:isBasedOn`; non-object values return
+400). Those wrapper keys apply only to the outer object — a raw JSON-LD instance can still have
+ordinary fields named `schema` or `instance`, while YAML requests always send the artifact body
+directly. Child keys such as `schema` or `schema:custom` are valid, whereas CEDAR's reserved
+metadata keys (like `schema:name`) remain unavailable; if a template child uses one of CEDAR's
+standard `@context` prefix names such as `schema`, its property IRI must match that namespace
+(`http://schema.org/`), while nested element contexts keep their own local scope.
 
 Once validation passes, store the instance with:
 

@@ -56,13 +56,10 @@ CEDAR saves the filter in your profile, so it is still set the next time you sig
 
 This section contains some examples of the query syntax that can be used to find CEDAR artifacts by field name and/or value.
 
-In this section, the term 'field name' refers to the field's schema name (`schema:name`) or
-preferred label (`skos:prefLabel`). A differing JSON property key and a template's display-label
-override (`_ui.propertyLabels`) are not searchable aliases.
-It does not refer to the metadata attributes for the instance artifact, for example, the assigned Title of the metadata instance.
-Those artifact metadata fields can not yet be searched individually by CEDAR.
-(When a search pattern is entered into CEDAR without a prefixed field name, 
-CEDAR will search through the title, description, and version number of the artifact for the entered search pattern.)
+Here "field name" means the field's own name or preferred label (`skos:prefLabel`) — not a
+different internal property key or a custom display-label override set inside a parent template,
+and not the metadata instance's own title or description. (Entering a plain search term without a
+field prefix searches each artifact's title, description, and version number instead.)
 
 ### Finding Metadata Instances by Field Name and Value
 

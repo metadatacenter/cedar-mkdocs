@@ -1,10 +1,10 @@
 # Building CEDAR
 
-A build turns checked-out source into artifacts on the current machine. Development frontend
-builds have Java/Maven-like SNAPSHOT semantics: current local components automatically flow into
-their consumers, including uncommitted edits. No publication, manual pin update, commit, clean
-checkout or follow-up approval is required. Releases, immutable trains and explicit server
-payloads retain their separate version rules.
+A build compiles your checked-out source into local artifacts. Frontend development builds work
+like Maven snapshots: local library and component changes — including uncommitted edits — flow
+automatically into the applications that consume them, without publishing to a registry or editing
+pinned versions in `package.json`. Releases, immutable build trains, and server payload builds use
+separate, explicitly locked version rules.
 
 ## Build the Java Code
 
@@ -63,62 +63,63 @@ beside the own-tests figure, and writes both, per module and per repository, to 
 
 ## Build the Frontends
 
-Build the registered frontend projects with:
+Build all registered frontend applications and shared components with:
 
 ```bash
 cedarcli build frontends
 ```
 
-The full reactor builds current local library and component sources in isolated copies, checks
-their consumers, runs the applicable integration and visual suites and consumer demos, restarts
-the local frontends, verifies the served component bytes, and checks whole-stack smoke.
-It does not publish packages or commit or push Git changes.
+This full frontend build compiles your current local libraries and components in isolated working
+directories, builds and checks each consuming application, runs the relevant integration, visual,
+and consumer-demo suites, restarts the local frontends, confirms that the running servers serve the
+freshly built bundles, and runs whole-stack smoke tests. It never publishes packages or commits or
+pushes Git changes.
 
-Each build starts its component selection from current source. A producer can reuse a passing
-result only when all relevant inputs still match; a missing or failed producer stops the build.
-Registry pins and earlier local artifacts cannot silently substitute for that producer. Dependency
-rewrites and resolved locks stay in the isolated build and its evidence; tracked pins need not move.
-Existing edits are valid inputs. The build guard detects changes made during the build, so keep
-the inputs stable while it runs; there is no requirement to commit or stash them first.
+Each run starts from your checked-out sources, reusing an earlier passing result only when all of
+a project's inputs still match; if a required local library or component fails to build, the whole
+run stops rather than quietly falling back to a registry package or an older build. Any temporary
+dependency rewrites and resolved lockfiles stay inside the isolated build workspace, leaving your
+tracked `package.json` pins untouched. Uncommitted edits are valid inputs, though you should leave
+them unchanged while a build is in flight so the build's input check does not have to abort.
 
-For the same build and verification without deployment or whole-stack smoke, use:
+To run the same source build and verification suites without redeploying or running whole-stack
+smoke tests, use:
 
 ```bash
 cedarcli test frontends
 ```
 
-Both commands reuse matching passing results by default. Add `--no-reuse` to run every repository's
-checks again. A deployment can reuse a passing smoke record for the exact clean
-repository heads. To repeat both the repository checks and the smoke run, use
-`cedarcli build frontends --no-reuse --force-smoke`.
+Both commands skip repositories whose inputs match a previous passing run. Pass `--no-reuse` to
+run every repository's checks again, and add `--force-smoke` on `cedarcli build frontends` when
+you also want to repeat the smoke suite rather than reusing a passing record for the same clean
+commits.
 
-After smoke, the build captures screenshots if reviewed frontend sources changed.
-A failed capture is reported separately from the build result. Select `--no-ui-review`
-to omit capture. [Reviewing the captures](other-commands.md#ai-review-of-captured-designer-screens)
-is a separate operation.
+When reviewed frontend sources change, `cedarcli build frontends` also captures UI review
+screenshots after smoke completes (reporting any capture failure separately so it does not fail
+the build). Pass `--no-ui-review` to skip screenshot capture; running the
+[automated UI review](other-commands.md#ai-review-of-captured-designer-screens) over those captures
+is a separate step.
 
-A narrower compile route targets Workspace and Template Designer:
+To compile only Workspace and Template Designer without a full deployment and smoke run, use:
 
 ```bash
 cedarcli build split-frontends
 ```
 
-This command, `cedarcli build this` from a frontend repository, and ordinary
-`cedarcli build server-frontends` automatically include and verify their transitive local package
-producers. They do not perform the full reactor's deployment and smoke. There is no switch that
-silently restores pinned dependencies for a development build.
+Like `cedarcli build this` (when run inside a frontend repository) and `cedarcli build server-frontends`,
+this automatically builds and verifies any local packages those applications depend on instead of
+substituting published registry versions.
 
-For a native staging or production deployment, explicitly select the separate pinned server-payload
-workflow. Supply the configured Workspace and Designer URLs and generate the static trees that
-nginx serves directly:
+For a native staging or production server, use the separate locked server-payload workflow to
+generate the static bundles that nginx serves directly:
 
 ```bash
 cedarcli build split-frontends --server-payload
 ```
 
-The payload build uses locked packages, refuses dirty source, records source and content hashes in each generated
-`app/config/build-info.json`, and exits after producing the static trees. It does not start a
-development server or require Docker.
+The server-payload build uses locked registry packages, requires clean source checkouts, records
+source and content hashes in each generated `app/config/build-info.json`, and exits without
+starting a local development server or requiring Docker.
 
 ## Build Everything
 

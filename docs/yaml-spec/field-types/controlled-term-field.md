@@ -284,18 +284,12 @@ subtree, a value set its members, and a `class` its single term, and those resul
 pick-list. A term can qualify through more than one entry.
 
 Combining is how you assemble a value set no single source offers — for example every cell type from
-one ontology plus a couple of named anatomical structures from another. The YAML writer groups entries by kind in the order
-`ontology`, `class`, `branch`, `valueSet`. Search ranks the combined results. To remove
-particular terms from an inline field, use [`actions`](#actions). For reusable constraints with
-versioned references, intersection groups, and top-level exclusions, see
+one ontology plus a couple of named anatomical structures from another. When writing YAML, CEDAR
+groups entries by kind in the order `ontology`, `class`, `branch`, `valueSet`, while search ranking
+determines the order of mixed results. To remove particular terms from an inline field, use
+[`actions`](#actions); for reusable constraints with versioned references, intersection groups, and
+top-level exclusions, see
 [Reusable Value Constraints](../value-constraints.md#controlled-term-constraints).
-
-## Including Inactive Terms
-
-By default, controlled-term search and evaluation omit terms their vocabulary marks obsolete or
-retired. Set `includeInactive: true` on the field (or standalone value constraint) to admit
-inactive terms. Omitting `includeInactive` or setting it to `false` restricts choices to active
-terms.
 
 ```yaml
 - key: "sample-type"
@@ -322,6 +316,13 @@ terms.
 Here a **Sample Type** field permits any cell type (all of the Cell Ontology) plus the two named
 UBERON classes *blood* and *bone tissue* — a single merged list of choices.
 
+## Including Inactive Terms
+
+By default, controlled-term search and evaluation omit terms their vocabulary marks obsolete or
+retired. Set `includeInactive: true` on the field (or standalone value constraint) to admit
+inactive terms; omitting `includeInactive` or setting it to `false` restricts choices to active
+terms.
+
 ## Actions
 
 The value specifications above are aggregated first — their union, per [Combining
@@ -336,9 +337,10 @@ removes a term from it. `actions` is a field-level sequence, a sibling of `value
 | `sourceAcronym` | string | required | The source's acronym. |
 | `type` | `class` or `value` | required | Whether the term is a class or a value-set value. |
 
-In a `values` entry, `sourceIri` identifies the vocabulary and `termType` distinguishes
-a class from a value. In an action, `sourceIri` gives the source address and `type`
-distinguishes the two. Put exclusions in `actions`. There is no `exclusions` key on a source.
+Notice the difference in key names between `values` and `actions`: in a `values` entry,
+`sourceIri` identifies the vocabulary and `termType` distinguishes a class from a value, whereas
+in an action, `sourceIri` holds the source address and `type` distinguishes the two. All inline
+exclusions live under `actions` rather than in per-source `exclusions` lists.
 
 This example offers the OBI assay branch and a single value from an illustrative local
 collection, and excludes the imaging assay wherever it occurs.
@@ -368,13 +370,15 @@ collection, and excludes the imaging assay wherever it occurs.
     type: class
 ```
 
-Integrated search applies actions **before paging**. It removes every match for each named
-`termIri` across all sources. A delete affects that one identifier, leaving descendants eligible.
-For example, given “assay”, “imaging assay”, “Other”, the result is “assay”, “Other”. Use one
-action per term. See the [same example in JSON](../../json-schema-spec/controlled-terms.md#actions).
+Integrated search applies actions **before paging**, removing every match for each listed
+`termIri` across all sources (deleting a branch root removes only that identifier and leaves its
+descendants eligible — for instance, "assay", "imaging assay", "Other" becomes "assay", "Other").
+Include at most one action per term; see the
+[same example in JSON](../../json-schema-spec/controlled-terms.md#actions).
 
-Older artifacts can carry `action: move` entries with a `to` position. CEDAR no longer authors
-them. Readers accept them and writers keep them unchanged, so such an artifact stays valid.
+Older artifacts may still carry `action: move` entries with a `to` position. Although CEDAR no
+longer authors move actions, readers accept them and writers preserve them unchanged so existing
+artifacts stay valid.
 
 ## Default Value
 

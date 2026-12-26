@@ -144,10 +144,9 @@ The route determines what CEDAR opens:
 | Open an existing metadata instance | Workspace | `/instances/edit/<instance-selector>` |
 | Start a new instance from a template | Workspace | `/instances/create/<template-selector>` |
 
-A selector used as a route argument is URL-encoded once. It can be a canonical
-local UUID or the full IRI. Older bookmarks may contain a full IRI directly after
-`/edit/` or `/create/`; current route handling retains compatibility with those
-addresses.
+A selector in the URL path is URL-encoded once and can be either a local UUID or
+the full artifact IRI (older bookmarks that place an unencoded IRI directly after
+`/edit/` or `/create/` continue to work as well).
 
 The examples here use `https://workspace.metadatacenter.org` as the Workspace address.
 Designer routes use the configured Designer application address (`https://designer.metadatacenter.org`).
@@ -211,58 +210,56 @@ The repository IRI itself is not a substitute for either kind of access link.
 
 ## Encoding, Unicode, and Identifier Preservation
 
-Encoding an identifier inside another URL must not change the identifier stored
-in the artifact. For example, the query value `https%3A%2F%2Frepo…` represents an
-IRI beginning `https://repo…`. Decode that URL parameter once to recover the
-identifier; do not repeatedly decode the identifier's own content.
+Encoding an identifier inside a browser URL does not change the identifier stored
+inside the artifact. For example, the query value `https%3A%2F%2Frepo…` stands
+for an IRI starting with `https://repo…`. Decoding the parameter once recovers
+the original identifier; decoding it a second time can corrupt identifiers that
+already contain percent-encoded characters (for instance, turning `a%2Fb` —
+encoded as `a%252Fb` in a link — into `a/b`).
 
-This distinction matters when an identifier already contains a percent escape.
-If the stored IRI is `https://example.org/terms/a%2Fb`, encoding it as a parameter
-includes `a%252Fb`. Decoding the parameter once restores `a%2Fb`. Decoding again
-would change the identifier to one containing `a/b`.
+Across JSON, YAML, and CEDAR's editors, accepted identifiers are stored exactly
+as supplied rather than rewritten:
 
-CEDAR's shared Java and TypeScript policies preserve accepted identifiers across
-JSON, YAML, and editor operations:
+- Spelling, letter case, Unicode characters, and existing percent escapes are
+  preserved rather than lowercased or normalized.
+- Stored Unicode IRIs are kept as IRIs instead of being replaced with a
+  browser's percent-encoded address-bar form.
+- Reading or writing an artifact does not silently trim identifiers (although
+  interactive form inputs may strip accidental leading or trailing spaces when a
+  person types or pastes an address).
+- Identifiers are matched by their exact characters rather than by display
+  labels or visual similarity, because two strings that look identical can use
+  different Unicode characters.
 
-- Keep the supplied spelling, including case, Unicode characters, and percent
-  escapes. Do not globally lowercase or Unicode-normalize an identifier.
-- Do not replace a stored Unicode IRI with a browser's normalized or
-  percent-encoded rendering. Transport encoding and stored identity are separate.
-- Do not silently trim identifiers while reading or writing artifacts. Explicit
-  manual-entry controls may remove surrounding ASCII space, tab, and line-break
-  padding; that is not a general reader or writer rule.
-- Do not infer identity from appearance or a label. Two strings can look alike
-  while containing different Unicode characters. Search may use a normalized
-  comparison key without changing either stored identifier.
-
-Acceptance rules depend on where the IRI occurs. Top-level artifact identifiers
-require absolute IRIs, while field-value IRIs follow their own character and
-compatibility rules. Ordinary unescaped ASCII spaces and malformed percent escapes are
-invalid. Some Unicode characters, including non-breaking spaces, can be accepted
-in field-value IRIs while being rejected in artifact identifier positions. A
-single blanket trimming or URL-normalization rule cannot preserve these
-distinctions.
+What counts as a valid IRI also depends on where it appears. Artifact
+identifiers must be absolute IRIs, while field-value IRIs follow their own
+compatibility rules; unescaped ASCII spaces and malformed percent escapes are
+invalid everywhere, whereas certain Unicode characters (such as non-breaking
+spaces) may still be accepted in legacy field values even though they are
+disallowed in artifact identifiers.
 
 ## Syntax, Meaning, and Access Are Separate Checks
 
-A correctly formed IRI does not establish that its target exists, belongs to a
-permitted vocabulary, or is accessible to the current user:
+Having a syntactically valid IRI does not guarantee that the resource exists,
+satisfies a field's vocabulary rules, or is readable by the current user:
 
 | Check | Question |
 |---|---|
-| Syntax and structure | Is the identifier correctly formed and permitted in this position? |
-| Semantic verification | Does the exact term or authority identifier satisfy the field's applicable constraints, including vocabulary versions? |
-| Access | May this user read or change the CEDAR resource? |
-| Resolution | Can the relevant service retrieve or describe the resource now? |
+| Syntax and structure | Is the identifier well-formed and allowed in this position? |
+| Semantic verification | Does the exact term or external identifier satisfy the field's constraints, including any pinned vocabulary release? |
+| Access | Does this user have permission to read or edit the CEDAR resource? |
+| Resolution | Can the relevant terminology or authority service look up the identifier right now? |
 
-Malformed identifiers are structural defects. A well-formed identifier that
-fails a field's semantic constraint is a different finding: it blocks an invalid
-template default but remains a quality warning for a structurally valid instance
-answer. Semantic checks distinguish `passed`, `failed`, `notChecked`, and
-`unavailable`; an outage is not proof of an invalid term, and a check that did not
-run is not proof of validity.
+A malformed identifier is a structural error. A well-formed identifier that does
+not match a field's vocabulary constraint is handled differently: it prevents
+saving an invalid default on a template, while appearing as a data-quality
+warning on an otherwise structurally valid metadata instance. When checking
+terms against a terminology service, CEDAR also separates confirmed passes and
+failures from checks that could not run or whose service was unreachable — a
+temporary outage is not treated as proof that a term is invalid, nor is a
+skipped check treated as proof that it is valid.
 
 See [CEDAR Artifact Validation Architecture](../developer-guide/cedar-artifact-validation-architecture.md)
-for the shared rules and save policies, and
+for the complete validation and save rules, and
 [Validation and the Data Quality Report](../cedar-embeddable-editor/validation.md)
-for how editors expose those findings.
+for how editors present these checks.

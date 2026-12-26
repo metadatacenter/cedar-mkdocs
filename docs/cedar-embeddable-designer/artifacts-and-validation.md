@@ -78,28 +78,30 @@ accepted model still holds its previous value.
 | `issues` | Model, draft, and host findings with locations and user-facing messages. |
 | `pendingValidation` | Present while asynchronous pattern checks are running. |
 | `semanticChecks` | Coverage and results of terminology verification, when present. |
-| `superseded` | Stored shapes replaced by the designer's projection, when present. |
+| `superseded` | Legacy or unsupported stored values that the designer replaced on load, when present. |
 
-Listen for `validationChange` to refresh the host's save control. Its detail is
-the report. A pending validation check keeps saving unavailable; a service
-failure must not be interpreted as a successful terminology check. On CEFD
-before a field type is selected, both `valid` and `canSave` are `false`.
+Listen for `validationChange` (whose event `detail` is the updated report) to
+enable or disable the host's save button. Saving stays disabled while an
+asynchronous validation check is running, and a terminology service outage must
+never be treated as a passing check. On CEFD, both `valid` and `canSave` stay
+`false` until the author picks a field type.
 
-Each issue includes a `message`, `severity`, `source`, `code`, settings `tab`,
-`setting`, and session-local node/path information. Use the message for display
-and the code for application logic. Messages follow the designer's language;
-codes and tab identifiers do not. Do not persist node IDs across documents.
+Each issue provides a `message`, `severity`, `source`, `code`, settings `tab`,
+`setting`, and session-local node and path identifiers. Show `message` to users
+(it follows the designer's active language) and use `code` for programmatic
+handling; avoid persisting session-local node IDs across reloads.
 
-An issue's `shown` flag tells whether CED displays it in its summary. An
-untouched required name can block saving before being displayed as an error.
-Use `canSave` for the save decision even if every current issue has `shown: false`.
-
-Local checks complement the server's validation, permission checks, and
-publication rules. They do not authorize a repository write.
+An issue's `shown` flag indicates whether CED is currently displaying it in the
+summary — for instance, an untouched required name can keep `canSave` false
+before any error appears on screen — so always base your save button on
+`canSave` rather than on visible errors alone. Local checks complement server
+validation, permissions, and publication rules and do not authorize a write on
+their own.
 
 ## Report Server Findings
 
-Assign findings for the current submitted document through `validationFindings`:
+Attach server-side findings for the currently submitted document through
+`validationFindings`:
 
 ```javascript
 designer.validationFindings = [{
@@ -109,31 +111,33 @@ designer.validationFindings = [{
 }];
 ```
 
-Locations are JSON Pointers into the artifact, including any `properties` and
-`items` segments—covering fields, elements, property IRIs
-(`/properties/@context/properties/<key>`), repeated element paths (with or
-without `/items`), and standalone multi-valued field paths under `/items`.
-Recognized locations join the navigable summary.
-`revealValidationFinding(location)` returns whether the setting can be revealed;
-an unsupported location stays in the report as an unmapped finding.
+Each `location` is a JSON Pointer into the artifact — including `properties` and
+`items` segments for fields, nested elements, property IRIs
+(`/properties/@context/properties/<key>`), repeating elements, and standalone
+multi-valued fields under `/items`. Findings whose pointer matches an editable
+setting appear in the navigable summary, and `revealValidationFinding(location)`
+jumps straight to that control (returning `false` and leaving unrecognized
+locations in the report as unmapped findings).
 
-Accepted edits and document replacement retire host findings. Assign `[]` to
-clear them explicitly. Discard replies for obsolete submissions before assigning
-a report, and render host messages as text. Warnings do not block saving.
+Host findings clear automatically on the next accepted edit or document load, or
+immediately when you assign `[]`. Ignore responses from earlier superseded
+submissions before assigning `validationFindings`, render host messages as plain
+text, and note that warnings do not block saving.
 
 ## Validate a Merged Payload
 
-A host that merges edits into a stored artifact must account for
-`validationReport.superseded`. Each entry identifies a stored shape CED could
-not represent and the validator refuses, with a JSON Pointer `location`, a `code`,
-and an optional replacement `value`. Apply the replacement to the stored copy,
-or remove the value when no replacement is present, before merging. Otherwise
-the merge can restore a defect the author cannot repair in the interface.
+When a host merges designer edits back into an existing stored document, check
+`validationReport.superseded` first. Each entry identifies a stored value that
+CED could not edit directly and that validation rejects, providing its JSON
+Pointer `location`, `code`, and optional replacement `value`. Apply that
+replacement (or delete the property when no replacement is provided) on the
+stored copy before merging so the merge does not reintroduce an error the author
+cannot fix in the UI.
 
-`superseded` stays fixed until the next load and does not itself change `canSave`.
-Call `validateArtifact(payload, kind?)` to check the exact final payload. It
-returns `{ findings, structurallyValid, canSave, isValid }` without changing the
-open document. Omit `kind` to infer it from the artifact's `@type`.
+`superseded` remains fixed until the next document load and does not change
+`canSave`. To verify the final merged object without touching the open editor,
+call `validateArtifact(payload, kind?)` (omitting `kind` infers it from `@type`),
+which returns `{ findings, structurallyValid, canSave, isValid }`.
 
 ## Track Changes and Adopt Saved Documents
 

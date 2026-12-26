@@ -8,29 +8,29 @@ No frontend files are copied into nginx.
 
 ## Build the Frontends
 
-With the infrastructure and initialized backend from the preceding pages running, execute the
-full frontend reactor:
+With the infrastructure and initialized backend from the preceding pages running, build and start
+the frontends:
 
 ```bash
 cedarcli build frontends
 ```
 
-This builds current local component and application sources, runs the applicable unit, integration,
-browser and visual checks, deploys the frontends, verifies the served component bytes, and runs
-whole-stack smoke. Development builds have Maven-like SNAPSHOT semantics: uncommitted component
-changes flow into every consumer without publication, manual dependency updates or extra approval.
-Deployment installs missing or stale dependencies in the live frontend checkouts automatically
-before applying the built components; there is no separate first-install npm step.
+This compiles your checked-out components and frontend applications — including uncommitted
+edits — runs the applicable unit, integration, browser, and visual checks, deploys the built
+bundles into the local frontends, verifies what the servers serve, and runs whole-stack smoke
+tests. Because development builds behave like Maven snapshots, local component changes flow into
+every consuming application without publishing packages or editing `package.json` pins, and
+missing or out-of-date npm dependencies in the frontend checkouts are installed automatically.
 
-Run it after component or dependency changes and after pulling coordinated frontend updates.
-Matching earlier passing checks are reused automatically; `--no-reuse` forces every check to run.
-Use `cedarcli test frontends` when only the build and checks are wanted. That command does not
-deploy or start the frontends.
+Re-run `cedarcli build frontends` after changing shared components, updating dependencies, or
+pulling coordinated frontend updates. Checks whose inputs match an earlier passing run are reused
+automatically (pass `--no-reuse` to run every suite again), and `cedarcli test frontends` runs the
+same build and test suites without deploying or starting the servers.
 
 ## Start the Frontend Tier
 
-The full reactor already starts the frontends. On a later visit, start an already-built and
-configured installation with:
+`cedarcli build frontends` leaves the frontends running. On a later visit, start an already-built
+and configured installation with:
 
 ```bash
 cedarcli native start all

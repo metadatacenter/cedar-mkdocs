@@ -32,15 +32,13 @@ trains. A train gives each layer an exact identity and records the source commit
 used to create it. The Docker CLI never guesses from whichever Maven snapshot, npm dist-tag, or
 container tag happened to be uploaded last.
 
-CEDAR maintainers create a complete published set with `cedarcli publish train`. The
-[train workflow](../developer-guide/cedarcli/publishing.md#publish-an-immutable-build-train)
-builds the Maven and npm packages and then verifies the two Java base images
-and 24 runtime images. A clean verifier pulls all 26 images, checks their
-digests and provenance, starts a fresh deployment and runs whole-stack smoke.
-The deployable Docker pointer advances only after verification succeeds.
-`cedarcli publish train-status "$TRAIN_ID"` shows that
-major-stage state and recovery decision without the GitHub matrix noise; add `--watch` for compact
-live Maven, npm, and Docker-matrix progress.
+CEDAR maintainers publish a coordinated set of Maven artifacts, npm packages, and Docker images
+with `cedarcli publish train`. That
+[build-train workflow](../developer-guide/cedarcli/publishing.md#publish-an-immutable-build-train)
+builds the packages and container images, verifies their digests, starts a fresh stack to run
+whole-stack smoke tests, and marks the train as the latest verified Docker release only after
+those checks succeed. Maintainers follow progress with `cedarcli publish train-status "$TRAIN_ID"`
+(adding `--watch` for live updates).
 
 An ordinary installation does not run that publication workflow and does not need to build the
 images. `cedarcli docker start all` selects the most recently verified train, and the pull policy

@@ -23,5 +23,5 @@ The surviving versions remain one series:
 
 A series with a draft and no surviving published version shows only its draft. Deleting a version
 never moves existing instances to another template or replaces definitions embedded in other
-artifacts. The document and search projections may briefly lag the graph while a failed update is
-retried; the server records the work so it can resume after a restart.
+artifacts. Search results and listings may take a moment to reflect the updated history while
+background reindexing completes.

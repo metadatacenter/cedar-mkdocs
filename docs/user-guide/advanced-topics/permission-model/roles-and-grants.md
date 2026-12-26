@@ -40,9 +40,9 @@ The roles are cumulative. **Editor** includes every **Viewer** action. **Manager
 Assigning **Viewer**, **Editor** or **Manager** to a user or group on one artifact or folder is called
 a **direct grant**.
 
-The owner is the single user recorded as responsible for the resource. The owner has every **Manager**
-capability. The owner alone can transfer ownership to another user. The transfer makes the other user
-the owner. The previous owner no longer owns the resource.
+The **owner** is the single user responsible for the resource. The owner holds every **Manager**
+capability and is the only person who can transfer ownership to someone else, at which point the
+new user becomes the owner and the previous owner gives up ownership.
 
 The **Editor**/**Manager** boundary is deliberate. A user with the **Editor** role on a resource may
 change its content but may not change which users or groups can access it. Changing that access
@@ -64,12 +64,11 @@ every group member with the additional capabilities provided by this role.
 | Add or remove members | — | ✓ |
 | Add or remove a **Group Administrator** role | — | ✓ |
 
-Membership is not a role. Every **Group Administrator** is also a member. A **Group Administrator**
-therefore has every member capability.
+Membership is distinct from the administrator role, though every **Group Administrator** is also a
+member and therefore has all member capabilities.
 
-A grant to a group applies to every current member of that group. A user added to the group gains the
-access given to the group. A user removed from the group loses the access received through the group.
-Another grant may still provide that user with access.
+Any grant given to a group applies automatically to its current members: joining the group adds
+that access, and leaving removes it (unless another grant still applies to the user).
 
 The built-in **Everyone** group can be assigned the **Viewer** role. It cannot be assigned the
 **Editor** role or the **Manager** role. Assigning the **Viewer** role to the **Everyone** group gives

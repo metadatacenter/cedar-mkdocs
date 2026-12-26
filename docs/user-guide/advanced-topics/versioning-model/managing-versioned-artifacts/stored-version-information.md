@@ -21,24 +21,24 @@ does not grant repair authority.
 
 ## Latest-Version Flags
 
-The graph and search index maintain three derived flags for each schema artifact. They describe the
-whole version series, independently of folders, owners and access permissions.
+Alongside the artifact document, CEDAR tracks three latest-version flags for each schema artifact.
+These flags reflect the state of the version series as a whole, independent of folders, ownership,
+or sharing permissions.
 
 | Flag | True For |
 |---|---|
-| `isLatestVersion` | The sole surviving draft, if one exists; otherwise the newest surviving published version. |
-| `isLatestDraftVersion` | The sole surviving draft. False for every version when there is no draft. |
-| `isLatestPublishedVersion` | The newest surviving published version. False for every version when there is no published version. |
+| `isLatestVersion` | The current draft, if one exists; otherwise the newest published version. |
+| `isLatestDraftVersion` | The current draft (false across the series when no draft exists). |
+| `isLatestPublishedVersion` | The newest published version (false across the series when no version has been published). |
 
-“Newest” follows the increasing numeric `major.minor.patch` versions in the series. Publishing,
-creating a successor draft and deleting a version maintain these flags across the surviving series.
-A copy starts an independent series. Ordinary document edits do not change version numbers,
-publication status or predecessor links; those belong to lifecycle operations. Privileged content
-repairs must preserve the series metadata unless a separately reviewed lifecycle migration changes
-both the document and graph consistently.
+Here "newest" means the highest `major.minor.patch` version number in the series. CEDAR updates
+these flags automatically whenever you publish a version, create a new draft, or delete a version,
+while copying an artifact starts a fresh series of its own. Ordinary edits and administrative
+repairs leave version numbers, publication status, and predecessor links untouched — those change
+only through lifecycle operations.
 
-The default **Latest** filter selects `isLatestDraftVersion` or `isLatestPublishedVersion`, then
-applies access, folder and other filters. If the current version is inaccessible, an earlier
-accessible version does not become latest for that user. A filter for `isLatestVersion` alone selects
-at most one artifact in the series. Missing flags on legacy data require reconciliation from its
-history; they do not define another kind of latest version.
+In the Workspace, the default **Latest** filter matches artifacts where either
+`isLatestDraftVersion` or `isLatestPublishedVersion` is true, and then applies folder, search, and
+access filters. If you cannot read the newest version in a series, an older readable version is not
+promoted to "latest" for your view. Filtering on `isLatestVersion` alone returns at most one
+artifact per series.

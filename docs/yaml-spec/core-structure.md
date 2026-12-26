@@ -131,9 +131,8 @@ A field's `type` is one of 27 field types, each collecting a particular kind of 
 
 ## Model Version
 
-Full YAML states `modelVersion` at the root of each schema document. Writers also
-include the appropriate version on each nested schema. Compact YAML omits it.
-Instances do not carry it.
+Full YAML records `modelVersion` at the root of each schema document and on each nested schema,
+whereas compact YAML and instances omit it.
 
 | Model Version | Applies To |
 | --- | --- |
@@ -145,10 +144,9 @@ an artifact or a pinned reference identifies a revision independently of the mod
 
 ## Schema Extensions
 
-A template, element, or field can carry application-specific metadata in `extensions`.
-Supply exactly two mappings. `prefixes` binds each prefix to an absolute namespace
-IRI. `properties` contains keys qualified by those prefixes, with values that may
-include objects and arrays.
+A template, element, or field can carry application-specific metadata under `extensions` using two
+mappings: `prefixes` binds each custom prefix to an absolute namespace IRI, and `properties` holds
+keys qualified by those prefixes (whose values may be scalars, objects, or arrays).
 
 ```yaml
 extensions:
@@ -158,13 +156,13 @@ extensions:
     catalog:protocolIds: ["0904", "0912"]
 ```
 
-Use a prefix matching `[A-Za-z_][A-Za-z0-9_-]*`. CEDAR's standard prefixes and
-`_annotations` are reserved. These properties describe the schema artifact and
-add no questions to the form. Standalone [value constraints](value-constraints.md) allow custom
-namespace bindings in `extensions.prefixes` (with empty `properties: {}`) but no top-level
-extension properties. In [JSON Schema](../json-schema-spec/semantics.md#schema-extensions)
-the prefix goes in `@context` and the property sits beside `schema:name`.
-For a named literal or IRI, see [Annotations](annotations.md).
+Custom prefixes must match `[A-Za-z_][A-Za-z0-9_-]*` and cannot reuse CEDAR's standard prefixes or
+`_annotations`. Extension properties annotate the schema artifact itself rather than adding fields
+to the form. Standalone [value constraints](value-constraints.md) may declare custom namespace
+prefixes in `extensions.prefixes` (with `properties: {}`), but cannot carry top-level extension
+properties. In [JSON Schema](../json-schema-spec/semantics.md#schema-extensions), custom prefixes
+sit in `@context` and extension properties appear beside `schema:name`. For a simple named literal
+or IRI attachment, see [Annotations](annotations.md).
 
 ## Keys Outside the Form
 

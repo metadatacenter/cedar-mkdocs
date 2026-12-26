@@ -77,49 +77,51 @@ individual authorization and response rules.
 | Update the inclusion subgraph | `POST /command/update-inclusion-subgraph` | Update body described in Swagger |
 | Preview or run recursive folder deletion | `GET` and `POST /folders/{id}/deletion` | `GET` returns the deletion inventory, blockers, and a confirmation token; `POST` submits that token |
 
-On `POST /artifact-conversions`, standalone value constraints accept JSON or full/minimal YAML
-(compact YAML is refused with 400) and convert to `jsonld`, `json`, or full/compact `yaml` via
-`format`/`compact` or `Accept` (they have no `rdf-nquad` form and return 406 for it). Verified JSON
-fields, elements, and templates with value-constraint bindings also support full or compact `yaml`
-output. Other artifacts must be sent as JSON (non-object JSON or unconvertible JSON-LD returns 400)
-and convert to `jsonld`, `json`, or `rdf-nquad`; use an artifact `GET` with `format=yaml` to
-retrieve stored content as YAML. The replaced `/command/validate`, `/command/convert`,
+On `POST /artifact-conversions`, standalone value constraints may be submitted as JSON or as full
+or minimal YAML (compact YAML returns 400) and can be converted to `jsonld`, `json`, or full or
+compact `yaml` via the `format` and `compact` query parameters or the `Accept` header; requesting
+`rdf-nquad` returns 406 because value constraints have no RDF N-Quads representation. Verified JSON
+fields, elements, and templates that carry value-constraint bindings can also be converted to full
+or compact YAML. All other artifact types must be submitted as JSON — non-object JSON or
+unconvertible JSON-LD returns 400 — and convert to `jsonld`, `json`, or `rdf-nquad` (to fetch a
+stored artifact as YAML, call its `GET` endpoint with `format=yaml`).
+
+The older command routes (`/command/validate`, `/command/convert`,
 `/command/check-update-template/{id}`, `/command/publish-create-draft-template/{id}`,
-`/command/inclusions-subgraph-preview`, and `/command/inclusions-subgraph-update` routes were
-withdrawn starting in 3.0.6. The former rename, ownership, DOI, and publication
-command routes are likewise replaced by the PATCH routes above.
+`/command/inclusions-subgraph-preview`, and `/command/inclusions-subgraph-update`) were retired in
+3.0.6, as were the legacy rename, ownership, DOI, and publication command routes now handled by the
+`PATCH` endpoints above.
 
 ## Categories and Users
 
 Attach or detach categories on an artifact with `POST /command/attach-categories` and
-`POST /command/detach-categories`. Authorization is checked before any change is applied. An
-artifact may carry a category together with its subcategories; attaching a category that is already
+`POST /command/detach-categories`, which check permissions before making any change. An artifact
+may belong to both a category and its subcategories; attempting to attach a category that is already
 attached returns `409 Conflict` (`categoryAlreadyAttached`), and the root category cannot be
-attached (`400`). Categories have no `attachable` flag (sending one is refused with `400`).
-`GET /categories/tree` includes `currentUserPermissions` on each node.
+attached (`400`). Categories do not support an `attachable` flag (sending one returns `400`), and
+each node returned by `GET /categories/tree` includes `currentUserPermissions`.
 
-`GET /users` on the resource server returns a paged list of users, ordered by identifier, or
-filtered and ordered by name when `q` is supplied. Email addresses are omitted from the listing.
+`GET /users` on the resource server returns a paged list of users ordered by identifier — or
+filtered and ordered by name when `q` is supplied — with email addresses omitted.
 
 ## Terminology Parameters
 
-The terminology API uses `source_acronym`, `version_id`, `property_iri`, and `term_iri` in query
-strings where those concepts are accepted. JSON bodies use `sourceAcronym`, `versionId`,
-`propertyIri`, and `termIri`. Do not apply query-string spelling to a JSON body or artifact model.
+Query strings on the terminology API use snake_case parameter names (`source_acronym`,
+`version_id`, `property_iri`, and `term_iri`), while JSON request and response bodies use camelCase
+(`sourceAcronym`, `versionId`, `propertyIri`, and `termIri`). Keep each spelling to its own layer
+rather than reusing query-string names inside JSON bodies or artifact documents.
 
-The first-generation BioPortal routes use `/bioportal/property-search` and
-`/bioportal/search?source_acronym=...&term_iri=...`. The search parameter `sources` retains its
-separate meaning; it is not an alias for `source_acronym`. Current local release resolution is
-unified under `GET /versions/current`, which accepts one of `source_acronym`, `term_iri`, or
-`collection` (with optional `source_system`, defaulting to `bioportal`), or `source_acronym`
-together with `term_iri` to resolve that source's latest local release only when it contains that
-exact term.
+The BioPortal-prefixed routes include `/bioportal/property-search` and
+`/bioportal/search?source_acronym=...&term_iri=...` (note that the search parameter `sources` has a
+distinct meaning and is not an alias for `source_acronym`). Local release lookup is consolidated
+under `GET /versions/current`, which accepts `source_acronym`, `term_iri`, or `collection` (plus
+an optional `source_system`, defaulting to `bioportal`), or `source_acronym` together with
+`term_iri` to find the latest local release of that source containing that exact term.
 
-Since 3.0.6, the hierarchy endpoint (`GET /search/hierarchy`) rejects the former camelCase query
-parameters with HTTP 400. `POST /bioportal/validate-term` also rejects the old `iri` request
-key. Use `termIri` (or `system` and `code`, with optional `version` and `codeMapping`) with
-`valueConstraints`. Preserve the model's `termUri` inside
-an action. These names apply at different levels.
+Starting in 3.0.6, `GET /search/hierarchy` rejects legacy camelCase query parameters with 400, and
+`POST /bioportal/validate-term` rejects the former `iri` request key. Send `termIri` (or `system`
+and `code`, with optional `version` and `codeMapping`) alongside `valueConstraints`, while keeping
+`termUri` inside any `_valueConstraints.actions` entries where the artifact model requires it.
 
 ### Verify a Term
 
@@ -151,42 +153,41 @@ curl "$CEDAR_TERMINOLOGY_API/bioportal/validate-term" \
   }'
 ```
 
-Read `status` in the response. `passed` and `failed` report a membership
-decision. `notChecked` and `unavailable` mean the service could not establish
-one. For example, an unavailable pinned release yields `unavailable` on this
-endpoint. For `system` and `code` checks, `resolution` reports the release and
-`codeMapping` used, and ambiguous codes return `controlledTermCodeAmbiguous`
-with `candidates`. Rate-limited requests — including upstream BioPortal
-rate-limit refusals — answer `429 Too Many Requests` with a `Retry-After`
-header. See [Controlled Terms and External Authorities](../cedar-artifact-validation-architecture.md#controlled-terms-and-external-authorities)
-for how those outcomes affect saving.
+In the response, `status` reports the verification outcome: `passed` and `failed` indicate a
+definitive membership decision, whereas `notChecked` and `unavailable` mean the service could not
+determine membership (for instance, when a requested pinned release is unavailable). When checking
+by `system` and `code`, `resolution` reports the resolved release and `codeMapping`, and an
+ambiguous code returns `controlledTermCodeAmbiguous` alongside the matching `candidates`. Requests
+that hit a rate limit — including upstream BioPortal limits — return `429 Too Many Requests` with a
+`Retry-After` header. See
+[Controlled Terms and External Authorities](../cedar-artifact-validation-architecture.md#controlled-terms-and-external-authorities)
+for how these outcomes affect saving.
 
 ### Retrieve a Class
 
-For `GET /bioportal/ontologies/{acronym}/classes/{id}`, percent-encode the full term IRI as one
-path segment, including `%25` for a literal percent sign. Literal `+`, `%2B`, `%25` and `%2F`
-remain distinct identifiers after that single transport decode. An optional `lang` query parameter
-(BCP 47 tag, such as `fr`) selects the returned label language for locally served ontologies and is
-ignored for BioPortal-proxied ones; `POST /bioportal/integrated-search` accepts the same `lang`
-parameter. An existing locally served class
-returns 200 with its identifier and label. A term
-absent from a known local ontology returns 404 with the standard CEDAR JSON error body;
-backend and upstream failures retain their distinct error responses.
+When calling `GET /bioportal/ontologies/{acronym}/classes/{id}`, percent-encode the full term IRI
+as a single path segment, encoding any literal `%` as `%25` so that `+`, `%2B`, `%25`, and `%2F`
+stay distinct after the single path decode. For locally served ontologies, an optional BCP 47 `lang`
+query parameter (such as `fr`) selects the preferred label language (it is ignored for requests
+proxied to BioPortal; `POST /bioportal/integrated-search` accepts the same `lang` parameter). A
+found class returns 200 with its identifier and label, a term missing from a known local ontology
+returns 404 with the standard CEDAR JSON error body, and backend or upstream failures return their
+corresponding server error responses.
 
 ## Request Bodies and Field Types
 
-The inclusion-subgraph query and update operations require a JSON object. A literal JSON `null`
-body is refused with HTTP 400 and the normal JSON error envelope.
+Both inclusion-subgraph endpoints require a JSON object body and reject a literal JSON `null` with
+400 and the standard error body.
 
-Folder, category, and group creates and replacements require string values for `schema:name` and
-`schema:description`. Numbers, booleans, arrays and objects are refused with 400 before storage;
-values are not converted to strings. An empty description (`""`) remains valid. Merge-patch
-updates (`application/merge-patch+json`) on folders, artifacts, categories, and groups also require
-strings when these properties have values: omitting a property preserves it,
-`schema:description: null` removes the description, and a null name is refused. Conditional updates
-require the current ETag in `If-Match`.
+Creating or replacing a folder, category, or group requires string values for `schema:name` and
+`schema:description` (an empty description `""` is allowed); numbers, booleans, arrays, and objects
+are rejected with 400 rather than converted to strings. Merge-patch updates
+(`application/merge-patch+json`) on folders, artifacts, categories, and groups follow the same type
+rules: omitting a property leaves it unchanged, setting `schema:description` to `null` clears the
+description, setting `schema:name` to `null` is rejected, and conditional updates require the
+current ETag in `If-Match`.
 
-On the Messaging service, `POST /messages` accepts `application/json` and returns `201 Created`
-with `Location` and `ETag`. A different media type is refused with 415, and a literal JSON `null`
-is refused with 400. `PATCH /messages/{id}` requires `application/merge-patch+json` and the
-message's current ETag in `If-Match`.
+On the Messaging service, `POST /messages` requires `application/json` (other media types return
+415 and a literal `null` returns 400) and responds with `201 Created`, `Location`, and `ETag`.
+`PATCH /messages/{id}` requires `application/merge-patch+json` and the message's current ETag in
+`If-Match`.

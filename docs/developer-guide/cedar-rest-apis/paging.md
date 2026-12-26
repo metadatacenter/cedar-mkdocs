@@ -46,88 +46,86 @@ resource server or `collection` on the terminology server. A client walks a list
 `paging.next` until it is absent, or by adding the number of rows it received to `currentOffset` and
 asking again.
 
-The Monitor relays Resource job listings (search index rebuilds) through its own `/jobs` endpoint.
-Its paging links stay on the caller-facing Monitor URL, including HTTPS ingress, and preserve the
-page query parameters. OpenView folder-listing links likewise retain the public HTTPS origin.
-`GET /groups` on the group server and `GET /users` on the resource server (with optional `q` name
-filtering) also use this paging envelope and refuse out-of-range limits or offsets with 400.
+A few endpoints return lists with slight differences worth keeping in mind before treating an
+arbitrary collection as a standard page:
 
-The terminology catalog route `GET /bioportal/ontologies` returns an array without this paging
-envelope; each entry's `details` includes `categories` and `numberOfClasses` when available. Value
-constraint expansion (`GET /value-constraints/{id}/expand` and its `/open` and OpenView relays) uses
-its own compact paging envelope (`limit` or `count` from 1 to 200, default 50, with `total`,
-`totalCapped`, and `members`), described in
-[List Admitted Terms](working-with-artifacts.md#list-admitted-terms). Check the operation schema
-before treating an arbitrary collection response as a page.
-
-For `GET /folders/{id}/contents-extract`, `field_names=schema:name,categories` selects the
-name and category identifiers alongside each resource's `@id` and `resourceType`. Every supplied
-paging link preserves `field_names`, filters and sorting, so clients can follow the links without
-rebuilding the query. Omitting `field_names` returns only `@id` and `resourceType` on every page.
+- **Monitor, OpenView, Group, and User listings.** The Monitor relays Resource job listings (such
+  as search index rebuilds) through `/jobs`, keeping paging links on the caller-facing Monitor URL
+  with the query parameters intact. OpenView folder listings likewise preserve the public HTTPS
+  origin. `GET /groups` on the group server and `GET /users` on the resource server (which accepts
+  an optional `q` name filter) also use the standard paging envelope and reject out-of-range
+  `limit` or `offset` values with 400.
+- **Folder extract listings (`GET /folders/{id}/contents-extract`).** Pass
+  `field_names=schema:name,categories` to include names and category identifiers alongside each
+  resource's `@id` and `resourceType`; omitting `field_names` returns only `@id` and
+  `resourceType`. Every paging link preserves `field_names`, filters, and sorting so clients can
+  follow links directly without rebuilding the query.
+- **Non-standard envelopes.** `GET /bioportal/ontologies` returns a plain array without a paging
+  envelope (each entry's `details` includes `categories` and `numberOfClasses` when available).
+  Value-constraint term expansion (`GET /value-constraints/{id}/expand` and its `/open` and
+  OpenView relays) uses its own compact envelope — `limit` or `count` from 1 to 200 (default 50),
+  returning `total`, `totalCapped`, and `members` — described in
+  [List Admitted Terms](working-with-artifacts.md#list-admitted-terms).
 
 ## Variations on the Envelope
 
-Three kinds of listing answer a variation of the envelope, each because of something the listing
-cannot provide.
+Three kinds of listing answer with a variation of the envelope, each because of something the
+listing cannot provide.
 
 **A POST route has no `paging` links.** The terminology server's integrated search, integrated
-retrieve, versioned search and property search take their query in a request body, so there is no URL
-a link could carry it in. The rest of the envelope is the same, and a client asks for the next page by
-sending the next offset in a new body.
+retrieve, versioned search, and property search take their query in a request body, so there is no
+URL a link could carry it in. The rest of the envelope is the same, and a client asks for the next
+page by sending the next offset in a new body.
 
-`POST /bioportal/integrated-retrieve` treats its sources as one ordered concatenation: explicit
-classes, ontologies, branches, then value sets. Offsets and limits apply across source boundaries,
-including offsets not aligned to the limit. `totalCount` covers the concatenated results; a term
-present in multiple sources can appear more than once. Request the next window by adding the
-limit to the previous offset.
+On `POST /bioportal/integrated-retrieve`, the server concatenates the field's sources in a fixed
+order — explicit classes, ontologies, branches, and then value sets — and applies `offset` and
+`limit` across that combined sequence even when offsets do not align with the page size. Because
+`totalCount` covers the concatenated sequence, a term present in more than one source can appear
+more than once; request the next page by adding `limit` to the previous `offset`. For branch
+sources, a positive `maxDepth` limits how many levels below the branch root are included (1 for
+children, 2 for grandchildren; omitted or `0` means unlimited, and the branch root itself is
+excluded) before `totalCount` and pagination are calculated.
 
-For branch sources in integrated retrieval, positive `maxDepth` limits descendants before
-`totalCount` and pagination are calculated. Depth 1 includes children, depth 2 adds grandchildren,
-and omitted or zero depth is unlimited. The branch root is excluded. Depth-limited results keep
-the upstream descendant ordering and combine with other sources under the same offset contract.
+Integrated retrieval honors explicit `version` pins on every source kind, branch operators
+(`is-a`, `descendant-of`, `descendant-leaf`), and composed rules (`values` with optional
+`exclude`). If a requested pinned release, a value-set collection, a non-BioPortal source, or a
+`descendant-leaf` branch's ontology is not served locally, the route returns 422 (for example
+`pinnedVersionUnavailable`) rather than falling back to `latest`. A pinned class that does not
+exist in that release is simply omitted, and mixing pinned and unpinned sources keeps the same
+source ordering and overall pagination behavior.
 
-Integrated retrieval honors an explicit `version` on each ontology, branch, value-set or class
-source, as well as branch operators (`is-a`, `descendant-of`, `descendant-leaf`) and composed rules
-(`values` and optional `exclude`). A pinned release, a value-set collection or non-BioPortal source
-that is not served locally, or a `descendant-leaf` branch whose ontology is not served locally
-returns 422 (for example `pinnedVersionUnavailable`), with no fallback to latest. A pinned class
-absent from that release is omitted. Mixing pinned and unpinned sources preserves their source
-order, overlaps and the global offset/count contract.
+`POST /bioportal/integrated-search` uses `inputText` for the search string and `valueConstraints`
+for the field rules (with an optional BCP 47 `lang` query parameter for locally served
+single-source constraints). It applies any
+[exclusions](../../json-schema-spec/controlled-terms.md#actions) — or a composed rule's `exclude`
+list — across the combined matches before computing `totalCount` and slicing pages, so counts and
+pages reflect the filtered results. Because integrated retrieval enumerates sources directly rather
+than ranking search matches, the two routes can return terms in different orders.
 
-`POST /bioportal/integrated-search` applies the field's
-[exclusions](../../json-schema-spec/controlled-terms.md#actions) (or a composed rule's `exclude`
-operands) across the combined
-search results before paging. Use `inputText` for the search text and `valueConstraints` for the
-field constraints, with an optional `lang` query parameter (BCP 47 tag, honored for locally served
-single-source constraints). Counts and pages reflect the list after exclusion. A page of integrated
-retrieval enumerates the sources and can have a different order.
-
-Supply raw absolute term IRIs in JSON. Literal `+` and percent escapes such as `%2B` retain their
-identity in integrated search and retrieval; they are not form-decoded. Fully transport-encoded
-identifiers remain accepted and are decoded once for compatibility. Class GET and its children and
-descendant routes require the entire IRI encoded once as one path segment. Encode a literal percent
-sign as `%25`: raw `http://raw/CD3%2B` becomes `http%3A%2F%2Fraw%2FCD3%252B`. The read resolves the
-literal `%2B` identifier, preserving its distinction from `http://raw/CD3+`.
+When sending term IRIs in JSON request bodies to integrated search or retrieval, supply the raw
+absolute IRI directly: characters such as `+` and literal percent escapes like `%2B` are kept
+as-is rather than form-decoded (fully percent-encoded IRIs are still accepted and decoded once for
+compatibility). By contrast, GET routes that carry a term IRI in the URL path — such as class
+lookup, children, and descendants — require the entire IRI percent-encoded once as a single path
+segment, encoding a literal `%` as `%25` (for example, `http://raw/CD3%2B` becomes
+`http%3A%2F%2Fraw%2FCD3%252B` so it stays distinct from `http://raw/CD3+`).
 
 **A listing that cannot know its exact total answers `countCapped`.** Some listings cannot afford to
-count every row, or read from a source that does not say how many it holds. Their `totalCount` is then
-the number the listing reached, and the response carries `countCapped: true` and no `last` link. The
-monitor's raw log rows, the bridge's ROR and NIH RePORTER searches, integrated search past its
-1,000-result window and the terminology property hierarchies answer this way. A client reads such a
-listing by following `next` rather than by computing the last page from the total.
+count every row, or read from a source that does not report its full size. Their `totalCount` is
+the number of rows the listing reached, accompanied by `countCapped: true` and no `last` link. The
+Monitor's raw log rows, the Bridge's ROR and NIH RePORTER searches, integrated search past its
+1,000-result window, and terminology property hierarchies all behave this way. Read these listings
+by following `next` rather than calculating the last page from `totalCount`.
 
-Terminology `POST /search` returns separate result blocks for `ontology`, `branch`,
-`class` and `valueSet`. Read the paging information for each requested type,
-for example `results.class.totalCount`. This endpoint uses `query` for the search
-text. It accepts an empty or omitted `query` when `sources` explicitly names the
-vocabularies to browse. Class and branch browsing uses the same snapshot pagination whether the
-current release is indexed, needs fallback, or is pinned. An empty corpus-wide search is refused.
-
-Terminology `POST /search` uses a bounded snapshot window for pinned branch searches and for named
-sources missing their current release in the index. It retains up to 1,000 matching branches per
-source; leaves do not consume this limit. `totalCount` counts the retained branches, and
-`countCapped` is true only if a source has additional matching branches. Exactly 1,000 matches in
-one source is an exact count. Page through the retained window with `limit` and `offset`.
+The terminology server's `POST /search` endpoint returns a separate paged block for each requested
+category (`ontology`, `branch`, `class`, and `valueSet`), so read each category's own envelope —
+for example `results.class.totalCount`. It takes the search text in `query`, and accepts an empty
+or omitted `query` when `sources` explicitly names the vocabularies to browse (an empty search
+across the entire corpus is refused). For pinned branch searches — or when a named source's current
+release is not in the search index — `POST /search` evaluates up to 1,000 matching branches per
+source (leaf classes do not count toward that limit), setting `countCapped: true` only when a
+source has more than 1,000 matches; you can page across those retained results with `limit` and
+`offset` as usual.
 
 **The bridge keys its rows by term IRI.** An authority search
 (`GET /ext-auth/{authority}/search-by-name`, where `authority` is `doi`, `nih-grant`, `orcid`,

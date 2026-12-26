@@ -14,11 +14,11 @@ cedarcli build java
 This builds the Java repositories in dependency order, including the event listener needed by
 Keycloak's setup on the infrastructure page. Unit and embedded integration tests run without a
 live CEDAR stack. Continue with certificates, infrastructure, and backend initialization before
-running the full frontend reactor on the final installation page.
+building and starting the frontends on the final installation page.
 
-To also compile and check the frontend sources before a backend is available, use
-`cedarcli build all`. It runs Java and frontend verification, including the applicable consumer
-demos, but does not activate a frontend runtime, restart applications, or run whole-stack smoke.
+To compile and verify the frontend sources as well before a backend is available, run
+`cedarcli build all`, which runs the Java and frontend checks (including consumer demos) without
+starting any servers or running whole-stack smoke tests.
 
 ## Build Java or Frontends Separately
 
@@ -37,22 +37,21 @@ For frontend-only work:
 cedarcli build frontends
 ```
 
-The frontend reactor uses current local library and component source, including uncommitted edits,
-with Java/Maven-like SNAPSHOT semantics. It builds and checks consumers, restarts local frontends,
-verifies served bundles and runs whole-stack smoke. No registry publication, pin update, commit or
-follow-up approval is required. Use `cedarcli test frontends` for builds and checks without deployment.
-Missing or failed local producers stop the build instead of falling back to older packages.
-The full reactor needs the configured, initialized backend and HTTPS router to be running.
-Its deployment and smoke steps are part of completion, not a separate command to remember.
+Frontend development builds work like Maven snapshots: `cedarcli build frontends` builds your
+checked-out libraries and components — including uncommitted edits — checks the applications that
+depend on them, restarts the local frontends, verifies the served bundles, and runs whole-stack
+smoke tests against the running backend and HTTPS router. You do not need to publish packages or
+update version pins in `package.json` first; if a required local library or component fails to
+build, the run stops rather than falling back to an older package. Use `cedarcli test frontends`
+when you want to build and run the test suites without restarting services or running smoke tests.
 
-`cedarcli build split-frontends` targets Workspace and Template Designer and automatically includes
-their local component producers. A native staging or production host explicitly uses the separate
-pinned workflow, `cedarcli build split-frontends --server-payload`, to produce source-hashed
-static `app` trees for nginx after the environment-specific Workspace and Designer URLs have been
-configured.
+To build only Workspace and Template Designer alongside their local component dependencies, run
+`cedarcli build split-frontends`. On a native staging or production server, pass `--server-payload`
+after configuring the environment URLs to generate locked, content-hashed static bundles for nginx.
 
-All Java-reaching build selectors run their unit and embedded integration suites by default. Use
-`--skip-tests` only for an explicit compile/install-only pass after the tests have already passed.
+All Java build commands (`java`, `parent`, `libraries`, `project`, `clients`, `this`, and `all`)
+run unit and embedded integration tests by default. Pass `--skip-tests` when you only want a quick
+compile-and-install pass after the tests have already succeeded.
 
 ## Build a Smaller Target
 

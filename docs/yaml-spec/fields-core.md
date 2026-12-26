@@ -29,10 +29,11 @@ The settings fall into a few groups.
 | `required` | boolean | optional | A value must be supplied. Default false. |
 | `recommended` | boolean | optional | A value is encouraged but not enforced. |
 
-These settings describe a complete answer. A structurally valid instance can still
-be incomplete. In the [JSON representation](../json-schema-spec/value-constraints.md#general-value-constraints),
-a parent normally requires the child key even when the answer is optional. Static
-and attribute-value fields carry neither setting. Defaults must satisfy the field's
+These settings govern answer completeness rather than structural validity — an instance with an
+unfilled required field can still be structurally valid, while in the
+[JSON representation](../json-schema-spec/value-constraints.md#general-value-constraints) the
+parent normally requires the child's key even when its answer is optional. Static and
+attribute-value fields carry neither setting, and any default value must satisfy the field's
 constraints.
 
 ### Repetition
@@ -49,9 +50,10 @@ that collects a list, so only a document written by hand leaves it out.
 | `minItems` | integer | optional | Minimum number of values, when the field collects a list. Absent means 0. |
 | `maxItems` | integer | optional | Maximum number of values. Omit for no upper bound. |
 
-The bounds count occurrences. A single-select list can repeat, with one choice
-per occurrence. A multi-select list allows several choices in one control. Both
-use arrays in JSON, distinguished by [`multipleChoice`](../json-schema-spec/value-constraints.md#literal-choices).
+Repetition bounds count occurrences: a repeating single-select list collects one option per
+occurrence, whereas a multi-select list allows several options in a single control. Both become
+arrays in JSON and are distinguished by
+[`multipleChoice`](../json-schema-spec/value-constraints.md#literal-choices).
 
 ### Property Binding
 
@@ -77,9 +79,9 @@ previous field rather than on a new line.
 | `hidden` | boolean | optional | The field is hidden in the form. |
 | `continuePreviousLine` | boolean | optional | Lay the field out on the same line as the previous one. |
 
-Both flags default to false. Hiding a field leaves its answer in
-the instance. Omit `continuePreviousLine` on static fields. Images and videos
-additionally carry `width` and `height` here; see [Static Fields](field-types/static-fields.md).
+Both flags default to `false`; hiding a field leaves its answer in the instance, and
+`continuePreviousLine` is omitted on static fields. Images and videos can also set `width` and
+`height` inside `configuration`; see [Static Fields](field-types/static-fields.md).
 
 ## Nested and Standalone Fields
 

@@ -10,16 +10,17 @@ revisions against their previous version.
 A standalone controlled-term value constraint supports four layers of rules
 under `_valueConstraints`:
 
-| Capability | Authoring Surface | Meaning |
+| Capability | Where to Author It | Meaning |
 |---|---|---|
 | Base values (`values`) | Term picker table | Individual terms, ontology branches (with depth and `operator`), whole ontologies, or references to published value constraints. |
 | Referenced value constraints | **Reference value constraint…** | Includes every term admitted by an exact published revision `{ id, version }` of another controlled-term (`iri`) value constraint. |
 | Intersection groups (`allOf`) | **Add intersection group…** | One-level group of at least two operands (terms, branches, ontologies, or references); admits only terms admitted by **every** member of the group. |
 | Top-level exclusions (`exclude`) | Collapsible **Exclude** section | Removes terms, branches, ontologies, references, or intersection groups from the admitted set. |
 
-Standalone value constraints retire per-ontology `exclusions`. CEVCD does not
-offer per-ontology exclusions on standalone artifacts and automatically lifts
-any legacy per-ontology exclusions it loads into the top-level `exclude` list.
+Standalone value constraints place all exclusions together under `exclude`
+rather than per ontology. CEVCD hides per-ontology exclusions on standalone
+artifacts and automatically moves any legacy per-ontology exclusions it loads
+into the top-level **Exclude** list.
 
 ### Branch Scope and Obsolete Terms
 
@@ -62,35 +63,37 @@ designer.config = {
 };
 ```
 
-### Callback Contracts
+### How Each Callback Works
 
-- **`searchValueConstraints(query)`** returns an array (or Promise) of
-  `CevcdValueConstraintSummary` objects
-  (`{ id, version, name?, description?, status?, datatype? }`). Only results
-  with `status === 'bibo:published'` and `datatype === 'iri'` (excluding the
-  artifact currently being edited) can be selected; other results are shown as
-  unavailable. When omitted, the designer asks the curator for an IRI and exact
-  version instead.
-- **`loadValueConstraint(id, version?)`** resolves the name, description, and
-  publication status of a referenced revision, since the artifact itself stores
-  only `{ id, version }`. CEVCD caches each `(id, version)` lookup once per
-  page. Return `null` when no such revision exists; reject with an error
-  carrying `status: 401` or `status: 403` when the current user lacks read
-  access. Unreadable references display as *Private value constraint* (or
-  *Shared value constraint* when `loadValueConstraint` is omitted or fails for
-  another reason), with the IRI preserved in a tooltip.
-- **`openValueConstraint(id)`** adds an icon-only Open button (accessible label
-  *"Open the value constraint"*) on each reference row. When omitted, no Open
-  button is rendered.
+**`searchValueConstraints(query)`** returns an array (or Promise) of
+`CevcdValueConstraintSummary` records containing `id`, `version`, and optional
+`name`, `description`, `status`, and `datatype`. Only published controlled-term
+revisions (`status === 'bibo:published'` and `datatype === 'iri'`, excluding the
+artifact currently open) can be selected; other items appear as unavailable.
+When this callback is omitted, the designer prompts the curator to enter an IRI
+and exact version manually.
+
+**`loadValueConstraint(id, version?)`** looks up the name, description, and
+publication status of a referenced revision, since the artifact itself stores
+only `{ id, version }`. CEVCD caches each `(id, version)` lookup for the
+lifetime of the page. Return `null` if the revision does not exist, or reject
+with an error carrying `status: 401` or `status: 403` when the user lacks read
+access. Unreadable references appear as *Private value constraint* (or as
+*Shared value constraint* when `loadValueConstraint` is omitted or fails for
+another reason), keeping the IRI available in a tooltip.
+
+**`openValueConstraint(id)`** adds an Open button (with the accessible label
+*"Open the value constraint"*) to each reference row. Leaving the callback unset
+hides the button.
 
 ## Preview Admitted Terms and Export
 
-Controlled-term value constraints show a **Preview** tab alongside **Rules**,
-**Annotations**, **Metadata**, and **Version**. Opening **Preview** expands
-the draft's rules into a paginated table (50 rows per page) with text
-filtering, an **Active terms only** filter (when `includeInactive` is enabled),
-a safety-limit notice (`totalCapped`), and CSV / JSON export (paged up to 200
-rows per request, capped at 5,000 rows).
+Controlled-term value constraints add a **Preview** tab alongside **Rules**,
+**Annotations**, **Metadata**, and **Version**. Opening **Preview** expands the
+current rules into a paginated table of 50 rows per page, complete with text
+filtering, an **Active terms only** toggle whenever `includeInactive` is enabled,
+a notice when `totalCapped` indicates the result cap was reached, and CSV or
+JSON export (fetched in pages of up to 200 rows, up to 5,000 rows in total).
 
 By default, CEVCD sends the draft's coded rules (`values`, and `exclude` /
 `includeInactive` when set) to `POST {terminologyBaseUrl}/value-constraints/expand`.
@@ -138,9 +141,10 @@ designer.config = {
 };
 ```
 
-Check `query.unsavedChanges`: a host may expand by stored identifier only when
-`query.unsavedChanges` is `false`. If the author edits rules after previewing,
-CEVCD marks the shown preview stale until refreshed or reopened.
+Always check `query.unsavedChanges`: expand by stored identifier only when
+`query.unsavedChanges` is `false`. Whenever the author edits the rules after
+opening Preview, CEVCD marks the preview out of date until it is refreshed or
+reopened.
 
 ## Compare Saved Revisions
 
