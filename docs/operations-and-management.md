@@ -3,7 +3,7 @@
 ## Software 
 
 All CEDAR software is stored in GitHub repositories. We created a
-GitHub organization called [metadatacenter](https://github.metadatacenter.org) to manage access to
+GitHub organization called [metadatacenter](https://github.com/metadatacenter) to manage access to
 the software. Since all CEDAR software is open source, we provide
 read access to all GitHub users.
 

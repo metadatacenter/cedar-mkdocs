@@ -7,52 +7,46 @@ Here are our Frequently Asked Questions for CEDAR.
 
 **What is CEDAR good for?**
 
-The CEDAR Workbench can be make an existing metadata or data processing pipeline better, 
+The CEDAR Workbench can make an existing metadata or data processing pipeline better,
 help you submit metadata to an existing repository, or serve as a full-service metadata repository. It can be used to collect metadata following any metadata standard or
 any other user-specified template (metadata form). It has also proven useful for capturing metadata models or structures, with the added benefit of quickly testing those models by
 entering real data.
 
 **How do I get an account on CEDAR?**
 
-Detailed instructions are available in our 
-CEDAR User Manual's [Accounts and Logging In chapter](https://metadatacenter.github.io/cedar-manual/basic_topics/a1_accounts_and_logging_in/).
+Detailed instructions are available in the
+[Accounts and Logging In](../accounts-and-logging-in.md) chapter.
 
-Just go to [the CEDAR application](https://workspace.metadatacenter.org), where you will see a login screen. You can register for the system using the Register link on that screen with your email address.
+Go to [the CEDAR Workspace](https://workspace.metadatacenter.org), where you will see a login screen. You can register for an account using the Register link on that screen with your email address.
 
 **I can't figure out what to do! How do I create a template or fill one out?**
 
-**[Quick reference for template creation](https://metadatacenter.github.io/cedar-manual/cedar_templates/c2_building_basic_templates/)**  If you want to create a template that people can then use, go to your home directory (using the Home button at upper left). To create a new template (or anything else) move the mouse pointer to the New button in the upper left, wait for the options to pop up, and select what you want to create.
+**[Building Basic Templates](../building-basic-templates.md)** — To create a template that people can use, go to your Workspace home folder, click **New+** in the upper left, and choose **Template** (or any other resource you want to create).
 
-**[Quick reference for filling out metadata](https://metadatacenter.github.io/cedar-manual/basic_topics/a5_filling_out_creating_metadata/)**  To fill out some metadata for a template, you'll need to find the template you're providing metadata for (hint: you can [search for it](https://metadatacenter.github.io/cedar-manual/basic_topics/a2_finding_resources/)), then control-click or right-click on the template and select "Populate" to generate a form to fill out. (If someone else has given you a link to fill out a CEDAR template, just go to that link in your browser.) Once you're logged in you'll be in the Metadata Editor, ready to start filling out metadata.
+**[Filling Out Metadata](../filling-out-metadata.md)** — To fill out metadata for a template, find the template in your Workspace (see [Finding Resources](../finding-resources.md)), then click its **Populate** action (or open its **⋮** menu and choose **Populate**) to open a new metadata form. If someone has shared a metadata creation link for a CEDAR template, opening that link takes you straight to the form once you sign in.
 
-For more startup information, go to our [CEDAR User Manual](https://metadatacenter.github.io/cedar-manual/), or to our [CEDAR training page](https://more.metadatacenter.org/tools-training/training-cedar), 
-which each have a variety of introductory content.
+For step-by-step walkthroughs, see the [CEDAR User Guide](../../user-overview/index.md) and the [CEDAR Tutorials](../../tutorials/index.md).
 
-**What makes CEDAR forms so special? Google forms/SurveyMonkey surveys can do most of this.**
+**What makes CEDAR forms so special? Google Forms or SurveyMonkey surveys can do most of this.**
 
-CEDAR has a number of features not available in Google forms or Survey Monkey surveys: real-time semantics; metadata smarts; a highly interoperable JSON-based model for 
-templates and metadata, and an API built for flexible integration with external systems.
+CEDAR has a number of features not available in general-purpose form tools: real-time semantics; metadata validation; a highly interoperable JSON-LD and YAML model for
+templates, value constraints, and metadata; and REST APIs built for integration with external systems.
 
-With CEDAR semantics, you control exactly what terms can satisfy a query—and as soon as the source ontology changes, users see the updated list in the drop-down choices. By connecting your questions to other questions on the same subject, and connecting your answers to other answers that use different words but mean the same thing, these semantic relations can be exploited in the resulting metadata. As CEDAR collects more metadata for more standards and external systems, those connections will become more valuable whenever you ask about existing metadata (or build new CEDAR templates!).
+With CEDAR semantics, you control exactly which ontology terms or value sets can satisfy a field—including reusable, versioned [value constraints](../value-constraints.md) and pinned vocabulary releases. By connecting your questions and answers to controlled vocabularies and persistent IRIs, the resulting metadata stays unambiguous and machine-actionable.
 
-And CEDAR knows a lot about entering metadata. For starters, it can give a list of (semantically precise!) controlled terms to choose from, and auto-suggest completions for you. And using CEDAR, your lab manager can pre-configure a form for the team to use, hiding all the irrelevant fields and pre-setting your team's defaults, 
-to make your job faster.
+CEDAR also helps users enter valid metadata with controlled-term autocomplete, field defaults, validation feedback, and reusable elements across templates.
 
-CEDAR's [model](../../yaml-spec/cedar-model.md) supports the specification of 
-templates for diverse metadata models, and interoperable metadata instances 
+CEDAR's [model](../../yaml-spec/cedar-model.md) supports the specification of
+templates for diverse metadata models and interoperable metadata instances
 containing the metadata that satisfies those templates.
 
-And CEDAR's [microservice-based APIs](https://more.metadatacenter.org/tools-training/cedar-api) provide rich access to all the fundamental services needed to integrate your software with the CEDAR system.
-
-Over time CEDAR developers will be adding more time savers, like pulling in metadata from other sources, or validating your metadata against domain-specific rules. You'll get these features for free as soon as they are available.
+CEDAR's [REST APIs](../../developer-guide/cedar-rest-apis/index.md) provide programmatic access to search, validate, retrieve, and manage resources across the CEDAR services.
 
 **What format is the metadata saved in? How can I access it?**
 
-We save the metadata as JSON-LD (in a Mongo database). We make it available (to those with access privileges) via the user interface, in both JSON-LD and the equivalent RDF. Click on the format (at the bottom of the screen) to choose how you want to view it 
-[detailed information in CEDAR's User Manual](https://metadatacenter.github.io/cedar-manual/sections/a3/4_viewing_resource_as_raw_metadata/)
+Metadata instances are stored as JSON-LD (in MongoDB). You can view and download metadata through the CEDAR interface, through [OpenView](../openview.md) when a resource is public, or through the [CEDAR REST APIs](../../developer-guide/cedar-rest-apis/working-with-artifacts.md#retrieve-an-artifact). See [Viewing Resource Information](../viewing-resource-information.md) for details.
 
-You can also access the metadata via the CEDAR API, in both of these formats, and in a "condensed JSON" format. That last format gets rid of lots of the links in the metadata 
-(including much of the rich semantics).
+Via the REST API, every artifact can be retrieved as JSON-LD (`format=jsonld`), simplified JSON without JSON-LD keywords (`format=json`), or CEDAR YAML (`format=yaml`, with optional `compact=true`). Metadata instances can also be exported as RDF N-Quads (`format=rdf-nquad`).
 
 The [JSON Schema Specification](../../json-schema-spec/index.md) describes how
 templates define the structure of JSON-LD metadata and includes a
@@ -61,55 +55,45 @@ The [YAML Specification](../../yaml-spec/index.md) describes the same metadata i
 
 **Is CEDAR open source, and if so, does it plan to continue to be open source?**
 
-Yes, and yes. You can find CEDAR source code at https://github.com/metadatacenter, and technical documentation at https://metadatacenter.github.io. 
-You can access our [complete list of CEDAR reference documentation](https://more.metadatacenter.org/references) for more information.
+Yes, and yes. You can find CEDAR source code at [github.com/metadatacenter](https://github.com/metadatacenter), and the full user, developer, and installation documentation at [metadatacenter.readthedocs.io](https://metadatacenter.readthedocs.io) (see the [documentation home page](../../index.md)).
 
 **Can you make it easier to work with templates and elements, e.g., nesting a template within a template?**
 
-Yes, but not yet. Right now, only an element or field can be included within a template. We have many feature ideas to make it easier to nest resources, including "live" resources.
+A template can include reusable elements and fields, and elements can be shared and reused across templates, but templates cannot be nested directly inside another template. See [Building Basic Templates](../building-basic-templates.md) for how to compose templates from reusable elements and fields.
 
 **I have a system that already has a collection of metadata. Can I put that into CEDAR without retyping everything?**
 
-Yes! The CEDAR APIs allow you to post your metadata content to CEDAR. You will need to define a template that will support your metadata content, and then format your metadata to match the corresponding CEDAR instance. One common way to do this is to create the template (the metadata form) the way you want it, then create an instance (one filled out metadata resource) using dummy data. You can inspect the format of the dummy instance (either downloading via API, or copying the text from the JSON-LD selector at the bottom of the instance form) in order to obtain the pattern that your instances will need to follow.
+Yes. The [CEDAR REST APIs](../../developer-guide/cedar-rest-apis/working-with-artifacts.md#create-and-validate-metadata) let you validate and post metadata instances programmatically in JSON-LD or YAML. A common approach is to create your template, populate one sample instance, and retrieve that instance through the API to see the exact structure your instances should follow.
 
-Our example repository on GitHub shows how to generate Java classes that produce CEDAR instances conforming to a particular template. You would need to write code to read the data from your XML archive and then use the API of the generated Java classes to copy values from your XML metadata into the Java object, which would then get serialized as JSON-LD.
+You can also construct and validate CEDAR artifacts programmatically with the [CEDAR Artifact Library](../../developer-guide/cedar-artifact-library.md) (Java) or the [CEDAR Model TypeScript Library](../../developer-guide/cedar-model-typescript-library.md) (TypeScript).
 
 **What is the 'link' field type for?**
 
-This is appropriate when you know the result has to be a URL, or some other type of IRI (the internationalized, generalized form of a URL). Unlike text fields, this field type validates the metadata entry to make sure it’s an IRI, and it produces appropriately typed RDF in the resulting metadata. Please reference the [Adding Fields section](https://metadatacenter.github.io/cedar-manual/sections/c2/2_adding_fields/)
-and the [Field Type Reference](https://metadatacenter.github.io/cedar-manual/sections/c2/field_type_reference/)
-for more information on field types.
+The Link field type is for values that must be a URL or other IRI (the internationalized, generalized form of a URL). Unlike text fields, it validates that the entry is an IRI and produces an `@id` IRI value in the resulting JSON-LD and RDF metadata. See [Building Basic Templates](../building-basic-templates.md) and the [Link Field specification](../../yaml-spec/field-types/link-field.md) for details.
 
 **What do you use for your identifiers?**
 
-We mint UUID-based IRIs to identify all our artifacts (metadata templates, metadata instances, folders, and even users). You can see the identifier in the URL for the page you’re on. In a CEDAR page with a URL that looks like this:
+We mint UUID-based IRIs to identify all CEDAR resources (templates, elements, fields, value constraints, metadata instances, folders, categories, groups, and users). For example, a Template Designer URL such as:
 ```
 https://designer.metadatacenter.org/templates/edit/https://repo.metadatacenter.org/templates/226d6778-5978-4d55-a284-d8e7ec522ca5?folderId=https:%2F%2Frepo.metadatacenter.org%2Ffolders%2F4036e319-5bb7-493f-8fe5-31a004f65a94
 ```
-you will see the first identifier string, like `https://repo.metadatacenter.org/templates/226d6778-5978-4d55-a284-d8e7ec522ca5`. This is the identifier for your artifact, in this case a template.
+contains the template's repository identifier `https://repo.metadatacenter.org/templates/226d6778-5978-4d55-a284-d8e7ec522ca5`.
 
-Note that the template identifier will not (yet) resolve in your browser if you do not prefix it with the appropriate CEDAR context, e.g., in this case `https://designer.metadatacenter.org/templates/edit/`.
-
-Detailed information on our identifiers is available at [How CEDAR Defines and Applies IRIs (URIs, URLs)](https://metadatacenter.github.io/cedar-manual/sections/c4/how_cedar_defines_and_accesses_identifiers/)
-
+A repository identifier names the resource itself rather than opening an editor page directly; opening it in a browser requires an application URL (such as `https://designer.metadatacenter.org/templates/edit/...` or an OpenView link). See [CEDAR Identifiers and IRIs](../cedar-identifiers-and-iris.md) for the complete rules.
 
 **How do I look up all instances of a template?**
 
-If you have read access to the template, 
-you can look in the metadata for the template to see all the instances
-to which you have read or write access. See [Viewing Resource Metadata](https://metadatacenter.github.io/cedar-manual/a3/5_viewing_resource_metadata/)
-to learn how to find the metadata for an artifact in the CEDAR Desktop.
+If you have read access to the template, select it in the CEDAR Workspace and open the **Details** panel on the right to see the **Instances** section, which lists the instances you can read along with the total count. See [Viewing Resource Information](../viewing-resource-information.md#in-the-cedar-workspace).
 
-Use the API search feature (`GET /search` with `is_based_on` set to the template's identifier) to find all the related instances. See the [API search documentation](https://resource.metadatacenter.org/api/#/Search/search) for the details.
+You can also query instances programmatically with `GET /search` (setting `is_based_on` to the template's identifier) or `GET /templates/{id}/references`. See the [API search documentation](https://resource.metadatacenter.org/api/#/Search/search) and [Working With Artifacts](../../developer-guide/cedar-rest-apis/working-with-artifacts.md) for details.
 
 **How do I enter diacritics and other special characters?**
 
-You should be able to enter them the same way you would in any other text entry in your computer—
-use the character chooser, or change your keyboard (both software tools are part of the computer operation system),
-or copy the special characters from another document and paste them into CEDAR.
-Please tell us if there is a CEDAR field that does not handle them correctly.
-(We have fixed a bug that caused these to become corrupted under certain conditions.)
+You can enter them the same way you would in any other text entry on your computer—
+use the character chooser, switch keyboard layouts,
+or copy and paste the special characters from another document into CEDAR.
+Please report an issue if any CEDAR field does not handle special characters properly.
 
 **Can I deploy CEDAR in my own computing environment?**
 
-Yes. We have [detailed instructions about deploying CEDAR](https://metadatacenter.readthedocs.io/en/latest/install-overview/).
+Yes. See the [Install Guides](../../install-overview/index.md) for Docker, native, and hybrid deployment instructions as well as embeddable component integration guides.
