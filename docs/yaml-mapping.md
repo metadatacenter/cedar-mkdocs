@@ -1,0 +1,571 @@
+# YAML and JSON Schema Mapping
+
+The [YAML Specification](yaml-spec/index.md) and the
+[JSON Schema Specification](json-schema-spec/index.md) serialize the same
+[CEDAR model](yaml-spec/cedar-model.md). Every template, element, field, standalone value
+constraint, and metadata instance can be expressed in either format, and CEDAR's Java and
+TypeScript libraries translate between them through that shared model.
+
+The two formats look quite different because they are built on different foundations. YAML
+writes the CEDAR model directly: every artifact opens with a single `type` key, lists its
+members in display order under `children`, and keeps parent-relative settings together inside
+each child's `configuration` block. JSON embeds the same model inside JSON Schema Draft 4 and
+JSON-LD, so one YAML definition spreads across several structures: `@type` identifies the
+artifact kind, `type` and `properties` constrain the data shape, `@context` binds names to RDF
+properties, `_ui` governs form layout, and `_valueConstraints` holds answer rules.
+
+This mapping covers model `1.6.0` and the `1.7.0` representation of standalone value
+constraints and bound fields.
+
+## Artifact Kinds
+
+In YAML, a single `type` key distinguishes every kind of artifact and every field type.
+In JSON, schema artifacts identify their kind through `@type` while using JSON Schema's
+`type` keyword for the shape of the data they describe, and fields add `_ui.inputType` to
+select the control.
+
+| Artifact kind | YAML `type` | JSON `@type` | JSON representation |
+| --- | --- | --- | --- |
+| Template | `template` | `https://schema.metadatacenter.org/core/Template` | JSON Schema object describing a complete metadata record |
+| Element | `element` | `https://schema.metadatacenter.org/core/TemplateElement` | JSON Schema object describing a reusable group of children |
+| Field | One of 22 non-static field tokens | `https://schema.metadatacenter.org/core/TemplateField` | JSON Schema value object (or string array item for `attribute-value`) with `_ui.inputType` |
+| Static field | One of 5 `static-*` tokens | `https://schema.metadatacenter.org/core/StaticTemplateField` | Presentation-only object with `_ui.inputType` and no value schema |
+| Value constraint | `value-constraint` | `https://schema.metadatacenter.org/core/ValueConstraint` | Closed JSON-LD document (`schema:schemaVersion: "1.7.0"`), not a JSON Schema |
+| Template instance | `instance` | Optional instance classes (`@type`) | JSON-LD metadata record carrying `schema:isBasedOn` |
+| Element instance | `element-instance` | Optional instance classes (`@type`) | Standalone or empty typed JSON-LD element carrying `@context` and `@id` |
+
+## A Small Template in Both Formats
+
+Comparing a small template makes the structural shift clear before looking at individual keys.
+The YAML below defines the [Study template](json-schema-spec/index.md#a-study-template-and-its-instance)
+with one required title field and a repeating investigator element containing a required full
+name.
+
+```yaml
+type: template
+name: "Study"
+description: "A clinical study"
+instanceType: "https://example.org/Study"
+children:
+- key: "studyTitle"
+  type: text-field
+  name: "Study Title"
+  configuration:
+    required: true
+    propertyIri: "http://purl.org/dc/terms/title"
+- key: "pi"
+  type: element
+  name: "Investigator"
+  configuration:
+    multiple: true
+    minItems: 1
+    maxItems: 4
+    overrideLabel: "Principal Investigators"
+    propertyIri: "https://example.org/hasPI"
+  children:
+  - key: "fullName"
+    type: text-field
+    name: "Full Name"
+    description: "The full name of a person"
+    configuration:
+      required: true
+      propertyIri: "https://schema.org/name"
+```
+
+In JSON Schema, the same template separates display order, label overrides, property bindings,
+repetition bounds, and field requirements into distinct sections. The excerpt below omits the
+generated `$schema`, `title`, `description`, provenance, and standard `@context` declarations
+(see the [complete Study template](json-schema-spec/examples/study.json)).
+
+```json
+{
+  "@type": "https://schema.metadatacenter.org/core/Template",
+  "type": "object",
+  "schema:name": "Study",
+  "schema:description": "A clinical study",
+  "_ui": {
+    "order": ["studyTitle", "pi"],
+    "propertyLabels": {
+      "studyTitle": "Study Title",
+      "pi": "Principal Investigators"
+    },
+    "propertyDescriptions": { "studyTitle": "", "pi": "" }
+  },
+  "properties": {
+    "@context": {
+      "type": "object",
+      "properties": {
+        "studyTitle": { "enum": ["http://purl.org/dc/terms/title"] },
+        "pi": { "enum": ["https://example.org/hasPI"] }
+      }
+    },
+    "@type": {
+      "oneOf": [
+        { "type": "string", "format": "uri", "enum": ["https://example.org/Study"] },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "format": "uri", "enum": ["https://example.org/Study"] },
+          "uniqueItems": true
+        }
+      ]
+    },
+    "studyTitle": {
+      "@type": "https://schema.metadatacenter.org/core/TemplateField",
+      "type": "object",
+      "schema:name": "Study Title",
+      "_ui": { "inputType": "textfield" },
+      "_valueConstraints": { "requiredValue": true }
+    },
+    "pi": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "@type": "https://schema.metadatacenter.org/core/TemplateElement",
+        "type": "object",
+        "schema:name": "Investigator",
+        "_ui": {
+          "order": ["fullName"],
+          "propertyLabels": { "fullName": "Full Name" },
+          "propertyDescriptions": { "fullName": "The full name of a person" }
+        },
+        "properties": {
+          "@context": {
+            "type": "object",
+            "properties": {
+              "fullName": { "enum": ["https://schema.org/name"] }
+            }
+          },
+          "fullName": {
+            "@type": "https://schema.metadatacenter.org/core/TemplateField",
+            "type": "object",
+            "schema:name": "Full Name",
+            "schema:description": "The full name of a person",
+            "_ui": { "inputType": "textfield" },
+            "_valueConstraints": { "requiredValue": true }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+## Artifact Metadata and Provenance
+
+Every artifact carries a common envelope of descriptive, versioning, and provenance metadata;
+see [Core Artifact Structure](yaml-spec/core-structure.md) and
+[Artifact Provenance and Versioning](json-schema-spec/provenance.md).
+
+| YAML | JSON | Notes |
+| --- | --- | --- |
+| `id` | `@id` | Written as `null` in JSON before repository assignment; omitted in minimal YAML. |
+| `name` | `schema:name` | User-supplied artifact name. |
+| `description` | `schema:description` | Omitted in YAML when empty; written as an empty string in JSON. |
+| `identifier` | `schema:identifier` | Optional application-defined identifier on schema artifacts. |
+| `language` | `@context.@language` | Optional BCP 47 language tag inside the schema artifact's `@context`. |
+| `modelVersion` | `schema:schemaVersion` | `"1.6.0"` or `"1.7.0"`. The JSON Schema dialect is declared separately in `$schema`. |
+| `version` | `pav:version` | Artifact version as `major.minor.patch`. |
+| `status` | `bibo:status` | `draft` or `published` in YAML; `bibo:draft` or `bibo:published` in JSON. |
+| `previousVersion` | `pav:previousVersion` | Absolute IRI of the preceding version of the same schema artifact. |
+| `derivedFrom` | `pav:derivedFrom` | Absolute IRI of the source artifact when copied. |
+| `createdBy` | `pav:createdBy` | Creator user IRI, or `null` in JSON when unassigned. |
+| `createdOn` | `pav:createdOn` | Creation ISO-8601 timestamp, or `null` in JSON when unassigned. |
+| `modifiedBy` | `oslc:modifiedBy` | Last modifier user IRI, or `null` in JSON when unassigned. |
+| `modifiedOn` | `pav:lastUpdatedOn` | Last modification ISO-8601 timestamp, or `null` in JSON when unassigned. |
+| `annotations` | `_annotations` | Each named entry carries `value` or `id` in YAML, and `@value` or `@id` in JSON. |
+| `extensions.prefixes` | Custom prefix bindings in `@context` | Additional namespace prefixes declared on a schema artifact. |
+| `extensions.properties` | Qualified top-level properties | Structured extension values on templates, elements, and fields (omitted on standalone value constraints). |
+
+Several JSON Schema keywords — `$schema`, `title`, `description`, `required`,
+`additionalProperties`, and the standard prefix and term definitions in `@context` — are
+derived from the model when rendering JSON and have no separate YAML keys. To preserve
+assigned child identifiers, `propertyIri` bindings, `modelVersion`, versioning, and
+provenance across a YAML round-trip, serialize as [full YAML](yaml-spec/minimal-and-full.md)
+rather than compact or minimal YAML.
+
+## Templates, Elements, and Children
+
+In YAML, a template or element lists its members in an ordered `children` sequence, and each
+nested member keeps its parent-relative settings together inside `configuration`. In JSON,
+the child's schema lives under `properties`, its display order and label overrides belong to
+the parent's `_ui`, its RDF property mapping lives in `properties.@context.properties`, and
+a repeating child is wrapped in an array schema whose `items` holds the single-occurrence
+definition. See [Artifact Structure](json-schema-spec/structure.md) and
+[User Interface Rendering](json-schema-spec/rendering.md).
+
+| YAML | JSON | Notes |
+| --- | --- | --- |
+| `children` (each with `key`) | `properties.<key>` and `_ui.order` | `_ui.order` records display order; `properties` holds each child schema by key. |
+| `header` | `_ui.header` | Optional form header on a template or element. |
+| `footer` | `_ui.footer` | Optional form footer on a template or element. |
+| `instanceType` | `properties.@type` | Permitted RDF classes, encoded as a `oneOf` with `enum` on templates and elements. See [Instance Types](json-schema-spec/semantics.md#instance-types). |
+| `prefLabel` | `skos:prefLabel` | Preferred semantic label on a field, element, or standalone value constraint. |
+| `altLabels` | `skos:altLabel` | Alternate semantic labels on a field, element, or standalone value constraint. |
+| `configuration.propertyIri` | `properties.@context.properties.<key>.enum` | Single-entry `enum` binding the child key to an RDF property IRI. See [Property Mappings](json-schema-spec/semantics.md#property-mappings). |
+| `configuration.overrideLabel` | Parent `_ui.propertyLabels.<key>` | Parent-specific display label for the child. |
+| `configuration.overrideDescription` | Parent `_ui.propertyDescriptions.<key>` | Parent-specific display description for the child. |
+| `configuration.multiple` | Array wrapper (`"type": "array"`, child under `items`) | Omitted in YAML on inherently multi-valued fields (checkbox, multi-select list, attribute-value). |
+| `configuration.minItems`, `configuration.maxItems` | `minItems`, `maxItems` on the array wrapper | JSON writes `minItems` explicitly (using `0` when absent in YAML) and omits `maxItems` when unbounded. |
+| `configuration.required` | Child `_valueConstraints.requiredValue` | Answer completeness requirement (inside `items` when repeating). |
+| `configuration.recommended` | Child `_valueConstraints.recommendedValue` | Answer recommendation flag (inside `items` when repeating). |
+| `configuration.hidden` | Child `_ui.hidden` | Written at top level on a standalone YAML field. |
+| `configuration.continuePreviousLine` | Child `_ui.continuePreviousLine` | Written at top level on a standalone YAML field; omitted on static fields. |
+| `content` | Static field `_ui._content` | HTML for rich text, or URL for image and YouTube static fields. |
+| `configuration.width`, `configuration.height` | Static field `_ui._size.width`, `_ui._size.height` | Display dimensions in pixels; written at top level on a standalone YAML image or YouTube field. |
+
+A standalone field definition in YAML has no parent and therefore carries no `configuration`
+block (see [Nested and Standalone Fields](yaml-spec/fields-core.md#nested-and-standalone-fields)).
+Its own presentation settings (`hidden`, `continuePreviousLine`, `width`, and `height`) sit
+directly among the field's top-level keys, and it is neither required, recommended, nor
+repeating until placed inside a template or element.
+
+## Field Types
+
+CEDAR defines [27 YAML field types](yaml-spec/field-types/index.md) and
+[25 JSON `_ui.inputType` values](json-schema-spec/field-types.md). Twenty-three map one-to-one,
+while two JSON input types — `textfield` and `list` — each correspond to a pair of YAML field
+types.
+
+| YAML `type` | JSON `_ui.inputType` | Notes |
+| --- | --- | --- |
+| `text-field` | `textfield` | Literal value schema (`properties.@value`). |
+| `controlled-term-field` | `textfield` | IRI value schema (`properties.@id`) or controlled-term constraints. |
+| `text-area-field` | `textarea` | Multi-line literal string. |
+| `email-field` | `email` | Literal string checked as an email address. |
+| `phone-number-field` | `phone-number` | Literal string checked as a phone number. |
+| `numeric-field` | `numeric` | Typed numeric literal (`@value` string and `@type`). |
+| `temporal-field` | `temporal` | Typed date, time, or dateTime literal (`@value` string and `@type`). |
+| `duration-field` | `duration` | Typed XSD 1.1 duration literal (`@value` string and `@type`). |
+| `boolean-field` | `boolean` | Typed native boolean literal (`@value` boolean and `@type`). |
+| `radio-field` | `radio` | Literal choice with `_valueConstraints.multipleChoice: false`. |
+| `checkbox-field` | `checkbox` | Literal choices with `_valueConstraints.multipleChoice: true` and array wrapper. |
+| `single-select-list-field` | `list` | Literal choice with `_valueConstraints.multipleChoice: false`. |
+| `multi-select-list-field` | `list` | Literal choices with `_valueConstraints.multipleChoice: true` and array wrapper. |
+| `link-field` | `link` | IRI value object (`@id`). |
+| `ext-ror-field` | `ext-ror` | IRI value object for a ROR identifier. |
+| `ext-orcid-field` | `ext-orcid` | IRI value object for an ORCID identifier. |
+| `ext-doi-field` | `ext-doi` | IRI value object for a DOI. |
+| `ext-rrid-field` | `ext-rrid` | IRI value object for an RRID. |
+| `ext-pfas-field` | `ext-pfas` | IRI value object for a PFAS identifier. |
+| `ext-pubmed-field` | `ext-pubmed` | IRI value object for a PubMed identifier. |
+| `ext-nih-grant-id-field` | `ext-nih-grant-id` | IRI value object for an NIH grant identifier. |
+| `attribute-value-field` | `attribute-value` | Array of attribute names with parent `additionalProperties`; no `_valueConstraints`. |
+| `static-rich-text` | `richtext` | Static field with HTML in `_ui._content`. |
+| `static-image` | `image` | Static field with image URL in `_ui._content` and optional `_ui._size`. |
+| `static-youtube-video` | `youtube` | Static field with video URL in `_ui._content` and optional `_ui._size`. |
+| `static-section-break` | `section-break` | Static divider within a page. |
+| `static-page-break` | `page-break` | Static divider starting a new page. |
+
+When reading JSON, CEDAR distinguishes the two `textfield` kinds by inspecting the value schema
+and constraints: a controlled-term field carries populated terminology constraints or declares
+`properties.@id` without `properties.@value` (see
+[Two Uses of Textfield](json-schema-spec/field-types.md#two-uses-of-textfield)). For `list`,
+`_valueConstraints.multipleChoice` separates single-select (`false`) from multi-select (`true`),
+which lets a repeating single-select list stay distinct from a multi-select list.
+
+## Inline Field Constraints and Defaults
+
+On an inline field, YAML writes type-specific constraints directly on the field alongside
+`type` and `name`. In JSON, those rules move into `_valueConstraints` (inside `items` on a
+repeating field), except for form-display settings that belong in `_ui`. See
+[Field Value Constraints](json-schema-spec/value-constraints.md).
+
+| YAML key | JSON location | Applies to and notes |
+| --- | --- | --- |
+| `minLength`, `maxLength` | `_valueConstraints.minLength`, `_valueConstraints.maxLength` | Text and text area fields; nonnegative Unicode code-point counts. |
+| `regex` | `_valueConstraints.regex` | Single-line text fields. |
+| `default` | `_valueConstraints.defaultValue` | Form depends on the field: string for text, email, phone, temporal, and duration; numeric string in JSON for numeric; native boolean for Boolean; IRI string for link and external authorities; `{termUri, rdfs:label}` for controlled terms. |
+| `values` (`label`, `selected`) | `_valueConstraints.literals` (`label`, `selectedByDefault`) | Radio, checkbox, and list fields. JSON also writes `_valueConstraints.multipleChoice`. |
+| `datatype` (numeric) | `_valueConstraints.numberType` | Numeric fields (`xsd:decimal`, `xsd:int`, `xsd:long`, `xsd:short`, `xsd:byte`, `xsd:float`, `xsd:double`). |
+| `unit` | `_valueConstraints.unitOfMeasure` | Numeric fields. |
+| `decimalPlaces` | `_valueConstraints.decimalPlace` | Numeric fields (singular in JSON). |
+| `minValue`, `maxValue` | `_valueConstraints.minValue`, `_valueConstraints.maxValue` | Numeric fields (JSON numbers) and duration fields (XSD 1.1 duration strings). |
+| `datatype` (duration) | `_valueConstraints.durationType` | Duration fields (`xsd:duration`). |
+| `coarsestGranularity`, `finestGranularity` | `_valueConstraints.coarsestGranularity`, `_valueConstraints.finestGranularity` | Duration fields. |
+| `datatype` (Boolean) | `_valueConstraints.booleanType` | Boolean fields (`xsd:boolean`). |
+| `datatype` (temporal) | `_valueConstraints.temporalType` | Temporal fields (`xsd:date`, `xsd:time`, `xsd:dateTime`). |
+| `granularity`, `timezoneEnabled` | `_valueConstraints.temporalGranularity`, `_valueConstraints.timezoneEnabled` | Temporal fields storing rules in `_valueConstraints`; add `temporalRules: true` in YAML when there is no timezone setting at date precision. |
+| `granularity`, `inputTimeZone` (legacy) | `_ui.temporalGranularity`, `_ui.timezoneEnabled` | Legacy temporal fields keeping precision and timezone in `_ui`. |
+| `inputTimeFormat` | `_ui.inputTimeFormat` | Clock format (`12h` or `24h`) on temporal fields; always stays in `_ui`. |
+
+For numeric fields, JSON Schema uses JSON numbers for `minValue` and `maxValue`, but requires
+`defaultValue` to be written as a string (for example `"2.5"`). YAML accepts either a bare
+number or a quoted string for a numeric `default`.
+
+Temporal fields carry precision and timezone settings in one of two places. Current fields
+store `temporalGranularity` and any `timezoneEnabled` together in `_valueConstraints`, whereas
+legacy fields keep both in `_ui`. In YAML, stating `timezoneEnabled` or `temporalRules: true`
+keeps precision in `_valueConstraints`; stating `inputTimeZone` (or omitting both markers)
+preserves the legacy `_ui` location. See
+[Preserving the Rule Location](yaml-spec/field-types/temporal-field.md#preserving-the-rule-location)
+and [Temporal Values](json-schema-spec/value-constraints.md#temporal-values).
+
+## Controlled Terms
+
+An inline [controlled-term field](yaml-spec/field-types/controlled-term-field.md) declares
+`type: controlled-term-field` and `datatype: iri` in YAML, and uses `_ui.inputType: "textfield"`
+with an IRI value schema in [JSON](json-schema-spec/controlled-terms.md).
+
+YAML places all four vocabulary source kinds into one `values` sequence distinguished by `type`,
+using a uniform naming scheme (`source*` for the vocabulary and `term*` for the term or branch).
+JSON separates those four kinds into four arrays under `_valueConstraints` — `ontologies`,
+`branches`, `classes`, and `valueSets` — whose entry keys reflect each array's own convention.
+
+Five keys map consistently across every source kind (plus field-level `includeInactive`):
+
+| YAML | JSON | Meaning |
+| --- | --- | --- |
+| `sourceIri` | `iri` | Canonical vocabulary IRI, distinct from an ontology's service address (`sourceUri` / `uri`). |
+| `sourceSystem` | `sourceSystem` | Vocabulary service; omission means BioPortal. |
+| `version` (`id`, `effectiveDate`, `declaredVersion`) | `version` (`id`, `effectiveDate`, `declaredVersion`) | Snapshot pin. `"latest"` or omission means unpinned. |
+| `links` (`landingPage`, `icon`) | `links` (`landingPage`, `icon`) | Optional display URLs. |
+| `includeInactive` (on the field) | `_valueConstraints.includeInactive` | Admits obsolete or retired terms when `true`. |
+
+The remaining keys depend on the source kind. Each row below pairs one YAML key with its exact
+JSON counterpart:
+
+| YAML `values` entry | YAML key | JSON array and key | Notes |
+| --- | --- | --- | --- |
+| `type: ontology` | `sourceAcronym` | `ontologies[].acronym` | Vocabulary acronym. |
+| | `sourceName` | `ontologies[].name` | Vocabulary display name. |
+| | `sourceUri` | `ontologies[].uri` | Optional service address; never derived from the acronym. |
+| | `termCount` | `ontologies[].numTerms` | Optional term count. |
+| `type: branch` | `sourceAcronym` | `branches[].acronym` | Source ontology acronym. |
+| | `sourceName` | `branches[].source` | Source ontology display name. |
+| | `termBaseIri` | `branches[].uri` | Branch root term IRI. |
+| | `termBaseLabel` | `branches[].name` | Branch root label. |
+| | `termMaxDepth` | `branches[].maxDepth` | An omitted YAML depth becomes `0` (unlimited). |
+| | `operator` | `branches[].operator` | `"is-a"` (default when omitted), `"descendant-of"`, or `"descendant-leaf"`. |
+| `type: class` | `sourceAcronym` | `classes[].source` | Source vocabulary acronym. |
+| | `termIri` | `classes[].uri` | Individual term IRI. |
+| | `termLabel` | `classes[].prefLabel` | Preferred label from the vocabulary. |
+| | `termDisplayLabel` | `classes[].label` | Custom form label; defaults to `termLabel` when omitted in YAML. |
+| | `termType` | `classes[].type` | `class` maps to `OntologyClass`; `value` maps to `Value`. |
+| `type: valueSet` | `sourceAcronym` | `valueSets[].vsCollection` | Value-set collection acronym. |
+| | `termBaseIri` | `valueSets[].uri` | Value set IRI. |
+| | `termBaseLabel` | `valueSets[].name` | Value set name. |
+| | `termCount` | `valueSets[].numTerms` | Optional term count. |
+
+Notice how `type: class` in YAML handles a single explicit member regardless of origin:
+`termType: class` denotes an ontology class (`OntologyClass` in JSON) and `termType: value`
+denotes an individual value-set member (`Value` in JSON).
+
+For example, the following pinned branch constraint in YAML:
+
+```yaml
+values:
+- type: branch
+  sourceSystem: "bioportal"
+  sourceAcronym: "OBI"
+  sourceName: "Ontology for Biomedical Investigations"
+  sourceIri: "http://purl.obolibrary.org/obo/obi"
+  termBaseIri: "http://purl.obolibrary.org/obo/OBI_0000070"
+  termBaseLabel: "assay"
+  termMaxDepth: 3
+  operator: descendant-of
+  version:
+    id: "3c4d5e6f7a8b"
+    effectiveDate: "2026-04-20"
+    declaredVersion: "2026-04-20"
+```
+
+maps to this entry inside `_valueConstraints` in JSON:
+
+```json
+{
+  "branches": [
+    {
+      "sourceSystem": "bioportal",
+      "acronym": "OBI",
+      "source": "Ontology for Biomedical Investigations",
+      "iri": "http://purl.obolibrary.org/obo/obi",
+      "uri": "http://purl.obolibrary.org/obo/OBI_0000070",
+      "name": "assay",
+      "maxDepth": 3,
+      "operator": "descendant-of",
+      "version": {
+        "id": "3c4d5e6f7a8b",
+        "effectiveDate": "2026-04-20",
+        "declaredVersion": "2026-04-20"
+      }
+    }
+  ]
+}
+```
+
+### Actions, Defaults, and Answers
+
+Exclusions apply to the field's combined results rather than to individual source entries;
+compare [Actions in YAML](yaml-spec/field-types/controlled-term-field.md#actions) and
+[Actions in JSON](json-schema-spec/controlled-terms.md#actions). Unlike a `values` entry —
+where `sourceIri` gives the vocabulary's canonical identity (`iri` in JSON) and `termType`
+distinguishes classes from values — an `actions` entry uses `sourceIri` for the source address
+(`sourceUri` in JSON) and `type` (`class` or `value`) for the target kind.
+
+| Concept | YAML | JSON |
+| --- | --- | --- |
+| Result actions list | `actions` | `_valueConstraints.actions` |
+| Exclude a term | `action: delete` | `"action": "delete"` |
+| Excluded term IRI | `termIri` | `termUri` |
+| Action source acronym | `sourceAcronym` | `source` |
+| Action source address | `sourceIri` | `sourceUri` |
+| Action target kind | `type` (`class` or `value`) | `type` (`OntologyClass` or `Value`) |
+| Default term | `default` (`value`, `label`) | `_valueConstraints.defaultValue` (`termUri`, `rdfs:label`) |
+| Selected term in an instance | `id`, `label`, optional `notation`, `prefLabel` | `@id`, `rdfs:label`, optional `skos:notation`, `skos:prefLabel` |
+| Fill-time vocabulary provenance | `sourceSystem`, `sourceIri`, `version` | Same keys beside `@id` (unmapped in `@context`; omitted from RDF) |
+
+Older artifacts may still carry `action: move` entries with a `to` position. CEDAR no longer
+authors move actions, though both readers accept them and both writers preserve them unchanged.
+
+## Standalone Value Constraints and Bound Fields
+
+Model `1.7.0` introduces [standalone value constraints](yaml-spec/value-constraints.md) and
+bound fields. In JSON, a standalone value constraint is a closed JSON-LD document rather than
+a JSON Schema — it has no `$schema`, `type`, `properties`, `required`, or `_ui`. Inside its
+`_valueConstraints` object, it adopts the concise YAML rule keys (`datatype`, `unit`,
+`decimalPlaces`, `granularity`, `timezoneEnabled`, `values`, `exclude`, `includeInactive`)
+rather than the older field-side JSON names (`numberType`, `unitOfMeasure`, `ontologies`, and
+so on). See
+[Standalone Value Constraint Artifacts](json-schema-spec/value-constraints.md#standalone-value-constraint-artifacts).
+
+Bound fields are asymmetric across the two formats. YAML records only a two-key `constraint`
+reference and omits `datatype` and shared rules, whereas JSON Schema carries both
+`_valueConstraintRef` and a materialized copy of the rules inside `_valueConstraints` so that
+templates stay self-contained for form rendering and validation. Six field types can bind:
+`text-field`, `numeric-field`, `temporal-field`, `duration-field`, `boolean-field`, and
+`controlled-term-field`. See
+[Bound Fields](json-schema-spec/value-constraints.md#bound-fields).
+
+| Concept | YAML | JSON | Notes |
+| --- | --- | --- | --- |
+| Standalone artifact kind | `type: value-constraint` | `@type: "https://schema.metadatacenter.org/core/ValueConstraint"` | Closed JSON-LD document, not a JSON Schema. |
+| Standalone identity | `id` | `@id` | `/value-constraints/<id>` IRI, or `null` in JSON before repository assignment. |
+| Model version | `modelVersion: 1.7.0` | `schema:schemaVersion: "1.7.0"` | Required on standalone constraints, bound fields, and every enclosing element or template. |
+| Custom namespace prefixes | `extensions.prefixes` (`properties: {}`) | Custom prefixes in `@context` | Top-level extension properties are not permitted on standalone constraints. |
+| Standalone rule keys | Top-level keys (`datatype`, `minLength`, `unit`, `decimalPlaces`, `granularity`, `timezoneEnabled`, etc.) | Identical keys inside `_valueConstraints` | Same key names in both formats. |
+| Composed controlled-term rules | Top-level `values`, optional `exclude`, optional `includeInactive` | `_valueConstraints.values`, optional `exclude`, optional `includeInactive` | Operands are `ontology`, `branch`, `class`, `reference`, and `intersection` (`of`). Legacy `valueSet` is not permitted. |
+| Bound field reference | `constraint: { id, version }` (shared rules omitted) | `_valueConstraintRef: { id, version }` plus materialized `_valueConstraints` | The field keeps its own `required`, `recommended`, repetition, and `default`. |
+| Bound controlled-term projection | Omitted in YAML; projected on conversion | Flat rules project into `ontologies`, `branches`, `classes`, and `valueSets: []`; composed rules project into `values` and optional `exclude` | Bound fields never carry `actions`. |
+| Embedded reference snapshot | Omitted in YAML; resolved on conversion | `resolved: { includeInactive, values, exclude? }` on every `reference` operand | Expanded recursively on bound-field JSON snapshots (up to depth 32 and 256 distinct references). |
+
+Compare a bound duration field in YAML:
+
+```yaml
+type: duration-field
+name: "Procedure duration"
+description: "Time from the start to the end of the procedure."
+modelVersion: 1.7.0
+constraint:
+  id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000042"
+  version: 1.2.2
+```
+
+with the materialized `_valueConstraintRef` and `_valueConstraints` in JSON Schema:
+
+```json
+{
+  "schema:schemaVersion": "1.7.0",
+  "_ui": { "inputType": "duration" },
+  "_valueConstraintRef": {
+    "id": "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000042",
+    "version": "1.2.2"
+  },
+  "_valueConstraints": {
+    "durationType": "xsd:duration",
+    "minValue": "PT0S",
+    "coarsestGranularity": "hour",
+    "finestGranularity": "minute",
+    "requiredValue": false
+  }
+}
+```
+
+## Instances
+
+An [instance in YAML](yaml-spec/instances-core.md) groups field and element answers under
+`children` and omits unanswered fields. The corresponding
+[JSON-LD instance](json-schema-spec/semantics.md#a-complete-template-instance) places every
+declared child directly as a property on the parent object and pairs each level with a local
+`@context` mapping child keys to RDF property IRIs.
+
+| Concept | YAML | JSON-LD | Notes |
+| --- | --- | --- | --- |
+| Template instance | `type: instance` | Root object with `schema:isBasedOn` | No fixed core `@type`; `@type` carries the instance's own RDF classes. |
+| Standalone element instance | `type: element-instance` | Root object with `@context` and `@id` | Omits `schema:isBasedOn`; may carry `schema:name`, `schema:description`, `@type`, and provenance. |
+| Template reference | `isBasedOn` | `schema:isBasedOn` | Absolute IRI of the template the instance conforms to. |
+| Instance classes | `instanceType` | `@type` | Single IRI or list of IRIs on an instance or element occurrence. |
+| Declared child answers | `children.<key>` | Direct property `<key>` on the instance or element | Repeating fields and elements are lists/arrays in both formats. |
+| Literal answer | `value`, optional `datatype`, optional `language` | `@value`, optional `@type`, optional `@language` | String for text, numeric, temporal, and duration; native boolean for `xsd:boolean`. |
+| Unanswered field | Omitted (unless carrying `label` or `notation`) | `{"@value": null}` (keeping `@type` when typed) or `{}` for IRI fields | Restored from the template or element schema when converting YAML to JSON. |
+| IRI or controlled-term answer | `id`, optional `label`, `notation`, `prefLabel` | `@id`, optional `rdfs:label`, `skos:notation`, `skos:prefLabel` | Include `prefLabel` only where the stored schema allows `skos:prefLabel`. |
+| Fill-time vocabulary provenance | `sourceSystem`, `sourceIri`, `version` (`id`, `effectiveDate`, `declaredVersion`) | Same keys on the IRI value object | Valid only alongside `@id`; unmapped in `@context` and omitted from RDF. See [Controlled-Term Provenance in JSON-LD](json-schema-spec/semantics.md#controlled-term-provenance-in-json-ld). |
+| Nested element occurrence | Entry under `children.<key>` with its own `children` (and optional `id`, `instanceType`) | Object with `@context`, `@id`, optional `@type`, and child properties | An empty nested element that states `instanceType` carries `type: element-instance` in YAML. |
+| Attribute-value group | Top-level mapping keyed by the field's `key` beside `children` | Array of attribute names under `<key>`, sibling value objects, and `@context` entries | YAML omits per-attribute `@context` property IRIs. See [Attribute-Value Fields](json-schema-spec/rendering.md#attribute-value-fields). |
+
+Here is a small Study instance in YAML:
+
+```yaml
+type: instance
+name: "Study metadata"
+id: "https://repo.metadatacenter.org/template-instances/6677"
+instanceType: "https://example.org/Study"
+isBasedOn: "https://repo.metadatacenter.org/templates/4353"
+children:
+  studyTitle:
+    value: "A study of sleep"
+  pi:
+  - id: "https://example.org/people/1"
+    children:
+      fullName:
+        value: "Ada Smith"
+```
+
+and the corresponding JSON-LD structure (omitting the standard metadata context declarations
+and provenance keys shown in the
+[complete Study instance](json-schema-spec/semantics.md#a-complete-template-instance)):
+
+```json
+{
+  "@id": "https://repo.metadatacenter.org/template-instances/6677",
+  "@type": "https://example.org/Study",
+  "schema:name": "Study metadata",
+  "schema:description": "",
+  "schema:isBasedOn": "https://repo.metadatacenter.org/templates/4353",
+  "@context": {
+    "studyTitle": "http://purl.org/dc/terms/title",
+    "pi": "https://example.org/hasPI"
+  },
+  "studyTitle": { "@value": "A study of sleep" },
+  "pi": [
+    {
+      "@id": "https://example.org/people/1",
+      "@context": { "fullName": "https://schema.org/name" },
+      "fullName": { "@value": "Ada Smith" }
+    }
+  ]
+}
+```
+
+## Round-Tripping Between Formats
+
+**Full and compact YAML for schemas.** Compact and minimal YAML omit nested artifact IDs,
+`propertyIri` bindings, `modelVersion`, versioning, and provenance. Use
+[full YAML](yaml-spec/minimal-and-full.md) whenever a schema must round-trip cleanly with
+JSON or be written back through the REST API.
+
+**Schema-assisted instance conversion.** Because instance YAML omits unanswered fields and
+local `@context` blocks, converting an instance from YAML to JSON requires the matching
+template — or the element schema for a standalone `element-instance` — to restore property
+bindings and empty value placeholders.
+
+**Resolving bound value constraints.** Reading a bound field from YAML produces an unresolved
+reference holding only `constraint: { id, version }`. Rendering JSON Schema resolves that
+published revision and any nested controlled-term references to populate `_valueConstraints`
+and every embedded `resolved` snapshot.
+
+**Per-attribute property IRIs in attribute-value fields.** In JSON-LD, an instance author
+can bind each user-defined attribute name to an RDF property IRI in `@context`. YAML
+instances do not carry that context; keep the JSON-LD representation when user-supplied
+property bindings must be preserved.

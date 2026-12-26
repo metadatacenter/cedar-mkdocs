@@ -11,7 +11,7 @@ instances of data resources. Users typically generate these metadata instances t
 This specification covers model `1.6.0` and the `1.7.0` representation of
 [standalone value constraints](value-constraints.md#standalone-value-constraint-artifacts)
 and [bound fields](value-constraints.md#bound-fields). The [YAML Specification](../yaml-spec/index.md)
-describes the same model in YAML. Use the [YAML and JSON Schema Mapping](yaml-mapping.md) to
+describes the same model in YAML. Use the [YAML and JSON Schema Mapping](../yaml-mapping.md) to
 compare field types, constraints, and instance values in the two formats.
 
 ## Template Model

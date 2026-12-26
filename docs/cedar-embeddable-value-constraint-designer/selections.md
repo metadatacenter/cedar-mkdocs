@@ -44,7 +44,7 @@ all fields. An action excludes a term from the results. Keep `termUri`,
 `sourceUri`, `source` and `type` with each action. Older artifacts can also
 carry move actions with a `to` position. CEDAR no longer authors them, so pass
 them through unchanged. See the
-[YAML and JSON Schema mapping](../json-schema-spec/yaml-mapping.md#actions-defaults-and-answers)
+[YAML and JSON Schema Mapping](../yaml-mapping.md#actions-defaults-and-answers)
 when saving the set in a template.
 
 ## Understand Constraint Kinds

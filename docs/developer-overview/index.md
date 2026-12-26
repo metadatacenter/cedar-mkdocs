@@ -33,4 +33,4 @@ store, validate, search, and retrieve them from a running CEDAR system.
 
 The [YAML Specification](../yaml-spec/index.md) and the
 [JSON Schema Specification](../json-schema-spec/index.md) describe the two representations
-of these artifacts. Use the [key mapping](../json-schema-spec/yaml-mapping.md) when converting between them.
+of these artifacts. Use the [YAML and JSON Schema Mapping](../yaml-mapping.md) when converting between them.

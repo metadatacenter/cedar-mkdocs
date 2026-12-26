@@ -23,7 +23,7 @@ on each entry. Every `uri` is an absolute IRI.
 
 The examples below are excerpts from `_valueConstraints`. They can be combined in the same
 object with `requiredValue`, `actions`, and `defaultValue`. The writer may include empty
-arrays for unused sources. See the [key mapping for all four sources](yaml-mapping.md#controlled-terms).
+arrays for unused sources. See the [key mapping for all four sources](../yaml-mapping.md#controlled-terms).
 
 ## Ontologies
 

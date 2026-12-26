@@ -11,7 +11,7 @@ constraint via `constraint` — omitting `datatype`, `values`, and `includeInact
 carrying no `actions`. Composed operators (`reference`, `intersection`, and `exclude`) belong
 to standalone value constraints rather than inline fields. See the corresponding
 [JSON Schema constraints](../../json-schema-spec/controlled-terms.md) and the
-[key mapping for all four sources](../../json-schema-spec/yaml-mapping.md#controlled-terms).
+[key mapping for all four sources](../../yaml-mapping.md#controlled-terms).
 
 ## Value Specifications
 

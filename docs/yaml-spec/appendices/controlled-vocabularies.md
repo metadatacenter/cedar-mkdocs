@@ -1,7 +1,7 @@
 # Controlled Vocabularies
 
 **Artifact and instance `type`**: `template`, `element`, `value-constraint`, `instance`, `element-instance`,
-and the 26 field-type tokens.
+and the 27 field-type tokens.
 
 **Field-type tokens**: `text-field`, `text-area-field`, `numeric-field`, `duration-field`,
 `temporal-field`, `boolean-field`, `controlled-term-field`, `radio-field`, `checkbox-field`,

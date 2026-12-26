@@ -97,7 +97,7 @@ It keeps IRIs that are answers, such as a selected term's `id`. See
 
 ## Field Types
 
-A field's `type` is one of 26 field types, each collecting a particular kind of value.
+A field's `type` is one of 27 field types, each collecting a particular kind of value.
 
 | Field type | Collects |
 |-----------|----------|
