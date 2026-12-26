@@ -12,27 +12,35 @@ More advanced search patterns, using wildcards and boolean expressions (with AND
 
 ### Narrowing the List of Returned Resources
 
-A search can return more resources than you want to scan. CEDAR groups resources into three
-sets by ownership and sharing: resources you created, under the **Workspace** tab; resources
-shared with you; and public resources shared with everyone.
+A search covers every resource you can open, whichever folder you start it from, so it can return
+more than you want to scan. You can limit it to resources that have been shared. Click **Shared with
+Me** in the left sidebar to search the resources shared with you or with a group you belong to, or
+**Shared with Everyone** to search those shared with every CEDAR user. Then type the search string as
+before. Your searches stay within that set until you click **Home**.
 
-To search within one set, click it (for example, **Shared with Everyone**) and type the
-search string as before. CEDAR shows only the resources in that set whose label, version, or
-description matches.
+The menus above the results narrow them further. **Type** keeps
+[the types of resource you choose](#constraining-the-results-by-type), and **Last modified** keeps the
+resources changed within a period you choose. The third menu shows either all versions of a resource
+or only the latest.
 
-You can also constrain the resulting resources by their type, as described in [Constraining the Results by Type](#constraining-the-results-by-type).
-
-The search results are illustrated in the Figure below.
+The figure below shows the results of a search for "Antibody".
 
 ![](../img/userguide/search.png){:width="75%" class="centered"}
 
 ## Organizing the Results
 
-You can view the search resources either as a grid of different resource tiles (as shown in the figure below) or as a list of different resources. You can switch between these views using the icon highlighted in the small blue rectangle in the upper right of the figure. 
+You can view the results as a grid of cards or as a list with one resource on each row. The two
+buttons at the upper right of the results switch between these views.
 
-You can also sort the different resources based on their titles, creation dates, and modification dates. To sort the resources, click on the sort icon highlighted in the small red rectangle at upper right, and select from the desired option that pops up. You can also click on the column header to sort by that column.
+The sort button beside them opens the menu shown in the figure below. You can sort by name, by the
+date of the last change, or by the date of creation, and choose the direction. The menu also lets you
+keep folders on top or mix them with the other resources. In the list view, you can also sort by
+clicking the **Name** or **Last modified** column heading. Clicking the same heading again reverses
+the order.
 
 ![](../img/userguide/sort.png){:width="75%" class="centered"}
+
+CEDAR saves the view and the order in your profile, so they are still set the next time you sign in.
 
 ## Constraining the Results by Type
 
