@@ -141,9 +141,18 @@ Here are some examples of queries that can be used to find the template above:
 ## Advanced Searching - Listed Answers
 
 A [value constraint](value-constraints.md) can list the answers a field accepts, such as *Female*
-and *Male*. A field can also list its answers itself, as a CDE does. Type `[pv]` directly before an
-answer to find the value constraints and fields that list it. The letters stand for *permissible
-value*, the caDSR term for an answer.
+and *Male*. A field can also list its answers itself, as a CDE does. An ordinary search does not
+look at these answers.
+
+To find an answer, search for its text first, for example *Former Smoker*. Then click **Find value
+constraints and fields that list this as an answer** under the heading of the search results. CEDAR
+looks for the text as a phrase in the answers of the value constraints and fields you can see. The
+link clears the type filter and keeps the other filters. It does not appear when the search already
+uses a field name, a wildcard or an operator such as OR.
+
+The link writes `[pv]` in front of the text, and you can type this yourself. Type `[pv]` directly
+before an answer to find the value constraints and fields that list it. The letters stand for
+*permissible value*, the caDSR term for an answer.
 
 `[pv]` finds the answers that contain a word or phrase. `[pv]=` finds only the answers that match
 in full. Neither distinguishes capital letters from small ones.
