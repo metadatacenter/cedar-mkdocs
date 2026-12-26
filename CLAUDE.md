@@ -70,7 +70,6 @@ principle: generate screenshots programmatically, do not hand-capture them.
 - Use title case for page titles and section headings.
 - New tutorials go under `docs/tutorials/` and are listed in the `Tutorials`
   section of `mkdocs.yml`.
-- Keep prose clear and neutral.
 - Diagrams are hand-authored inline SVG in the Markdown, wrapped in `<figure>`
   with a `<figcaption>` and an `aria-label`, drawn in `currentColor`, and sized
   with a `min-width` so they stay legible on a narrow screen. The site enables no
@@ -78,3 +77,31 @@ principle: generate screenshots programmatically, do not hand-capture them.
   diagram at present, so the README holds the conventions rather than an example.
   Reach for one only where a drawing states a relationship prose cannot; a table
   usually reads better and is what replaced the one diagram the site had.
+
+### Prose Style
+
+Write for the reader of the page — a CEDAR user, integrator, or developer — rather
+than summarizing a pull request or copying internal agent instructions. Match the
+clear, neutral, narrative voice of the site's benchmark pages:
+`docs/user-guide/value-constraints.md` for user-facing guides and
+`docs/yaml-spec/rdf-mapping.md` or `docs/yaml-spec/cedar-model.md` for formal
+specifications.
+
+- **Frame the concept before listing keys or flags.** Open each page or section by
+  explaining what the feature is and why it works that way, then pair non-obvious
+  structures with a small, concrete example alongside reference tables.
+- **Write natural prose, not clipped staccato notes.** Avoid chains of terse
+  5–10 word imperatives or fragments ("Use X. Omit Y. Keep Z.") and avoid
+  replacing ordinary paragraphs with stacks of bold-lead-in bullets.
+- **Keep tables scannable, with one concept or key per row.** Do not pack
+  comma-separated or arrow-separated key lists into a single cell that forces the
+  reader to match entries by position.
+- **Keep internal engineering and agent jargon out of public manuals.** Do not
+  leak PR-summary shorthand, test-fixture names, internal validation enums, or
+  workflow policy wording ("follow-up approval", "fail-closed", "surface
+  contract", "blocking zero gate", "wired again") into user, install, or
+  integrator pages.
+- **Integrate updates into the surrounding prose.** When documenting a change,
+  revise the relevant paragraph so it reads as one piece rather than bolting a
+  terse caveat onto the end of a section, and verify that any new heading does not
+  split an existing section from its example.
