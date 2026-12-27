@@ -6,7 +6,9 @@
 
 Finding a resource is simple when you know text from its title, description, or version. Type
 the search string as free text (for example, "Antibody") into the search bar in the navigation
-header. CEDAR shows every resource with that string in its label, version, or description.
+header. CEDAR shows every resource with that string in its label, version, or description, with the
+best matches first. Accents make no difference, so `etude` also finds `Étude`. To end the search and
+return to the folder you started from, click the **×** in the search bar.
 
 More advanced search patterns, using wildcards and boolean expressions (with AND, OR, NOT, and parentheses), and searching on fields and their values, are addressed in the following sections.
 
@@ -33,14 +35,16 @@ You can view the results as a grid of cards or as a list with one resource on ea
 buttons at the upper right of the results switch between these views.
 
 The sort button beside them opens the menu shown in the figure below. You can sort by name, by the
-date of the last change, or by the date of creation, and choose the direction. The menu also lets you
-keep folders on top or mix them with the other resources. In the list view, you can also sort by
-clicking the **Name** or **Last modified** column heading. Clicking the same heading again reverses
-the order.
+date of the last change, or by the date of creation, and choose the direction. Search results start in
+**Best match** order, which the menu offers only for a search. The menu also lets you keep folders on
+top or mix them with the other resources. In the list view, you can also sort by clicking the **Name**
+or **Last modified** column heading. The first click on **Last modified** puts the newest first.
+Clicking the same heading again reverses the order.
 
 ![](../img/userguide/sort.png){:width="75%" class="centered"}
 
-CEDAR saves the view and the order in your profile, so they are still set the next time you sign in.
+CEDAR saves the view and the order of your folders in your profile, so they are still set the next time
+you sign in. An order you choose for a search applies to that search only.
 
 ## Constraining the Results by Type
 

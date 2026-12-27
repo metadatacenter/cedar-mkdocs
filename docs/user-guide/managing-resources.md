@@ -36,34 +36,39 @@ destination.
 ![Choosing where to move a template](../img/userguide/destination-dialog.png){:width="50%" class="centered"}
 
 You need the Editor role on the destination. If you do not have it, the dialog says that you cannot use
-the folder, and **Save** stays disabled.
+the folder, and the button that copies or moves stays disabled. **Move** is also disabled while the
+destination is the folder the resource is already in.
 
 ## Copying
 
-Choose **Copy**, change the suggested name if you like, choose a destination, and click **Save**. You
+Choose **Copy**, change the suggested name if you like, choose a destination, and click **Copy**. You
 need the Viewer role on the artifact. The copy is yours, whoever owns the original.
 
 A folder cannot be copied.
 
 ## Moving
 
-Choose **Move**, choose a destination, and click **Save**. You need the Manager role on the resource.
+Choose **Move**, choose a destination, and click **Move**. You need the Manager role on the resource.
 Moving a folder moves everything in it.
+
+To move several resources at once, [select them](#deleting) and click the move icon above the list.
 
 A move can change who has access to a resource, because access also comes from the folders that contain
 it. [Access Through Folders](sharing-resources.md#access-through-folders) explains how.
 
 ## Renaming
 
-Choose **Rename**, enter the new name, and click **Save**. The dialog also lets you change the
-description. You need the Editor role on the resource.
+Choose **Rename**, enter the new name, and click **Rename**. The dialog also lets you change the
+description. You need the Editor role on the resource. A folder's name cannot contain `/`, which
+separates the folders in a path, and it cannot be the name of another item beside the folder.
 
 ## Deleting
 
 A deletion cannot be undone.
 
 To delete an artifact, choose **Delete** and confirm. You need the Editor role on it. A template that
-has instances cannot be deleted until those instances are gone, including any that you cannot see.
+has instances cannot be deleted until those instances are gone, including any that you cannot see. The
+dialog says how many there are.
 
 To delete several resources at once, select them and click the trash icon above the list. Hold **Ctrl**
 (**Command** on a Mac) while you click to add a resource to the selection, or **Shift** to select

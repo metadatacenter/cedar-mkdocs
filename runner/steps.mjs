@@ -15,7 +15,7 @@ export async function createFolder(page, capture, folderName) {
   await button(page, 'Folder').click();
   await textbox(page, 'Name').fill(folderName);
   await capture('02-folder-dialog');
-  await button(page, 'Save').click();
+  await button(page, 'Create').click();
   await page.getByText(folderName, { exact: true }).waitFor({ state: 'visible' });
   await page.getByText(folderName, { exact: true }).dblclick();
   await page.getByRole('link', { name: folderName, exact: true }).waitFor({ state: 'visible' });
@@ -154,7 +154,7 @@ export async function publishTemplate(page, capture) {
   await textbox(dialog, 'Minor').fill(String(RICH.publish.minor));
   await textbox(dialog, 'Patch').fill(String(RICH.publish.patch));
   await capture('20-publish-dialog');
-  await button(dialog, 'Ok').click();
+  await button(dialog, 'Publish').click();
   await dialog.waitFor({ state: 'hidden' });
   const row = page.getByRole('row').filter({ has: button(page, `Actions for ${RICH.templateName}`) });
   await row.getByText('1.0.0', { exact: false }).waitFor({ state: 'visible' });
@@ -165,7 +165,7 @@ export async function openView(page, context, capture) {
   await button(page, `Actions for ${RICH.templateName}`).click();
   await button(page, 'Enable OpenView').click();
   const dialog = page.getByRole('dialog', { name: 'Enable OpenView', exact: true });
-  await button(dialog, 'Ok').click();
+  await button(dialog, 'Enable OpenView').click();
   await dialog.waitFor({ state: 'hidden' });
   const row = page.getByRole('row').filter({ has: button(page, `Actions for ${RICH.templateName}`) });
   const url = await row.getByRole('link', { name: 'Open in OpenView', exact: true }).getAttribute('href');

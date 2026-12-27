@@ -77,7 +77,7 @@ Choose **Folder**.
 ![The New menu, showing Folder, Field, Element, and Template](img/01-new-menu.jpg)
 
 Name the folder something you'll recognize, such as `CEDAR Tutorial`, and click
-**Save**.
+**Create**.
 
 ![Naming the new folder](img/02-folder-dialog.jpg)
 
@@ -294,7 +294,7 @@ Here you'll publish version **1.0.0** of your `Clinical Study` template.
 
 Open the **⋮** menu on the `Clinical Study` item and choose **Publish**.
 Set the version — `1` `0` `0` for **1.0.0** (major, minor, patch) — and click
-**Ok**.
+**Publish**.
 
 ![The Publish Version dialog set to 1.0.0](img/20-publish-dialog.jpg)
 
@@ -312,7 +312,7 @@ collaborator, a reviewer, or a data repository at your work.
 Here you'll make your published `Clinical Study` template public.
 
 Open the **⋮** menu on the `Clinical Study` template and choose **Enable
-OpenView**. Confirm with **Ok**. The item gains an OpenView link; open it to
+OpenView**. Confirm with **Enable OpenView**. The item gains an OpenView link; open it to
 view the public page.
 
 The page shows the template's name, its published version, and its fields,

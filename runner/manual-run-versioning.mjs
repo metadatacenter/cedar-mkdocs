@@ -79,7 +79,7 @@ await runWorkspaceCapture({
   await textbox(pubDialog, 'Minor').fill('0');
   await textbox(pubDialog, 'Patch').fill('0');
   await capture('versioning-publish-dialog');
-  await button(pubDialog, 'Ok').click();
+  await button(pubDialog, 'Publish').click();
   await pubDialog.waitFor({ state: 'hidden' });
   const piRow1 = page.locator(`tbody tr[data-resource-id="${piV0.id}"]`);
   await piRow1.getByText('1.0.0', { exact: false }).waitFor({ state: 'visible', timeout: 15_000 });
@@ -106,7 +106,7 @@ await runWorkspaceCapture({
   const draftDialog = page.getByRole('dialog', { name: /Create Draft|Create Version/i });
   await draftDialog.waitFor({ state: 'visible' });
   await capture('versioning-create-version-dialog');
-  await button(draftDialog, 'Ok').click();
+  await button(draftDialog, 'Create Draft').click();
   await draftDialog.waitFor({ state: 'hidden' });
 
   // ── 7. Series listing showing both 1.0.0 Published and 1.0.1 Draft ─────────
