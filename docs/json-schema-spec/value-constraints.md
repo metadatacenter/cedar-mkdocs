@@ -319,15 +319,14 @@ artifact identity, provenance, versioning, annotations, and `_valueConstraints`:
 
 Because a standalone value constraint is not a JSON Schema and carries no form layout, it omits
 JSON Schema keys (`$schema`, `type`, `title`, `description`, `properties`, `required`,
-`additionalProperties`), UI and binding keys (`_ui`, `_valueConstraintRef`, `@nest`), custom
-top-level extension properties, and field-local keys (`requiredValue`, `recommendedValue`,
-`multipleChoice`, `defaultValue`, `literals`, `actions`).
+`additionalProperties`), UI and binding keys (`_ui`, `_valueConstraintRef`, `@nest`), and
+field-local keys (`requiredValue`, `recommendedValue`, `multipleChoice`, `defaultValue`,
+`literals`, `actions`).
 
 `@context` must define the prefixes `xsd`, `pav`, `schema`, `oslc`, and `skos`, along with typed
 metadata terms for `schema:name`, `schema:description`, `skos:prefLabel`, `skos:altLabel`,
 `pav:createdOn`, `pav:createdBy`, `pav:lastUpdatedOn`, and `oslc:modifiedBy`. It may also include
-`bibo`, `@language`, `"_annotations": "@nest"`, and custom namespace prefixes matching
-`[A-Za-z_][A-Za-z0-9_-]*` mapped to absolute IRIs (without redefining CEDAR prefixes).
+`bibo`, `@language`, and `"_annotations": "@nest"`.
 
 ### Rule Shapes Inside `_valueConstraints`
 

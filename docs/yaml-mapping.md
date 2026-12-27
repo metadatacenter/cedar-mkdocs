@@ -175,8 +175,6 @@ see [Core Artifact Structure](yaml-spec/core-structure.md) and
 | `modifiedBy` | `oslc:modifiedBy` | Last modifier user IRI, or `null` in JSON when unassigned. |
 | `modifiedOn` | `pav:lastUpdatedOn` | Last modification ISO-8601 timestamp, or `null` in JSON when unassigned. |
 | `annotations` | `_annotations` | Each named entry carries `value` or `id` in YAML, and `@value` or `@id` in JSON. |
-| `extensions.prefixes` | Custom prefix bindings in `@context` | Additional namespace prefixes declared on a schema artifact. |
-| `extensions.properties` | Qualified top-level properties | Structured extension values on templates, elements, and fields (omitted on standalone value constraints). |
 
 Several JSON Schema keywords — `$schema`, `title`, `description`, `required`,
 `additionalProperties`, and the standard prefix and term definitions in `@context` — are
@@ -443,7 +441,6 @@ templates stay self-contained for form rendering and validation. Six field types
 | Standalone artifact kind | `type: value-constraint` | `@type: "https://schema.metadatacenter.org/core/ValueConstraint"` | Closed JSON-LD document, not a JSON Schema. |
 | Standalone identity | `id` | `@id` | `/value-constraints/<id>` IRI, or `null` in JSON before repository assignment. |
 | Model version | `modelVersion: 1.7.0` | `schema:schemaVersion: "1.7.0"` | Required on standalone constraints, bound fields, and every enclosing element or template. |
-| Custom namespace prefixes | `extensions.prefixes` (`properties: {}`) | Custom prefixes in `@context` | Top-level extension properties are not permitted on standalone constraints. |
 | Standalone rule keys | Top-level keys (`datatype`, `minLength`, `unit`, `decimalPlaces`, `granularity`, `timezoneEnabled`, etc.) | Identical keys inside `_valueConstraints` | Same key names in both formats. |
 | Composed controlled-term rules | Top-level `values`, optional `exclude`, optional `includeInactive` | `_valueConstraints.values`, optional `exclude`, optional `includeInactive` | Operands are `ontology`, `branch`, `class`, `reference`, and `intersection` (`of`). Legacy `valueSet` is not permitted. |
 | Bound field reference | `constraint: { id, version }` (shared rules omitted) | `_valueConstraintRef: { id, version }` plus materialized `_valueConstraints` | The field keeps its own `required`, `recommended`, repetition, and `default`. |

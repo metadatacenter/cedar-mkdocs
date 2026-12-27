@@ -24,7 +24,6 @@ Keys, in alphabetical order, with the page that defines each.
 | `description` | [Core Artifact Structure](../core-structure.md#descriptive-keys) |
 | `effectiveDate` | [Controlled Term Field](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `exclude` | [Reusable Value Constraints](../value-constraints.md#controlled-term-constraints) |
-| `extensions` | [Schema Extensions](../core-structure.md#schema-extensions) |
 | `finestGranularity` | [Duration Field](../field-types/duration-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `footer` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md) |
 | `granularity` | [Temporal Field](../field-types/temporal-field.md), [Reusable Value Constraints](../value-constraints.md) |
@@ -60,10 +59,8 @@ Keys, in alphabetical order, with the page that defines each.
 | `operator` | [Controlled Term Field](../field-types/controlled-term-field.md#a-branch-of-an-ontology), [Reusable Value Constraints](../value-constraints.md#operands) |
 | `overrideDescription` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
 | `overrideLabel` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
-| `prefixes` | [Schema Extensions](../core-structure.md#schema-extensions) |
 | `prefLabel` | [Fields: Core Structure](../fields-core.md#semantic-labels), [Instances: Core Structure](../instances-core.md#field-values) |
 | `previousVersion` | [Versioning and Status](../versioning.md) |
-| `properties` | [Schema Extensions](../core-structure.md#schema-extensions) |
 | `propertyIri` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
 | `recommended` | [Fields: Core Structure](../fields-core.md) |
 | `regex` | [Text Field](../field-types/text-field.md), [Reusable Value Constraints](../value-constraints.md) |

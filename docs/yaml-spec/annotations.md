@@ -23,5 +23,4 @@ literal, written with `value`, or an IRI, written with `id`.
 Use a nonempty name and exactly one of the two keys. An annotation may appear on a
 template, element, field, standalone [value constraint](value-constraints.md), or template
 instance. In [JSON](../json-schema-spec/semantics.md#annotations)
-these entries go under `_annotations` with `@value` or `@id`. For structured metadata
-on a schema artifact see [Schema Extensions](core-structure.md#schema-extensions).
+these entries go under `_annotations` with `@value` or `@id`.

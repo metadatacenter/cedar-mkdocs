@@ -29,7 +29,7 @@ Standalone value constraints — and any field, element, or template that binds 
 
 A standalone value constraint opens with `type: value-constraint` and the standard schema artifact
 metadata: `name`, optional `description`, `identifier`, `language`, `prefLabel`, `altLabels`,
-versioning, provenance, `annotations`, and `extensions`. Following the metadata, `datatype` selects
+versioning, provenance, and `annotations`. Following the metadata, `datatype` selects
 one of six rule families and fixes which rule keys may appear:
 
 | Datatype family | `datatype` value | Rule keys |
@@ -48,10 +48,8 @@ A few envelope rules distinguish value constraints from templates, elements, and
   assignment.
 - **Lifecycle defaults (`version`, `status`):** When omitted on a standalone YAML document,
   readers default to `0.0.1` and `draft`.
-- **Annotations and extensions:** `annotations` holds optional named literal (`value`) or IRI
-  (`id`) annotations (see [Annotations](annotations.md)). `extensions` may declare custom JSON-LD
-  namespace prefixes in `extensions.prefixes` (with `properties: {}`), but top-level extension
-  properties are not permitted.
+- **Annotations:** `annotations` holds optional named literal (`value`) or IRI
+  (`id`) annotations (see [Annotations](annotations.md)).
 
 ### What Belongs on the Field Instead
 

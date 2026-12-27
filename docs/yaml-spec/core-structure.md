@@ -142,28 +142,6 @@ whereas compact YAML and instances omit it.
 An unbound sibling keeps `1.6.0` even inside a `1.7.0` template. The `version` of
 an artifact or a pinned reference identifies a revision independently of the model.
 
-## Schema Extensions
-
-A template, element, or field can carry application-specific metadata under `extensions` using two
-mappings: `prefixes` binds each custom prefix to an absolute namespace IRI, and `properties` holds
-keys qualified by those prefixes (whose values may be scalars, objects, or arrays).
-
-```yaml
-extensions:
-  prefixes:
-    catalog: "https://example.org/catalog/"
-  properties:
-    catalog:protocolIds: ["0904", "0912"]
-```
-
-Custom prefixes must match `[A-Za-z_][A-Za-z0-9_-]*` and cannot reuse CEDAR's standard prefixes or
-`_annotations`. Extension properties annotate the schema artifact itself rather than adding fields
-to the form. Standalone [value constraints](value-constraints.md) may declare custom namespace
-prefixes in `extensions.prefixes` (with `properties: {}`), but cannot carry top-level extension
-properties. In [JSON Schema](../json-schema-spec/semantics.md#schema-extensions), custom prefixes
-sit in `@context` and extension properties appear beside `schema:name`. For a simple named literal
-or IRI attachment, see [Annotations](annotations.md).
-
 ## Keys Outside the Form
 
 A reader refuses a key that the form does not have where the key appears, and it reports the key

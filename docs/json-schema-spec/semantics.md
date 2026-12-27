@@ -165,27 +165,6 @@ A template's instance context also permits `"_annotations": "@nest"` so that a J
 processor lifts entries under `_annotations` onto the containing object, though CEDAR does not add
 that alias to the standard instance context automatically.
 
-### Schema Extensions
-
-For structured metadata specific to an application, declare an additional prefix in the
-schema artifact's own `@context` and use it on properties at the same level as `schema:name`.
-For example, a protocol catalog may associate several identifiers with one template.
-
-```json
-{
-  "@context": { "catalog": "https://example.org/catalog/" },
-  "catalog:protocolIds": ["0904", "0912"]
-}
-```
-
-CEDAR preserves namespace-bound extension properties — including nested objects and arrays — when
-each custom prefix matches `[A-Za-z_][A-Za-z0-9_-]*` and maps to an absolute namespace IRI (the
-standard prefixes above and `_annotations` are reserved). Extension properties describe the schema
-artifact itself rather than adding instance fields. Standalone value constraints allow custom
-namespace prefixes in `@context` but do not allow custom top-level extension properties
-(`additionalProperties: false`). Compare the
-[YAML extensions block](../yaml-spec/core-structure.md#schema-extensions).
-
 ## A Complete Template Instance
 
 Here is a JSON-LD template instance representing a study. Compare the two identifiers.
