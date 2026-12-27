@@ -62,6 +62,7 @@ Set the service and selection mode before assigning a query:
 | `maximumTerms` | Optional positive whole-number limit on table entries. |
 | `constraintSet` | Existing constraints, actions, and optional `includeInactive` flag to edit in the table workflow. |
 | `selectionMode` | `constraints`, `constraint`, or `term`; see [Controlled-Term Selections](selections.md). |
+| `subject` | What the rows of the table are: `constraints`, `properties`, or `types`. The table, the search box, and the messages use that word. A picker whose `termTypes` is `['property']` uses `properties` by default. |
 | `inline` | When `true` (or `inline` attribute), hides the modal Cancel/Done footer and emits `constraintsSelected` live on each edit. Defaults to `false`. |
 | `readOnly` | When `true` (or `read-only` attribute), displays only the constraint table without search or editing controls. Defaults to `false`. |
 | `ontologyExclusions` | Whether ontology rows offer and show per-ontology exclusions (or `ontology-exclusions` attribute). Defaults to `true`. |
@@ -81,8 +82,15 @@ String and boolean options (`language`, `query`, `selection-mode`,
 `terminology-base-url`, `inline`, `read-only`, `ontology-exclusions`, and
 `inactive-policy`) can also be set as HTML attributes, whereas arrays, objects,
 and numbers must be assigned as JavaScript properties. The picker dispatches
-`constraintsChanged`, `constraintsSelected`, `selected`, `cancelled`, and
-`diagnostic` (`CetpDiagnostic`) events.
+`constraintsChanged`, `constraintsSelected`, `selected`, `cancelled`,
+`discardRequested`, and `diagnostic` (`CetpDiagnostic`) events.
+
+The picker has no close button, so the dialog that holds it supplies one. Escape
+emits `cancelled` when nothing would be lost. When the author has edits that have
+not been applied, Escape emits `discardRequested` instead: ask the author whether
+the edits may go, and close the dialog if they may. The element carries the
+`cetp-pending` attribute while it holds such edits, so a close button can check
+for it and ask the same question.
 
 ## Terminology Service Requirements
 

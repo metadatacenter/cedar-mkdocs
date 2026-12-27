@@ -100,13 +100,16 @@ Institute Thesaurus and 375 in an ontology about neurodegenerative disease trial
 
 ### Selecting Terms, Branches, or Ontologies
 
-The tab you select from decides what you add to the field:
+An open term that has others beneath it offers two buttons:
 
-| Tab | What **Select** Adds |
+| Button | What It Adds |
 | --- | --- |
-| **Terms** | That one term. |
-| **Branches** | The term and everything beneath it in the hierarchy. |
-| **Ontologies** | Every term in the ontology. |
+| **Select term** | That one term. |
+| **Select branch** | The term and everything beneath it in the hierarchy. |
+
+The filled button is the one that matches the tab you are on. A term with nothing beneath it offers
+**Select**, which adds that one term. On the **Ontologies** tab, **Select** adds every term in the
+ontology.
 
 A branch is the usual choice, because most fields need a set of related answers. Choose single
 terms when you need only a few. Choose a whole ontology only when all of it is devoted to one
@@ -117,13 +120,14 @@ that match "disease".
 
 ![](../img/userguide/search-for-branch-20191229.png){:width="80%" class="centered"}
 
-Opening the first result shows that the branch has 12,467 descendants. Click **Select** to add
-it.
+Opening the first result shows that the branch has 12,467 descendants. Click
+**Select branch** to add it.
 
 ![](../img/userguide/select-branch-for-addition-20191229.png){:width="80%" class="centered"}
 
 You can keep searching and add more. The field accepts any answer that belongs to at least one of
-your selections. Click **Done** when you have finished.
+your selections. Click **Done** when you have finished. If a result is open and you have not added
+it, **Done** names it and waits. Click **Done** again to finish without it.
 
 ### Searching for Ontologies
 
@@ -141,7 +145,9 @@ are included. Click the trash icon to remove a selection.
 
 ![](../img/userguide/arrange-terms-20210807.png){:width="80%" class="centered"}
 
-To leave out particular terms from a branch or an ontology, create a value constraint, which can
+To leave out a term of an ontology you selected, click the ontology in the table. Type the term's
+name under **Excluded terms** and choose it from the list. To leave out terms from a branch, create a
+value constraint, which can
 [exclude unwanted terms](value-constraints.md#excluding-unwanted-terms).
 
 ### Using a Published Value Constraint
