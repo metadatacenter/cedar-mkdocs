@@ -65,7 +65,8 @@ grant here applies to the folder's contents as well. **Your access** states your
 you can change the roles of others. The table under **Owner and roles** lists the owner, every role
 assigned directly to this resource, and every role that comes from a folder it is in. A role from a
 folder names that folder and is changed there, not here. If the resource is in a folder you cannot
-open, the dialog says that the roles from that folder are not shown.
+open, the dialog says that the roles from that folder are not shown. When the table has more than ten
+names, a **Search this list** box at its top finds people and groups in it by name.
 
 ![](../img/userguide/permissions-dialog.png){:width="75%" class="centered"}
 
@@ -76,8 +77,9 @@ refreshes the Workspace.
 
 Under **Add users or groups**, start typing a name into the **User or group** box. Users and
 groups that match appear as you type, and you pick one. You can type a person's first and last names
-in either order. Choose a role, Viewer unless you change it, and click **Add**. The new grant joins
-the table.
+in either order. When two people found have the same name, their email addresses appear beside their
+names so that you can tell them apart. Choose a role, Viewer unless you change it, and click **Add**.
+The new grant joins the table.
 
 ![](../img/userguide/permissions-add-user.png){:width="75%" class="centered"}
 
