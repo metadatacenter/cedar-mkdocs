@@ -17,8 +17,9 @@ More advanced search patterns, using wildcards and boolean expressions (with AND
 A search covers every resource you can open, whichever folder you start it from, so it can return
 more than you want to scan. You can limit it to resources that have been shared. Click **Shared with
 Me** in the left sidebar to search the resources shared with you or with a group you belong to, or
-**Shared with Everyone** to search those shared with every CEDAR user. Then type the search string as
-before. Your searches stay within that set until you click **Home**.
+**Shared with Everyone** to search those shared with every CEDAR user. A resource shared in both ways is
+found in both. Then type the search string as before. Your searches stay within that set until you click
+**Home**.
 
 The menus above the results narrow them further. **Type** keeps
 [the types of resource you choose](#constraining-the-results-by-type), and **Last modified** keeps the

@@ -199,8 +199,12 @@ rules for groups in full.
 The left pane of the Workspace has two entries for content other people have opened to you.
 *Shared with Me* lists resources shared with you directly or through a group you belong to. It also
 lists what you own inside a folder you cannot open, such as a template whose ownership was
-transferred to you. *Shared with Everyone* lists the resources shared with every CEDAR user. To see
-who owns a resource and what role you have on it, select it and look at the **Owner** and **Your
+transferred to you. *Shared with Everyone* lists the resources shared with every CEDAR user. A resource
+can appear in both lists. If a colleague makes you an Editor of a template that every CEDAR user can
+view, you find it under *Shared with Me* as well as *Shared with Everyone*. A resource that reaches you
+only because everyone can view it stays out of *Shared with Me*.
+
+To see who owns a resource and what role you have on it, select it and look at the **Owner** and **Your
 access** rows of the information panel. The button at the far right of the header opens and closes the
 panel.
 
