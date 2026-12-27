@@ -123,6 +123,19 @@ longer be able to manage the resource.
 [Ownership Transfer](advanced-topics/permission-model/ownership-transfer.md) covers the
 remaining cases.
 
+## Seeing Who a Resource Is Shared With
+
+In the Workspace, a resource that has a role granted on it directly carries a small mark of two
+people after its name, in the list and in the tiles. A resource without the mark has no grants of
+its own. Other users may still reach it through a folder that contains it.
+
+Click the mark to see who holds a role. **Shared with** names Everyone first, then groups, then
+people, with the role of each. It shows up to six names and says how many more there are.
+**Permissions** opens the Permissions dialog, which has the whole list and the roles that come from
+folders. To close **Shared with**, click elsewhere on the page or press Escape.
+
+![](../img/userguide/shared-with.png){:width="75%" class="centered"}
+
 ## Groups
 
 A group is a named set of CEDAR users. A role granted to a group applies to every current
@@ -214,9 +227,10 @@ are looking at, which needs the Editor role on that folder. Open the template fr
 from search results instead. CEDAR then saves the instance in your home folder, and you can move it
 into any folder where you are an Editor.
 
-**How can I tell who else can reach a resource?** The Permissions dialog lists its owner, the grants
-made directly on it, and the grants on the folders above it. It cannot show the grants on a folder you
-cannot open, and says so when there is one.
+**How can I tell who else can reach a resource?** Click the mark of two people after its name to see
+the grants made directly on it. The Permissions dialog also lists its owner and the grants on the
+folders above it. It cannot show the grants on a folder you cannot open, and says so when there is
+one.
 
 **Why does a shared resource not appear right away?** Access itself is granted the moment the
 change is saved. The listings and search results that show the resource are drawn from a search

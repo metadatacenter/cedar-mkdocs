@@ -1,6 +1,6 @@
 // Generates User Guide "Sharing Resources" screenshots against CEDAR Workspace:
 //   permissions-menu.png, permissions-dialog.png, permissions-add-user.png,
-//   permissions-access-list.png, permissions-transfer-ownership.png,
+//   permissions-access-list.png, permissions-transfer-ownership.png, shared-with.png,
 //   header-more-menu.png, groups-create.png, groups-manage.png,
 //   groups-administrator-confirm.png, groups-delete-confirm.png
 //
@@ -179,4 +179,14 @@ await runWorkspaceCapture({
   await page.waitForTimeout(300);
   await capture('permissions-transfer-ownership');
   await transferConfirm.getByRole('button', { name: /Cancel/i }).first().click();
+
+  // ── 10. The mark on a shared resource, and who it is shared with ───────────
+  step('shared-with');
+  const sharedName = 'Who “Sequencing Data” is shared with';
+  await page.goto(folderUrl);
+  await page.getByRole('button', { name: sharedName, exact: true }).click();
+  const sharedWith = page.getByRole('dialog', { name: sharedName, exact: true });
+  await sharedWith.getByRole('listitem').filter({ hasText: SHARING.collaborator }).waitFor({ state: 'visible', timeout: 15_000 });
+  await page.waitForTimeout(300);
+  await capture('shared-with');
 });
