@@ -27,23 +27,30 @@ Readers need nothing else.
 
 ## What a Reader Sees
 
-The public page of a template, element, or field shows it as an empty form, with its title, version,
-and status at the top. The page of an instance shows the form with its answers. Where
-fields are grouped, buttons expand or collapse every group. The download button saves the resource in
-[several formats](viewing-resource-information.md#viewing-a-resource-as-raw-json).
+The public page of a template, element, or field shows it as an empty form, with its title,
+description, version, and status at the top. The page of an instance has the instance's own name as
+its title. The name of its template and the instance's description follow, and then the form with its
+answers. Where fields are grouped, buttons expand or collapse every group. The download button saves
+the resource in [several formats](viewing-resource-information.md#viewing-a-resource-as-raw-json).
+Printing an instance puts every page of its form and every entry of a repeated group on paper.
 
 ![A template in OpenView](../img/userguide/openview-template-header-metadata-2019117.png){:width="90%" class="centered"}
 
 The page of a value constraint lists its rules. For controlled terms, the reader can also look through
 the terms it allows.
 
-The page of a folder shows its contents as tiles. The eye icon on a tile opens a preview without
-leaving the folder. In the preview of a template, **Try out** lets the reader type into the form.
-Nothing typed there is saved.
+The page of a folder shows its description and its contents, with a tile for each item. A folder of
+more than 500 items takes several pages, with **Previous** and **Next** below the tiles. When the
+folder is inside another public folder, the path at the top leads up to it. The eye icon on a tile
+opens a preview without leaving the folder. In the preview of a template, **Try out** lets the reader
+type into the form. Nothing typed there is saved.
 
-A reader cannot see who has access to the resource, where it is stored, or who belongs to your groups,
-and cannot change anything. [The permission model](advanced-topics/permission-model/openview.md)
+A reader cannot see who has access to the resource, which private folders hold it, or who belongs to
+your groups, and cannot change anything. [The permission model](advanced-topics/permission-model/openview.md)
 states these limits in full.
+
+If a resource is not public, its page says so. **Sign in to CEDAR** opens the resource in CEDAR for a
+reader who has an account with access to it.
 
 ## Withdrawing a Resource
 

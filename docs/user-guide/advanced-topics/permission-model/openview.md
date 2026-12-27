@@ -16,4 +16,5 @@ loses the access supplied by that folder. The resource remains available through
 OpenView is enabled directly on the resource or on a folder in its new location.
 
 OpenView exposes only the selected public representation. It does not expose the resource's ACL,
-folder path, group membership or user profile data. OpenView never permits a write through any API.
+the private folders that hold it, group membership or user profile data. The path of a public folder
+begins at the highest folder that is itself public. OpenView never permits a write through any API.

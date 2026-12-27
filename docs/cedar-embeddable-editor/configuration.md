@@ -124,9 +124,12 @@ The download menu provides:
 | Compact YAML template | `-template-compact.yaml` |
 | Data quality report | `-data-quality.json` |
 
-The filename begins with a filename-safe form of the template's `schema:name`.
-For example, `AttributeValues-instance.yaml` identifies both the template and the
-representation.
+The filename begins with a filename-safe form of a `schema:name`, which keeps the
+letters of every script. A template download uses the template's name. An instance
+download and the data quality report use the instance's own name. For example,
+`North-Pier-14-May-2026-instance.yaml` identifies both the instance and the
+representation. An instance that has no name, or still has the default name that
+the CEE gives a new one, uses its template's name instead.
 
 A sandboxed host can block downloads without raising a CEE event. The component
 traces each download attempt through `eventHandler` to aid diagnosis.
@@ -143,6 +146,10 @@ traces each download attempt through `eventHandler` to aid diagnosis.
 Only enable `trustTemplateRichText` when template authors are trusted to run code
 in the host application's origin. The setting is scoped to the individual editor
 element rather than shared across the page. See [Security](security.md).
+
+In `readOnlyMode`, a printed copy of the page holds every page of the form and every
+entry of its repeating fields and elements. The form on screen keeps showing one
+entry at a time.
 
 ## Language Options
 
