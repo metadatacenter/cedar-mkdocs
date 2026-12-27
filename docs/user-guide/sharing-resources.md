@@ -50,16 +50,22 @@ evaluation order.
 ## The Permissions Dialog
 
 To open the dialog, choose **Permissions** from the resource's menu, the vertical dots (**⋮**) at the
-right of its row. Anyone who can view a resource can open its Permissions dialog and see who has
-access. Only the owner and users with the Manager role can change anything there.
+right of its row. Two buttons with the same shield icon also open it. The one beside the refresh
+button above the list opens the permissions of the folder you are in. The one in the **Your access**
+row of the information panel opens those of the selected resource. Your home folder has no such
+button, because a home folder cannot be shared.
+
+Anyone who can view a resource can open its Permissions dialog and see who has access. Only the owner
+and users with the Manager role can change anything there.
 
 ![](../img/userguide/permissions-menu.png){:width="75%" class="centered"}
 
 The dialog names the resource and its type. On a folder, a notice reminds you that whatever you
 grant here applies to the folder's contents as well. **Your access** states your own role and whether
-you can change the roles of others. The table under **Owner and direct role assignments** lists the
-owner and every role assigned directly to this resource. Roles that reach the resource through a
-containing folder are not listed, so to learn who else can reach it, look at the folders above it.
+you can change the roles of others. The table under **Owner and roles** lists the owner, every role
+assigned directly to this resource, and every role that comes from a folder it is in. A role from a
+folder names that folder and is changed there, not here. If the resource is in a folder you cannot
+open, the dialog says that the roles from that folder are not shown.
 
 ![](../img/userguide/permissions-dialog.png){:width="75%" class="centered"}
 
@@ -69,8 +75,9 @@ refreshes the Workspace.
 ### Granting Access
 
 Under **Add users or groups**, start typing a name into the **User or group** box. Users and
-groups that match appear as you type, and you pick one. Choose a role, Viewer unless you change
-it, and click **Add**. The new grant joins the table.
+groups that match appear as you type, and you pick one. You can type a person's first and last names
+in either order. Choose a role, Viewer unless you change it, and click **Add**. The new grant joins
+the table.
 
 ![](../img/userguide/permissions-add-user.png){:width="75%" class="centered"}
 
@@ -154,6 +161,12 @@ A group must always have at least one Group Administrator, so the last one can n
 removed from the group nor lose the role. Their checkbox and their trash icon are disabled, and
 hovering over either says why.
 
+### Belonging to a Group
+
+If you are a member of a group and not one of its Group Administrators, opening it on the **Manage
+groups** tab shows who its administrators are, so you know whom to ask for a change. **Leave group**
+takes you out of the group and ends the access it gave you. Only an administrator can add you back.
+
 ### Deleting a Group
 
 On the **Delete group** tab, find the group, click the trash icon beside its description, and confirm.
@@ -169,10 +182,12 @@ rules for groups in full.
 ## Seeing What Is Shared with You
 
 The left pane of the Workspace has two entries for content other people have opened to you.
-*Shared with Me* lists resources shared with you directly or through a group you belong to, and
-*Shared with Everyone* lists those shared with every CEDAR user. To see who owns a resource and what
-role you have on it, select it and look at the **Owner** and **Your access** rows of the information
-panel. The button at the far right of the header opens and closes the panel.
+*Shared with Me* lists resources shared with you directly or through a group you belong to. It also
+lists what you own inside a folder you cannot open, such as a template whose ownership was
+transferred to you. *Shared with Everyone* lists the resources shared with every CEDAR user. To see
+who owns a resource and what role you have on it, select it and look at the **Owner** and **Your
+access** rows of the information panel. The button at the far right of the header opens and closes the
+panel.
 
 ## Sharing Via the Web
 
@@ -197,9 +212,9 @@ are looking at, which needs the Editor role on that folder. Open the template fr
 from search results instead. CEDAR then saves the instance in your home folder, and you can move it
 into any folder where you are an Editor.
 
-**How can I tell who else can reach a resource?** The Permissions dialog lists its owner and the
-grants made directly on it. Grants on the folders above it apply as well, so check their dialogs
-too.
+**How can I tell who else can reach a resource?** The Permissions dialog lists its owner, the grants
+made directly on it, and the grants on the folders above it. It cannot show the grants on a folder you
+cannot open, and says so when there is one.
 
 **Why does a shared resource not appear right away?** Access itself is granted the moment the
 change is saved. The listings and search results that show the resource are drawn from a search

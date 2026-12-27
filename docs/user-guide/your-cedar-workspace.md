@@ -11,11 +11,12 @@ column heading or with the sort button at the end of the headings, and the count
 shows how many there are. The two buttons above the list switch between this view and a grid of
 cards.
 
-**The links on the left** choose which resources appear. *Home* is your own home folder,
-*Shared with Me* is content shared with you or with a group you belong to, *Shared with
-Everyone* is content shared with every CEDAR user, and *Community Folders* gathers folders
-shared by CEDAR communities. The path above the list shows the folder you are in, and clicking a
-folder in the path takes you up to it.
+**The links on the left** choose which resources appear. *Home* is your own home folder. *Shared with
+Me* is content shared with you or with a group you belong to, along with anything you own inside a
+folder you cannot open. *Shared with Everyone* is content shared with every CEDAR user, and *Community
+Folders* gathers folders shared by CEDAR communities. The path above the list shows the folder you are
+in, and clicking a folder in the path takes you up to it. Folders you cannot open, such as All and
+Users, appear in the path as plain text.
 
 **The search bar** at the top finds any resource you can open, wherever it is in CEDAR. The menus
 above the list narrow what the pane shows. **Type** keeps particular kinds of resource, **Last

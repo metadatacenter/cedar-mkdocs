@@ -78,7 +78,12 @@ await runWorkspaceCapture({
   const groupSearch = page.locator('#group-search-picker input').first();
   await groupSearch.waitFor({ state: 'visible' });
   await groupSearch.fill(SHARING.groupName);
-  await page.getByRole('option', { name: SHARING.groupName, exact: false }).first().click();
+  // Creating the group left it open. Choosing it reads it again, which must end before anything is typed.
+  await Promise.all([
+    page.waitForResponse((response) => /\/groups\/[^/]+\/users$/.test(new URL(response.url()).pathname)),
+    page.getByRole('option', { name: SHARING.groupName, exact: false }).first().click(),
+  ]);
+  await page.waitForTimeout(300);
   await page.locator('#group-description').waitFor({ state: 'visible' });
   await page.locator('#group-description').fill('Bioinformatics and genomics research team');
   await page.locator('.groups-details-actions button.groups-primary-action').click();
