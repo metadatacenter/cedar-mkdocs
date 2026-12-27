@@ -63,12 +63,14 @@ list, open the user menu, choose **Preferences** and check that the type is sele
 ![](../img/userguide/field-palette.png){:width="80%" class="centered"}
 
 The new field appears at the end of the template with the cursor in its name. Type the name as
-the metadata author should see it. To add a field inside an element, use the **Add field**
-button within that element.
+the metadata author should see it. To add a field inside an element, click the element and use
+the **Add field** button within it.
 
 To change the order, drag a field by the handle (six dots) at its lower right, or by the
-handle beside its name in the Overview. The up and down arrows in the Overview move an item
-one place at a time. The trash icon on a field's card deletes the field.
+handle beside its name in the Overview. You can also drag a field into an element or out of
+one. A line shows where it will land. The up and down arrows in the Overview move an item one
+place at a time. The trash icon on a field's card deletes the field, after asking you to
+confirm.
 
 ### Configuring a Field
 
@@ -86,8 +88,6 @@ A recommended field shows the word "recommended" after its name, to encourage an
 gets no warning while it is empty.
 
 **Hidden.** Keeps the field out of the form while leaving it in the template.
-
-**Continue previous line.** Places the field beside the one before it instead of on a new line.
 
 **Allow multiple.** Lets the author give more than one answer. **Minimum** and **Maximum** set
 how many. The Metadata Editor starts with the minimum number of entries, though they need not
@@ -117,9 +117,10 @@ have a datatype, a lowest and highest value, a number of decimal places and a un
 Nearly every type also takes a default value, which the form fills in for the author.
 
 A Multiple Choice, Checkboxes or List field takes its options from a list you type on this tab.
-Such lists suit short sets of answers that only your template needs. When the answers are
-concepts that other people also use, choose a **Controlled Terms** field instead. Its answers
-come from ontologies, so each one carries an identifier as well as a label.
+Press Enter to start the next option, or paste a list to add one option for each line. Such
+lists suit short sets of answers that only your template needs. When the answers are concepts
+that other people also use, choose a **Controlled Terms** field instead. Its answers come from
+ontologies, so each one carries an identifier as well as a label.
 
 ![](../img/userguide/field-values-tab.png){:width="80%" class="centered"}
 
@@ -176,7 +177,8 @@ Template Designer.
 
 If you have already built the element inside a template, you do not need to build it again. Open
 the element's **Version** tab and click **Save as reusable draft** or **Publish as reusable**.
-Either one saves it as an artifact of its own.
+Either one saves it as an artifact of its own. A published version cannot be changed, so CEDAR
+asks you to confirm before it publishes.
 
 ### Importing Fields and Elements
 
@@ -228,9 +230,13 @@ in the Workspace and edit the copy.
 ### Fixing Errors
 
 CEDAR checks the artifact as you work. If something is missing or inconsistent, such as a field
-without a name or a minimum above its maximum, a bar across the top says how many errors to fix
-before saving. Click the bar to list them. The Overview and the card also mark the item that has
-the error. **Save** is unavailable until the errors are fixed.
+without a name, a list without options or a minimum above its maximum, a bar across the top
+says how many errors to fix before saving. Click the bar to list them. The Overview marks the
+item that has the error, and its card says what is wrong. **Save** is unavailable until the
+errors are fixed.
+
+If your session ends while you are working, click **Sign in again**. A window opens for you to
+sign in, and your unsaved changes stay in the designer.
 
 ### Changing a Template Already in Use
 
