@@ -11,9 +11,9 @@ A minimal template, element, or field begins with `type` and `name`, followed by
 settings required by the [field type](field-types/index.md) and, for parents with members, a
 `children` sequence whose entries each carry a `key` (omit `children` when empty). A standalone
 [value constraint](value-constraints.md) requires `type: value-constraint`, `name`, `datatype`,
-and its rules, while a template instance also names its template with `isBasedOn`. Examples
-without `modelVersion` use the compact form; a full schema document requires `modelVersion` at its
-root.
+and its rules, while a template instance also names its template with `isBasedOn`. Read a schema without
+`modelVersion` in [compact mode](core-structure.md#model-version). Full YAML includes
+`modelVersion` on the root schema and every nested schema.
 
 A minimal template, of the kind a person might author directly, carries just its structure:
 

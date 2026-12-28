@@ -29,7 +29,7 @@ properties from shared vocabularies, whether general (such as `schema.org`) or d
 
 ## A Template That Carries Semantics
 
-The property and type bindings live in the template. Shown in full, a small Study template
+The property and type bindings live in the template. This [full YAML](core-structure.md#model-version) Study template
 declares an `instanceType` for itself and its element, and a `propertyIri` for each child.
 
 ```yaml
@@ -42,17 +42,20 @@ children:
 - key: "study-name"
   type: text-field
   name: "Study Name"
+  modelVersion: 1.6.0
   configuration:
     propertyIri: "https://schema.org/name"
 - key: "condition"
   type: controlled-term-field
   name: "Condition"
+  modelVersion: 1.6.0
   datatype: iri
   configuration:
     propertyIri: "https://schema.org/healthCondition"
 - key: "contributor"
   type: element
   name: "Contributor"
+  modelVersion: 1.6.0
   instanceType: "https://schema.org/Person"
   configuration:
     propertyIri: "https://schema.org/contributor"
@@ -60,6 +63,7 @@ children:
   - key: "full-name"
     type: text-field
     name: "Full Name"
+    modelVersion: 1.6.0
     configuration:
       propertyIri: "https://schema.org/name"
 ```

@@ -38,10 +38,11 @@ Investigators”. The label does not change the element's own name or the key in
 }
 ```
 
-Every child — including static fields — should appear exactly once in `order`, using the same keys
-as `properties`, `propertyLabels`, and `propertyDescriptions`. When reading an artifact, CEDAR
-ignores any `order` entry that has no matching child in `properties` and reads label and
-description overrides in the remaining order.
+List every child exactly once in `order`, including static fields and attribute-value groups.
+Labels and descriptions may override the defaults for any of those keys. An unknown key
+in either map or a missing, repeated or unknown entry in `order` prevents saving.
+When opening older definitions, the readers keep children omitted from the order after
+the listed children, in declaration order. Correct the order before saving.
 
 ## Template Element Rendering Information
 
@@ -177,7 +178,10 @@ For example, `name` can be a user-defined attribute, but it cannot be the group 
 
 ### The Values and Their Property IRIs
 
-The parent allows new keys by supplying a schema in `additionalProperties`. Each value
+Only the immediate parent of a group allows new names. It declares a value schema in
+`additionalProperties` and a string with `format: "uri"` in
+`properties.@context.additionalProperties`. An ancestor with no group of its own stays closed.
+Each value
 has a required string or null `@value` and an optional datatype `@type`.
 
 ```json
@@ -214,6 +218,8 @@ and “Alias” could contain the following entries.
 A template or element may include several attribute-value groups. Every user-supplied attribute
 name must be nonblank, unique within its parent, and distinct from both declared child keys and
 [reserved keys](structure.md#child-keys), and each listed name must have a matching sibling value
-object in the parent. The group array records which attribute-value field owns each attribute and
-preserves their display order; deleting an attribute requires removing its name from the array
-along with its sibling value object and `@context` entry.
+object in the parent. Conversely, exactly one group must list each dynamic answer.
+Its position in the array gives its display order. A populated answer needs a property
+IRI in the completed instance. The ordinary save path can assign one to a new attribute.
+Supply it yourself for a verbatim write or direct RDF export. When deleting an attribute,
+remove the name, sibling value and context entry together.

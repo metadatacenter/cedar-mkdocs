@@ -1,8 +1,8 @@
 # Templates: Core Structure
 
-A template is a complete metadata specification: an ordered set of elements and fields that
-describe one kind of thing. In YAML it is written with `type: template`, its elements and
-fields listed under `children`:
+A template describes one kind of record. It lists the fields and elements of that record
+in order under `children`. This minimal definition uses
+[compact mode](core-structure.md#model-version).
 
 ```yaml
 type: template
@@ -46,6 +46,15 @@ because an instance writes its value under `children`. An attribute-value field 
 differently, so its key has [further reservations](field-types/attribute-value-field.md#reserved-keys).
 The attribute names an instance author supplies for an attribute-value field are subject to
 the reservations listed here.
+
+Choose child keys that also fit the [JSON form](../json-schema-spec/members.md#child-and-attribute-names).
+A leading `$` or a period anywhere in a child key prevents saving the resulting schema.
+This restriction applies to the group key of an attribute-value field, independently of
+the names the person filling out the form supplies.
+
+A child or attribute named `xsd`, `rdfs`, `skos`, `schema`, `pav` or `oslc`
+shares its [standard namespace](../json-schema-spec/semantics.md#namespace-prefixes).
+Use a different key to bind a property IRI of your own, even inside an element.
 
 The reserved property `_annotations` holds facts about the instance. Each
 [annotation key](annotations.md) inside it must be a standalone absolute IRI

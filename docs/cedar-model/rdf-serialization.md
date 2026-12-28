@@ -707,6 +707,10 @@ curl --fail-with-body "$CEDAR_API/artifact-conversions?format=rdf-nquad" \
 
 The response represents the [seven triples](#the-instance-graph)
 shown in Turtle. The request takes one JSON object, with no separate template.
+If the context maps the **group key** of an attribute-value field, use the
+[template-aware conversion](#conversion-in-code) instead. Without the template a
+converter can interpret the list of attribute names as ordinary strings and emit
+extra triples. The individual attributes still need their own property IRIs.
 When retrieving the source of a saved instance, `format=jsonld` retains the
 context and identifiers required for expansion. Simplified `format=json` omits
 them. For YAML input, [reconstruct the JSON-LD](../yaml-mapping.md#round-tripping-between-formats)

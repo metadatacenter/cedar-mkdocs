@@ -44,8 +44,9 @@ the group holds the ordered names, each name identifies a sibling literal value,
 and the instance's `@context` holds its property IRI. YAML omits that context.
 Keep the JSON context when specific user-supplied property IRIs must be retained.
 
-A parent may hold more than one attribute-value field. Each appears as its own top-level key,
-keyed by the field's `key`, carrying its own set of attribute-value pairs.
+An instance can have several groups at the same level. Each group must match an
+attribute-value field declared by that parent. Put each attribute in exactly one
+group. Here the template declares both `extra-attributes` and `storage-details`.
 
 ```yaml
 extra-attributes:

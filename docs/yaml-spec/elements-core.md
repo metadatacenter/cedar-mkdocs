@@ -1,7 +1,8 @@
 # Elements: Core Structure
 
-An element is a named group of elements and fields, reusable across templates. In
-YAML it is written with `type: element`, its members listed under `children`:
+An element groups related fields and elements so that templates can reuse them.
+This minimal address definition lists its members under `children`. Read it in
+[compact mode](core-structure.md#model-version).
 
 ```yaml
 type: element

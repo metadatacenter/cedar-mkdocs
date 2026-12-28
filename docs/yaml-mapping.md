@@ -36,25 +36,28 @@ select the control.
 
 ## A Small Template in Both Formats
 
-Comparing a small template makes the structural shift clear before looking at individual keys.
-The YAML below defines the [Study template](json-schema-spec/index.md#a-study-template-and-its-instance)
-with one required title field and a repeating investigator element containing a required full
-name.
+The [Study template](json-schema-spec/index.md#a-study-template-and-its-instance)
+requires a title and a full name for each investigator. The YAML below keeps each
+child's property IRI beside its configuration. Each definition supplies its own
+[model version](yaml-spec/core-structure.md#model-version).
 
 ```yaml
 type: template
+modelVersion: 1.6.0
 name: "Study"
 description: "A clinical study"
 instanceType: "https://example.org/Study"
 children:
 - key: "studyTitle"
   type: text-field
+  modelVersion: 1.6.0
   name: "Study Title"
   configuration:
     required: true
     propertyIri: "http://purl.org/dc/terms/title"
 - key: "pi"
   type: element
+  modelVersion: 1.6.0
   name: "Investigator"
   configuration:
     multiple: true
@@ -65,6 +68,7 @@ children:
   children:
   - key: "fullName"
     type: text-field
+    modelVersion: 1.6.0
     name: "Full Name"
     description: "The full name of a person"
     configuration:
@@ -165,7 +169,7 @@ see [Core Artifact Structure](yaml-spec/core-structure.md) and
 | `description` | `schema:description` | Omitted in YAML when empty; written as an empty string in JSON. |
 | `identifier` | `schema:identifier` | Optional application-defined identifier on schema artifacts. |
 | `language` | `@context.@language` | Optional BCP 47 language tag inside the schema artifact's `@context`. |
-| `modelVersion` | `schema:schemaVersion` | `"1.6.0"` or `"1.7.0"`. The JSON Schema dialect is declared separately in `$schema`. |
+| `modelVersion` | `schema:schemaVersion` | `"1.6.0"` or `"1.7.0"`. Templates, elements and fields declare the JSON Schema dialect separately in `$schema`. |
 | `version` | `pav:version` | Artifact version as `major.minor.patch`. |
 | `status` | `bibo:status` | `draft` or `published` in YAML; `bibo:draft` or `bibo:published` in JSON. |
 | `previousVersion` | `pav:previousVersion` | Absolute IRI of the preceding version of the same schema artifact. |
@@ -174,7 +178,8 @@ see [Core Artifact Structure](yaml-spec/core-structure.md) and
 | `createdOn` | `pav:createdOn` | Creation ISO-8601 timestamp, or `null` in JSON when unassigned. |
 | `modifiedBy` | `oslc:modifiedBy` | Last modifier user IRI, or `null` in JSON when unassigned. |
 | `modifiedOn` | `pav:lastUpdatedOn` | Last modification ISO-8601 timestamp, or `null` in JSON when unassigned. |
-| `annotations` | `_annotations` | Each annotation key must be a standalone absolute IRI accepted by CEDAR. |
+| `annotations` | `_annotations` | On definitions and template instances. Each annotation key is a standalone absolute IRI. |
+| `_annotations` | `_annotations` | On [element occurrences](yaml-spec/annotations.md#element-occurrences), including standalone element instances. |
 
 The [YAML](yaml-spec/annotations.md) and [JSON](json-schema-spec/semantics.md#annotations)
 examples use the same property IRIs for both annotations. The protocol number

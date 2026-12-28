@@ -1,0 +1,12 @@
+{
+  "validatorCommit": "b15456f17099223d5467ef2eaa55c542a62f779f",
+  "sha256": {
+    "element-meta-schema.json": "0c56f9c1fe0084e6d65ebe04a9e91a28e098f12537c634248dee931cfe6a196d",
+    "iri-field-meta-schema.json": "9a60da07a3a191c95b497ccbce5d7ebb8229d2275f47b008efbb36eb877a743f",
+    "literal-field-meta-schema.json": "58ae965f8eea5c5c15e544085988d1cf2996846bf7c62ad2d5c1e38369f5017c",
+    "multi-instance-field-meta-schema.json": "fdba929aebf3374edcf17f6addfb0a71426f866d9bb6b448ddc396bd3d453615",
+    "static-field-meta-schema.json": "e127aa788570bfba41e658e19f2df514910ef879bb8e2d5f3f04183ac4fa957b",
+    "template-meta-schema.json": "9713dc3612656956f7d5527a29b8626fef5af0667166cec7d9fbfdb75e580f76",
+    "value-constraint-meta-schema.json": "0a1de04f0354aa698be231c7b75cf7177fd88d43169e0d5bb7128ac407be9ccc"
+  }
+}

@@ -72,6 +72,8 @@ template version it fills by its `schema:isBasedOn` IRI, while individual IRI-va
 can record fill-time [vocabulary provenance](structure.md#iri-values) (`sourceSystem`,
 `sourceIri`, and `version`) naming the vocabulary release that supplied the selected term.
 
+This excerpt shows a template version. Only templates, elements and fields declare a JSON Schema dialect.
+
 ```json
 {
   "$schema": "http://json-schema.org/draft-04/schema#",
@@ -84,7 +86,7 @@ can record fill-time [vocabulary provenance](structure.md#iri-values) (`sourceSy
 
 | Property | Meaning |
 | --- | --- |
-| `$schema` | The JSON Schema dialect. Use the Draft 4 URI shown above, including the trailing `#`. |
+| `$schema` | Templates, elements and fields use the Draft 4 URI above, including the trailing `#`. Omit this key on a standalone value constraint or an instance. |
 | `schema:schemaVersion` | The CEDAR model version. Use `1.7.0` for a standalone constraint, a bound field and its ancestors. Other schemas keep `1.6.0`. See [Model Version](../yaml-spec/core-structure.md#model-version). |
 | `pav:version` | The version of this particular artifact as a `major.minor.patch` string. |
 | `bibo:status` | The publication status, either `bibo:draft` or `bibo:published`. |

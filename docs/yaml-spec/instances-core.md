@@ -47,8 +47,13 @@ children:
 Write string, numeric, temporal, and duration answers as strings, while native Boolean answers
 (`datatype: xsd:boolean`) use YAML booleans (`true` or `false`, or `null` when cleared in a
 repeating list). Language-tagged strings add `language` alongside `value` (for example
-`value: "Étude"` with `language: "fr"`), and link or external-authority answers use `id`; a single
-field value cannot carry both `id` and `value`.
+`value: "Étude"` with `language: "fr"`). Omit `language` when unknown. A populated
+literal may have a language tag or a datatype, never both. Keep `label` for answers
+that identify a resource. Links and external-authority answers use `id`. A single
+field value cannot carry both `id` and `value`. For a resource answer,
+`id` identifies the resource and `datatype`, if present, identifies its RDF
+class. Use an absolute IRI for each. The JSON-LD keyword `@id` is never a
+class name.
 
 Both full and compact YAML omit unanswered fields that have no label or notation, even when they
 have a datatype. When converting back to JSON, supply the template to restore child property
@@ -186,6 +191,9 @@ level. A repeating element holds a list of such entries.
       full-name:
         value: "Alan Turing"
 ```
+
+An occurrence can carry [annotations](annotations.md#element-occurrences) in
+`_annotations` beside its `children`. Each occurrence in a list can record different facts.
 
 ## Instance Types
 

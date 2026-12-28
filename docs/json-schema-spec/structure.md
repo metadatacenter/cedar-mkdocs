@@ -20,6 +20,7 @@ Its JSON Schema `type` specifies the shape of the corresponding data. For exampl
 | Static field | `https://schema.metadatacenter.org/core/StaticTemplateField` | Presentation only, with no answer in the instance |
 | Value constraint | `https://schema.metadatacenter.org/core/ValueConstraint` | Standalone reusable value-rule definition (`schema:schemaVersion: "1.7.0"`), not itself a JSON Schema |
 
+The [member reference](members.md) lists the keys for each kind of artifact.
 For templates, elements, and fields, the writer includes `$schema`, `type`, `title`,
 `description`, `@id`, `@type`, `@context`, `_ui`, the
 [names, model version, and provenance](provenance.md), and `additionalProperties`. Templates
@@ -71,6 +72,9 @@ An unfilled literal is `{"@value": null}`. A language-tagged string carries `@la
 for example `{"@value": "Étude", "@language": "fr"}`. For an untagged string, omit
 `@language` as in the full name above. [RDF conversion](../cedar-model/rdf-serialization.md#when-conversion-fails)
 requires a valid language tag whenever that property is present on a populated string.
+Use either a language or a datatype. A datatype must identify an absolute IRI, such as
+`xsd:string` with the standard `xsd` binding. Omit `rdfs:label` on literals, including
+unanswered ones. A label describes a resource identified by `@id`.
 
 Numeric, temporal, duration, and Boolean field schemas add `"@type"` to `required`.
 Numeric, temporal, and duration fields store their lexical form as a string —
@@ -156,14 +160,19 @@ Inside `version`, `id` is the nonblank snapshot content hash; `effectiveDate` an
 [Controlled-Term Provenance in JSON-LD](semantics.md#controlled-term-provenance-in-json-ld)
 for a complete template instance example.
 
-Because an unfilled IRI field is represented as `{}`, its value schema omits `required`; when
-`@id` is present it must be an IRI string (unlike the nullable `@id` of a template or element
-occurrence). Vocabulary provenance keys (`sourceSystem`, `sourceIri`, and `version`) are permitted
-only alongside `@id` and carry no `@context` mapping, so converting an instance to RDF omits them;
-CEDAR's validators also accept and validate those three provenance keys on instances of older
-published templates that predate their declaration. Check the stored field schema before adding
-other optional keys — for instance, CEDAR recognizes `skos:prefLabel` on an answer when a field
-schema permits it, even though the generated schema above does not include it.
+Use `{}` for an unanswered IRI field. Its value schema omits `required`.
+On a populated answer, `@id` names the resource and must be an absolute IRI.
+If present, `@type` names a class and must also be an absolute IRI, even on
+a field with no answer yet. Some older field schemas allow several distinct
+class IRIs. The spelling `"@type": "@id"` belongs in a
+[context definition](members.md#instance-contexts). It is invalid on an answer.
+
+Vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`) requires
+`@id`. These keys have no context mapping and stay in the source during RDF
+export. CEDAR accepts and validates them on instances of older published templates
+that predate their declaration. Check the stored field schema before adding other
+optional keys. For instance, an answer can carry `skos:prefLabel` only if the field
+schema permits it. The generated schema above omits it.
 
 ### Standalone and Nested Fields
 
@@ -210,7 +219,13 @@ include `@type`, `schema:name`, `schema:description`, and provenance metadata, w
 ```json
 {
   "@id": null,
-  "@context": {},
+  "@context": {
+    "schema": "http://schema.org/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "schema:name": { "@type": "xsd:string" },
+    "street": "https://schema.org/streetAddress",
+    "city": "https://schema.org/addressLocality"
+  },
   "schema:name": "Address",
   "street": { "@value": "450 Serra Mall" },
   "city": { "@value": "Stanford" }
@@ -231,11 +246,9 @@ For example, the key `pi` identifies the Investigator element even though its di
 is “Principal Investigators”. Changing a label leaves the binding intact. Renaming a key
 requires updating all of its uses.
 
-Child keys must be unique and nonblank within their parent, and cannot start with `@`, match a
-reserved instance metadata key, or use `__proto__`, `constructor`, or `prototype` (these same
-[reserved child keys](../yaml-spec/templates-core.md#reserved-child-keys) also apply to
-user-defined attribute names). Each nested element defines its own key namespace; only elements
-and fields may appear as children, since a template is always the root.
+Child keys must be unique and nonblank within their parent. They cannot start with
+`@` or `$`, contain a period, or use a [reserved name](members.md#child-and-attribute-names).
+Each nested element has its own set of child keys. Only elements and fields can be children.
 
 ## Representing Templates
 
@@ -262,9 +275,10 @@ value gives text with `@value` or an absolute IRI with `@id`.
 ```
 
 Every ordinary child key is required, including a field whose answer is optional.
-[Static fields and attribute-value groups](rendering.md) are excluded. By default
-`additionalProperties: false` closes the object to undeclared keys. An attribute-value
-field changes this rule for its immediate parent.
+[Static fields and attribute-value groups](rendering.md) are excluded. Each template and
+element must declare `additionalProperties` both on the container and on its instance
+context schema. Set both to `false` unless that container directly holds an
+[attribute-value field](rendering.md#attribute-value-fields).
 
 ## Multiple Values and Repeated Elements
 

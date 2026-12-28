@@ -213,6 +213,7 @@ nav:
           - json-schema-spec/index.md
           - json-schema-spec/provenance.md
           - json-schema-spec/structure.md
+          - json-schema-spec/members.md
           - json-schema-spec/semantics.md
           - json-schema-spec/field-types.md
           - json-schema-spec/value-constraints.md

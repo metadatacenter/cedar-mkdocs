@@ -1,7 +1,8 @@
 # Core Artifact Structure
 
-In the YAML serialization, an artifact is written as a set of keys and values. Its opening
-keys give the artifact's type, name, description, and identity:
+An artifact opens with keys that describe what it is and give its name and identity.
+The first three examples use [compact YAML](minimal-and-full.md). Select
+[compact mode](#model-version) to read them without a model version.
 
 ```yaml
 type: text-field
@@ -132,7 +133,9 @@ A field's `type` is one of 27 field types, each collecting a particular kind of 
 ## Model Version
 
 Full YAML records `modelVersion` at the root of each schema document and on each nested schema,
-whereas compact YAML and instances omit it.
+whereas compact YAML and instances omit it. To read a [compact schema](minimal-and-full.md),
+select compact mode explicitly with `new YamlArtifactReader(true)` in Java or
+`CedarReaders.yaml().getStrictForCompact()` in TypeScript. Use full YAML for updates.
 
 | Model Version | Applies To |
 | --- | --- |
@@ -156,7 +159,10 @@ standalone absolute IRI accepted by CEDAR. It names the property whose value is 
 
 Beside an instance's `children`, a key whose value is a mapping is read as an
 attribute-value field, since only the template can say whether the instance holds one by that name.
-A key there whose value is not a mapping is refused.
+A key there whose value is not a mapping is refused. Validate the reconstructed
+instance against its template to check that each group exists and owns its answers.
+The [element occurrence annotation](annotations.md#element-occurrences) key
+`_annotations` has its own meaning in that position.
 
 A reader also accepts a few keys that earlier writers emitted and that the model has no place for,
 and it discards them. They include a field's settings (`continuePreviousLine`, `hidden`, `required`
