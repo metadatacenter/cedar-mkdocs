@@ -120,8 +120,9 @@ Child mappings bind names to property IRIs. Each populated answer must have a
 mapping in scope, and each context must include its own required entries.
 A local `@language` default is allowed only when the template declares it.
 Use a language tag on an individual text answer to describe that answer.
-A mapping on the group itself is optional. Pass the template when
-[exporting mapped groups](../cedar-model/rdf-serialization.md#conversion-in-code).
+A group can have its own property IRI if its parent schema declares the
+mapping. The group IRI never replaces the individual attributes' IRIs.
+Pass the template when [exporting mapped groups](../cedar-model/rdf-serialization.md#conversion-in-code).
 The [YAML representation](../yaml-mapping.md) puts a declared child's mapping in
 `configuration.propertyIri` and reconstructs the standard terms on conversion.
 
