@@ -19,7 +19,7 @@ nested element contributes a linked resource with its own type and its own tripl
 An [annotation](annotations.md) supplies its own predicate. Each annotation key
 must be a standalone absolute IRI accepted by CEDAR. A text value (`value`)
 becomes a literal, and an IRI value (`id`) becomes a link. The
-[survey example](../cedar-model/rdf-serialization.md#annotations-on-a-record)
+[study example](../cedar-model/rdf-serialization.md#annotations-on-a-record)
 shows both kinds of statement about a record.
 
 Use absolute IRIs for classes and properties. The

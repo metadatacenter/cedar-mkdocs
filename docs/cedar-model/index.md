@@ -1,47 +1,53 @@
 # CEDAR Model
 
-The CEDAR model describes both the questions on a metadata form and the answers in a
-completed record. A **template** defines the form. Each **field** collects one kind of
-answer, and an **element** groups related fields so they can be reused or repeated
-together. A **value constraint** sets rules for an answer, such as a range of numbers or
-a choice of terms from a vocabulary. A field can define its own rules or refer to a
-published value constraint that several fields share. Filling out the template
-produces an **instance**.
+The [CEDAR model](../yaml-spec/cedar-model.md) defines the structure and meaning of
+metadata. A template specifies the information to record about a resource, such as a
+study, a dataset, or a specimen. An instance records the metadata for a particular
+resource and identifies the template to which it conforms.
 
-Consider a survey of the night sky. Each record identifies a site and can include several
-observations. An Observation element groups the time and the number of visible stars.
-Repeating that element keeps each count with the time it was taken. When the observer
-can see no stars, the count is zero. Leaving the field unanswered would leave the count
-unknown.
+A template organizes fields and elements. Each field specifies a kind of value and
+may constrain the values it accepts, either directly or by reference to a reusable
+[value constraint](../yaml-spec/value-constraints.md). An element groups related
+fields and elements. For example, a study can have several investigators, each with
+a name, an affiliation, and an identifier. Repeating the Investigator element
+preserves the association among those values for each person.
 
-## Following One Answer Through the Model
+<a id="following-one-answer-through-the-model"></a>
 
-The designer gives the count field a key, `stars`, and a label, “Visible stars”. The key
-connects the answer to its definition. A property identifier, `https://example.org/starCount`,
-lets another survey use the same property even if its form has a different label or key.
-The two forms can then contribute to a single query about star counts.
+## Property Mappings
 
-| Where to look | What the survey records |
+A field has a key within its parent and a label for display. A property IRI
+identifies the relationship the field expresses. In the
+[Study template](../json-schema-spec/examples/study.json), the field labeled
+*Study Title* has the key `studyTitle` and maps to the Dublin Core title property,
+`http://purl.org/dc/terms/title`.
+
+| Representation | Study Title |
 | --- | --- |
-| [YAML field definition](../yaml-spec/field-types/numeric-field.md) | The numeric field accepts integers (`datatype: xsd:int`) starting at zero (`minValue: 0`). The designer assigns the property identifier in `configuration.propertyIri`. |
-| [JSON Schema definition](../json-schema-spec/semantics.md#property-mappings) | The element defines the answer under `properties.stars` and specifies how the instance must map `stars` to its property identifier. |
-| [JSON-LD instance](../json-schema-spec/structure.md#literal-values) | The observation maps `stars` to that identifier in its own `@context` and records `{"@value": "0", "@type": "xsd:int"}`. |
-| [RDF graph](rdf-serialization.md#one-observation) | A statement about the observation gives its star count as the integer zero. The lower bound stays in the field definition. |
+| [YAML definition](../yaml-spec/rdf-mapping.md) | The field's `configuration.propertyIri` specifies the title property. |
+| [JSON Schema](../json-schema-spec/semantics.md#property-mappings) | The template defines `properties.studyTitle` and constrains the mapping in the instance context. |
+| [JSON-LD instance](../json-schema-spec/examples/study-instance.json) | The instance maps `studyTitle` to the property IRI in `@context` and records `{"@value": "A study of sleep"}`. |
+| [RDF graph](rdf-serialization.md#the-instance-graph) | The title property relates the instance IRI to the literal `"A study of sleep"`. |
 
-## Choosing a Representation
+In the Resource Description Framework (RDF), a query for the Dublin Core title
+property retrieves titles across instances of any template that uses this
+mapping, regardless of the local key or display label.
 
-The [model overview](../yaml-spec/cedar-model.md) describes how the parts fit together.
-YAML and JSON can both express the definitions and the answers. JSON Schema describes
-the structure of a record. JSON-LD gives its keys and values meanings that can be
-shared across records as statements in the Resource Description Framework (RDF).
+<a id="choosing-a-representation"></a>
 
-| Task | Guide |
+## Representations of the Model
+
+YAML and JSON can represent both schema artifacts and instances. The RDF
+specification describes the graph expressed by an instance and its serialization
+for exchange with other systems.
+
+| Specification | Scope |
 | --- | --- |
-| Write a template by hand or read an instance alongside it | [YAML Specification](../yaml-spec/index.md) covers the keys, field types, and full and compact forms. |
-| Build a form or check the structure and values of a record | [JSON Schema Specification](../json-schema-spec/index.md) explains the schema and the JSON-LD it describes. |
-| Convert a definition or an instance between YAML and JSON | [YAML and JSON Schema Mapping](../yaml-mapping.md) pairs the corresponding parts and explains when you need the template. |
-| Combine records from different sources using shared identifiers | [RDF Serialization](rdf-serialization.md) follows answers into statements and explains what an export preserves. |
+| [YAML Specification](../yaml-spec/index.md) | Definitions and instances in a form suitable for reading and authoring by hand. |
+| [JSON Schema Specification](../json-schema-spec/index.md) | The structure, semantics, and validation of CEDAR artifacts, including JSON-LD instances. |
+| [YAML and JSON Schema Mapping](../yaml-mapping.md) | Correspondence between the two representations and the information required for conversion. |
+| [RDF Serialization](rdf-serialization.md) | The graph expressed by an instance, its representation in Turtle and N-Quads, and the available export methods. |
 
-For a record you plan to edit, keep the original JSON-LD and the template identified by
-`schema:isBasedOn`. Together they preserve details such as the order of observations,
-unanswered questions, and the rules in effect when the survey was recorded.
+The instance and the template identified by `schema:isBasedOn` together preserve the
+information needed for editing and validation. Some of that information, including
+field order and value constraints, has no counterpart in the instance graph.
