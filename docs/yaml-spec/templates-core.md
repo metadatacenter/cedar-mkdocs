@@ -37,7 +37,7 @@ or element may take:
 - one of the CEDAR instance properties `schema:name`, `schema:description`,
   `schema:identifier`, `schema:isBasedOn`, `pav:createdOn`, `pav:createdBy`,
   `pav:lastUpdatedOn`, `pav:derivedFrom`, `oslc:modifiedBy`, `rdfs:label`, `skos:notation`,
-  `skos:prefLabel`, `skos:altLabel` or `_annotations`;
+  `skos:prefLabel`, `skos:altLabel` or [`_annotations`](../json-schema-spec/semantics.md#annotations);
 - `__proto__`, `constructor` or `prototype`, which a JavaScript object cannot hold as
   ordinary keys.
 
@@ -46,6 +46,10 @@ because an instance writes its value under `children`. An attribute-value field 
 differently, so its key has [further reservations](field-types/attribute-value-field.md#reserved-keys).
 The attribute names an instance author supplies for an attribute-value field are subject to
 the reservations listed here.
+
+The reserved property `_annotations` holds facts about the instance. Each
+[annotation key](annotations.md) inside it must be a standalone absolute IRI
+accepted by CEDAR.
 
 ## Template Keys
 

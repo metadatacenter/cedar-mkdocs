@@ -117,6 +117,12 @@ guidance shown to whoever fills out the form later.
 
 ![Adding and naming a text field](img/04-name-a-field.jpg)
 
+The field's **Annotations** tab is optional. It records facts about the question
+itself. For example, if your team has reviewed the wording of `Study Name`,
+you could give `https://example.org/review` the text value `Checked`. Each
+[annotation key](../yaml-spec/annotations.md) must be a standalone absolute IRI
+accepted by CEDAR. The value can be text or a link identified by an absolute IRI.
+
 Collapse the field settings, then choose **Add field → Number** to add a second field named
 `Number of Participants`, with a **Display description** like
 `How many participants are enrolled in the study`. Because it's numeric, CEDAR

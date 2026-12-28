@@ -105,9 +105,14 @@ manually** if you already have its IRI.
 
 The remaining tabs hold the field's own definition. The **Presentation** tab sets its name,
 description and language, along with any alternate ways of asking the same question. The
-**Constraint** tab controls which answers the field accepts. The **Annotations** tab holds
-named notes about the field, and the **Metadata** and **Version** tabs show its identifier,
-dates and history.
+**Constraint** tab controls which answers the field accepts. The **Metadata** and
+**Version** tabs show its identifier, dates and history.
+
+The **Annotations** tab records facts about the field itself. Each
+[annotation key](../yaml-spec/annotations.md) must be a standalone absolute IRI
+accepted by CEDAR. For example, use `https://example.org/review` as the key and
+`Checked` as the text value. To link to a protocol, use `https://example.org/protocol`
+as the key and the protocol's own IRI as the value.
 
 ### Constraining the Answers
 

@@ -7,7 +7,7 @@ Keys, in alphabetical order, with the page that defines each.
 | `action` | [Controlled Term Field](../field-types/controlled-term-field.md#actions) |
 | `actions` | [Controlled Term Field](../field-types/controlled-term-field.md#actions) |
 | `altLabels` | [Fields: Core Structure](../fields-core.md#semantic-labels) |
-| `annotations` | [Annotations](../annotations.md) |
+| `annotations` | [Annotations](../annotations.md) — each key must be a standalone absolute IRI accepted by CEDAR. Use `value` for text or `id` for an absolute IRI. |
 | `children` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md), [Instances: Core Structure](../instances-core.md) |
 | `coarsestGranularity` | [Duration Field](../field-types/duration-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `configuration` | [Fields: Core Structure](../fields-core.md) |
@@ -31,7 +31,7 @@ Keys, in alphabetical order, with the page that defines each.
 | `height` | [Fields: Core Structure](../fields-core.md), [Static Fields](../field-types/static-fields.md) |
 | `hidden` | [Fields: Core Structure](../fields-core.md) |
 | `icon` | [Controlled Term Field](../field-types/controlled-term-field.md#value-specifications) |
-| `id` | [Core Artifact Structure](../core-structure.md#identity), [Instances: Core Structure](../instances-core.md) |
+| `id` | [Core Artifact Structure](../core-structure.md#identity), [Instances: Core Structure](../instances-core.md), [Annotations](../annotations.md) |
 | `identifier` | [Core Artifact Structure](../core-structure.md#descriptive-keys) |
 | `includeInactive` | [Controlled Term Field](../field-types/controlled-term-field.md#including-inactive-terms), [Reusable Value Constraints](../value-constraints.md#controlled-term-constraints) |
 | `inputTimeFormat` | [Temporal Field](../field-types/temporal-field.md) |

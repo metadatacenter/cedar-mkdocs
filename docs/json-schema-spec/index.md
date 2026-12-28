@@ -84,7 +84,7 @@ That requirement belongs to the field's placement in the element.
 | --- | --- |
 | Identifiers, names, timestamps, and versions | [Artifact Provenance and Versioning](provenance.md) |
 | Field values, nested elements, arrays, and required keys | [Artifact Structure](structure.md) |
-| Contexts, property IRIs, annotations, and RDF | [Artifact Semantics](semantics.md) |
+| Contexts, property IRIs, [annotations](semantics.md#annotations), and RDF | [Artifact Semantics](semantics.md) |
 | Input types and the JSON each collects | [Field Types](field-types.md) |
 | Defaults, choices, numbers, text, dates, durations, Booleans, and reusable value constraints | [Field Value Constraints](value-constraints.md) |
 | Ontologies, classes, branches, value sets, versions, and operators | [Controlled Terms](controlled-terms.md) |
@@ -114,6 +114,7 @@ does not check the `uri` and `date-time` values that artifacts constrain.
 | Template field | A specification for an atomic piece of metadata or a static part of the form. |
 | Value constraint | A standalone, versioned rule definition (`https://schema.metadatacenter.org/core/ValueConstraint`) that compatible fields can bind to at an exact published revision. |
 | Template instance | Metadata recorded for a particular resource using a template. |
+| Annotation | A fact about an artifact. Each annotation key must be a standalone absolute IRI accepted by CEDAR. Its value is text or an absolute IRI. |
 | URI | Uniform Resource Identifier. JSON Schema uses the format name `uri`. |
 | IRI | Internationalized Resource Identifier. CEDAR uses IRIs for artifacts, properties, classes, and other resources. |
 

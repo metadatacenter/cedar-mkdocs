@@ -72,7 +72,7 @@ into that form are instances, produced by the CEE.
 ## What Goes In and What Comes Out
 
 The designer accepts templates and elements in CEDAR's JSON Schema representation
-with JSON-LD annotations, or in [CEDAR YAML](../yaml-spec/index.md). Its public
+with a JSON-LD context, or in [CEDAR YAML](../yaml-spec/index.md). Its public
 output is the complete root artifact as a JavaScript object, including edits to
 nested content. The shared model library handles serialization.
 

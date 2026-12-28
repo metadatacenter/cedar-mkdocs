@@ -39,7 +39,7 @@ On the resource API, use these routes:
 | Update category metadata | `PATCH /categories/{id}` (`application/merge-patch+json`) | Any subset of `schema:name`, `schema:description`, `schema:identifier` |
 | Transfer ownership | `PATCH /{collection}/{id}/permissions` | `{"newOwnerId":"<USER_IRI>"}` |
 | Transfer category ownership | `PATCH /categories/{id}/permissions` | `{"newOwnerId":"<USER_IRI>"}` |
-| Set an artifact DOI | `PATCH /{artifact-collection}/{id}/annotations` | `{"doi":"<DOI>"}` |
+| Set an artifact DOI | `PATCH /{artifact-collection}/{id}/annotations` | `{"doi":"https://doi.org/10.1234/abc"}` |
 | Publish a schema artifact | `PATCH /{schema-collection}/{id}/publication` | `{"newVersion":"1.0.0"}` |
 
 `collection` is `folders`, `templates`, `template-elements`, `template-fields`,
@@ -48,7 +48,24 @@ collections also exclude instances. Value constraints have no DOI annotation rou
 supplies the resource identifier, so these bodies do not include `@id`.
 The open-state body is separate from the name/description body; mixing them is rejected.
 
-For example, after reading a template and retaining its ETag:
+The DOI route takes a request body with one member, `doi`. In the stored artifact,
+each [annotation key](../../json-schema-spec/semantics.md#annotations) must be a
+standalone absolute IRI accepted by CEDAR. The DOI property is `https://datacite.com/doi`.
+Its value is a link (`@id`). An annotation with a text value uses `@value`.
+This excerpt shows the annotation and its mapping in the artifact.
+
+```json
+{
+  "@context": {"_annotations": "@nest"},
+  "_annotations": {
+    "https://datacite.com/doi": {
+      "@id": "https://doi.org/10.1234/abc"
+    }
+  }
+}
+```
+
+For a description update, read the template and send its ETag in `If-Match`.
 
 ```bash
 curl -X PATCH "$CEDAR_API/templates/<URL_ENCODED_TEMPLATE_ID>" \

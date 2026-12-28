@@ -16,6 +16,12 @@ The instance supplies the rest. Its `id` is the subject. Each field value is an 
 controlled term or link contributes its IRI, a plain or typed value contributes a literal. A
 nested element contributes a linked resource with its own type and its own triples.
 
+An [annotation](annotations.md) supplies its own predicate. Each annotation key
+must be a standalone absolute IRI accepted by CEDAR. A text value (`value`)
+becomes a literal, and an IRI value (`id`) becomes a link. The
+[survey example](../cedar-model/rdf-serialization.md#annotations-on-a-record)
+shows both kinds of statement about a record.
+
 Use absolute IRIs for classes and properties. The
 mapping is only as useful as the terms chosen. They should be real, resolvable classes and
 properties from shared vocabularies, whether general (such as `schema.org`) or domain-specific
@@ -84,10 +90,10 @@ children:
 
 ## The Resulting Graph
 
-Combining the instance with its template yields RDF. The instance's `id` is the subject, each
-child's `propertyIri` is the predicate, and each value is the object. A literal value becomes
-a literal, a controlled term becomes the term's IRI, and the nested element becomes a linked
-resource typed by its own `instanceType`.
+The following excerpt shows the classes and the answers to the template's questions.
+The instance's `id` is the subject, each child's `propertyIri` is the predicate, and each
+value is the object. The nested element becomes a linked resource typed by its own
+`instanceType`.
 
 ```turtle
 @prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -104,8 +110,9 @@ inst:1f9a2b3
     ] .
 ```
 
-Because a controlled term is carried as an IRI rather than free text, it appears in the graph
-as a resolvable resource, not a string. This is what lets metadata from different instances
-and different templates be joined and queried together. Fill-time vocabulary provenance on an
-answer (`sourceSystem`, `sourceIri`, and `version`) has no `@context` mapping and is omitted
-from the RDF graph so domain triples stay clean across vocabulary releases.
+The condition's IRI lets a query find studies that use the same term. The complete
+export also includes the term's label as a statement about that IRI, the record's
+name, and the link to its template. Vocabulary provenance on the answer
+(`sourceSystem`, `sourceIri`, and `version`) stays in the instance document.
+[RDF Serialization](../cedar-model/rdf-serialization.md) shows the full conversion
+from JSON-LD, including the property mappings supplied by the template.

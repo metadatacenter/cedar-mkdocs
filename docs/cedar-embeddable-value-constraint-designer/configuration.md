@@ -40,7 +40,11 @@ registration.
 | `newArtifact(family?)` | Create a new draft for `'iri'`, `'text'`, `'numeric'`, `'temporal'`, `'duration'`, or `'boolean'`. |
 | `validate()` | Recompute and return the current `CevcdValidationReport`. |
 | `validateArtifact(artifact, kind?)` | Validate an arbitrary value-constraint JSON-LD object strictly against CEDAR model rules (`CevcdArtifactVerdict`). |
-| `revealValidationFinding(location)` | Open the tab and focus the control for a JSON Pointer (such as `/schema:identifier`, `/_annotations/<name>`, or `/_valueConstraints/minValue`); returns `true` when matched. |
+| `revealValidationFinding(location)` | Open the tab and focus the control for a JSON Pointer such as `/schema:identifier` or `/_valueConstraints/minValue`. Returns `true` when matched. |
+
+For an annotation, the key must be a standalone absolute IRI accepted by CEDAR.
+The [pointer to the annotation](artifacts-and-validation.md#report-server-findings-and-reveal-controls)
+encodes that IRI as a single part, as in `/_annotations/urn:example:review`.
 
 ### Events
 

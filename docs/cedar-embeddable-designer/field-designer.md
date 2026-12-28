@@ -65,6 +65,12 @@ defaults, language, and annotations. Requirement, repetition, property IRI, and
 parent display overrides belong to the template or element that places it.
 Those placement controls therefore appear in CED, not in CEFD.
 
+An [annotation](../json-schema-spec/semantics.md#annotations) describes the field
+wherever it is used. Each annotation key must be a standalone absolute IRI
+accepted by CEDAR. For example, the key `https://example.org/review` can take
+the text value `Checked`. An annotation that links to a resource takes its
+absolute IRI as the value.
+
 Set `readOnly = true` (or the boolean `read-only` HTML attribute) when the host
 permits inspection only. Published field definitions remain read-only even if
 the host clears that flag. The host owns authentication, fetching, saving, and

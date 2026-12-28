@@ -88,7 +88,7 @@ are independently revisioned. Read the same REST resource that the later operati
 
 | Change | Read first | Send its ETag with |
 | --- | --- | --- |
-| Template, element, field, value constraint, or instance content | `GET` the artifact | `PUT`, rename/description `PATCH`, `PATCH .../publication`, `PATCH .../annotations`, `POST /template-drafts/{id}` (templates), or `DELETE` that artifact |
+| Template, element, field, value constraint, or instance content | `GET` the artifact | `PUT`, rename/description `PATCH`, `PATCH .../publication`, [`PATCH .../annotations`](resource-changes.md#partial-resource-changes) for a DOI where supported, `POST /template-drafts/{id}` (templates), or `DELETE` that artifact |
 | Artifact or folder open state | `GET` the artifact or folder | `PATCH` with `isOpen` |
 | Move an artifact or folder | `GET .../details` (or `GET /folders/{id}`) | `POST /command/move-resource-to-folder` |
 | Artifact, folder, or category permissions | `GET .../permissions` | `PUT .../permissions` to replace grants, or `PATCH .../permissions` to transfer ownership |

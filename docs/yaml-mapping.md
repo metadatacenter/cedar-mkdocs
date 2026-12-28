@@ -174,7 +174,13 @@ see [Core Artifact Structure](yaml-spec/core-structure.md) and
 | `createdOn` | `pav:createdOn` | Creation ISO-8601 timestamp, or `null` in JSON when unassigned. |
 | `modifiedBy` | `oslc:modifiedBy` | Last modifier user IRI, or `null` in JSON when unassigned. |
 | `modifiedOn` | `pav:lastUpdatedOn` | Last modification ISO-8601 timestamp, or `null` in JSON when unassigned. |
-| `annotations` | `_annotations` | Each named entry carries `value` or `id` in YAML, and `@value` or `@id` in JSON. |
+| `annotations` | `_annotations` | Each annotation key must be a standalone absolute IRI accepted by CEDAR. |
+
+The [YAML](yaml-spec/annotations.md) and [JSON](json-schema-spec/semantics.md#annotations)
+examples use the same property IRIs for both annotations. The protocol number
+`"0904"` is text, so `value` becomes `@value`. The organization is identified by
+an absolute IRI, so `id` becomes `@id`. Each JSON object carrying annotations
+includes `"_annotations": "@nest"` in its own `@context`.
 
 Several JSON Schema keywords — `$schema`, `title`, `description`, `required`,
 `additionalProperties`, and the standard prefix and term definitions in `@context` — are

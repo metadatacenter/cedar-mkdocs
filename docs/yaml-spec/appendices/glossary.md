@@ -2,6 +2,9 @@
 
 **Artifact** — a CEDAR template, element, field, standalone value constraint, or instance.
 
+**[Annotation](../annotations.md)** — an extra fact about an artifact. Each annotation
+key must be a standalone absolute IRI accepted by CEDAR. The value is text or an absolute IRI.
+
 **Schema artifact** — an artifact that describes the shape or allowed values of metadata: a
 template, element, field, or standalone value constraint.
 

@@ -5,7 +5,8 @@ own versioned artifact. Multiple fields across different templates can bind to t
 revision while each field keeps its own name, description, labels, default value, requiredness,
 and repetition. Use inline rules when a rule belongs only to a single field.
 
-Here is a published text constraint that defines a lab's accession code format:
+This published text constraint defines a lab's accession code format. An annotation
+links the constraint to the protocol that specifies the format.
 
 ```yaml
 type: value-constraint
@@ -15,6 +16,9 @@ id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-0
 status: published
 version: 1.0.0
 modelVersion: 1.7.0
+annotations:
+  "https://example.org/protocol":
+    id: "https://example.org/protocols/SP"
 datatype: xsd:string
 minLength: 5
 maxLength: 16
@@ -48,8 +52,9 @@ A few envelope rules distinguish value constraints from templates, elements, and
   assignment.
 - **Lifecycle defaults (`version`, `status`):** When omitted on a standalone YAML document,
   readers default to `0.0.1` and `draft`.
-- **Annotations:** `annotations` holds optional named literal (`value`) or IRI
-  (`id`) annotations (see [Annotations](annotations.md)).
+- Each key under [`annotations`](annotations.md) must be a standalone absolute IRI
+  accepted by CEDAR. Its value contains either `value` for text or `id` for an
+  absolute IRI, as in the protocol link above.
 
 ### What Belongs on the Field Instead
 

@@ -32,7 +32,11 @@ JavaScript object (`CevcdJsonObject`), or `null` when no artifact is loaded.
 serialized output.
 
 The object follows CEDAR's
-[JSON Schema value-constraint specification](../json-schema-spec/value-constraints.md).
+[JSON Schema value-constraint specification](../json-schema-spec/value-constraints.md#standalone-value-constraint-artifacts).
+Each key in `_annotations` must be a standalone absolute IRI accepted by CEDAR.
+The value contains either `@value` for text or `@id` for an absolute IRI.
+An annotated constraint includes `"_annotations": "@nest"` in its `@context`.
+
 There is no `currentArtifactYaml` getter; hosts needing YAML can convert the
 artifact with the
 [CEDAR Model TypeScript Library](../developer-guide/cedar-model-typescript-library.md).
@@ -122,8 +126,11 @@ designer.validationFindings = [
 ];
 ```
 
-Locations are JSON Pointers into the artifact — for example
-`/schema:identifier`, `/_annotations/<name>`, or `/_valueConstraints/minValue`.
+Locations are JSON Pointers into the artifact. To address an annotation, keep
+its full property IRI together as one part of the pointer. Within that part,
+encode each `~` as `~0` and each `/` as `~1`. For the annotation key
+`https://example.org/tag`, the pointer is
+`/_annotations/https:~1~1example.org~1tag`.
 
 - Findings whose pointer identifies a designer control appear in the navigable
   summary; selecting an entry opens its tab and focuses the control.

@@ -150,9 +150,11 @@ nothing, which would lose its value without a word. The same holds for a key tha
 for another field type. A `unit` belongs to a `numeric-field`, so a `text-field` that states one is
 refused.
 
-Some keys are names that a document chooses itself, and a reader accepts any name there. They are
-the keys of an instance's `children`, the names under `annotations`, and the attribute names of an
-attribute-value field. Beside an instance's `children`, a key whose value is a mapping is read as an
+An instance uses the template's child keys under `children` and the author's attribute names
+inside an attribute-value field. Under [`annotations`](annotations.md), each key must be a
+standalone absolute IRI accepted by CEDAR. It names the property whose value is text or a link.
+
+Beside an instance's `children`, a key whose value is a mapping is read as an
 attribute-value field, since only the template can say whether the instance holds one by that name.
 A key there whose value is not a mapping is refused.
 

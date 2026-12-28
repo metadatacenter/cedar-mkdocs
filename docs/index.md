@@ -6,10 +6,12 @@ These manuals bring together everything you need to use, install, develop, and o
 
 * [**CEDAR User Guide**](user-overview/index.md) - describing the purpose of CEDAR, the usage of the UI and also how to interact with our REST API
 * [**Install Guides**](install-overview/index.md) - describing how to install CEDAR or add its components to an existing application.
-* [**Developer Guide**](developer-overview/index.md) - presenting the CEDAR model and a quick intro into our REST API
-* [**YAML Specification**](yaml-spec/index.md) - a reference for the YAML serialization of the CEDAR model
-* [**JSON Schema Specification**](json-schema-spec/index.md) - a reference for CEDAR schemas and their JSON-LD instances
-* [**YAML and JSON Schema Mapping**](yaml-mapping.md) - a cross-reference between the YAML and JSON Schema representations
+* [**Developer Guide**](developer-overview/index.md) - developing CEDAR and using its libraries and REST APIs
+* [**CEDAR Model**](cedar-model/index.md) - how templates, elements, fields, and value constraints describe metadata instances
+    * [YAML Specification](yaml-spec/index.md)
+    * [JSON Schema Specification](json-schema-spec/index.md)
+    * [YAML and JSON Schema Mapping](yaml-mapping.md)
+    * [RDF Serialization](cedar-model/rdf-serialization.md)
 * [**Operations and Management**](operations-and-management.md) - presenting an overview of our processes
 
 ## Embed CEDAR in Your Application

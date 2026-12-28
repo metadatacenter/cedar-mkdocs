@@ -67,10 +67,14 @@ A conforming instance of this template field could look as follows.
 { "@value": "Ada Smith" }
 ```
 
-An unfilled literal is `{"@value": null}`. A language-tagged string may carry `@language`,
-for example `{"@value": "Étude", "@language": "fr"}`. Numeric, temporal, duration, and Boolean
-field schemas add `"@type"` to `required`. Numeric, temporal, and duration fields store their
-lexical form as a string — for example `{"@value": "42", "@type": "xsd:int"}` or
+An unfilled literal is `{"@value": null}`. A language-tagged string carries `@language`,
+for example `{"@value": "Étude", "@language": "fr"}`. For an untagged string, omit
+`@language` as in the full name above. [RDF conversion](../cedar-model/rdf-serialization.md#when-conversion-fails)
+requires a valid language tag whenever that property is present on a populated string.
+
+Numeric, temporal, duration, and Boolean field schemas add `"@type"` to `required`.
+Numeric, temporal, and duration fields store their lexical form as a string —
+for example `{"@value": "42", "@type": "xsd:int"}` or
 `{"@value": "PT1H30M", "@type": "xsd:duration"}`. A Boolean field uses
 `"@value": { "type": ["boolean", "null"] }` and stores a native JSON boolean, such as
 `{"@value": true, "@type": "xsd:boolean"}`. Keep `@type` when `@value` is `null`.
@@ -242,7 +246,9 @@ to which they conform. Template instances must also include provenance fields.
 
 In the [Study template](examples/study.json), `properties` contains a schema for each of
 the required keys below, plus optional definitions for `@type`, `pav:derivedFrom`, and
-`_annotations`.
+`_annotations`. Within an instance's [`_annotations`](semantics.md#annotations),
+each key must be a standalone absolute IRI accepted by CEDAR. The corresponding
+value gives text with `@value` or an absolute IRI with `@id`.
 
 ```json
 {

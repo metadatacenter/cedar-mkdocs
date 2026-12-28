@@ -31,7 +31,12 @@ Selecting a nested field or element does not change the output to that child.
 `artifactChange` carries that same document on valid document loads (including
 read-only and published loads) and accepted edits that can be serialized.
 
-The object is CEDAR's JSON Schema representation with JSON-LD annotations.
+The object is CEDAR's JSON Schema representation with a JSON-LD context.
+For each definition with [annotations](../json-schema-spec/semantics.md#annotations),
+its own `@context` maps `_annotations` to `@nest`. Each key inside `_annotations`
+must be a standalone absolute IRI accepted by CEDAR. Its value contains either
+`@value` for text or `@id` for an absolute IRI.
+
 There is no `currentArtifactYaml` getter. Hosts needing YAML can use the
 [CEDAR Model TypeScript Library](../developer-guide/cedar-model-typescript-library.md)
 to read and write the artifact model.

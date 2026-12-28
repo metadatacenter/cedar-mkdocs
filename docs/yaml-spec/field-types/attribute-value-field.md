@@ -63,7 +63,7 @@ storage-details:
 An attribute-value field's `key` is written beside its parent's own keys rather than under
 `children`, so it may not be one of them. The reserved keys depend on the parent. In a
 template, the field sits beside every key of the instance: `type`, `name`, `description`,
-`id`, `instanceType`, `isBasedOn`, `derivedFrom`, `children`, `annotations`, `createdOn`,
+`id`, `instanceType`, `isBasedOn`, `derivedFrom`, `children`, [`annotations`](../annotations.md), `createdOn`,
 `createdBy`, `modifiedOn` and `modifiedBy`. In an element, the field sits beside the keys of an
 element instance, which can be written nested in its parent or on its own, so it may take none of
 the keys of either form: `type`, `name`, `description`, `id`, `instanceType`, `children`,
@@ -73,3 +73,7 @@ These reservations add to the [reserved child keys](../templates-core.md#reserve
 that apply to every field and element. The attribute names an instance author supplies are
 subject only to the latter. An attribute may be called `type`, for example, because it is
 written beneath the field's `key`.
+
+An attribute name such as `Shelf` gets its property IRI from the instance's
+JSON-LD context. Under `annotations`, each key supplies the property IRI
+directly and must be a standalone absolute IRI accepted by CEDAR.

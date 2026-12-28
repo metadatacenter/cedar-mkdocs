@@ -141,29 +141,45 @@ identifier of the organization responsible for the artifact.
 
 ### Annotations
 
-Use the optional `_annotations` object on a template, element, field, standalone
-[value constraint](value-constraints.md#standalone-value-constraint-artifacts), or template
-instance. Each nonempty property name, usually an IRI, maps to one object containing
-a string `@value` or an absolute `@id`.
+An annotation records a fact about the object that carries it. A template, element,
+field, standalone [value constraint](value-constraints.md#standalone-value-constraint-artifacts),
+template instance, or element instance can carry an `_annotations` object.
+Each annotation key must be a **standalone absolute IRI accepted by CEDAR**.
+It identifies the property in full, independently of the prefixes in `@context`.
+
+The following excerpt records a protocol number as text and links to the
+organization that issued it. The [YAML example](../yaml-spec/annotations.md)
+uses the same two property IRIs.
 
 ```json
 {
+  "@context": {"_annotations": "@nest"},
   "_annotations": {
-    "https://example.org/protocolId": { "@value": "0904" },
-    "https://example.org/organization": { "@id": "https://example.org/organizations/7" }
+    "https://example.org/protocolId": {
+      "@value": "0904"
+    },
+    "https://example.org/organization": {
+      "@id": "https://example.org/org/7"
+    }
   }
 }
 ```
 
-An annotation describes its containing artifact. It creates no form field and has no
-entry in `_ui.order`. In a template, `properties._annotations` separately describes
-the annotations allowed on an instance. That generated instance schema admits numbers,
-booleans, and null as literal values too. The CEDAR validator and the Java reader both
-require a string for a literal annotation's `@value`.
+The value of each property is an object with exactly one member. Use `@value`
+for a string such as `"0904"` or `@id` for an absolute IRI such as
+`https://example.org/org/7`.
 
-A template's instance context also permits `"_annotations": "@nest"` so that a JSON-LD 1.1
-processor lifts entries under `_annotations` onto the containing object, though CEDAR does not add
-that alias to the standard instance context automatically.
+Each object with one or more annotations must map `_annotations` to `@nest` in
+its own `@context`, including a nested element with annotations. This tells
+JSON-LD to read the properties as facts about that object. An empty
+`_annotations` object needs no mapping.
+
+In a template, `properties._annotations` describes the structure of annotations
+on an instance. CEDAR also checks each property IRI and value when it validates
+the instance. The template's own annotations sit at the top level, outside
+`properties` and the form's `_ui.order`. See
+[Annotations on a Record](../cedar-model/rdf-serialization.md#annotations-on-a-record)
+for the corresponding RDF and the separate treatment of annotations on definitions.
 
 ## A Complete Template Instance
 
@@ -294,9 +310,9 @@ can carry `sourceSystem`, `sourceIri`, and (for versioned vocabularies) `version
 }
 ```
 
-Notice that `sourceSystem`, `sourceIri`, and `version` are deliberately absent from `@context`:
-JSON-LD processors drop unmapped terms when expanding to RDF, so the resulting RDF graph
-contains clean domain triples referencing the term IRI directly.
+The context omits `sourceSystem`, `sourceIri`, and `version`. CEDAR sets aside this
+vocabulary provenance before RDF conversion. Each populated field still needs a
+property IRI, including those inside an element.
 
 ## Representing Instances as RDF
 
@@ -322,3 +338,5 @@ Additional investigators produce additional `ex:hasPI` statements. An IRI-valued
 likewise contributes a resource as the object of a statement; any `sourceSystem`, `sourceIri`,
 and `version` keys on the value have no `@context` mapping and are omitted from the RDF graph.
 A literal field contributes its value and, where supplied, its datatype or language.
+See [RDF Serialization](../cedar-model/rdf-serialization.md) for complete examples
+of expansion, the statements produced by each kind of answer, and the export options.

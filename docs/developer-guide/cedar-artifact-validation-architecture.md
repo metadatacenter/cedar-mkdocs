@@ -189,6 +189,7 @@ default trimming, number conversion, or string comparison.
 |---|---|
 | Blank text | Use the defined whitespace policy in both languages. A non-breaking space is not silently treated as ordinary blank padding. |
 | Identifiers and IRIs | Validate according to the identifier's position and preserve its spelling. Do not globally trim, lowercase, or normalize identifiers. |
+| [Annotations](../json-schema-spec/semantics.md#annotations) | Each key must be a standalone absolute IRI accepted by CEDAR. Check the value separately as text or an absolute IRI. |
 | Text length | Count Unicode code points for field length constraints. A supplementary-plane emoji counts as one code point, not two UTF-16 code units. |
 | Display boundaries | Use grapheme clusters when shortening displayed text, so an accent or an emoji sequence is not cut apart. |
 | Search | Derive normalized, case-insensitive search keys without rewriting stored labels or identifiers. |

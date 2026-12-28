@@ -265,7 +265,8 @@ Inside `_valueConstraints`, standalone artifacts use the concise rule keys from 
 `granularity`, `timezoneEnabled`, `values`, `exclude`, `includeInactive`) rather than the older
 field-side JSON names (`numberType`, `unitOfMeasure`, `ontologies`, and so on).
 
-Here is a published standalone text constraint in JSON-LD:
+This published text constraint includes a link to the protocol that specifies the
+code format, as in the [YAML example](../yaml-spec/value-constraints.md).
 
 ```json
 {
@@ -285,7 +286,8 @@ Here is a published standalone text constraint in JSON-LD:
     "pav:createdOn": { "@type": "xsd:dateTime" },
     "pav:createdBy": { "@type": "@id" },
     "pav:lastUpdatedOn": { "@type": "xsd:dateTime" },
-    "oslc:modifiedBy": { "@type": "@id" }
+    "oslc:modifiedBy": { "@type": "@id" },
+    "_annotations": "@nest"
   },
   "schema:name": "Specimen code",
   "schema:description": "Uppercase specimen accession code.",
@@ -296,6 +298,11 @@ Here is a published standalone text constraint in JSON-LD:
   "pav:version": "1.0.0",
   "bibo:status": "bibo:published",
   "schema:schemaVersion": "1.7.0",
+  "_annotations": {
+    "https://example.org/protocol": {
+      "@id": "https://example.org/protocols/SP"
+    }
+  },
   "_valueConstraints": {
     "datatype": "xsd:string",
     "minLength": 5,
@@ -315,7 +322,8 @@ artifact identity, provenance, versioning, annotations, and `_valueConstraints`:
 | Identity and metadata *(required)* | `@id`, `@type`, `@context`, `schema:name`, `schema:description`, `schema:schemaVersion` | `@id` is an absolute `http`/`https` IRI ending in `/value-constraints/<id>` with no query or fragment, or `null` before repository assignment. `schema:name` is nonempty; `schema:description` may be empty. `schema:schemaVersion` is `"1.7.0"`. |
 | Provenance *(required)* | `pav:createdOn`, `pav:createdBy`, `pav:lastUpdatedOn`, `oslc:modifiedBy` | Same provenance properties as other schema artifacts. |
 | Rules *(required)* | `_valueConstraints` | Closed object beginning with `datatype`. |
-| Optional metadata | `schema:identifier`, `skos:prefLabel`, `skos:altLabel`, `pav:version`, `bibo:status`, `pav:previousVersion`, `pav:derivedFrom`, `_annotations` | Standalone readers default `pav:version` (`major.minor.patch`) to `"0.0.1"` and `bibo:status` (`"bibo:draft"` or `"bibo:published"`) to `"bibo:draft"`. Each `_annotations` entry is `{"@value": "..."}` or `{"@id": "..."}`. |
+| Optional metadata | `schema:identifier`, `skos:prefLabel`, `skos:altLabel`, `pav:version`, `bibo:status`, `pav:previousVersion`, `pav:derivedFrom` | Standalone readers default `pav:version` (`major.minor.patch`) to `"0.0.1"` and `bibo:status` (`"bibo:draft"` or `"bibo:published"`) to `"bibo:draft"`. |
+| Optional [annotations](semantics.md#annotations) | `_annotations` | Each key must be a standalone absolute IRI accepted by CEDAR. Its value is an object with just `@value` for text or `@id` for an absolute IRI. |
 
 Because a standalone value constraint is not a JSON Schema and carries no form layout, it omits
 JSON Schema keys (`$schema`, `type`, `title`, `description`, `properties`, `required`,
@@ -326,7 +334,8 @@ field-local keys (`requiredValue`, `recommendedValue`, `multipleChoice`, `defaul
 `@context` must define the prefixes `xsd`, `pav`, `schema`, `oslc`, and `skos`, along with typed
 metadata terms for `schema:name`, `schema:description`, `skos:prefLabel`, `skos:altLabel`,
 `pav:createdOn`, `pav:createdBy`, `pav:lastUpdatedOn`, and `oslc:modifiedBy`. It may also include
-`bibo`, `@language`, and `"_annotations": "@nest"`.
+`bibo` and `@language`. When the constraint carries annotations, its `@context` must
+include `"_annotations": "@nest"`.
 
 ### Rule Shapes Inside `_valueConstraints`
 

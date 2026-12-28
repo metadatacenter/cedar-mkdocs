@@ -89,7 +89,8 @@ hides the button.
 ## Preview Admitted Terms and Export
 
 Controlled-term value constraints add a **Preview** tab alongside **Rules**,
-**Annotations**, **Metadata**, and **Version**. Opening **Preview** expands the
+[**Annotations**](artifacts-and-validation.md#read-the-current-document),
+**Metadata**, and **Version**. Opening **Preview** expands the
 current rules into a paginated table of 50 rows per page, complete with text
 filtering, an **Active terms only** toggle whenever `includeInactive` is enabled,
 a notice when `totalCapped` indicates the result cap was reached, and CSV or
