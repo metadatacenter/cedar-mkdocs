@@ -32,7 +32,6 @@ satisfy `minValue` ≤ `maxValue`. `decimalPlaces` is a nonnegative integer limi
 omitted or `0` for integer datatypes. Always declare `datatype` explicitly (when omitted in older
 documents, CEDAR defaults to `xsd:decimal`).
 
-In YAML, a numeric `default` may be written as a bare number or as a quoted string, whereas the
-[JSON Schema default](../../json-schema-spec/value-constraints.md#numeric-values) is always a
-string. In an instance, the value is likewise stored as a typed string (such as `value: "42"`
-with `datatype: xsd:int`), kept separate from `unit`.
+A numeric `default` may be written as a bare number or as a quoted string. In an instance,
+the value is stored as a typed string (such as `value: "42"` with `datatype: xsd:int`), kept
+separate from `unit`.

@@ -50,20 +50,16 @@ repeating list). Language-tagged strings add `language` alongside `value` (for e
 `value: "Étude"` with `language: "fr"`). Omit `language` when unknown. A populated
 literal may have a language tag or a datatype, never both. Keep `label` for answers
 that identify a resource. Links and external-authority answers use `id`. A single
-field value cannot carry both `id` and `value`. For a resource answer,
-`id` identifies the resource and `datatype`, if present, identifies its RDF
-class. Use an absolute IRI for each. The JSON-LD keyword `@id` is never a
-class name.
+field value cannot carry both `id` and `value`. For a resource answer, `id` identifies the resource and `datatype`, if present, identifies
+its RDF class. Both must be absolute IRIs; keywords such as `@id` are not valid class names.
 
 Both full and compact YAML omit unanswered fields declared by the template when they have
 no label or notation, even when they have a datatype. A [named attribute](field-types/attribute-value-field.md#in-an-instance)
 with its own `propertyIri` keeps that mapping because the template cannot restore it.
-When converting back to JSON, supply the template to restore child property mappings
-and empty placeholders (`{"@value": null}` — keeping `@type` on typed fields — or `{}`
-for IRI fields); see
-[Representing Template Fields](../json-schema-spec/structure.md#representing-template-fields).
-Although YAML readers also accept a nonempty list of datatypes on a single answer, generated JSON
-field schemas permit only one datatype per value.
+When validating an instance or exporting it to RDF, supply the template to restore child
+property mappings and the declared field structure. Although YAML readers accept a nonempty
+list of datatypes on a single answer, CEDAR field definitions permit only one datatype per
+value.
 
 A controlled term value can carry two further labels drawn from its vocabulary. `prefLabel`
 holds the term's preferred label, the canonical name the vocabulary assigns it, which may
@@ -78,10 +74,9 @@ accession within the vocabulary.
     notation: "DOID:530"
 ```
 
-The generated [IRI value schema](../json-schema-spec/structure.md#iri-values)
-allows `label`, `notation`, and vocabulary provenance. Only include `prefLabel` on an answer
-when the stored schema allows `skos:prefLabel`. A term's preferred label in a vocabulary
-constraint belongs on the field definition.
+Controlled-term answers allow `label`, `notation`, and vocabulary provenance. Only include
+`prefLabel` on an answer when the template explicitly permits it on that field. A term's
+preferred label in a vocabulary constraint belongs on the field definition.
 
 ### Vocabulary Provenance
 
@@ -101,13 +96,12 @@ YAML.
 
 All provenance keys are optional and require an `id` on the field value; a value without `id`
 cannot carry provenance. Unversioned external authorities such as ORCID, ROR, and RRID record
-`sourceSystem` and `sourceIri` without `version`. Provenance keys carry no JSON-LD `@context`
-mapping and are omitted when converting an instance to RDF.
+`sourceSystem` and `sourceIri` without `version`. Provenance keys remain in the instance
+document and are omitted when exporting an instance to RDF.
 
 The following complete YAML instance shows vocabulary provenance on a top-level controlled-term
 answer, inside a repeated element, alongside an unversioned external authority answer and a
-plain legacy term without provenance. Compare the
-[same structure in JSON-LD](../json-schema-spec/semantics.md#controlled-term-provenance-in-json-ld).
+plain legacy term without provenance.
 
 ```yaml
 type: instance
@@ -195,7 +189,7 @@ level. A repeating element holds a list of such entries.
 ```
 
 An occurrence can carry [annotations](annotations.md#element-occurrences) in
-`_annotations` beside its `children`. Each occurrence in a list can record different facts.
+`annotations` beside its `children`. Each occurrence in a list can record different facts.
 
 An element can already have an identifier before anyone fills in its fields. Full YAML
 keeps that identifier. When there are no children to write, `type: element-instance`
@@ -215,9 +209,8 @@ and order of occurrences.
 ## Instance Types
 
 An instance can state the classes it is an instance of, its RDF types. They sit under
-`instanceType`, the key a template uses for its permitted classes. One class is
-written as a string and several as a list, and each is an absolute IRI. In the JSON-LD form they
-are the instance's `@type`.
+`instanceType`, the same key a template uses for its permitted classes. One class is
+written as a string and several as a list, and each must be an absolute IRI.
 
 ```yaml
 type: instance
@@ -251,9 +244,9 @@ repository's. An element that states classes and holds no value is still written
 ## Standalone Element Instances
 
 An element instance can also stand on its own, outside any template instance, using
-`type: element-instance`. It may carry `id`, `instanceType`, and `children`,
+`type: element-instance`. It may carry `id`, `instanceType`, `children`, and `annotations`,
 plus an optional `name`, `description`, and, in full YAML, provenance.
-Only template instances use `isBasedOn`. See the [JSON representation](../json-schema-spec/structure.md#standalone-element-instances).
+Only template instances use `isBasedOn`.
 
 ```yaml
 type: element-instance

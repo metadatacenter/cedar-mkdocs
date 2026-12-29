@@ -178,8 +178,7 @@ see [Core Artifact Structure](yaml-spec/core-structure.md) and
 | `createdOn` | `pav:createdOn` | Creation ISO-8601 timestamp, or `null` in JSON when unassigned. |
 | `modifiedBy` | `oslc:modifiedBy` | Last modifier user IRI, or `null` in JSON when unassigned. |
 | `modifiedOn` | `pav:lastUpdatedOn` | Last modification ISO-8601 timestamp, or `null` in JSON when unassigned. |
-| `annotations` | `_annotations` | On definitions and template instances. Each annotation key is a standalone absolute IRI. |
-| `_annotations` | `_annotations` | On [element occurrences](yaml-spec/annotations.md#element-occurrences), including standalone element instances. |
+| `annotations` | `_annotations` | On definitions, template instances, and [element occurrences](yaml-spec/annotations.md#element-occurrences) (including standalone element instances). Each annotation key is a standalone absolute IRI. |
 
 The [YAML](yaml-spec/annotations.md) and [JSON](json-schema-spec/semantics.md#annotations)
 examples use the same property IRIs for both annotations. The protocol number

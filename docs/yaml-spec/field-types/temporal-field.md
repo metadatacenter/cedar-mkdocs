@@ -44,14 +44,14 @@ defaults to `xsd:dateTime`).
 
 ## Preserving the Rule Location
 
-Older CEDAR JSON Schemas kept `temporalGranularity` and `timezoneEnabled` under `_ui`, whereas
-current schemas keep both together in `_valueConstraints` alongside `temporalType`. YAML lets an
-inline temporal field preserve whichever location its JSON counterpart uses.
+Earlier CEDAR temporal fields stored precision and timezone settings as UI presentation options
+rather than as part of the field's value rules. Current inline temporal fields keep both in the
+value rules, and YAML lets an inline field preserve either storage form.
 
-When a clock-precision field uses `timezoneEnabled`, both precision and timezone belong in
-`_valueConstraints`. At year, month, or day precision — where timezone keys are omitted — adding
-`temporalRules: true` records that `granularity` still belongs in `_valueConstraints` rather than
-`_ui`:
+When a clock-precision field uses `timezoneEnabled`, both precision and timezone belong to the
+field's value rules. At year, month, or day precision — where timezone keys are omitted — adding
+`temporalRules: true` records that `granularity` belongs to the value rules rather than to the
+legacy presentation settings:
 
 ```yaml
 type: temporal-field
@@ -67,11 +67,9 @@ legacy fields in their original form when exchanging documents with older client
 recognize the marker).
 
 Legacy inline fields record clock timezone behavior with `inputTimeZone` and omit both
-`timezoneEnabled` and `temporalRules`, which keeps precision and timezone under `_ui`. Setting
-`inputTimeZone: false` explicitly disables timezone input, whereas omitting it leaves the setting
-unspecified; combining conflicting timezone keys is invalid.
+`timezoneEnabled` and `temporalRules`, keeping precision and timezone in the legacy presentation
+settings. Setting `inputTimeZone: false` explicitly disables timezone input, whereas omitting it
+leaves the setting unspecified; combining conflicting timezone keys is invalid.
 
 Standalone temporal value constraints always use `granularity` and, at clock precision,
 `timezoneEnabled` (readers also accept `inputTimeZone` as an alias when `granularity` is explicit).
-See [Temporal Values](../../json-schema-spec/value-constraints.md#temporal-values) for the
-corresponding JSON Schema representation.

@@ -97,5 +97,5 @@ identity:
 - A bound field's `constraint` (`id` and `version`), and any `reference` entry inside a coded value constraint.
 
 When renaming a child's `key`, work in full YAML and retain its `propertyIri` so the renamed child
-keeps its semantic binding rather than looking like a brand-new child (in JSON, a child without an
-assigned property IRI omits its mapping until the repository mints one on upload).
+keeps its semantic binding rather than looking like a brand-new child whose property IRI the
+repository must mint on upload.

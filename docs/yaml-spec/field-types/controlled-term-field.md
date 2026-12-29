@@ -9,9 +9,7 @@ The permitted terms are declared in a `values` sequence, which `actions` can ref
 field](../value-constraints.md#binding-a-field) binds to a published `datatype: iri` value
 constraint via `constraint` — omitting `datatype`, `values`, and `includeInactive`, and
 carrying no `actions`. Composed operators (`reference`, `intersection`, and `exclude`) belong
-to standalone value constraints rather than inline fields. See the corresponding
-[JSON Schema constraints](../../json-schema-spec/controlled-terms.md) and the
-[key mapping for all four sources](../../yaml-mapping.md#controlled-terms).
+to standalone value constraints rather than inline fields.
 
 ## Value Specifications
 
@@ -45,7 +43,7 @@ Ontology, so any cell type is permitted.
 
 An ontology is identified by its `sourceAcronym` and `sourceSystem` (and canonical `sourceIri`
 when known). Its service address `sourceUri` is optional: CEDAR neither requires nor derives
-one from the acronym, and preserves any stated `sourceUri` verbatim across YAML and JSON.
+one from the acronym, and preserves any stated `sourceUri` verbatim.
 
 ```yaml
 - key: "cell-type"
@@ -333,7 +331,7 @@ removes a term from it. `actions` is a field-level sequence, a sibling of `value
 |-----|-------|----------|---------|
 | `action` | `delete` | required | Remove the term. |
 | `termIri` | IRI | required | The affected term. |
-| `sourceIri` | URI | required | Source address. Maps to `sourceUri` on a JSON action. |
+| `sourceIri` | URI | required | Source address of the vocabulary serving the term. |
 | `sourceAcronym` | string | required | The source's acronym. |
 | `type` | `class` or `value` | required | Whether the term is a class or a value-set value. |
 
@@ -373,8 +371,7 @@ collection, and excludes the imaging assay wherever it occurs.
 Integrated search applies actions **before paging**, removing every match for each listed
 `termIri` across all sources (deleting a branch root removes only that identifier and leaves its
 descendants eligible — for instance, "assay", "imaging assay", "Other" becomes "assay", "Other").
-Include at most one action per term; see the
-[same example in JSON](../../json-schema-spec/controlled-terms.md#actions).
+Include at most one action per term.
 
 Older artifacts may still carry `action: move` entries with a `to` position. Although CEDAR no
 longer authors move actions, readers accept them and writers preserve them unchanged so existing

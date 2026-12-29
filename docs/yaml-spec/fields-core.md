@@ -29,19 +29,17 @@ The settings fall into a few groups.
 | `required` | boolean | optional | A value must be supplied. Default false. |
 | `recommended` | boolean | optional | A value is encouraged but not enforced. |
 
-These settings govern answer completeness rather than structural validity — an instance with an
-unfilled required field can still be structurally valid, while in the
-[JSON representation](../json-schema-spec/value-constraints.md#general-value-constraints) the
-parent normally requires the child's key even when its answer is optional. Static and
-attribute-value fields carry neither setting, and any default value must satisfy the field's
-constraints.
+These settings govern answer completeness rather than structural validity: an instance with an
+unfilled required field can still be structurally valid, and in YAML unanswered fields are
+omitted. Static and attribute-value fields carry neither setting, and any default value must
+satisfy the field's constraints.
 
 ### Repetition
 
 By default a field collects one value. `multiple` makes it collect a list, and `minItems`
 and `maxItems` bound the length. Checkbox, multi-select list, and attribute-value fields are
 multi-valued by nature and omit `multiple`. An attribute-value group has a minimum of zero. An absent
-`minItems` means zero, as it does in JSON Schema. The CEDAR libraries write it for every field
+`minItems` means zero. The CEDAR libraries write `minItems` explicitly for every field
 that collects a list, so only a document written by hand leaves it out.
 
 | Key | Value | Presence | Meaning |
@@ -50,10 +48,8 @@ that collects a list, so only a document written by hand leaves it out.
 | `minItems` | integer | optional | Minimum number of values, when the field collects a list. Absent means 0. |
 | `maxItems` | integer | optional | Maximum number of values. Omit for no upper bound. |
 
-Repetition bounds count occurrences: a repeating single-select list collects one option per
-occurrence, whereas a multi-select list allows several options in a single control. Both become
-arrays in JSON and are distinguished by
-[`multipleChoice`](../json-schema-spec/value-constraints.md#literal-choices).
+Repetition bounds count occurrences: a repeating `single-select-list-field` collects one option per
+occurrence, whereas a `multi-select-list-field` allows several options within a single control.
 
 ### Property Binding
 

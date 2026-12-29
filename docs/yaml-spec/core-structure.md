@@ -157,12 +157,11 @@ An instance uses the template's child keys under `children` and the author's att
 inside an attribute-value field. Under [`annotations`](annotations.md), each key must be a
 standalone absolute IRI accepted by CEDAR. It names the property whose value is text or a link.
 
-Beside an instance's `children`, a key whose value is a mapping is read as an
+Beside an instance's `children`, any non-reserved key whose value is a mapping is read as an
 attribute-value field, since only the template can say whether the instance holds one by that name.
-A key there whose value is not a mapping is refused. Validate the reconstructed
-instance against its template to check that each group exists and owns its answers.
-The [element occurrence annotation](annotations.md#element-occurrences) key
-`_annotations` has its own meaning in that position.
+A key there whose value is not a mapping is refused. Validate the instance against its template to
+check that each group exists and owns its answers. Reserved envelope keys such as
+[`annotations`](annotations.md) keep their own meaning in that position.
 
 A reader also accepts a few keys that earlier writers emitted and that the model has no place for,
 and it discards them. They include a field's settings (`continuePreviousLine`, `hidden`, `required`

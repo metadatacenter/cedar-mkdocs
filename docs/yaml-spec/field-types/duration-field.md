@@ -44,5 +44,4 @@ In a YAML instance, a duration answer is stored as a typed string literal:
 
 A malformed duration literal prevents saving the instance, whereas a well-formed duration outside
 the configured bounds is reported as a validation warning while still allowing the instance to be
-saved. See [Duration Values](../../json-schema-spec/value-constraints.md#duration-values) for the
-JSON Schema representation.
+saved.

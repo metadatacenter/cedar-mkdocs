@@ -26,8 +26,7 @@ regex: "^SP-[A-Z0-9]+$"
 ```
 
 Standalone value constraints — and any field, element, or template that binds to one — use
-`modelVersion: 1.7.0`. See [Model Version](core-structure.md#model-version) and the matching
-[JSON-LD representation](../json-schema-spec/value-constraints.md#standalone-value-constraint-artifacts).
+`modelVersion: 1.7.0`; see [Model Version](core-structure.md#model-version).
 
 ## Structure and Metadata
 
@@ -63,10 +62,8 @@ repeats, or defaults a field. Field-local settings stay on each bound field: `re
 `recommended`, `multiple`, `minItems`, `maxItems`, `default`, `configuration`, `actions`,
 `literals`, and presentation keys (`hidden`, `continuePreviousLine`, `inputTimeFormat`).
 
-Readers also reject field-side JSON names (`numberType`, `unitOfMeasure`, `decimalPlace`,
-`temporalType`, `temporalGranularity`, `booleanType`, `durationType`, `ontologies`, `classes`,
-`branches`, `valueSets`) and unsupported aliases (`value-domain`, `valueDomain`, `constraintIri`,
-`constraintId`).
+Readers also reject unknown keys and unsupported aliases (such as `value-domain`,
+`valueDomain`, `constraintIri`, or `constraintId`).
 
 ## Literal Value Constraints
 
@@ -218,8 +215,7 @@ constraint.
 
 Self-references and dependency cycles are forbidden. Resolution is bounded to a maximum nesting
 depth of **32** and at most **256** distinct referenced value constraints. On a standalone
-definition, a reference states only `type`, `id`, and `version` — embedded `resolved` snapshots
-belong only inside materialized JSON Schema bound fields.
+definition, a reference states only `type`, `id`, and `version`.
 
 ### Vocabulary Pins and Freeze-on-Publish
 
@@ -370,13 +366,11 @@ A bound field follows three strict authoring rules:
 
 ### Resolution, Model Version, and Retention
 
-**Unresolved YAML vs. materialized JSON Schema.** Reading a bound field from YAML produces an
+**Unresolved bindings and validation.** Reading a bound field from YAML produces an
 *unresolved* binding holding only `constraint: { id, version }`. You can inspect that model and
-write it back to YAML without contacting a repository. Converting the schema to JSON Schema or
-validating instances resolves each binding against the exact published revision(s) to materialize
-`_valueConstraintRef`, `_valueConstraints`, and embedded `resolved` snapshots for every referenced
-controlled-term constraint. See
-[Bound Fields in JSON Schema](../json-schema-spec/value-constraints.md#bound-fields).
+write it back to YAML without contacting a repository. When validating instances or resolving
+constraints at runtime, CEDAR resolves each binding against the exact published revision named by
+`id` and `version`, along with any referenced controlled-term constraints.
 
 **Model version (`1.7.0`).** Every bound field — and every enclosing element or template that
 contains one — declares `modelVersion: 1.7.0` in full YAML. Unbound sibling fields and elements

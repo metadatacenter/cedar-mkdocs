@@ -27,6 +27,6 @@ An instance stores a typed native boolean literal rather than a string:
     datatype: xsd:boolean
 ```
 
-In JSON-LD, the same answer is `{"@value": true, "@type": "xsd:boolean"}`, and an
-unanswered or cleared field is `{"@value": null, "@type": "xsd:boolean"}`. See
-[Boolean Values](../../json-schema-spec/value-constraints.md#boolean-values).
+An unanswered single Boolean field is omitted in YAML. Inside a repeating list, a cleared
+entry is written as `value: null` alongside `datatype: xsd:boolean` so that the entry's
+position is preserved.

@@ -40,20 +40,15 @@ extra-attributes:
     datatype: "xsd:date"
 ```
 
-In [JSON](../../json-schema-spec/rendering.md#attribute-value-fields), the group
-lists the attribute names in order. Each name identifies a sibling value object
-and a property IRI in the instance's `@context`. In YAML, `propertyIri` on the
-attribute preserves that mapping. For example, `Batch Number` uses
-`https://example.org/batchNumber` as its RDF predicate. For a new attribute such
-as `Freezer ID`, CEDAR can assign a property IRI on save. Supply one explicitly
-for direct RDF export or a verbatim write.
+Each attribute can carry a `propertyIri` to bind its name to an RDF predicate. In the
+example above, `Batch Number` uses `https://example.org/batchNumber` as its predicate. For
+a new attribute such as `Freezer ID`, CEDAR can assign a property IRI on save; supply one
+explicitly for direct RDF export or a verbatim write.
 
-The author has named `Collection Date` but has yet to enter a date. To preserve
-an unanswered attribute in full or compact YAML, keep its `propertyIri` and any
-`datatype` and omit `value`. The corresponding JSON value is
-`{"@value": null, "@type": "xsd:date"}`. Some converters omit unanswered
-attributes. When using one of those versions, keep the original JSON because
-the template cannot restore an attribute's name, mapping or datatype.
+In the example, the author has named `Collection Date` but has yet to enter a date. To
+preserve an unanswered attribute in full or compact YAML, keep its `propertyIri` and any
+`datatype` and omit `value`, because the template cannot restore a user-supplied attribute's
+name, property mapping, or datatype.
 
 An instance can have several groups at the same level. Each group must match an
 attribute-value field declared by that parent. Each attribute belongs to exactly
@@ -81,13 +76,13 @@ template, the field sits beside every key of the instance: `type`, `name`, `desc
 `createdBy`, `modifiedOn` and `modifiedBy`. In an element, the field sits beside the keys of an
 element instance, which can be written nested in its parent or on its own, so it may take none of
 the keys of either form: `type`, `name`, `description`, `id`, `instanceType`, `children`,
-`createdOn`, `createdBy`, `modifiedOn` and `modifiedBy`.
+[`annotations`](../annotations.md), `createdOn`, `createdBy`, `modifiedOn` and `modifiedBy`.
 
 These reservations add to the [reserved child keys](../templates-core.md#reserved-child-keys)
 that apply to every field and element. The attribute names an instance author supplies are
 subject only to the latter. An attribute may be called `type`, for example, because it is
 written beneath the field's `key`.
 
-An attribute name such as `Shelf` gets its property IRI from the instance's
-JSON-LD context. Under `annotations`, each key supplies the property IRI
-directly and must be a standalone absolute IRI accepted by CEDAR.
+An attribute name such as `Shelf` is a label whose RDF predicate is bound separately via
+`propertyIri`. Under `annotations`, by contrast, each key supplies the property IRI directly
+and must be a standalone absolute IRI accepted by CEDAR.

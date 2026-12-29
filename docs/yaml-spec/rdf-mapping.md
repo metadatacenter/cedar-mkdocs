@@ -118,5 +118,5 @@ The condition's IRI lets a query find studies that use the same term. The comple
 export also includes the term's label as a statement about that IRI, the record's
 name, and the link to its template. Vocabulary provenance on the answer
 (`sourceSystem`, `sourceIri`, and `version`) stays in the instance document.
-[RDF Serialization](../cedar-model/rdf-serialization.md) shows the full conversion
-from JSON-LD, including the property mappings supplied by the template.
+[RDF Serialization](../cedar-model/rdf-serialization.md) covers the complete RDF conversion
+rules, including how template property mappings and annotations map to triples.

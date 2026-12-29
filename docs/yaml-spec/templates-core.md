@@ -22,43 +22,31 @@ what indexing, integrity checking, and instances all refer to. Its `name` is pur
 presentation. A value in an instance is bound to a
 child by its `key`, never by its `name`.
 
-The sequence determines the form's display order, including static fields. Its keys
-become [`_ui.order`](../json-schema-spec/rendering.md#template-rendering-information)
-in JSON. Every nested element has its own sequence.
+The sequence determines the form's display order, including static fields. Every nested
+element has its own sequence.
 
 ## Reserved Child Keys
 
-A child's `key` is also a property name in the JSON-LD form of the template's instances,
-where it sits beside the properties CEDAR writes into every instance. A key that would collide
-with one of those properties is reserved, whichever form an artifact is written in. No field
-or element may take:
+Certain child keys are reserved across the CEDAR model because they identify built-in
+metadata or runtime-reserved object properties. No field or element may take:
 
-- a key that begins with `@`, which covers every JSON-LD keyword;
-- one of the CEDAR instance properties `schema:name`, `schema:description`,
+- a key that begins with `@`;
+- one of the reserved CEDAR metadata properties `schema:name`, `schema:description`,
   `schema:identifier`, `schema:isBasedOn`, `pav:createdOn`, `pav:createdBy`,
   `pav:lastUpdatedOn`, `pav:derivedFrom`, `oslc:modifiedBy`, `rdfs:label`, `skos:notation`,
-  `skos:prefLabel`, `skos:altLabel` or [`_annotations`](../json-schema-spec/semantics.md#annotations);
-- `__proto__`, `constructor` or `prototype`, which a JavaScript object cannot hold as
-  ordinary keys.
+  `skos:prefLabel`, `skos:altLabel`, or `_annotations`;
+- `__proto__`, `constructor`, or `prototype`;
+- a key beginning with `$` or containing a period (`.`).
 
-Keys such as `type`, `name` and `children` remain available to an ordinary field or element,
-because an instance writes its value under `children`. An attribute-value field is written
-differently, so its key has [further reservations](field-types/attribute-value-field.md#reserved-keys).
+Keys such as `type`, `name`, and `children` remain available to an ordinary field or element,
+because an instance writes its values under `children`. An attribute-value field is written
+beside `children`, so its key has [further reservations](field-types/attribute-value-field.md#reserved-keys).
 The attribute names an instance author supplies for an attribute-value field are subject to
-the reservations listed here.
+the first three reservations above (they may still begin with `$` or contain a period).
 
-Choose child keys that also fit the [JSON form](../json-schema-spec/members.md#child-and-attribute-names).
-A leading `$` or a period anywhere in a child key prevents saving the resulting schema.
-This restriction applies to the group key of an attribute-value field, independently of
-the names the person filling out the form supplies.
-
-A child or attribute named `xsd`, `rdfs`, `skos`, `schema`, `pav` or `oslc`
-shares its [standard namespace](../json-schema-spec/semantics.md#namespace-prefixes).
-Use a different key to bind a property IRI of your own, even inside an element.
-
-The reserved property `_annotations` holds facts about the instance. Each
-[annotation key](annotations.md) inside it must be a standalone absolute IRI
-accepted by CEDAR.
+Avoid naming a child or attribute `xsd`, `rdfs`, `skos`, `schema`, `pav`, or `oslc`, which
+belong to CEDAR's standard vocabulary prefixes. Choose a different key when binding a
+property IRI of your own, including inside an element.
 
 ## Template Keys
 
@@ -72,11 +60,10 @@ header and a footer, content shown above and below the form.
 
 ## Instance Type
 
-A template can limit which RDF classes its instances may state. Use one absolute
+A template can restrict which RDF classes its instances may state. Provide one absolute
 IRI or a nonempty sequence of distinct absolute IRIs. An instance states its own
-classes under [`instanceType`](instances-core.md#instance-types). The
-[JSON Schema restriction](../json-schema-spec/semantics.md#instance-types)
-applies when those classes are present.
+classes under [`instanceType`](instances-core.md#instance-types), and when present,
+each stated class must be one of the classes permitted by the template.
 
 ```yaml
 instanceType:

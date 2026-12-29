@@ -32,11 +32,10 @@ the definition, independently of any label override in a parent.
 
 ## Instance Type
 
-An element can limit which RDF classes its instances may state. Use one absolute
-IRI or a nonempty sequence of distinct absolute IRIs. An instance states its own
-classes under [`instanceType`](instances-core.md#instance-types). The
-[JSON Schema restriction](../json-schema-spec/semantics.md#instance-types)
-applies when those classes are present.
+An element can restrict which RDF classes its instances may state. Provide one absolute
+IRI or a nonempty sequence of distinct absolute IRIs. An element occurrence states its own
+classes under [`instanceType`](instances-core.md#instance-types), and when present,
+each stated class must be one of the classes permitted by the element definition.
 
 ```yaml
 instanceType:
@@ -52,8 +51,8 @@ element sits, not on the element itself. They fall into a few groups.
 ### Repetition
 
 A repeating element stands for a list of occurrences. `multiple` marks it as repeating, and
-`minItems` and `maxItems` bound how many times it may occur. An absent `minItems` means zero,
-as it does in JSON Schema. The CEDAR libraries write it for every repeating element.
+`minItems` and `maxItems` bound how many times it may occur. An absent `minItems` means zero.
+The CEDAR libraries write `minItems` explicitly for every repeating element.
 
 | Key | Value | Meaning |
 |-----|-------|---------|
