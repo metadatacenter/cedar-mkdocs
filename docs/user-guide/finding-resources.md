@@ -152,9 +152,9 @@ Here are some examples of queries that can be used to find the template above:
 
 ## Advanced Searching - Listed Answers
 
-A [value constraint](value-constraints.md) can list the answers a field accepts, such as *Female*
-and *Male*. A field can also list its answers itself, as a CDE does. An ordinary search does not
-look at these answers.
+A [value constraint](value-constraints.md) defines the answers a field accepts, such as *Female*
+and *Male*. A standalone field can also carry answers of its own, as a CDE does. An ordinary
+search does not look at these answers.
 
 To find an answer, search for its text first, for example *Former Smoker*. Then click **Find value
 constraints and fields that list this as an answer** under the heading of the search results. CEDAR
@@ -163,11 +163,14 @@ link clears the type filter and keeps the other filters. It does not appear when
 uses a field name, a wildcard or an operator such as OR.
 
 The link writes `[pv]` in front of the text, and you can type this yourself. Type `[pv]` directly
-before an answer to find the value constraints and fields that list it. The letters stand for
+before an answer to find the value constraints and fields that admit it. The letters stand for
 *permissible value*, the caDSR term for an answer.
 
-`[pv]` finds the answers that contain a word or phrase. `[pv]=` finds only the answers that match
-in full. Neither distinguishes capital letters from small ones.
+`[pv]` finds answers that contain a word or phrase. `[pv]=` finds only answers that match in full.
+Both also match bare codes and CURIEs, full term IRIs, and terminology synonyms when the vocabulary
+release provides them. Neither distinguishes capital letters from small ones, though an IRI with
+matching capitalization ranks ahead of one with different capitalization, and matches on preferred
+labels rank ahead of matches on synonyms.
 
 | Query | What it finds |
 | --- | --- |
@@ -177,21 +180,40 @@ in full. Neither distinguishes capital letters from small ones.
 | `[pv]="Eye and Orbit"` | **Eye and Orbit**, but not Eye and Orbit Anatomic Site |
 | `[pv]fem*` | **Female** and **Female** person |
 | `[pv]fem?le` | **Female** |
-| `[pv]=female AND [pv]=male` | Lists that hold both answers |
-| `[pv]=female OR [pv]=woman` | Lists that hold either answer |
-| `smoking AND [pv]=never` | Lists that hold **Never**, in artifacts whose title or description mentions smoking |
-| `[pv]=http://purl.obolibrary.org/obo/DOID_9256` | Lists that hold the ontology term with this address |
+| `[pv](male OR female)` | Lists that admit either answer, sharing one `[pv]` prefix |
+| `[pv]=female AND [pv]=male` | Lists that admit both answers |
+| `smoking AND [pv]=never` | Lists that admit **Never**, in artifacts whose title or description mentions smoking |
+| `[pv]=HP:0000006` | Lists that admit the term with this CURIE (bare codes such as `[pv]=C80134` work the same way) |
+| `[pv]=http://purl.obolibrary.org/obo/DOID_9256` | Lists that admit the ontology term with this IRI |
+| `[pv]*C80134` | Lists that hold an answer, code, or IRI ending with `C80134` |
 
 Put quotation marks around an answer of several words. Without them, `[pv]` applies to the first
-word only.
+word only. To apply `[pv]` to several terms at once, group them in parentheses, as in
+`[pv](male OR female)`. Colons inside codes, CURIEs, and URNs — such as `[pv]=HP:0000006` or
+`[pv]=urn:cadsr:2563278` — do not need quotation marks or backslashes.
 
-A `*` or `?` stands for characters within one word of an answer. `[pv]smok*` finds *Former Smoker*,
-but `[pv]former*smoker` does not.
+A `*` or `?` stands for characters within one word of a label, code, or synonym: `[pv]smok*` finds
+*Former Smoker*, while `[pv]former*smoker` does not. A pattern anchored at one end, such as
+`[pv]*C80134`, also matches term IRIs. A pattern with `*` at both ends, such as `[pv]*term*`,
+searches labels, codes, and synonyms only, so it does not match every address in a vocabulary.
 
-A field that uses a value constraint holds a copy of its answers, so a search can return both. To see
-only the value constraints, [filter the results by type](#constraining-the-results-by-type). A search
-does not look inside a rule that admits a whole ontology or a branch of one, because such a rule
-names no single answer.
+Answer searches inspect standalone value constraints and standalone fields; templates and elements
+are not matched directly by `[pv]`. Because a bound field holds a copy of its value constraint's
+answers, an unfiltered search can return both. In **Best match** order, standalone value
+constraints rank ahead of bound fields, and smaller, focused lists rank ahead of large catch-all
+lists. To see only value constraints,
+[filter the results by type](#constraining-the-results-by-type).
+
+Answer searches cover explicitly listed answers as well as controlled-term rules — including whole
+code systems, ontology branches, intersections, and referenced value constraints — whenever CEDAR's
+local terminology store expands them to 1,000 terms or fewer. Rules that admit more than 1,000
+terms, or draw from external vocabularies not held locally, are not expanded into the search index,
+though a branch can still be found by its root term.
+
+When searching through the REST API, you can also narrow results by exact or bounded answer count
+(`value_count`, `min_values`, and `max_values`) — for example, to find only two-answer Yes/No
+value sets. See
+[Find Value Constraints](../developer-guide/cedar-rest-apis/working-with-artifacts.md#find-value-constraints).
 
 ## Advanced Searching - Patterns
 

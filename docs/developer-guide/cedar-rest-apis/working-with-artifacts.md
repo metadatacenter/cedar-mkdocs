@@ -340,20 +340,34 @@ curl --get "$CEDAR_API/search" \
 `datatype` has no `datatype` in its result, and no `datatype` filter matches it until the search
 index is rebuilt.
 
-A query can also name an answer. `[pv]` before a word or a quoted phrase finds the value constraints
-and fields that list an answer containing it. `[pv]=` matches a whole answer or the identifier of an
-ontology term. This request finds the value constraints that list the answer *Former Smoker*:
+A query can also name an answer. `[pv]` before a word or a quoted phrase finds value constraints
+and fields whose listed or locally expanded (up to 1,000 terms) answers match that label, code,
+CURIE, IRI, or terminology synonym. `[pv]=` matches a whole answer, code, CURIE, or IRI. Preferred
+labels rank ahead of synonyms, exact-case IRIs rank ahead of case-insensitive matches, and in
+default best-match order standalone value constraints and compact lists rank ahead of bound fields
+and catch-all lists.
+
+To filter by exact or bounded answer cardinality, add `value_count` or `min_values`/`max_values`
+(each an integer ≥ 1, counted before paging). This request finds standalone value constraints whose
+entire answer set is exactly *Yes* and *No*:
 
 ```bash
 curl --get "$CEDAR_API/search" \
   -H "Authorization: apiKey $CEDAR_API_KEY" \
-  --data-urlencode 'q=[pv]="Former Smoker"' \
-  --data-urlencode "resource_types=value-constraint"
+  --data-urlencode 'q=[pv]=Yes AND [pv]=No' \
+  --data-urlencode "resource_types=value-constraint" \
+  --data-urlencode "value_count=2"
 ```
 
-A field bound to a value constraint holds a copy of its rules, so leaving out `resource_types`
-returns the bound fields as well. `[pv]` with no answer directly after it returns
-`400 Bad Request`.
+`/search-deep` (including continuations) accepts the same cardinality parameters. `value_count`
+cannot be combined with `min_values` or `max_values`, `min_values` cannot exceed `max_values`, and
+none of them can be combined with `id`, `is_based_on`, or `mode` (invalid combinations return
+`400 Bad Request`). Constraints exceeding the 1,000-term indexing cap have no indexed `valueCount`
+and do not match cardinality filters.
+
+Each indexed value-constraint or field hit carries `valueCount` when known and, for `[pv]` queries,
+up to three `matchedValues` snippets showing which answers matched without returning the full list.
+`[pv]` with no answer directly after it returns `400 Bad Request`.
 [Finding Resources](../../user-guide/finding-resources.md#advanced-searching-listed-answers)
 describes the query forms.
 
