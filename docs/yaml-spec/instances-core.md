@@ -197,6 +197,21 @@ level. A repeating element holds a list of such entries.
 An occurrence can carry [annotations](annotations.md#element-occurrences) in
 `_annotations` beside its `children`. Each occurrence in a list can record different facts.
 
+An element can already have an identifier before anyone fills in its fields. Full YAML
+keeps that identifier. When there are no children to write, `type: element-instance`
+distinguishes the element from a link field.
+
+```yaml
+children:
+  address:
+    type: element-instance
+    id: "urn:uuid:2ebfdfef-b3ca-40a5-bc36-fe87b73c0727"
+```
+
+Compact YAML omits nested identifiers, so it leaves out this otherwise empty single
+element. Both forms keep empty entries in a repeating element to preserve the number
+and order of occurrences.
+
 ## Instance Types
 
 An instance can state the classes it is an instance of, its RDF types. They sit under
