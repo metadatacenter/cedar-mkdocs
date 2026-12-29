@@ -55,9 +55,11 @@ field value cannot carry both `id` and `value`. For a resource answer,
 class. Use an absolute IRI for each. The JSON-LD keyword `@id` is never a
 class name.
 
-Both full and compact YAML omit unanswered fields that have no label or notation, even when they
-have a datatype. When converting back to JSON, supply the template to restore child property
-mappings and empty placeholders (`{"@value": null}` — keeping `@type` on typed fields — or `{}`
+Both full and compact YAML omit unanswered fields declared by the template when they have
+no label or notation, even when they have a datatype. A [named attribute](field-types/attribute-value-field.md#in-an-instance)
+with its own `propertyIri` keeps that mapping because the template cannot restore it.
+When converting back to JSON, supply the template to restore child property mappings
+and empty placeholders (`{"@value": null}` — keeping `@type` on typed fields — or `{}`
 for IRI fields); see
 [Representing Template Fields](../json-schema-spec/structure.md#representing-template-fields).
 Although YAML readers also accept a nonempty list of datatypes on a single answer, generated JSON
