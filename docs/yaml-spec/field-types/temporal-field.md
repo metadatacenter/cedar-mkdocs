@@ -14,8 +14,6 @@ timezone rules from its definition.
 | `granularity` | `year`, `month`, `day`, `hour`, `minute`, `second`, or `decimalSecond` | required | The finest unit recorded. |
 | `inputTimeFormat` | `12h` or `24h` | optional | Clock format; applies when granularity is finer than day. |
 | `timezoneEnabled` | boolean | conditional | Whether a clock value includes a timezone. |
-| `temporalRules` | `true` | conditional | Preserve inline precision in the rules when there is no timezone setting. |
-| `inputTimeZone` | boolean | optional | Legacy field setting stored in the UI. |
 | `default` | string | optional | Default value. |
 
 ```yaml
@@ -42,34 +40,10 @@ month for a year-and-month date, zeros for omitted time components, and fraction
 `decimalSecond`. Always state `datatype` explicitly (when omitted in older documents, CEDAR
 defaults to `xsd:dateTime`).
 
-## Preserving the Rule Location
+## Timezone Settings
 
-Earlier CEDAR temporal fields stored precision and timezone settings as UI presentation options
-rather than as part of the field's value rules. Current inline temporal fields keep both in the
-value rules, and YAML lets an inline field preserve either storage form.
-
-When a clock-precision field uses `timezoneEnabled`, both precision and timezone belong to the
-field's value rules. At year, month, or day precision — where timezone keys are omitted — adding
-`temporalRules: true` records that `granularity` belongs to the value rules rather than to the
-legacy presentation settings:
-
-```yaml
-type: temporal-field
-name: "Collection date"
-modelVersion: 1.6.0
-datatype: xsd:date
-granularity: day
-temporalRules: true
-```
-
-Include `temporalRules: true` only on an inline field that carries neither timezone key (keep
-legacy fields in their original form when exchanging documents with older clients that do not
-recognize the marker).
-
-Legacy inline fields record clock timezone behavior with `inputTimeZone` and omit both
-`timezoneEnabled` and `temporalRules`, keeping precision and timezone in the legacy presentation
-settings. Setting `inputTimeZone: false` explicitly disables timezone input, whereas omitting it
-leaves the setting unspecified; combining conflicting timezone keys is invalid.
-
-Standalone temporal value constraints always use `granularity` and, at clock precision,
-`timezoneEnabled` (readers also accept `inputTimeZone` as an alias when `granularity` is explicit).
+At `year`, `month`, or `day` granularity, values carry no time of day and `timezoneEnabled` must
+be omitted. At clock precision (`hour`, `minute`, `second`, or `decimalSecond`), set
+`timezoneEnabled: true` to record an offset or `timezoneEnabled: false` to omit offsets explicitly.
+Standalone temporal [value constraints](../value-constraints.md#temporal) use the same
+`granularity` and `timezoneEnabled` keys.

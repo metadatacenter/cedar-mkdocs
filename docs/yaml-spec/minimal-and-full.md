@@ -52,9 +52,9 @@ status: published
 version: 1.0.0
 modelVersion: 1.6.0
 createdBy: "https://metadatacenter.org/users/6d21a88"
-createdOn: '2022-11-30T13:12:40-08:00'
+createdOn: "2022-11-30T13:12:40-08:00"
 modifiedBy: "https://metadatacenter.org/users/6d21a88"
-modifiedOn: '2022-12-01T14:25:30-08:00'
+modifiedOn: "2022-12-01T14:25:30-08:00"
 children:
 - key: "study-name"
   type: text-field

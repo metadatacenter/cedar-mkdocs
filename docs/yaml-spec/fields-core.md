@@ -81,10 +81,11 @@ Both flags default to `false`; hiding a field leaves its answer in the instance,
 
 ## Nested and Standalone Fields
 
-A field written as a child of a template or element carries its parent-relative settings in
-`configuration`, which says how the parent places the field: whether it is required or
+A field written as a child of a template or element carries its parent-relative settings exclusively
+inside `configuration`, which says how the parent places the field: whether it is required or
 recommended, whether and how often it repeats, the property it binds to, and how it is labelled
-and laid out there. A field written as a top-level definition has no parent, so it has no
+and laid out there. Placing presentation or requirement settings at the top level of a nested
+field is refused. A field written as a top-level definition has no parent, so it has no
 `configuration`, and a reader refuses one. Its own presentation settings (`hidden`,
 `continuePreviousLine`, and the static-field `width` and `height`) appear directly among the
 field's keys instead. It is neither required nor recommended, and it does not repeat, until a

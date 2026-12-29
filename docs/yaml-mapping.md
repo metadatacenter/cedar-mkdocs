@@ -294,20 +294,16 @@ repeating field), except for form-display settings that belong in `_ui`. See
 | `coarsestGranularity`, `finestGranularity` | `_valueConstraints.coarsestGranularity`, `_valueConstraints.finestGranularity` | Duration fields. |
 | `datatype` (Boolean) | `_valueConstraints.booleanType` | Boolean fields (`xsd:boolean`). |
 | `datatype` (temporal) | `_valueConstraints.temporalType` | Temporal fields (`xsd:date`, `xsd:time`, `xsd:dateTime`). |
-| `granularity`, `timezoneEnabled` | `_valueConstraints.temporalGranularity`, `_valueConstraints.timezoneEnabled` | Temporal fields storing rules in `_valueConstraints`; add `temporalRules: true` in YAML when there is no timezone setting at date precision. |
-| `granularity`, `inputTimeZone` (legacy) | `_ui.temporalGranularity`, `_ui.timezoneEnabled` | Legacy temporal fields keeping precision and timezone in `_ui`. |
+| `granularity`, `timezoneEnabled` | `_valueConstraints.temporalGranularity`, `_valueConstraints.timezoneEnabled` | Temporal precision and timezone rules. Legacy JSON fields that keep these in `_ui` render as the same YAML keys and read back into `_valueConstraints`. |
 | `inputTimeFormat` | `_ui.inputTimeFormat` | Clock format (`12h` or `24h`) on temporal fields; always stays in `_ui`. |
 
 For numeric fields, JSON Schema uses JSON numbers for `minValue` and `maxValue`, but requires
 `defaultValue` to be written as a string (for example `"2.5"`). YAML accepts either a bare
 number or a quoted string for a numeric `default`.
 
-Temporal fields carry precision and timezone settings in one of two places. Current fields
-store `temporalGranularity` and any `timezoneEnabled` together in `_valueConstraints`, whereas
-legacy fields keep both in `_ui`. In YAML, stating `timezoneEnabled` or `temporalRules: true`
-keeps precision in `_valueConstraints`; stating `inputTimeZone` (or omitting both markers)
-preserves the legacy `_ui` location. See
-[Preserving the Rule Location](yaml-spec/field-types/temporal-field.md#preserving-the-rule-location)
+Temporal fields always use `granularity` and (at clock precision) `timezoneEnabled` in YAML,
+matching standalone temporal value constraints; reading YAML produces the current
+`_valueConstraints` profile. See [Temporal Field](yaml-spec/field-types/temporal-field.md#timezone-settings)
 and [Temporal Values](json-schema-spec/value-constraints.md#temporal-values).
 
 ## Controlled Terms
@@ -407,10 +403,9 @@ maps to this entry inside `_valueConstraints` in JSON:
 
 Exclusions apply to the field's combined results rather than to individual source entries;
 compare [Actions in YAML](yaml-spec/field-types/controlled-term-field.md#actions) and
-[Actions in JSON](json-schema-spec/controlled-terms.md#actions). Unlike a `values` entry —
-where `sourceIri` gives the vocabulary's canonical identity (`iri` in JSON) and `termType`
-distinguishes classes from values — an `actions` entry uses `sourceIri` for the source address
-(`sourceUri` in JSON) and `type` (`class` or `value`) for the target kind.
+[Actions in JSON](json-schema-spec/controlled-terms.md#actions). Each `actions` entry uses
+`sourceUri` for the source address and `termType` (`class` or `value`) for the target kind,
+matching individual class entries under `values`.
 
 | Concept | YAML | JSON |
 | --- | --- | --- |
@@ -418,9 +413,9 @@ distinguishes classes from values — an `actions` entry uses `sourceIri` for th
 | Exclude a term | `action: delete` | `"action": "delete"` |
 | Excluded term IRI | `termIri` | `termUri` |
 | Action source acronym | `sourceAcronym` | `source` |
-| Action source address | `sourceIri` | `sourceUri` |
-| Action target kind | `type` (`class` or `value`) | `type` (`OntologyClass` or `Value`) |
-| Default term | `default` (`value`, `label`) | `_valueConstraints.defaultValue` (`termUri`, `rdfs:label`) |
+| Action source address | `sourceUri` | `sourceUri` |
+| Action target kind | `termType` (`class` or `value`) | `type` (`OntologyClass` or `Value`) |
+| Default term | `default` (`id`, `label`) | `_valueConstraints.defaultValue` (`termUri`, `rdfs:label`) |
 | Selected term in an instance | `id`, `label`, optional `notation`, `prefLabel` | `@id`, `rdfs:label`, optional `skos:notation`, `skos:prefLabel` |
 | Fill-time vocabulary provenance | `sourceSystem`, `sourceIri`, `version` | Same keys beside `@id` (unmapped in `@context`; omitted from RDF) |
 
@@ -502,11 +497,11 @@ declared child directly as a property on the parent object and pairs each level 
 | Template instance | `type: instance` | Root object with `schema:isBasedOn` | No fixed core `@type`; `@type` carries the instance's own RDF classes. |
 | Standalone element instance | `type: element-instance` | Root object with `@context` and `@id` | Omits `schema:isBasedOn`; may carry `schema:name`, `schema:description`, `@type`, and provenance. |
 | Template reference | `isBasedOn` | `schema:isBasedOn` | Absolute IRI of the template the instance conforms to. |
-| Instance classes | `instanceType` | `@type` | Single IRI or list of IRIs on an instance or element occurrence. |
+| Instance classes | `instanceType` | `@type` | Single IRI or list of IRIs on an instance, element occurrence, or resource answer. |
 | Declared child answers | `children.<key>` | Direct property `<key>` on the instance or element | Repeating fields and elements are lists/arrays in both formats. |
 | Literal answer | `value`, optional `datatype`, optional `language` | `@value`, optional `@type`, optional `@language` | String for text, numeric, temporal, and duration; native boolean for `xsd:boolean`. |
 | Unanswered field | Omitted (unless carrying `label` or `notation`) | `{"@value": null}` (keeping `@type` when typed) or `{}` for IRI fields | Restored from the template or element schema when converting YAML to JSON. |
-| IRI or controlled-term answer | `id`, optional `label`, `notation`, `prefLabel` | `@id`, optional `rdfs:label`, `skos:notation`, `skos:prefLabel` | Include `prefLabel` only where the stored schema allows `skos:prefLabel`. |
+| IRI or controlled-term answer | `id`, optional `instanceType`, optional `label`, `notation`, `prefLabel` | `@id`, optional `@type`, optional `rdfs:label`, `skos:notation`, `skos:prefLabel` | `instanceType` states RDF class(es) on resource answers; include `prefLabel` only where the stored schema allows `skos:prefLabel`. |
 | Fill-time vocabulary provenance | `sourceSystem`, `sourceIri`, `version` (`id`, `effectiveDate`, `declaredVersion`) | Same keys on the IRI value object | Valid only alongside `@id`; unmapped in `@context` and omitted from RDF. See [Controlled-Term Provenance in JSON-LD](json-schema-spec/semantics.md#controlled-term-provenance-in-json-ld). |
 | Nested element occurrence | Entry under `children.<key>` with its own `children` or `type: element-instance` | Object with `@context`, `@id`, optional `@type`, and child properties | Full YAML preserves an empty occurrence's `id`. Compact YAML omits nested IDs. See [Nested Elements](yaml-spec/instances-core.md#nested-elements). |
 | Attribute-value group | Mapping keyed by the field's `key` beside `children` | Array of attribute names under `<key>`, sibling value objects, and `@context` entries | Both forms keep a named attribute's `propertyIri` when present, even if its answer is empty. See [Attribute-Value Fields](json-schema-spec/rendering.md#attribute-value-fields). |

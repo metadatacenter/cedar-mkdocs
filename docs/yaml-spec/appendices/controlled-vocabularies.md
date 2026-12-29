@@ -24,12 +24,8 @@ and the 27 field-type tokens.
 **Value-specification `type`**: `ontology`, `branch`, `class`, `valueSet` (inline fields only),
 `reference` (standalone coded value constraints), `intersection` (standalone coded value constraints).
 
-**Branch `operator`**: `"is-a"`, `"descendant-of"`, `"descendant-leaf"`.
+**Branch `operator`**: `is-a`, `descendant-of`, `descendant-leaf`.
 
 **`termType`**: `class`, `value`.
 
 **`action`**: `delete`.
-
-An [action](../field-types/controlled-term-field.md#actions) uses `type: class` or
-`type: value`. A `values` entry for a single member uses `type: class` with
-`termType: class` or `termType: value`.

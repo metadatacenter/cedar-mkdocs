@@ -50,16 +50,19 @@ repeating list). Language-tagged strings add `language` alongside `value` (for e
 `value: "Étude"` with `language: "fr"`). Omit `language` when unknown. A populated
 literal may have a language tag or a datatype, never both. Keep `label` for answers
 that identify a resource. Links and external-authority answers use `id`. A single
-field value cannot carry both `id` and `value`. For a resource answer, `id` identifies the resource and `datatype`, if present, identifies
-its RDF class. Both must be absolute IRIs; keywords such as `@id` are not valid class names.
+field value cannot carry both `id` and `value`. For a literal answer, `datatype` identifies its
+XSD datatype; for a resource answer, `id` identifies the resource and `instanceType`, if present,
+identifies its RDF class (literal values cannot carry `instanceType`, and resource values cannot
+carry `datatype`). Both `id` and `instanceType` must be absolute IRIs; keywords such as `@id` are
+not valid class names.
 
 Both full and compact YAML omit unanswered fields declared by the template when they have
 no label or notation, even when they have a datatype. A [named attribute](field-types/attribute-value-field.md#in-an-instance)
 with its own `propertyIri` keeps that mapping because the template cannot restore it.
 When validating an instance or exporting it to RDF, supply the template to restore child
 property mappings and the declared field structure. Although YAML readers accept a nonempty
-list of datatypes on a single answer, CEDAR field definitions permit only one datatype per
-value.
+list of types on a single answer, CEDAR field definitions permit only one datatype per
+literal value.
 
 A controlled term value can carry two further labels drawn from its vocabulary. `prefLabel`
 holds the term's preferred label, the canonical name the vocabulary assigns it, which may

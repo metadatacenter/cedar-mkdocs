@@ -37,7 +37,7 @@ extra-attributes:
     value: "F-12"
   Collection Date:
     propertyIri: "https://example.org/collectionDate"
-    datatype: "xsd:date"
+    datatype: xsd:date
 ```
 
 Each attribute can carry a `propertyIri` to bind its name to an RDF predicate. In the

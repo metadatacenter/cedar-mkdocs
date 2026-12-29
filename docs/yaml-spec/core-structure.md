@@ -44,7 +44,7 @@ isBasedOn: "https://repo.metadatacenter.org/templates/7b8977e"
 Quoted and plain strings carry the same model value, and readers accept both. The canonical CEDAR
 writers use plain scalars only for structural values whose complete vocabulary CEDAR controls:
 `type`, `modelVersion`, `status`, `version`, `datatype`, `action`, `granularity`, `coarsestGranularity`,
-`finestGranularity`, `termType` and
+`finestGranularity`, `termType`, `operator`, and
 `inputTimeFormat`. A value must also be a recognized member for that key; `version` and
 `modelVersion` must have the three-part form `N.N.N`.
 
@@ -134,8 +134,7 @@ A field's `type` is one of 27 field types, each collecting a particular kind of 
 
 Full YAML records `modelVersion` at the root of each schema document and on each nested schema,
 whereas compact YAML and instances omit it. To read a [compact schema](minimal-and-full.md),
-select compact mode explicitly with `new YamlArtifactReader(true)` in Java or
-`CedarReaders.yaml().getStrictForCompact()` in TypeScript. Use full YAML for updates.
+select compact mode explicitly. Use full YAML for updates.
 
 | Model Version | Applies To |
 | --- | --- |
@@ -163,7 +162,7 @@ A key there whose value is not a mapping is refused. Validate the instance again
 check that each group exists and owns its answers. Reserved envelope keys such as
 [`annotations`](annotations.md) keep their own meaning in that position.
 
-A reader also accepts a few keys that earlier writers emitted and that the model has no place for,
-and it discards them. They include a field's settings (`continuePreviousLine`, `hidden`, `required`
-and `recommended`) stated in an element's `configuration`, and `required` or `recommended` stated
-for a static field or an attribute-value field.
+Misplaced or unsupported settings are refused in the same way: a nested field must place its
+presentation and requirement settings inside `configuration`, elements reject field-only settings,
+static fields reject `continuePreviousLine`, `required`, and `recommended`, and attribute-value
+fields reject `required` and `recommended`.

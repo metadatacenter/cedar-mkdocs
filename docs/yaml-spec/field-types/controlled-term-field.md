@@ -75,7 +75,7 @@ branch of Uberon, so the value must be an organ.
 | `termBaseIri` | IRI | The branch root term's identifier. |
 | `termBaseLabel` | string | The branch root term's label, e.g. organ. |
 | `termMaxDepth` | integer | Levels below the root. Omission or `0` means unlimited. |
-| `operator` | string | Optional branch scope: `"is-a"` *(default: root and descendants)*, `"descendant-of"` *(descendants without root)*, or `"descendant-leaf"` *(only leaf descendants with no children)*. |
+| `operator` | string | Optional branch scope: `is-a` *(default: root and descendants)*, `descendant-of` *(descendants without root)*, or `descendant-leaf` *(only leaf descendants with no children)*. |
 
 ```yaml
 - key: "organ"
@@ -91,7 +91,7 @@ branch of Uberon, so the value must be an organ.
     termBaseIri: "http://purl.obolibrary.org/obo/UBERON_0000062"
     termBaseLabel: "organ"
     termMaxDepth: 0
-    operator: "is-a"
+    operator: is-a
 ```
 
 ### Individual Classes
@@ -185,7 +185,8 @@ class* value set from HRAVS.
 
 A value set contributes its direct members. To offer **one member** on its own, use
 `type: class` with `termType: value` and the member's `termIri`. For an ontology class
-use `termType: class`. The [mixed example](#actions) shows both uses of `type`.
+use `termType: class`. The [mixed example](#actions) shows an explicit value-set member
+alongside a branch.
 
 ## Pinning a Version
 
@@ -331,14 +332,12 @@ removes a term from it. `actions` is a field-level sequence, a sibling of `value
 |-----|-------|----------|---------|
 | `action` | `delete` | required | Remove the term. |
 | `termIri` | IRI | required | The affected term. |
-| `sourceIri` | URI | required | Source address of the vocabulary serving the term. |
+| `sourceUri` | URI | required | Source address of the vocabulary serving the term. |
 | `sourceAcronym` | string | required | The source's acronym. |
-| `type` | `class` or `value` | required | Whether the term is a class or a value-set value. |
+| `termType` | `class` or `value` | required | Whether the term is a class or a value-set value. |
 
-Notice the difference in key names between `values` and `actions`: in a `values` entry,
-`sourceIri` identifies the vocabulary and `termType` distinguishes a class from a value, whereas
-in an action, `sourceIri` holds the source address and `type` distinguishes the two. All inline
-exclusions live under `actions` rather than in per-source `exclusions` lists.
+All inline exclusions live under `actions`. Each action uses `sourceUri` for the source address
+and `termType` (`class` or `value`), matching individual class entries under `values`.
 
 This example offers the OBI assay branch and a single value from an illustrative local
 collection, and excludes the imaging assay wherever it occurs.
@@ -363,9 +362,9 @@ collection, and excludes the imaging assay wherever it occurs.
   actions:
   - action: delete
     termIri: "http://purl.obolibrary.org/obo/OBI_0000185"
-    sourceIri: "https://data.bioontology.org/ontologies/OBI"
+    sourceUri: "https://data.bioontology.org/ontologies/OBI"
     sourceAcronym: "OBI"
-    type: class
+    termType: class
 ```
 
 Integrated search applies actions **before paging**, removing every match for each listed
@@ -379,23 +378,23 @@ artifacts stay valid.
 
 ## Default Value
 
-A controlled-term default names a term by IRI and its label.
+A controlled-term default names a term by its IRI and label.
 
 | Key | Value | Meaning |
 |-----|-------|---------|
-| `value` | IRI | The default term's IRI. |
+| `id` | IRI | The default term's IRI. |
 | `label` | string | The default term's label. |
 
 ```yaml
   default:
-    value: "http://purl.obolibrary.org/obo/UBERON_0002107"
+    id: "http://purl.obolibrary.org/obo/UBERON_0002107"
     label: "liver"
 ```
 
-The default supplies an initial choice. It leaves the order unchanged. The corresponding
-[instance](../instances-core.md#field-values) uses `id` for the term IRI and `label` for
-the text. For several answers use `configuration.multiple: true` and a sequence of
-these objects in the instance.
+The default supplies an initial choice and leaves the order unchanged, using the same `id` and
+`label` keys as a controlled-term [instance value](../instances-core.md#field-values). For
+several answers use `configuration.multiple: true` and a sequence of these objects in the
+instance.
 
 ## Coming from the Older Keys
 

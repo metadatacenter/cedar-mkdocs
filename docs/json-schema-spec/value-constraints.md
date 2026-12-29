@@ -193,7 +193,7 @@ A temporal field declares `temporalType` in `_valueConstraints` to select a date
 or a combined timestamp, and pairs it with `temporalGranularity` to set the finest unit collected.
 Current fields keep `temporalGranularity` and any `timezoneEnabled` setting together inside
 `_valueConstraints`, while legacy fields keep both in `_ui` (see
-[Preserving the Rule Location](../yaml-spec/field-types/temporal-field.md#preserving-the-rule-location)).
+[Timezone Settings](../yaml-spec/field-types/temporal-field.md#timezone-settings)).
 
 | `temporalType` | `temporalGranularity` | Example instance `@value` |
 | --- | --- | --- |

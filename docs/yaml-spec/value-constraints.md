@@ -111,10 +111,9 @@ A temporal constraint chooses a case-sensitive `datatype` — `xsd:date`, `xsd:t
 | `xsd:time` | `hour`, `minute`, `second`, `decimalSecond` |
 | `xsd:dateTime` | `day`, `hour`, `minute`, `second`, `decimalSecond` |
 
-At clock precision (`hour` through `decimalSecond`), `timezoneEnabled` (boolean) is required;
-readers also accept `inputTimeZone` as a YAML alias when `granularity` is explicit, rejecting
-conflicting values. At `year`, `month`, or `day` precision — or when `granularity` is omitted —
-`timezoneEnabled` is forbidden.
+At clock precision (`hour` through `decimalSecond`), `timezoneEnabled` (boolean) is required.
+At `year`, `month`, or `day` precision — or when `granularity` is omitted — `timezoneEnabled` is
+forbidden.
 
 Legacy datatype-only temporal definitions omit both `granularity` and `timezoneEnabled`, leaving
 precision and timezone to each bound field. When a constraint states `granularity`, it owns
@@ -196,13 +195,13 @@ Each entry in `values` or `exclude` selects one of five operand kinds via `type`
 | Entry `type` | Keys | What it contributes |
 | --- | --- | --- |
 | `ontology` | `sourceAcronym`, `sourceName`, optional `sourceUri`, `sourceIri`, `sourceSystem`, `version`, `links`, `termCount` | Every term in a vocabulary. `sourceUri` is optional and never derived automatically. |
-| `branch` | `sourceAcronym`, `sourceName`, `termBaseIri`, `termBaseLabel`, `termMaxDepth` (`>= 0`, `0` = unlimited), optional `operator`, `sourceIri`, `sourceSystem`, `version`, `links` | Terms in an ontology branch. `operator` (valid only on `branch`) selects `"is-a"` *(default: root and descendants)*, `"descendant-of"` *(descendants without root)*, or `"descendant-leaf"` *(leaf descendants with no children)*. |
+| `branch` | `sourceAcronym`, `sourceName`, `termBaseIri`, `termBaseLabel`, `termMaxDepth` (`>= 0`, `0` = unlimited), optional `operator`, `sourceIri`, `sourceSystem`, `version`, `links` | Terms in an ontology branch. `operator` (valid only on `branch`) selects `is-a` *(default: root and descendants)*, `descendant-of` *(descendants without root)*, or `descendant-leaf` *(leaf descendants with no children)*. |
 | `class` | `sourceAcronym`, `termIri`, `termType` (`class` or `value`), `termLabel`, optional `termDisplayLabel`, `sourceIri`, `sourceSystem`, `version`, `links` | One explicitly named term. |
 | `reference` | `id`, `version` | Every term admitted by an exact published revision of another `datatype: iri` value constraint. |
 | `intersection` | `of` (sequence of at least two atomic operands: `ontology`, `branch`, `class`, or `reference`) | Only terms admitted by **every** member of `of`. Valid in both `values` and `exclude`; intersections are one level deep and cannot nest. |
 
 Unlike inline [controlled-term fields](field-types/controlled-term-field.md), standalone value
-constraints do not accept legacy `valueSet` entries or per-ontology `exclusions` arrays. Represent
+constraints do not accept legacy `valueSet` entries or field-level `actions`. Represent
 enumerated value-set members directly as `class` entries, and place every exclusion in the
 top-level `exclude` sequence.
 
@@ -260,7 +259,7 @@ values:
     termBaseIri: "http://purl.obolibrary.org/obo/CL_0000066"
     termBaseLabel: "epithelial cell"
     termMaxDepth: 0
-    operator: "descendant-of"
+    operator: descendant-of
     version:
       id: "a1b2c3d4e5f6"
       effectiveDate: "2026-07-01"
@@ -361,7 +360,7 @@ A bound field follows three strict authoring rules:
   `exclude`, `includeInactive`, `actions`, `coarsestGranularity`, `finestGranularity`). Mixing
   inline rules with `constraint` is refused.
 - **Temporal presentation vs. legacy rules:** On a bound temporal field, `inputTimeFormat` stays
-  on the field; `granularity` and `inputTimeZone` appear on the field only when bound to a legacy
+  on the field; `granularity` and `timezoneEnabled` appear on the field only when bound to a legacy
   datatype-only temporal revision.
 
 ### Resolution, Model Version, and Retention
