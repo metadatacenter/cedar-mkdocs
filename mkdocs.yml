@@ -79,6 +79,7 @@ nav:
           - user-guide/viewing-resource-information.md
           - user-guide/cedar-identifiers-and-iris.md
           - user-guide/working-with-cdes.md
+          - user-guide/working-with-fhir-value-sets.md
       - user-guide/pages/faq.md
       - user-guide/pages/glossary.md
 

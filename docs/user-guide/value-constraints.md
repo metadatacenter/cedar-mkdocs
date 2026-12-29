@@ -254,6 +254,10 @@ identity being disclosed.
 
 ![](../img/userguide/vc-openview.png){:width="80%" class="centered"}
 
+CEDAR also includes a library of published HL7 FHIR value sets ready to bind to template fields,
+and coded value constraints can be exported back to FHIR R4 or R5 ValueSet JSON. See
+[Working with FHIR Value Sets](working-with-fhir-value-sets.md).
+
 For the formal file formats behind standalone value constraints and bound fields, see
 [Reusable Value Constraints (YAML)](../yaml-spec/value-constraints.md) and
 [Standalone Value Constraint Artifacts (JSON Schema)](../json-schema-spec/value-constraints.md#standalone-value-constraint-artifacts).

@@ -13,3 +13,6 @@ describes the ways to look at a resource's content and metadata, on screen and a
 resource, and how to build a link that opens a form for a given template.
 [Working with caDSR CDEs](../working-with-cdes.md) shows how to find the Common Data Elements of the caDSR and
 build templates from them.
+[Working with FHIR Value Sets](../working-with-fhir-value-sets.md) describes the HL7 FHIR value
+sets available in CEDAR, how to find and bind them in templates, and how to export coded value
+constraints as FHIR R4 or R5 ValueSets.
