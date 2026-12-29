@@ -286,7 +286,7 @@ verified model package recorded in `npm/model/completed/<TRAIN_ID>.json` on the 
 branch and verify that it still installs cleanly.
 
 Point both the root and `visual/` manifests at that model package, regenerate both lockfiles with
-Node 24.24.0 using `NPM_CONFIG_STRICT_ALLOW_SCRIPTS=true`, review the dependency changes, and
+Node 26.15.1 using `NPM_CONFIG_STRICT_ALLOW_SCRIPTS=true`, review the dependency changes, and
 update the matching lockfile SHA-256 and advisory baselines in
 `cedar-development/ops/build/frontend-train.json`. Once the pushed CEE workflow and a local
 `publish train --dry-run` pass, start a new build train rather than resuming the old ID — during
