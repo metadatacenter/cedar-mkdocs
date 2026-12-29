@@ -219,17 +219,31 @@ to update browser trust and regenerate the domain certificates.
 
 ## Artifact Versioning
 
-`cedarcli check artifact-versioning` audits the selected stack's graph for missing predecessors,
-branches, non-increasing version numbers, invalid publication states, multiple drafts, disagreement
-between predecessor properties and relationships, and incorrect latest-version flags. It prints a
-JSON report and exits non-zero when it finds a divergence. It reads all schema artifacts, regardless
-of their owners or folders, using the selected profile's database credentials without printing them.
+CEDAR records an artifact's version, publication status and predecessor in both its MongoDB
+document and its Neo4j node. `cedarcli check artifact-versioning` compares these records by
+identifier for every template, element, field and standalone value constraint, across all
+folders and owners. It excludes metadata instances and embedded children. The check is
+read-only by default and uses the selected profile. It needs access to Neo4j over HTTP and a
+MongoDB shell such as `mongosh` with permission to list and read the collections.
 
-After deploying the lifecycle implementation, `cedarcli check artifact-versioning --apply` repairs
-only unambiguous latest flags and durably queues reindexing. It never guesses missing history or
-repairs a branched series. Review those findings against stored documents and backups separately.
-The inventory checks graph structure; the REST versioning smoke verifies document links, graph
-flags and search results together on newly created templates, elements and fields.
+The JSON report gives the number of unique pairs compared in `scope.compared` and the number
+that agree on all three fields in `scope.matched`. For example, if only the document names a
+predecessor, a `lifecycle-mismatch` finding identifies the artifact and the field
+`pav:previousVersion`. The check also reports missing or duplicate records, branches and gaps
+in version histories, invalid versions and publication states, multiple drafts, and incorrect
+latest-version flags. Keep the report private because it contains artifact identifiers.
+
+A successful check requires a complete scan, no findings and empty projection and deletion
+queues, including parked deletions. Otherwise the command exits with a nonzero status. If
+`complete` is false, resolve the reported access or inventory problem before interpreting
+the counts. The two reads happen separately, so repeat the check after any concurrent writes
+and queued updates finish.
+
+After deploying the lifecycle implementation, `cedarcli check artifact-versioning --apply`
+can correct latest-version flags on templates, elements and fields with unambiguous histories.
+It queues reindexing and leaves documents, version links and standalone value constraints
+unchanged. Investigate any conflicting records against the stored history and backups.
+Run the read-only check again after reindexing.
 
 ## The Artifact Service Key
 
