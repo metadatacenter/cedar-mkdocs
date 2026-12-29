@@ -18,11 +18,9 @@ on the group is separate from the property IRIs assigned to its individual attri
 
 ## In an Instance
 
-An attribute-value field is represented differently from other fields in instances. Its
-values do not sit under the instance's `children`. Instead the field's `key` becomes a
-top-level key of the instance, and beneath it each attribute the author supplied is paired
-with its value. Those attribute names are chosen by the author at fill-in time, not fixed by
-the template.
+The template defines the group. The person filling in the form names the attributes
+within it. In YAML, the group's `key` sits alongside `children` in the template or
+element instance. Each attribute appears under the group by name.
 
 ```yaml
 type: instance
@@ -33,20 +31,35 @@ children:
     value: "Cardiology cohort"
 extra-attributes:
   Batch Number:
+    propertyIri: "https://example.org/batchNumber"
     value: "3"
   Freezer ID:
     value: "F-12"
+  Collection Date:
+    propertyIri: "https://example.org/collectionDate"
+    datatype: "xsd:date"
 ```
 
-Each attribute name must be nonblank and unique across the parent, including its
-declared children and other groups. In [JSON](../../json-schema-spec/rendering.md#attribute-value-fields)
-the group holds the ordered names, each name identifies a sibling literal value,
-and the instance's `@context` holds its property IRI. YAML omits that context.
-Keep the JSON context when specific user-supplied property IRIs must be retained.
+In [JSON](../../json-schema-spec/rendering.md#attribute-value-fields), the group
+lists the attribute names in order. Each name identifies a sibling value object
+and a property IRI in the instance's `@context`. In YAML, `propertyIri` on the
+attribute preserves that mapping. For example, `Batch Number` uses
+`https://example.org/batchNumber` as its RDF predicate. For a new attribute such
+as `Freezer ID`, CEDAR can assign a property IRI on save. Supply one explicitly
+for direct RDF export or a verbatim write.
+
+The author has named `Collection Date` but has yet to enter a date. To preserve
+an unanswered attribute in full or compact YAML, keep its `propertyIri` and any
+`datatype` and omit `value`. The corresponding JSON value is
+`{"@value": null, "@type": "xsd:date"}`. Some converters omit unanswered
+attributes. When using one of those versions, keep the original JSON because
+the template cannot restore an attribute's name, mapping or datatype.
 
 An instance can have several groups at the same level. Each group must match an
-attribute-value field declared by that parent. Put each attribute in exactly one
-group. Here the template declares both `extra-attributes` and `storage-details`.
+attribute-value field declared by that parent. Each attribute belongs to exactly
+one group and needs a nonblank name unique across the parent's declared children
+and all its groups. Here the template declares both `extra-attributes` and
+`storage-details`.
 
 ```yaml
 extra-attributes:
