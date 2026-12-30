@@ -275,7 +275,7 @@ its own identifier. A later version starts as a successor draft, created as
 | `POST /value-constraints?folder_id=<FOLDER_ID>` | Create a draft at version `0.0.1` from a JSON or YAML body. |
 | `POST /artifact-validations/value-constraint` | Validate a definition without storing it, applying the composition switch and checking the value constraints it references, as a create does. |
 | `GET /value-constraints/{id}` | Retrieve a value constraint (`Accept` or `format=jsonld\|json\|yaml`; `rdf-nquad` returns `406`). |
-| `GET /value-constraints/{id}/download` | Download a value constraint as an attachment (`format=jsonld\|json\|yaml`, or `fhir-r4\|fhir-r5` for coded constraints). |
+| `GET /value-constraints/{id}/download` | Download a value constraint as an attachment (`format=jsonld\|json\|yaml`). |
 | `GET /value-constraints/{id}/details`, `/{id}/report`, `/{id}/versions` | Read the metadata summary, the artifact report, or the version history. The history lists revisions newest first under `resources`. |
 | `PUT /value-constraints/{id}` | Replace a draft (requires `If-Match`) or create a draft at a supplied UUID (without `If-Match`). Published revisions are immutable. |
 | `PATCH /value-constraints/{id}` | Change the name or description (`application/merge-patch+json`, requires `If-Match`), or the open state with `isOpen`. |
@@ -509,36 +509,6 @@ it. The exact counts are `beforeTotal`, `afterTotal`, `sharedCount`, `addedCount
 lists `added`, `removed`, `newlyObsolete`, `labelsChanged`, `pathsChanged`, and `metadataChanged`
 hold at most 5,000 entries each, and `truncated` reports that one was cut. `totalCapped` reports a
 side above the ceiling.
-
-### Export as a FHIR ValueSet
-
-A coded value constraint (`datatype: iri`) can be downloaded as a FHIR R4 or FHIR R5 ValueSet JSON
-attachment by passing `format=fhir-r4` or `format=fhir-r5` to the download route:
-
-```bash
-curl "$CEDAR_API/value-constraints/<UUID>/download?format=fhir-r4" \
-  -H "Authorization: apiKey $CEDAR_API_KEY" \
-  -o value-set-r4.json
-```
-
-The response has content type `application/fhir+json; fhirVersion=4.0` (or `5.0` for `fhir-r5`)
-and `Cache-Control: no-store`. Three headers summarize the conversion:
-
-- `X-Cedar-Fhir-Fidelity` — whether the rules converted without loss or with approximations.
-- `X-Cedar-Fhir-Pin-Precision-Loss` — whether exact CEDAR release pins had to be widened.
-- `X-Cedar-Fhir-Diagnostics-Count` — the number of conversion diagnostics recorded.
-
-By default, CEDAR adds FHIR extensions that preserve its exact release pins. Pass
-`pin_extensions=false` to omit those extensions. An invalid `pin_extensions` value returns `400`.
-Non-coded value constraints, and coded rules that cannot be represented as a FHIR ValueSet for the
-requested release, return `406 Not Acceptable`. When the terminology server cannot be reached, the
-route returns `503 Service Unavailable`.
-
-An open value constraint, or one inside an open folder, supports the same `format=fhir-r4`,
-`format=fhir-r5`, and `pin_extensions` parameters without authentication at
-`GET /open/value-constraints/{id}/download`. See
-[Working with FHIR Value Sets](../../user-guide/working-with-fhir-value-sets.md) for the imported
-HL7 FHIR value sets available in CEDAR.
 
 ### Detaching a Binding From a Draft Schema
 

@@ -326,8 +326,6 @@ array. The listed IRIs are excluded only from that source. A standalone value co
 uses its top-level `exclude` list for exclusions across all sources.
 
 The JSON `valueSets` array must be absent or empty. It has no YAML counterpart.
-CEDAR represents a [FHIR `ValueSet`](user-guide/working-with-fhir-value-sets.md) as a coded
-value constraint with `datatype: iri`.
 
 **Versions.** `sourceVersion` pins a vocabulary or records the release that supplied an
 answer. `version` identifies the artifact itself, a `constraint` binding or a
