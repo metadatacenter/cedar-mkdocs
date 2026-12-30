@@ -123,10 +123,11 @@ rather than reusing query-string names inside JSON bodies or artifact documents.
 
 The BioPortal-prefixed routes include `/bioportal/property-search` and
 `/bioportal/search?source_acronym=...&term_iri=...` (note that the search parameter `sources` has a
-distinct meaning and is not an alias for `source_acronym`). Local release lookup is consolidated
-under `GET /versions/current`, which accepts `source_acronym`, `term_iri`, or `collection` (plus
-an optional `source_system`, defaulting to `bioportal`), or `source_acronym` together with
-`term_iri` to find the latest local release of that source containing that exact term.
+distinct meaning and is not an alias for `source_acronym`). For a local release, call
+`GET /versions/current` with `source_acronym`, `term_iri`, or both. The optional
+`source_system` defaults to `bioportal`. With both selectors, the latest local release
+of the named source must contain the exact term. For example, use
+`GET /versions/current?source_acronym=EPA-PFAS&source_system=epa` for the EPA-PFAS release.
 
 Use snake_case query parameters for `GET /search/hierarchy`. For
 `POST /bioportal/validate-term`, send `termIri` or the pair `system` and `code`
