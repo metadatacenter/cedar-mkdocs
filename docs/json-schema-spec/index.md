@@ -88,7 +88,7 @@ That requirement belongs to the field's placement in the element.
 | Contexts, property IRIs, [annotations](semantics.md#annotations), and RDF | [Artifact Semantics](semantics.md) |
 | Input types and the JSON each collects | [Field Types](field-types.md) |
 | Defaults, choices, numbers, text, dates, durations, Booleans, and reusable value constraints | [Field Value Constraints](value-constraints.md) |
-| Ontologies, classes, branches, value sets, versions, and operators | [Controlled Terms](controlled-terms.md) |
+| Ontologies, individual terms, branches, versions, and operators | [Controlled Terms](controlled-terms.md) |
 | Form layout, static content, and user-defined attributes | [User Interface Rendering](rendering.md) |
 
 A Draft 4 validator can check an instance against its template. CEDAR also checks schema

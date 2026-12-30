@@ -22,14 +22,14 @@ mkdir -p "$CEDAR_HOME"
 cd "$CEDAR_HOME"
 ```
 
-Use the released tooling tagged `release-3.0.6` throughout this guide. Keep the CLI and the three
-deployment repositories on that same tag so their commands, profiles, image definitions, and
-Compose configuration come from one release.
+Choose the `release-<version>` tag for the tooling you want to install and set
+`RELEASE_TAG` to its full name in your shell. Use a tag available in the CLI and all three
+Docker deployment repositories so their profiles, image definitions and Compose files agree.
 
 Clone that CLI release and give it its own Python environment, using Python 3.14:
 
 ```bash
-git clone --branch release-3.0.6 https://github.com/metadatacenter/cedar-cli
+git clone --branch "$RELEASE_TAG" https://github.com/metadatacenter/cedar-cli
 cd cedar-cli
 python3.14 -m venv .venv
 source .venv/bin/activate
@@ -60,14 +60,13 @@ environment settings the deployment shares:
 ```bash
 cd "$CEDAR_HOME"
 cedarcli git clone docker
-git -C "$CEDAR_HOME/cedar-development" checkout --detach release-3.0.6
-git -C "$CEDAR_HOME/cedar-docker-build" checkout --detach release-3.0.6
-git -C "$CEDAR_HOME/cedar-docker-deploy" checkout --detach release-3.0.6
+git -C "$CEDAR_HOME/cedar-development" checkout --detach "$RELEASE_TAG"
+git -C "$CEDAR_HOME/cedar-docker-build" checkout --detach "$RELEASE_TAG"
+git -C "$CEDAR_HOME/cedar-docker-deploy" checkout --detach "$RELEASE_TAG"
 ```
 
 The tooling release and the application image set are separate selections. This guide runs
 verified development image trains, as described in [Build and Run CEDAR](build-and-run.md#select-the-image-set).
-Pinning the tooling to `release-3.0.6` does not select release-versioned application images.
 
 When upgrading the installation tools, select the same new release tag in all four repositories
 and reinstall the CLI's Python requirements in its virtual environment. A tag stays fixed;

@@ -78,7 +78,7 @@ URL a link could carry it in. The rest of the envelope is the same, and a client
 page by sending the next offset in a new body.
 
 On `POST /bioportal/integrated-retrieve`, the server concatenates the field's sources in a fixed
-order — explicit classes, ontologies, branches, and then value sets — and applies `offset` and
+order — explicit classes, ontologies, then branches — and applies `offset` and
 `limit` across that combined sequence even when offsets do not align with the page size. Because
 `totalCount` covers the concatenated sequence, a term present in more than one source can appear
 more than once; request the next page by adding `limit` to the previous `offset`. For branch
@@ -88,7 +88,7 @@ excluded) before `totalCount` and pagination are calculated.
 
 Integrated retrieval honors explicit `version` pins on every source kind, branch operators
 (`is-a`, `descendant-of`, `descendant-leaf`), and composed rules (`values` with optional
-`exclude`). If a requested pinned release, a value-set collection, a non-BioPortal source, or a
+`exclude`). If a requested pinned release, a non-BioPortal source, or a
 `descendant-leaf` branch's ontology is not served locally, the route returns 422 (for example
 `pinnedVersionUnavailable`) rather than falling back to `latest`. A pinned class that does not
 exist in that release is simply omitted, and mixing pinned and unpinned sources keeps the same
@@ -103,9 +103,8 @@ pages reflect the filtered results. Because integrated retrieval enumerates sour
 than ranking search matches, the two routes can return terms in different orders.
 
 When sending term IRIs in JSON request bodies to integrated search or retrieval, supply the raw
-absolute IRI directly: characters such as `+` and literal percent escapes like `%2B` are kept
-as-is rather than form-decoded (fully percent-encoded IRIs are still accepted and decoded once for
-compatibility). By contrast, GET routes that carry a term IRI in the URL path — such as class
+absolute IRI. Characters such as `+` and literal percent escapes such as `%2B` are
+preserved. GET routes that carry a term IRI in the URL path — such as class
 lookup, children, and descendants — require the entire IRI percent-encoded once as a single path
 segment, encoding a literal `%` as `%25` (for example, `http://raw/CD3%2B` becomes
 `http%3A%2F%2Fraw%2FCD3%252B` so it stays distinct from `http://raw/CD3+`).
@@ -118,7 +117,7 @@ Monitor's raw log rows, the Bridge's ROR and NIH RePORTER searches, integrated s
 by following `next` rather than calculating the last page from `totalCount`.
 
 The terminology server's `POST /search` endpoint returns a separate paged block for each requested
-category (`ontology`, `branch`, `class`, and `valueSet`), so read each category's own envelope —
+category (`ontology`, `branch`, and `class`), so read each category's own envelope —
 for example `results.class.totalCount`. It takes the search text in `query`, and accepts an empty
 or omitted `query` when `sources` explicitly names the vocabularies to browse (an empty search
 across the entire corpus is refused). For pinned branch searches — or when a named source's current

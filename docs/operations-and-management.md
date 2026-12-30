@@ -1,60 +1,34 @@
 # Operations and Management
 
-## Software 
+## Software
 
-All CEDAR software is stored in GitHub repositories. We created a
-GitHub organization called [metadatacenter](https://github.com/metadatacenter) to manage access to
-the software. Since all CEDAR software is open source, we provide
-read access to all GitHub users.
-
-We make all our software freely and publicly available under the
-2-Clause BSD open-source license, which allows the dissemination
-and commercialization of derivative products by everyone. We have
-used this license in our CEDAR, Protégé, and NCBO projects. The
-[CEDAR Web site](https://metadatacenter.org) facilitates browsing
-and downloading of all tools and knowledge resources in the
-project.
+The [metadatacenter organization](https://github.com/metadatacenter) hosts the
+CEDAR source repositories. See each repository for its license, build instructions
+and contribution guidelines. The [CEDAR website](https://metadatacenter.org)
+provides access to the tools and documentation.
 
 ## Issue Tracking
 
-CEDAR uses a [GitHub-based project issue tracking](https://github.com/metadatacenter/cedar-project/issues)
-to track features and bug fixes. Users should report issues
-to this central repository. We also have a dedicated [mailing list](https://metadatacenter.org/help/#subscribe).
+Report bugs and request features in the [CEDAR issue tracker](https://github.com/metadatacenter/cedar-project/issues).
+The [mailing list](https://metadatacenter.org/help/#subscribe) is also available for project updates.
 
 ## Monitoring
 
-We continuously monitor system uptime using the third-party
-[StatusCake system](https://uptime.statuscake.com/?TestID=rrcYEek524). Any
-outages are immediately routed to core developers via email and
-Slack channels. Since its release in 2017, the system has had
-only a dozen hours or so per year of outages.
+[StatusCake](https://uptime.statuscake.com/?TestID=rrcYEek524) monitors service
+availability and alerts the CEDAR team by email and Slack.
 
 ## Development
 
-The CEDAR software team adopts an agile software development
-methodology with frequent releases that focus on adding new
-system features. 
+The platform repositories use `develop` for integration and `main` for released
+code. GitHub Actions runs the Java tests on pushes and pull requests to `develop`.
+[Local checks](developer-guide/cedarcli/building.md) cover the Java services,
+frontend applications and their interactions.
 
-The software development team uses the [Git Flow branching
-model](https://nvie.com/posts/a-successful-git-branching-model/)
-to control the addition of features to each release. Minor
-releases are usually made approximately every month, with major
-releases every year or so. The first major 1.0.0 release was made
-in February 2017. Releases are tagged using standard Git-based
-version tagging and all releases are publicly available on
-GitHub. We generate a comprehensive [release documentation](https://github.com/metadatacenter/cedar-project/releases) on each
-numbered
-release that identifies the new features provided in the release in
-addition to any bug fixes. We also produce a [Web-based newsletter](https://metadatacenter.org/category/happenings/news/)
-that describes the features contained in major
-releases.
-
-We use standard test-driven strategies for developing our
-REST-based services and also have developed an array of tests for
-CEDAR’s front end components. The Java components run their tests
-automatically in [GitHub Actions](https://github.com/features/actions)
-on every push and pull request to the development branch, and a failing
-run is reported on the commit and the pull request that caused it.
+A [build train](developer-guide/cedarcli/publishing.md#publish-an-immutable-build-train)
+records the exact source commits and verifies the packages and Docker images together.
+A [platform release](developer-guide/cedarcli/release.md) uses a completed train,
+tags the repositories and advances the development versions. The TypeScript model
+and embeddable components have their own npm releases.
 
 ## Backup Schedule
 

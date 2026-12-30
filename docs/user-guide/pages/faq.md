@@ -32,7 +32,10 @@ For step-by-step walkthroughs, see the [CEDAR User Guide](../../user-overview/in
 CEDAR has a number of features not available in general-purpose form tools: real-time semantics; metadata validation; a highly interoperable JSON-LD and YAML model for
 templates, value constraints, and metadata; and REST APIs built for integration with external systems.
 
-With CEDAR semantics, you control exactly which ontology terms or value sets can satisfy a field—including reusable, versioned [value constraints](../value-constraints.md) and pinned vocabulary releases. By connecting your questions and answers to controlled vocabularies and persistent IRIs, the resulting metadata stays unambiguous and machine-actionable.
+You can select individual terms, choose an ontology or a branch, or bind a reusable,
+versioned [value constraint](../value-constraints.md). Pin a vocabulary release when
+the permitted answers must remain reproducible. Each selected term has a persistent
+IRI that identifies it even when the display label changes.
 
 CEDAR also helps users enter valid metadata with controlled-term autocomplete, field defaults, validation feedback, and reusable elements across templates.
 

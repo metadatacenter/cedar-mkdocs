@@ -71,7 +71,7 @@ the [terminology sources](controlled-terms.md).
 | --- | --- | --- |
 | `_ui.inputType` | `textfield` | `textfield` |
 | The value schema declares | `properties.@value` | `properties.@id` |
-| Typical constraint | `maxLength` | `ontologies`, `classes`, `branches`, `valueSets`, or composed `values` / `exclude` on a [bound field](value-constraints.md#bound-fields) |
+| Typical constraint | `maxLength` | `ontologies`, `classes`, `branches`, or composed `values` / `exclude` on a [bound field](value-constraints.md#bound-fields) |
 | Filled answer | `{"@value": "assay"}` | `{"@id": "http://purl.obolibrary.org/obo/OBI_0000070", "rdfs:label": "assay"}` |
 | Empty answer | `{"@value": null}` | `{}` |
 

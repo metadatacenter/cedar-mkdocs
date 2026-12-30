@@ -46,13 +46,12 @@ version labels before each capture and refuses prerelease labels.
 
 ### CEDAR Controlled Term Tutorial
 
-`term-run.mjs` creates the Tissue Sample and PFAS Test templates and filled
-metadata instances and writes 25 JPEG screenshots to `../docs/tutorials/term-img/`.
+`term-run.mjs` creates the Tissue Sample template and a filled metadata
+instance and writes 19 JPEG screenshots to `../docs/tutorials/term-img/`.
+The optional PFAS exercise uses published constraints and needs no screenshots.
 
 ```bash
-node term-run.mjs --release --folder "CEDAR Controlled Term Screenshots"
-# Regenerate only the six PFAS images:
-node term-run.mjs --release --section pfas --folder "CEDAR PFAS Screenshots"
+node term-run.mjs --folder "CEDAR Controlled Term Screenshots"
 ```
 
 ### CEDAR MCPs Tutorial

@@ -88,8 +88,8 @@ parent](../yaml-spec/field-types/attribute-value-field.md#reserved-keys).
 * Include ordinary children in `required`. Exclude static fields and attribute-value groups.
 * Close each container and its context with `additionalProperties: false`. Only a
   direct parent of an [attribute-value group](rendering.md#attribute-value-fields)
-  uses the two dynamic schemas. Every attribute name belongs to one group, has a
-  sibling value and, when populated, needs a property IRI.
+  uses the two dynamic schemas. List each attribute in one group, give it a
+  sibling value object and map its name to a property IRI in the parent context.
 * Use [annotations](semantics.md#annotations) for additional facts about an object.
   Each entry pairs an absolute predicate IRI with one string `@value` or one
   absolute `@id`. Map `_annotations` to the string `@nest` locally. A separate
@@ -124,17 +124,8 @@ A group can have its own property IRI if its parent schema declares the
 mapping. The group IRI never replaces the individual attributes' IRIs.
 Pass the template when [exporting mapped groups](../cedar-model/rdf-serialization.md#conversion-in-code).
 The [YAML representation](../yaml-mapping.md) puts a declared child's mapping in
-`configuration.propertyIri` and reconstructs the standard terms on conversion.
-
-## Reading Older Documents
-
-Readers can open some documents that the current save rules reject. For example,
-an old template can omit both `required` and `additionalProperties` inside a
-standard term declaration. The instance term still has to match the table.
-A reader can also recover a child missing from display order. Review its position
-before resaving. For occurrence annotations, first regenerate an old element that
-lacks the optional annotation declarations. See also the
-[YAML compatibility rules](../yaml-spec/core-structure.md#keys-outside-the-form).
+`configuration.propertyIri`. Each user-defined attribute carries its own
+`propertyIri` directly on the attribute. Conversion restores the standard terms.
 
 ## Downloadable Meta-Schemas
 

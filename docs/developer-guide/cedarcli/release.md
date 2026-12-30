@@ -11,24 +11,27 @@ commits the train recorded, stamps versions onto them, and proves that what it p
 what the train built. Creating a train is covered in
 [Publishing Artifacts and Build Trains](publishing.md).
 
-## CEDAR 3.x Release Example
+## Release Inputs
 
-The examples use the accepted 3.0.6 release to show how the inputs fit together.
-For a new release, substitute an unused version, the next snapshot, your completed
-train ID and the public versions that match its component builds. The platform version
-must be unused. A matching public component version can serve several platform releases.
+Choose an unused platform version that matches the source snapshot base. Each
+public component must match the build recorded in the train. Several platform
+releases can use the same public component version.
 
-| Input | CEDAR 3.0.6 |
+Set these shell variables before using the examples. The shell passes their
+values to the CLI as explicit arguments.
+
+| Variable | Value |
 | --- | --- |
-| Source snapshot | `3.0.6-SNAPSHOT` |
-| Completed train | `3.0.6-dev.20261211.1429` |
-| Platform tag | `release-3.0.6` |
-| Next development version | `3.0.7-SNAPSHOT` |
-| Public model used by the embeddable packages | `1.0.38` |
-| Public editor (CEE), designer (CED), value constraint designer (CEVCD) | `2.0.46`, `1.0.8`, `1.0.0` |
+| `VER` | Platform version to publish, without the `-SNAPSHOT` suffix. |
+| `NEXT` | Next development version, without the `-SNAPSHOT` suffix. |
+| `TRAIN_ID` | ID of the completed build train. |
+| `PUBLIC_CEE_VERSION` | Public editor version. |
+| `PUBLIC_CED_VERSION` | Public designer version. |
+| `PUBLIC_CEVCD_VERSION` | Public value constraint designer version. |
+| `PUBLIC_MODEL_VERSION` | Public TypeScript model version for the full readiness check. |
 
-The train captured 41 source repositories. The platform release advanced 36.
-The TypeScript model, CEE, CED, and CEVCD have a [separate public npm release](#releasing-the-public-npm-packages).
+The platform tag is `release-$VER`. The TypeScript model and embeddable components
+have a [separate public npm release](#releasing-the-public-npm-packages).
 Design tokens are versioned separately in the development registry.
 
 Run `release readiness` before building the train, `release plan` after the train
@@ -49,19 +52,19 @@ presence alone does not mean a release is running. Do not delete it while a rele
 running, because replacing the file would break the shared lock boundary. After a failed operation,
 follow [When a Phase Fails](#when-a-phase-fails) to resume from the recorded state.
 
-## The Six Inputs
+## Plan With the Six Required Arguments
 
-Every release input is stated explicitly. None is derived, defaulted, or read from the environment,
-because each one names something a release can only get wrong once:
+The release planner needs the platform version, the next snapshot, a completed
+train ID and the three component versions.
 
 ```bash
 cedarcli release plan \
-  --version 3.0.6 \
-  --next-version 3.0.7-SNAPSHOT \
-  --from-train 3.0.6-dev.20261211.1429 \
-  --cee-version 2.0.46 \
-  --ced-version 1.0.8 \
-  --cevcd-version 1.0.0
+  --version "$VER" \
+  --next-version "$NEXT-SNAPSHOT" \
+  --from-train "$TRAIN_ID" \
+  --cee-version "$PUBLIC_CEE_VERSION" \
+  --ced-version "$PUBLIC_CED_VERSION" \
+  --cevcd-version "$PUBLIC_CEVCD_VERSION"
 ```
 
 `--version` is the version being released, and `--next-version` is the snapshot `develop` moves to
@@ -84,13 +87,8 @@ than what the train built and tested.
 The release closes that gap before it does anything else. It downloads both tarballs, normalizes
 each one to remove the differences a publication legitimately introduces, and compares the
 remaining payload by SHA-256. Only when the two match does the release pin the public version into
-the frontends. `cedarcli release plan` prints the proof:
-
-```text
-CEE equivalence:     2.0.47-dev.20261211.gbc55c6ebbcd0.t1429 -> 2.0.46
-CEE payload SHA-256: 2858568d…
-CEE executable:      identical after declared release-provenance changes
-```
+the frontends. `cedarcli release plan` shows the version pair, the payload digest
+and the result of comparing the executable code.
 
 Naming a public version that is not equivalent stops the release at planning time. Nothing is built
 and nothing is changed.
@@ -109,12 +107,7 @@ train builds and tests both as development packages. The release pins each publi
 Template Designer only once it has proved that package a promotion of the one the train tested.
 Their bundles embed no `package.json` and no load trace, so their proof normalizes less: the one
 version a bundle reports, the build fingerprints its manifest records, and the public release's
-changelog entry. `plan` prints a line for each, beside CEE's:
-
-```text
-CED equivalence:     1.0.9-dev.20261211.g01b715b35d29.t1429 -> 1.0.8
-CED payload SHA-256: 74b677ce…
-```
+changelog entry. The plan reports the result for each package.
 
 ## Checking Readiness Before the Train
 
@@ -123,7 +116,7 @@ changes source, and a train built before the repair captured the old source, so 
 built again. Settle those preconditions before building the train:
 
 ```bash
-cedarcli release readiness --version 3.0.6 --next-version 3.0.7-SNAPSHOT
+cedarcli release readiness --version "$VER" --next-version "$NEXT-SNAPSHOT"
 ```
 
 Readiness checks that every CEE consumer, Maven artifact, and npm release surface declared in the
@@ -137,13 +130,13 @@ writes no release state.
 
 ```bash
 cedarcli release readiness --full \
-  --version 3.0.6 \
-  --next-version 3.0.7-SNAPSHOT \
-  --model-version 1.0.38 \
-  --cee-version 2.0.46 \
-  --ced-version 1.0.8 \
-  --cevcd-version 1.0.0 \
-  --from-train 3.0.6-dev.20261211.1429
+  --version "$VER" \
+  --next-version "$NEXT-SNAPSHOT" \
+  --model-version "$PUBLIC_MODEL_VERSION" \
+  --cee-version "$PUBLIC_CEE_VERSION" \
+  --ced-version "$PUBLIC_CED_VERSION" \
+  --cevcd-version "$PUBLIC_CEVCD_VERSION" \
+  --from-train "$TRAIN_ID"
 ```
 
 The rows cover the public model package, the model version CEE declares and embeds, the model
@@ -162,12 +155,12 @@ Once the train is complete, rehearse the entire release without changing anythin
 
 ```bash
 cedarcli release plan \
-  --version 3.0.6 \
-  --next-version 3.0.7-SNAPSHOT \
-  --from-train 3.0.6-dev.20261211.1429 \
-  --cee-version 2.0.46 \
-  --ced-version 1.0.8 \
-  --cevcd-version 1.0.0
+  --version "$VER" \
+  --next-version "$NEXT-SNAPSHOT" \
+  --from-train "$TRAIN_ID" \
+  --cee-version "$PUBLIC_CEE_VERSION" \
+  --ced-version "$PUBLIC_CED_VERSION" \
+  --cevcd-version "$PUBLIC_CEVCD_VERSION"
 ```
 
 `plan` validates the train and runs every machine, source, permission, registry, public package and
@@ -249,12 +242,12 @@ so a new image tag cannot silently retain old Maven inputs.
 
 ```bash
 cedarcli release start \
-  --version 3.0.6 \
-  --next-version 3.0.7-SNAPSHOT \
-  --from-train 3.0.6-dev.20261211.1429 \
-  --cee-version 2.0.46 \
-  --ced-version 1.0.8 \
-  --cevcd-version 1.0.0
+  --version "$VER" \
+  --next-version "$NEXT-SNAPSHOT" \
+  --from-train "$TRAIN_ID" \
+  --cee-version "$PUBLIC_CEE_VERSION" \
+  --ced-version "$PUBLIC_CED_VERSION" \
+  --cevcd-version "$PUBLIC_CEVCD_VERSION"
 ```
 
 `start` runs the identical release gate before it touches anything, so a release cannot begin from a
@@ -277,8 +270,7 @@ Nexus writable status and one real repository object. It does this before changi
 or beginning request-heavy verification. A direct connection failure remains retryable; an HTTP
 refusal opens the circuit.
 
-The CLI scales parallelism to host CPU and memory — for example, the 3.0.6 release ran with four
-build jobs, twelve frontend workers per job, ten Maven threads per variant, and eight remote jobs.
+The CLI scales parallelism to host CPU and memory.
 You can override those limits on `release start` with `--jobs`, `--workers`, and `--maven-threads`,
 and `release resume` reuses whatever limits were recorded at the start.
 
@@ -345,8 +337,7 @@ Without `--watch`, the same command is a one-shot phase table. It says `COMPLETE
 after acceptance, highlights the single next or failed phase, and prints the safe commands to run
 next. Every Maven file and its disposition are checkpointed in the ledger, so status shows live file
 progress while the enclosing artifact task is still open. An interrupted upload resumes by comparing
-the immutable remote bytes and continuing. Older ledgers that stored snapshot and release publication
-records together are classified by task identity, so their totals remain truthful.
+the immutable remote bytes and continuing.
 
 The ledger also times every phase. A successful `start` or `resume` ends with a summary, and
 `cedarcli release timings` prints it again at any later point:
@@ -431,7 +422,7 @@ work. If the attempt has not gone beyond `local-refs-created`, retain it and fre
 
 ```bash
 cedarcli release abandon \
-  --version 3.0.6 \
+  --version "$VER" \
   --reason "superseded by corrected train <REPLACEMENT_TRAIN_ID>"
 ```
 
@@ -458,9 +449,7 @@ In each of the release repositories:
   changes, and a licence without a recognisable copyright line is left alone.
 
 CEDAR publishes the Maven release and next-development snapshots to Nexus.
-The 3.0.6 release also published eight npm packages there, covering Template
-Editor, Workspace, Template Designer, OpenView, Content Distribution, Monitoring,
-Bridging and the Angular CEE demo. Workspace and Template Designer pin the public
+It also publishes the frontend packages to Nexus. Workspace and Template Designer pin the public
 CEE package. Template Designer also pins public CED and CEVCD. The Docker images
 retain their train identity. A platform release does not publish to npmjs.
 
@@ -471,9 +460,15 @@ the platform release. `cedarcli release npm` has its own ledger. When the run
 includes the model it verifies that package first. CEE, CED and CEVCD can then
 proceed concurrently. Use `--serial` on `start` to run them one at a time.
 
+For a run that includes all four packages, set the `PUBLIC_*_VERSION` variables
+to the versions to publish. Set each `NEXT_*` variable to that package's next
+development base version and prepare the four release notes files.
+
 ```bash
-cedarcli release npm plan model@1.0.38 cee@2.0.46 ced@1.0.8 cevcd@1.0.0 \
-  --next model@1.0.39 --next cee@2.0.47 --next ced@1.0.9 --next cevcd@1.0.1 \
+cedarcli release npm plan "model@$PUBLIC_MODEL_VERSION" "cee@$PUBLIC_CEE_VERSION" \
+  "ced@$PUBLIC_CED_VERSION" "cevcd@$PUBLIC_CEVCD_VERSION" \
+  --next "model@$NEXT_MODEL" --next "cee@$NEXT_CEE" \
+  --next "ced@$NEXT_CED" --next "cevcd@$NEXT_CEVCD" \
   --notes model=model-notes.md --notes cee=cee-notes.md \
   --notes ced=ced-notes.md --notes cevcd=cevcd-notes.md
 # To publish, replace "plan" with "start" and keep the same arguments.
@@ -482,10 +477,10 @@ cedarcli release npm resume
 cedarcli release npm abandon --reason "<why>"
 ```
 
-The versions above are examples. Select new
-package versions for a new publication. `--next` gives each package's next development base, `--model-version`
-gives the public model CEE, CED and CEVCD pin when the run does not release the model, and `--notes` gives the
-bullets of each release entry. `plan` checks every precondition and changes nothing.
+Use `--next` for each package's next development base and `--notes` for its release
+notes. When the run omits the model package, use `--model-version` to identify the
+public model that CEE, CED and CEVCD should pin. `plan` checks the prerequisites
+without publishing anything.
 
 For each package, `start` prepares and gates a release commit on `develop` and merges it to `main`
 once its CI is green. It publishes the tarball it built from the merge commit, then proves that

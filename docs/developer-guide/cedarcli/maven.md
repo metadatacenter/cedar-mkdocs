@@ -16,8 +16,8 @@ page, follows the complete order and stops if a required stage fails.
 
 ## Local Development Versions
 
-Development branches use a Maven snapshot version such as `3.0.7-SNAPSHOT` after the 3.0.6 release. That moving version is
-convenient on one development machine because a new local build can replace the previous result.
+Development branches use Maven versions ending in `-SNAPSHOT`. A new local build
+can replace the previous result under the same version.
 When an exact shared version is required, CEDAR publishes an immutable build train instead. The
 [publishing chapter](publishing.md) explains the difference.
 

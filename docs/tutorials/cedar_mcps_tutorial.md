@@ -25,8 +25,8 @@ Building a template this way touches four different tasks, and no single service
 does all of them well. Finding the right ontology term is a search problem
 against BioPortal. Turning a design into a valid CEDAR schema is a modeling and
 validation problem. Seeing what that schema looks like is a rendering problem.
-Keeping and sharing the result is a storage problem. So we built four small MCP
-servers, one for each task, and an LLM orchestrates them. Together they
+Keeping and sharing the result is a storage problem. An LLM coordinates four MCP
+servers, one for each task. Together they
 carry a template from a plain-language description all the way to a stored,
 standards-based artifact, without the model ever having to invent a schema or an
 identifier on its own.
@@ -41,8 +41,7 @@ The MCPs are:
 - **CEDAR embeddable-editor server**: renders a template or an instance as a form
   in your browser, so you can see what the YAML actually produces.
 - **CEDAR REST server**: uploads and manages artifacts on a CEDAR server, so you
-  can keep and share what you built. It sends the same YAML you have been reading:
-  CEDAR reads and writes YAML as well as JSON, so nothing is converted on the way.
+  can keep and share what you built.
 
 Setup instructions are in the [Appendix](#appendix-configuring-the-mcp-servers).
 
@@ -112,8 +111,8 @@ server. It creates the template, adds each field, and attaches each field's valu
 constraint. The three controlled fields take three different shapes of
 constraint. Cell Type is bound to an entire ontology, Organ to a branch (the
 *organ* class and everything beneath it), and Assay Type to a hand-picked list of
-classes. The server validates the artifact as it is built, so what comes back is
-a well-formed CEDAR template, rendered as YAML:
+classes. The server validates the artifact as it is built. The following example
+shows that template in [CEDAR YAML](../yaml-spec/index.md).
 
 ```yaml
 type: template
@@ -157,31 +156,28 @@ children:
     description: "How the sample was analyzed, from OBI"
     datatype: iri
     values:
-      - type: class
+      - type: term
         sourceAcronym: "OBI"
         termIri: "http://purl.obolibrary.org/obo/OBI_0002564"
-        termType: class
         termLabel: "histopathology assay"
-      - type: class
+      - type: term
         sourceAcronym: "OBI"
         termIri: "http://purl.obolibrary.org/obo/OBI_0000185"
-        termType: class
         termLabel: "imaging assay"
-      - type: class
+      - type: term
         sourceAcronym: "OBI"
         termIri: "http://purl.obolibrary.org/obo/OBI_0002119"
-        termType: class
         termLabel: "microscopy assay"
 ```
 
-Read down the `children` and you can see the request answered field by field: two
-plain `text-field`s, then three `controlled-term-field`s whose `values` hold the
-three constraint shapes, each pointing at an IRI the BioPortal server returned in
-Step 2. Notice the canonical quoting style: CEDAR's own structural keywords (`type`,
-`datatype`, `status`, `version`, and `modelVersion`) appear unquoted while all other
-strings are double-quoted (readers accept either, and CEDAR writes this form). This
-is minimal CEDAR YAML — the form you author in. It carries no identifier because the
-template does not have one yet: CEDAR assigns that when the template is saved.
+The first two children collect text. The next three use `values` to select an
+ontology, a branch and individual terms. Each `type: term` entry gives the
+source acronym, the IRI from Step 2 and the preferred label. See
+[Controlled-Term Field](../yaml-spec/field-types/controlled-term-field.md)
+for the keys used with each source.
+
+This is [minimal YAML](../yaml-spec/minimal-and-full.md). CEDAR assigns the
+template its identifier when you save it.
 
 ## Step 4: Save the Template
 
@@ -195,12 +191,9 @@ The REST server uploads it and returns the IRI CEDAR assigned:
 `https://repo.metadatacenter.org/templates/940fa702-460a-4880-846d-d22cc168ea11`.
 That IRI is also what makes the template findable and reusable by other people.
 
-CEDAR assigns more than that one identifier. The stored template comes back with an IRI for every
-field as well, and a property IRI for each one in the `@context` its JSON form carries. None of
-them are invented anywhere else: an artifact reaches CEDAR naming nothing, and CEDAR is what names
-it. That is also why the YAML you send is the YAML you wrote — the upload is the minimal form
-itself, not a JSON translation of it, and what comes back is a stored form with the identifiers
-filled in.
+CEDAR also assigns an IRI to each field in this template. Each field's
+property IRI appears in the parent's JSON `@context` and in the field's
+`configuration.propertyIri` in full YAML.
 
 ## Step 5: Preview the Stored Template
 
@@ -208,7 +201,7 @@ YAML is exact but hard to picture. The embeddable-editor server renders the stor
 CEDAR form it describes, opened read-only in your browser. The LLM hands the saved template returned
 by CEDAR to `show_template` and returns a link:
 
-![The Tissue Sample template, rendered by CEE 2.0.46](../img/tutorials/mcps-tutorial-template.png)
+![The Tissue Sample template, rendered by CEE](../img/tutorials/mcps-tutorial-template.png)
 
 Saving comes before previewing for a concrete reason: CEE requires the template's `@id`, because
 every instance must identify the template it came from. The asterisk marks Sample ID as required.
@@ -257,7 +250,7 @@ for. `isBasedOn` links the instance back to the template it was filled from.
 
 Preview it the same way, with `show_instance`:
 
-![The filled Tissue Sample instance, rendered by CEE 2.0.46](../img/tutorials/mcps-tutorial-instance.png)
+![The filled Tissue Sample instance, rendered by CEE](../img/tutorials/mcps-tutorial-instance.png)
 
 Each controlled value shows its label beside the IRI it stands for, and links out to the term.
 That is the whole point. The instance stores *hepatocyte* as `CL_0000182`, not as the loose word
@@ -305,10 +298,9 @@ mvn verify                                       # cedar-artifact-rest-mcp
 
 Each Maven build writes its runnable JAR to a stable path under `target/`:
 `cedar-artifact-mcp.jar`, `cedar-cee-mcp.jar`, and `cedar-artifact-rest-mcp.jar`.
-Because the artifact and CEE servers pull the released `cedar-artifact-library`
-3.0.6 directly from BMIR's public Maven repository, you do not need to check out
-or build that library separately. The CEE server also bundles CEE 2.0.46 inside
-its JAR so preview sessions work without fetching scripts from npmjs or a CDN.
+Maven resolves the artifact library version declared in each server's `pom.xml`
+from BMIR's public repository. The CEE server bundles the editor inside its JAR,
+so preview sessions can load the form without fetching scripts from npmjs or a CDN.
 
 You register the four in your client's MCP configuration once. The shape is the
 same across MCP-capable clients (Claude Desktop, Claude Code, and others); the

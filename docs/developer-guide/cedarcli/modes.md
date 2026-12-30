@@ -10,7 +10,7 @@ competing for the same ports or being stopped by the wrong command.
 | `hybrid` | The seven frontend development servers | Infrastructure and microservices |
 | `docker` | Nothing | The complete CEDAR system |
 
-The 3.0.6 deployment includes seven infrastructure services, eleven Java
+The full deployment includes seven infrastructure services, eleven Java
 microservices and seven frontend applications. Hybrid runs the first eighteen
 in Docker. The optional administration tools are separate.
 

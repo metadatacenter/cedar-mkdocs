@@ -33,7 +33,7 @@ authority.
 ## Controlled Term Field
 
 A [controlled term field](controlled-term-field.md) binds a field's value to terms from a
-controlled vocabulary — an ontology, a branch of one, specific classes, or a value set — so
+controlled vocabulary — an ontology, a branch of one, or individual terms — so
 the value is a shared, resolvable identifier rather than free text. This is what makes
 metadata from different authors and templates comparable and interoperable.
 

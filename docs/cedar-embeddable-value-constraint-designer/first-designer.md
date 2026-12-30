@@ -130,7 +130,7 @@ artifact editor:
       const status = document.querySelector('#selection-status');
 
       picker.terminologyBaseUrl = new URL('/terminology/', location.origin).href;
-      picker.termTypes = ['ontology', 'branch', 'class', 'valueSet'];
+      picker.termTypes = ['ontology', 'branch', 'class'];
       picker.constraintSet = { constraints: [], actions: [] };
 
       picker.addEventListener('constraintsSelected', (event) => {

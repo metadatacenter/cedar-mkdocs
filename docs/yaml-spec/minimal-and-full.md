@@ -81,13 +81,14 @@ instance.
 A minimal document leaves out the `id` of the artifact it describes. It describes something new,
 which a repository will name when it is stored.
 
-Compact YAML is different: it is a lean representation of an existing artifact and retains the
-top-level artifact's `id`. It omits the assigned IDs of embedded fields and elements, along with
-`modelVersion`, version, status, provenance, and child `propertyIri` values. Those omissions make it
-read-only: writing a compact document back would silently regenerate repository state, so the REST
-API rejects it. Use the full form for an update, or omit the root `id` to author minimally. Readers
-continue to accept older compact documents carrying nested IDs, but a new compact rendering removes
-them.
+Compact YAML keeps the stored artifact's top-level `id`. It omits `modelVersion`, artifact
+version, status, repository provenance and the IDs of embedded fields and elements. In a schema
+it also omits child `propertyIri` bindings. In an instance it preserves each named attribute's
+own `propertyIri` because the template cannot supply it. See
+[Nested Elements](instances-core.md#nested-elements) for how compact YAML represents empty occurrences.
+
+The REST API rejects compact documents on write because the missing repository metadata would
+have to be regenerated. Use full YAML for updates. To create a new artifact, omit the root `id`.
 
 Semantic references appear in every applicable form because they are data, not the document's own
 identity:

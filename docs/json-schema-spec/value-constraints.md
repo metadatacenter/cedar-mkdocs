@@ -191,9 +191,8 @@ When unanswered or cleared, it stores `{"@value": null, "@type": "xsd:boolean"}`
 
 A temporal field declares `temporalType` in `_valueConstraints` to select a date, a clock time,
 or a combined timestamp, and pairs it with `temporalGranularity` to set the finest unit collected.
-Current fields keep `temporalGranularity` and any `timezoneEnabled` setting together inside
-`_valueConstraints`, while legacy fields keep both in `_ui` (see
-[Timezone Settings](../yaml-spec/field-types/temporal-field.md#timezone-settings)).
+Keep `temporalGranularity` and any `timezoneEnabled` setting together in `_valueConstraints`.
+JSON `decimalSecond` corresponds to [YAML `fractional-second`](../yaml-spec/field-types/temporal-field.md#timezone-settings).
 
 | `temporalType` | `temporalGranularity` | Example instance `@value` |
 | --- | --- | --- |
@@ -203,20 +202,20 @@ Current fields keep `temporalGranularity` and any `timezoneEnabled` setting toge
 
 At clock precision (`hour` through `decimalSecond`), the boolean `timezoneEnabled` controls
 whether a timezone is recorded, and the optional `_ui.inputTimeFormat` chooses a `12h` or `24h`
-clock; omit both at `year`, `month`, or `day` granularity. The excerpt below shows a legacy
-temporal field whose granularity and timezone still sit in `_ui`:
+clock. Omit both at `year`, `month` or `day` granularity. This field collects a
+timestamp to the minute and displays a 24-hour clock.
 
 ```json
 {
   "_ui": {
     "inputType": "temporal",
-    "temporalGranularity": "minute",
-    "inputTimeFormat": "24h",
-    "timezoneEnabled": true
+    "inputTimeFormat": "24h"
   },
   "_valueConstraints": {
     "requiredValue": false,
     "temporalType": "xsd:dateTime",
+    "temporalGranularity": "minute",
+    "timezoneEnabled": true,
     "defaultValue": "2024-05-17T09:30Z"
   }
 }
@@ -228,9 +227,7 @@ the datatype's full lexical form — padding a month-precision entry such as `19
 and including fractional seconds for `decimalSecond`. For the field above, a saved answer looks
 like `{"@value": "2024-05-17T09:30:00Z", "@type": "xsd:dateTime"}`.
 
-Always specify `numberType` on numeric fields and `temporalType` on temporal fields explicitly:
-although CEDAR's readers default missing values to `xsd:decimal` and `xsd:dateTime` when loading
-older documents, an incomplete schema may still fail validation.
+Specify `numberType` on numeric fields and `temporalType` on temporal fields explicitly.
 
 ## Default Values
 
@@ -262,8 +259,9 @@ no `$schema`, `properties`, `required`, or `_ui`. Instead, it is a closed JSON-L
 
 Inside `_valueConstraints`, standalone artifacts use the concise rule keys from the
 [YAML specification](../yaml-spec/value-constraints.md) (`datatype`, `unit`, `decimalPlaces`,
-`granularity`, `timezoneEnabled`, `values`, `exclude`, `includeInactive`) rather than the older
-field-side JSON names (`numberType`, `unitOfMeasure`, `ontologies`, and so on).
+`granularity`, `timezoneEnabled`, `values`, `exclude`, `includeInactive`). See the
+[JSON and YAML mapping](../yaml-mapping.md#standalone-value-constraints-and-bound-fields)
+for the keys and values that differ between formats.
 
 This published text constraint includes a link to the protocol that specifies the
 code format, as in the [YAML example](../yaml-spec/value-constraints.md).
@@ -359,8 +357,7 @@ The five literal families apply the same consistency checks as inline fields:
   and nonnegative `decimalPlaces` (`0` or omitted for integer types), plus a nonempty `unit`.
 * **Temporal:** case-sensitive `datatype`; when `granularity` is stated it must match `datatype`,
   with `timezoneEnabled` required at clock precision (`hour` through `decimalSecond`) and
-  forbidden at `year`, `month`, or `day` or when `granularity` is omitted. Legacy datatype-only
-  temporal definitions omit both `granularity` and `timezoneEnabled`.
+  forbidden at `year`, `month`, or `day` or when `granularity` is omitted.
 * **Duration:** coarsest unit ≥ finest unit, and comparable XSD 1.1 duration bounds
   (`minValue` ≤ `maxValue`).
 * **Boolean:** only `datatype` is permitted.
@@ -382,9 +379,12 @@ Each item in `values` or `exclude` is one of five operand types:
 | `"reference"` | `id` *(absolute `/value-constraints/<id>` IRI)*, `version` *(exact non-zero published `major.minor.patch`)* | All terms admitted by another `"datatype": "iri"` value constraint. |
 | `"intersection"` | `of` *(array of at least two atomic operands: `class`, `branch`, `ontology`, or `reference`)* | Only terms admitted by every operand in `of`. Valid in `values` and `exclude`; never nests inside another intersection. |
 
-Standalone definitions do not allow legacy `valueSet` entries, per-ontology `exclusions`,
-self-references, reference cycles, or `resolved` blocks (which belong only to bound-field
-snapshots below).
+For [YAML interchange](../yaml-mapping.md#standalone-value-constraints-and-bound-fields),
+use `"termType": "value"` with `"sourceAcronym": "LOCAL"` and `"termType": "class"` with
+other acronyms. YAML writes both as `type: term` and uses the acronym to determine the kind.
+
+Put exclusions in `exclude`. References must form an acyclic graph. Only bound fields
+carry `resolved` snapshots.
 
 On `ontology`, `branch`, and `class` operands, `version` may be omitted, `"latest"`, or
 `{ "id", "effectiveDate"?, "declaredVersion"? }` with a nonblank `id`. Publishing a standalone
@@ -516,7 +516,7 @@ Every bound field follows three structural rules:
   declaring `"1.7.0"` where no binding exists is rejected.
 * **Clean separation of keys:** The bound field keeps its own `requiredValue`, `recommendedValue`,
   and `defaultValue` alongside the materialized rules, and never carries rule keys of another
-  family, `literals`, or legacy `actions`.
+  family, `literals`, or `actions`.
 
 ### Literal Bound Field Excerpt
 

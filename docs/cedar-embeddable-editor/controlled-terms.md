@@ -3,7 +3,7 @@
 CEDAR templates can require identifiers instead of unconstrained text:
 
 - a [controlled-term field](../yaml-spec/field-types/controlled-term-field.md)
-  selects a class from an ontology or value set; and
+  selects an ontology term or a local term, and
 - an [external-authority field](../yaml-spec/field-types/external-authority-fields.md)
   selects a record from a registry such as ORCID or ROR.
 
@@ -12,14 +12,15 @@ lookups are the only form controls that depend on CEDAR network services.
 
 ## Controlled-Term Fields
 
-A template may combine four kinds of value constraint:
+A controlled-term field can combine the following sources.
 
 | Constraint | Permitted values |
 |---|---|
 | Ontology | Any class in the named ontology. |
-| Branch | Any class below the named root class. |
-| Class | One specified class. |
-| Value set | Any member of the named value set. |
+| Branch | Terms selected by the branch root, depth and operator. |
+| Term | One specified ontology term or local term. |
+
+A field can also bind a [reusable value constraint](../user-guide/value-constraints.md).
 
 As the user types, the CEE sends the text and the template constraint to CEDAR's
 integrated-search endpoint. Selecting a result stores the term.
@@ -30,7 +31,7 @@ The [CEDAR Embeddable Designer (CED)](../cedar-embeddable-designer/index.md)
 uses the `<cedar-embeddable-term-picker>` element from the
 [CEDAR Embeddable Value Constraint Designer (CEVCD)](../cedar-embeddable-value-constraint-designer/index.md)
 to define these constraints and choose controlled-term defaults. The author can
-select whole ontologies, branches, individual terms, or value sets and inspect
+select whole ontologies, branches or individual terms and inspect
 available vocabulary releases. The resulting template carries those choices
 to CEE, where they govern the values offered during metadata entry.
 
@@ -64,16 +65,18 @@ declares it), and fill-time vocabulary provenance (`sourceSystem`, `sourceIri`, 
 for versioned vocabularies):
 
 ```json
-"disease": {
-  "@id": "http://purl.obolibrary.org/obo/DOID_10652",
-  "rdfs:label": "Alzheimer's disease",
-  "skos:notation": "DOID:10652",
-  "sourceSystem": "bioportal",
-  "sourceIri": "http://purl.obolibrary.org/obo/doid",
-  "version": {
-    "id": "63ef56df...",
-    "effectiveDate": "2026-07-01",
-    "declaredVersion": "2026-06-30"
+{
+  "disease": {
+    "@id": "http://purl.obolibrary.org/obo/DOID_10652",
+    "rdfs:label": "Alzheimer's disease",
+    "skos:notation": "DOID:10652",
+    "sourceSystem": "bioportal",
+    "sourceIri": "http://purl.obolibrary.org/obo/doid",
+    "version": {
+      "id": "63ef56df...",
+      "effectiveDate": "2026-07-01",
+      "declaredVersion": "2026-06-30"
+    }
   }
 }
 ```

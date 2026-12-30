@@ -3,11 +3,9 @@ theme:
   name: material
   features:
     - navigation.indexes
-    # Material 9 made these three opt-in; each was on by default in Material 8.
     - navigation.footer
     - content.action.edit
     - content.code.copy
-  # Material 9 draws the edit action as a page with a pencil; keep Material 8's pencil.
   icon:
     edit: material/pencil
 
@@ -35,6 +33,13 @@ extra_css:
 
 repo_url: https://github.com/metadatacenter/cedar-mkdocs
 edit_uri: edit/main/docs/
+
+not_in_nav: |
+  /cedar-embeddable-editor/intro/index.md
+
+exclude_docs: |
+  /tutorials/term-img/*-pfas-*.jpg
+  /img/userguide/search-for-value-set-20191229.png
 
 nav:
   - Home: index.md

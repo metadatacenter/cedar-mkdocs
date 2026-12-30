@@ -28,7 +28,7 @@ keeping any field-local `default`.
 ```
 
 The permitted granularity units, from coarsest to finest, are `year`, `month`, `day`, `hour`,
-`minute`, `second`, and `decimalSecond`. Leave either endpoint out to leave that end
+`minute`, `second`, and `fractional-second`. Leave either endpoint out to leave that end
 unrestricted, or set both to the same unit to allow only that unit. Any answer must be expressible
 exactly within the permitted unit range — for example, the field above accepts both `PT90M` and
 `PT1H30M`. Because a calendar month has no fixed length in days, `minValue` and `maxValue` must be

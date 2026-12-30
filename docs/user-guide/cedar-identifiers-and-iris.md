@@ -58,10 +58,7 @@ control access; they are resources with identifiers of their own.
 The repository-base, collection, and UUID pattern is CEDAR's naming convention,
 not the definition of an IRI. Other deployments use other bases, and imported
 artifacts or external references may have identifiers assigned elsewhere. Use
-the identifier returned by CEDAR rather than reconstructing it from a name or
-assuming a particular hostname. In particular, an older identifier containing
-`repo.metadatacenter.net` must not be changed to `.org` merely because the
-application is now reached through an `.org` address.
+the exact identifier returned by CEDAR, including its scheme and hostname.
 
 Changing an artifact's title or moving it to another folder does not change its
 identifier. A new version of a template, element, or field has its own identifier
@@ -76,7 +73,7 @@ Not every identifier in a document names a top-level CEDAR resource:
 
 | Identifier | What It Names |
 |---|---|
-| A controlled-term value | The term supplied by an ontology or value set. Its label is display text, not its identity. |
+| A controlled-term value | The selected term’s IRI. Its label is display text, not its identity. |
 | An external-authority value | A record named by an ORCID, ROR, DOI, or another supported external identifier. |
 | A property IRI in `@context` | The meaning of a field or attribute in the linked-data representation. It is distinct from the field definition's own `@id`. |
 | An [annotation key](../json-schema-spec/semantics.md#annotations) | A property of the artifact itself. Each key must be a standalone absolute IRI accepted by CEDAR. |
@@ -108,9 +105,8 @@ sufficient. Elsewhere, the short form retains the collection:
 | Template-edit route using that UUID | `/templates/edit/4595e3d3-b0c5-467b-a967-fec870801624` |
 
 Short forms are an addressing convenience. They do not replace full IRIs in
-stored `@id`, `schema:isBasedOn`, or other document references. Full-IRI addresses
-remain supported. Identifiers on a different or historical repository base must
-retain that base rather than being shortened into a different local identity.
+stored `@id`, `schema:isBasedOn` or other document references. Use a full IRI to
+preserve an identifier issued by another repository.
 This shortening convention does not apply to user, group, category, or
 controlled-vocabulary identifiers.
 
@@ -149,8 +145,7 @@ The route determines what CEDAR opens:
 | Start a new instance from a template | Workspace | `/instances/create/<template-selector>` |
 
 A selector in the URL path is URL-encoded once and can be either a local UUID or
-the full artifact IRI (older bookmarks that place an unencoded IRI directly after
-`/edit/` or `/create/` continue to work as well).
+the full artifact IRI.
 
 The examples here use `https://workspace.metadatacenter.org` as the Workspace address.
 Designer routes use the configured Designer application address (`https://designer.metadatacenter.org`).
@@ -235,12 +230,9 @@ as supplied rather than rewritten:
   labels or visual similarity, because two strings that look identical can use
   different Unicode characters.
 
-What counts as a valid IRI also depends on where it appears. Artifact
-identifiers must be absolute IRIs, while field-value IRIs follow their own
-compatibility rules; unescaped ASCII spaces and malformed percent escapes are
-invalid everywhere, whereas certain Unicode characters (such as non-breaking
-spaces) may still be accepted in legacy field values even though they are
-disallowed in artifact identifiers.
+Use absolute IRIs for artifact identifiers and resource answers. Unescaped ASCII
+spaces and malformed percent escapes are invalid in both. Avoid non-breaking
+spaces in identifiers. They can be hard to spot and invalidate an artifact IRI.
 
 ## Syntax, Meaning, and Access Are Separate Checks
 

@@ -29,8 +29,7 @@ omits `datatype`, bounds, precision, and `unit`.
 
 Both `minValue` and `maxValue` are inclusive, must fit the chosen datatype and precision, and must
 satisfy `minValue` ≤ `maxValue`. `decimalPlaces` is a nonnegative integer limit and should be
-omitted or `0` for integer datatypes. Always declare `datatype` explicitly (when omitted in older
-documents, CEDAR defaults to `xsd:decimal`).
+omitted or `0` for integer datatypes. Always declare `datatype` explicitly.
 
 A numeric `default` may be written as a bare number or as a quoted string. In an instance,
 the value is stored as a typed string (such as `value: "42"` with `datatype: xsd:int`), kept

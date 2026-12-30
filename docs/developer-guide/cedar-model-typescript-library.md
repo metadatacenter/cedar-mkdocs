@@ -6,11 +6,10 @@ This page introduces the main API through small examples. The library's [test su
 
 ## Adding the Library
 
-The npm package has its own release cycle. For the public model library used
-by the CEDAR 3.0.6 generation of embeddable components, install version 1.0.38.
+Install the public model library and record the exact version in your project.
 
 ```shell
-npm install cedar-model-typescript-library@1.0.38
+npm install --save-exact cedar-model-typescript-library
 ```
 
 Import builders, readers, writers, model types, and value objects from the package entry point:
@@ -63,7 +62,8 @@ const completed = CedarBuilders.numericFieldBuilder()
   .build();
 ```
 
-A controlled-term field can restrict values to an ontology, branch, class, or value set. This field draws from the Human Disease Ontology:
+A controlled-term field can draw from an entire ontology, a branch or individual terms.
+This example uses the Human Disease Ontology.
 
 ```typescript
 const disease = CedarBuilders.controlledTermFieldBuilder()
@@ -247,12 +247,9 @@ The reader facades also expose readers for fields, elements, and instances. Comp
 
 ## Stored-Artifact Compatibility
 
-Older schemas stored in a CEDAR repository can still pass validation even when they contain
-minor structural quirks — such as open JSON-LD `@context` declarations or child fields omitted from
-a parent's `required` array. The strict readers accept these valid stored schemas while recording
-compatibility warnings in the parsing report. Treat those warnings as informational rather than a
-prompt to overwrite stored artifacts automatically, because re-rendering a schema into canonical
-form can tighten constraints that existing instances might not satisfy.
+Inspect the parsing report before rewriting a stored schema. A change to `@context` or
+the parent's `required` array can affect which instances validate. Check existing
+instances against the rendered schema before saving it.
 
 CEDAR maintainers can also compare how the Java and TypeScript libraries read, write, and validate
 every artifact in an offline production snapshot using `cedar-development/ops/artifacts/cedar_snapshot_read_audit.py`.

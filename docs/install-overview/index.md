@@ -1,8 +1,6 @@
 # Overview
 
-Choose a local installation by the work you plan to do. The examples use
-[CEDAR 3.0.6](../developer-guide/cedarcli/release.md#cedar-3x-release-example)
-as the release baseline.
+Choose a local installation by the work you plan to do.
 
 | Installation | When to Use It | What Runs Locally |
 | --- | --- | --- |
@@ -20,9 +18,8 @@ Component that a host can load into an existing page, independently of a full
 CEDAR installation. The host controls its own authentication, storage, and
 workflow; lookup features use configured CEDAR services.
 
-The npm releases have their own versions. The first integration examples use
-the packages selected for CEDAR 3.0.6. You can install them independently of
-the platform.
+Each npm package has its own version. The installation examples record the exact
+versions you install in your application.
 
 | Component | When to Use It | First Integration |
 |---|---|---|

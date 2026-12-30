@@ -20,9 +20,9 @@ cedarcli env status
 cedarcli check toolchain
 ```
 
-The CEDAR 3.0.6 toolchain specifies Java 17, Maven 3.9.14, Python 3.14 and Node
-24.22.1. Check the [toolchain manifest](https://github.com/metadatacenter/cedar-cli/blob/release-3.0.6/org/metadatacenter/release_support/toolchain.json)
-for the browser and service versions.
+The development toolchain uses Java 21, Maven 3.9.16, Python 3.14 and Node 26.15.1.
+Check the [toolchain manifest](https://github.com/metadatacenter/cedar-cli/blob/develop/org/metadatacenter/release_support/toolchain.json)
+in your checkout for the complete set of tool, browser and service versions.
 
 The `cedarcli` alias sources `"$CEDAR_HOME/cedar-cli/cli.sh"`. The wrapper runs the CLI in its
 own Python environment and preserves your shell's environment and working directory, except when

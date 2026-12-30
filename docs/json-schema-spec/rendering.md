@@ -41,8 +41,6 @@ Investigators”. The label does not change the element's own name or the key in
 List every child exactly once in `order`, including static fields and attribute-value groups.
 Labels and descriptions may override the defaults for any of those keys. An unknown key
 in either map or a missing, repeated or unknown entry in `order` prevents saving.
-When opening older definitions, the readers keep children omitted from the order after
-the listed children, in declaration order. Correct the order before saving.
 
 ## Template Element Rendering Information
 
@@ -87,7 +85,7 @@ alongside `_ui`. Elements can also have these labels.
 | `inputType` | Required. Selects one of the [field types](field-types.md). |
 | `hidden` | Hide the field in the form. Provide an appropriate default if an answer is needed. |
 | `continuePreviousLine` | Place an input beside the preceding input. Omit for static content. |
-| `temporalGranularity`, `inputTimeFormat`, `timezoneEnabled` | Control [temporal input](value-constraints.md#temporal-values). Only legacy fields keep precision and timezone here. Clock format always belongs in `_ui`. |
+| `inputTimeFormat` | Sets the clock format. Specify [precision and timezone](value-constraints.md#temporal-values) in `_valueConstraints`. |
 | `_content`, `_size` | Supply static content and its display dimensions. |
 
 The boolean flags `hidden` and `continuePreviousLine` default to false. Hiding a field leaves its
@@ -117,8 +115,7 @@ determined by the position of page breaks in `order`, the template `_ui` has no 
 property.
 
 A `richtext` field stores HTML in `_content`, while an `image` or `youtube` field stores a URL
-there and may specify pixel dimensions inside `_size` (older flat `width` and `height` properties
-are still accepted on read, though new schemas should group them under `_size`).
+there and may specify pixel dimensions as `width` and `height` inside `_size`.
 
 ```json
 {
@@ -219,7 +216,11 @@ A template or element may include several attribute-value groups. Every user-sup
 name must be nonblank, unique within its parent, and distinct from both declared child keys and
 [reserved keys](structure.md#child-keys), and each listed name must have a matching sibling value
 object in the parent. Conversely, exactly one group must list each dynamic answer.
-Its position in the array gives its display order. A populated answer needs a property
-IRI in the completed instance. The ordinary save path can assign one to a new attribute.
-Supply it yourself for a verbatim write or direct RDF export. When deleting an attribute,
-remove the name, sibling value and context entry together.
+Its position in the array gives its display order.
+
+Give each named attribute a property IRI in its parent's `@context`, even if its value is
+`{"@value": null}`. The template defines the group and cannot reconstruct these names
+or mappings. [YAML](../yaml-spec/field-types/attribute-value-field.md#in-an-instance)
+carries each mapping as `propertyIri`. The ordinary save path can assign an IRI to a new
+attribute. Supply it yourself for a verbatim write or direct RDF export. To delete an
+attribute, remove the name, sibling value and context entry together.

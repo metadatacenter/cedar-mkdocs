@@ -10,16 +10,16 @@ values consistently if you changed that file.
 ## Check the Locked Service Versions
 
 Before installing anything, compare the available packages with the
-[CEDAR 3.0.6 toolchain](https://github.com/metadatacenter/cedar-cli/blob/release-3.0.6/org/metadatacenter/release_support/toolchain.json).
+[CEDAR toolchain manifest](https://github.com/metadatacenter/cedar-cli/blob/develop/org/metadatacenter/release_support/toolchain.json).
 On `develop`, use the manifest in your checkout. `cedarcli native start infra`
 checks installed server versions before it starts the stack.
 
 | Service | Native version | Installation |
 | --- | --- | --- |
-| MongoDB | 8.0.38 | `mongodb/brew/mongodb-community@8.0` |
+| MongoDB | 8.0.40 | `mongodb/brew/mongodb-community@8.0` |
 | MySQL | 8.4.x | `mysql@8.4` |
-| Redis | 7.2.7 | `redis` at the pinned version |
-| OpenSearch | 2.19.1 | `opensearch` at the pinned version |
+| Redis | 7.2.17 | `redis` at the pinned version |
+| OpenSearch | 2.19.9 | `opensearch` at the pinned version |
 | Neo4j Community | 5.26.35 | Distribution under `$CEDAR_HOME/neo4j` |
 | Keycloak | 26.8.4 | Distribution under `$CEDAR_HOME/keycloak` |
 
@@ -214,9 +214,8 @@ https-certificate-file=${CEDAR_HOME}/CEDAR_CA/certs/auth.metadatacenter.orgx/aut
 https-certificate-key-file=${CEDAR_HOME}/CEDAR_CA/certs/auth.metadatacenter.orgx/auth.metadatacenter.orgx.key
 ```
 
-Use the native Keycloak distribution even if you also have Docker images. The
-3.0.6 Docker image still uses Keycloak 22.0.4. The CLI checks that the event
-listener built by `cedarcli build java` matches the installed Keycloak major version.
+For a native installation, the CLI checks that the event listener built by
+`cedarcli build java` matches the installed Keycloak major version.
 
 On the first start, [bootstrap the administrator](https://www.keycloak.org/server/bootstrap-admin-recovery)
 and [import the development realm](https://www.keycloak.org/server/importExport)

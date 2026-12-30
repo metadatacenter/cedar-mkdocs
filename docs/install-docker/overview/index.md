@@ -15,8 +15,7 @@ it, and restarting does not require another installation. The setup also leaves 
 development workflow intact; you simply cannot run native and Docker copies on the same ports at
 the same time.
 
-This is a realistic local CEDAR environment, not a one-container demo and not yet a production
-deployment recipe. It asks Docker Desktop to run the full application, so the first download and
+Docker Desktop runs the full application locally, so the first download and
 start take some time. CEDAR publishes the complete, tested image set to Nexus as an immutable build
 train. The command-line tool selects the latest verified train and Docker downloads any images that
 are not already on your computer.

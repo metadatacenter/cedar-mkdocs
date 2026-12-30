@@ -2,7 +2,7 @@
 
 The `<cedar-embeddable-term-picker>` element registered by CEVCD supports three
 workflows: assembling a table of constraints for a controlled-term field,
-picking a single default term, or picking a single legacy constraint or ontology
+picking a single default term, or picking a single constraint or ontology
 property. Configure the workflow before assigning a search `query`. The picker
 returns structured selection data so the host application can write it into a
 template or standalone value constraint using CEDAR's model library.
@@ -13,7 +13,7 @@ Use the table workflow (`selectionMode = 'constraints'`, the default) when an
 author is defining the permitted vocabularies for a controlled-term field:
 
 ```javascript
-picker.termTypes = ['ontology', 'branch', 'class', 'valueSet'];
+picker.termTypes = ['ontology', 'branch', 'class'];
 picker.constraintSet = { constraints: [], actions: [] };
 picker.addEventListener('constraintsSelected', (event) => {
   console.log('Apply the complete set:', event.detail);
@@ -44,8 +44,7 @@ A `ControlledTermSet` carries `constraints`, `actions`, and an optional
 `includeInactive` boolean (defaulting to `false`, which excludes obsolete terms).
 Preserve every property on both constraints and actions when saving: each action
 excludes an individual term and requires `termUri`, `sourceUri`, `source`, and
-`type`. Older artifacts may also include `move` actions with a `to` position;
-although CEDAR no longer creates them, pass existing ones through unchanged. See
+`type`. See
 the [YAML and JSON Schema Mapping](../yaml-mapping.md#actions-defaults-and-answers)
 for how these fields map into template definitions.
 
@@ -55,9 +54,12 @@ for how these fields map into template definitions.
 |---|---|---|
 | `ontology` | `ontology` | Terms from an entire ontology. |
 | `branch` | `ontology-branch` | A branch root and its descendants up to the chosen depth and `operator` (`is-a`, `descendant-of`, or `descendant-leaf`; defaults to `is-a`). |
-| `class` | `ontology-term` | An individual ontology term or value-set member. |
-| `valueSet` | `value-set` | Direct members of a named value set. |
+| `class` | `ontology-term` | An individual term. |
 | `property` | `ontology-property` | An ontology property, handled separately by the host. |
+
+The search categories are picker API names. For a field that will be exported as
+[YAML](../yaml-mapping.md#controlled-terms), enable `ontology`, `branch` and `class`.
+Individual selections use `type: term` in YAML. Bind a published constraint to reuse a list.
 
 Always identify selections by their IRI, source, and version metadata rather
 than by display label, because identically named terms can come from different
@@ -83,7 +85,7 @@ picker.addEventListener('selected', (event) => {
 
 Here `fieldConstraints` is the field's `ControlledTermSet`. The picker queries
 the terminology server's integrated-search route so suggestions honor branch
-depths, pinned releases, value sets, and exclusions. When `fieldConstraints` is
+depths, pinned releases and exclusions. When `fieldConstraints` is
 nonempty it takes precedence over `sources` (an empty constraint set falls back
 to `sources`, while a set with unusable constraints — such as an ontology entry
 missing its acronym — is reported as invalid rather than widening the search).
@@ -154,14 +156,14 @@ export function configurePicker(
   initial: ControlledTermSet,
   apply: (selection: ControlledTermSet) => void,
 ): void {
-  picker.termTypes = ['ontology', 'branch', 'class', 'valueSet'];
+  picker.termTypes = ['ontology', 'branch', 'class'];
   picker.constraintSet = initial;
   picker.addEventListener('constraintsSelected', (event) => apply(event.detail));
 }
 ```
 
 `ControlledTermConfig` is a union of `OntologyConstraint`, `BranchConstraint`,
-`ClassConstraint`, `ValueSetConstraint`, and `PropertyConstraint`, all exported
+`ClassConstraint`, and `PropertyConstraint`, all exported
 alongside `BranchOperator`, `ControlledTermVersionRef`, and `ConstraintLinks`.
 Event listeners added through either element's typed `addEventListener`
 overloads can be removed cleanly with the matching `removeEventListener`.

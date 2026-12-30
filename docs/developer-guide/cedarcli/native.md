@@ -115,8 +115,8 @@ cedarcli native restart all
 `restart microservice all` and `restart frontend all` are also supported. Infrastructure targets
 such as `infra`, `backends` and `keycloak` belong to start/stop and are not restart targets.
 
-For compatibility, bare `restart` still restarts all applications, and flat lists such as
-`restart repo ui-openview` still work. Prefer the grouped syntax in new commands and scripts;
+Running `cedarcli native restart` without a target restarts all applications.
+For a single application, specify the group as well as the name. For example,
 `frontend openview` identifies the browser app, while `microservice openview` identifies the Java
 service. In hybrid mode, only frontend restart targets are allowed. A failed stop aborts restart
 before the start step; the CLI returns the controller's failure status.

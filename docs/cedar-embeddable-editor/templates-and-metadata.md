@@ -158,13 +158,12 @@ validation, and [revision checks](../developer-guide/cedar-rest-apis/etag-concur
 
 ## Observe Changes
 
-The CEE dispatches a bubbling `change` event across the shadow boundary whenever
-an operation changes the serialized instance. It does not dispatch for focus,
-blur, page navigation, read-only activity, or a write that leaves the instance
-unchanged.
+The CEE emits `metadataChange` when an operation changes the serialized instance.
+Focus, blur, page navigation and writes that leave the instance unchanged produce
+no event.
 
-The package declares `metadataChange` (and its deprecated `change` compatibility
-alias) as `CustomEvent<CeeChangeDetail>`. Neither event bubbles or crosses Shadow DOM:
+Listen for `metadataChange` directly on the editor. Its type is
+`CustomEvent<CeeChangeDetail>`. The event neither bubbles nor crosses the shadow boundary.
 
 ```typescript
 import type { CeeChangeDetail } from 'cedar-embeddable-editor';
@@ -190,9 +189,6 @@ Each event detail contains the state after the operation:
 | `dataQualityReport` | Full validation report for the resulting instance. |
 | `title`, `description` | Current instance envelope values, or `null`. |
 
-Repeating-group events also include the legacy `detail.message` value
-`multiInstanceAdded`, `multiInstanceCopied`, or `multiInstanceDeleted`.
-
 Use `dataQualityReport.canSave` for saving. `validity` reflects `valid` (`isValid`), not
 the save policy. Also handle `validationChange`, which can change readiness
 without changing the instance; [Validation](validation.md#read-the-report)
@@ -208,7 +204,7 @@ assigning the artifact if the application needs to observe it.
 ## Track Unsaved Changes
 
 The CEE does not maintain a dirty flag. Keep a structural baseline after loading
-and compare it with the current metadata after each `change`. After a successful
+and compare it with the current metadata after each `metadataChange`. After a successful
 save, advance the baseline to the submitted snapshot, including acknowledged
 identifiers, rather than the current form: edits made during the request are
 still unsaved. Reversing an edit can then return the form to its clean state.
@@ -230,7 +226,7 @@ parts with their minimum valid value:
 | Time, hour | `21:00:00` |
 | Time, minute | `21:45:00` |
 | Time, second | `21:45:32` |
-| Time, decimal second | `21:45:32.001` |
+| Time with fractional seconds | `21:45:32.001` |
 | Date-time, day | `2026-08-09T00:00:00` |
 | Date-time, minute | `2026-08-09T21:45:00` |
 

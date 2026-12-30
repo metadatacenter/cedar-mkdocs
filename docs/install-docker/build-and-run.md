@@ -17,10 +17,10 @@ Normal stop and restart operations reuse the images and preserve the data stored
 | --- | ---: | --- |
 | Infrastructure | 7 | nginx, Keycloak, MySQL, MongoDB, Redis, Neo4j, and OpenSearch |
 | Microservices | 11 | CEDAR REST and background services |
-| Frontends | 6 | Workspace, Designer, OpenView, Content, Monitoring, and Bridging |
+| Frontends | 7 | Template Editor, Workspace, Template Designer, OpenView, Content, Monitoring, and Bridging |
 | Admin tools | 4 | Optional Kibana, phpMyAdmin, Redis Commander, and CEDAR admin tool |
 
-The first three stacks form the complete 24-container deployment. Admin tools are optional.
+The first three stacks form the complete 25-container deployment. Admin tools are optional.
 
 The infrastructure nginx remains the single public TLS endpoint and routes browser requests to the
 frontend containers.
@@ -78,7 +78,7 @@ cedarcli docker start all --train "$TRAIN_ID" --pull missing --timeout 1800
 When rebuilding infrastructure or microservice definitions against an older Maven train, pass the
 same ID to each relevant build group. Do not rebuild the frontend group as proof of that train; pull
 the centrally published frontend images whose recorded npm graph was already verified. A later
-start with `--pull never` succeeds only when all 24 runtime images for the selected ID are already
+start with `--pull never` succeeds only when all 25 runtime images for the selected ID are already
 present locally.
 
 To rebuild Java, use a [full development checkout](../install-developer/overview/index.md#get-the-cedar-source)
@@ -106,7 +106,7 @@ The local path is useful while changing Java source but is not required for a no
 installation. It uses the development image tag rather than claiming to reproduce a published
 train.
 
-The 24 locally built runtime images are tagged under the `CEDAR_IMAGE_PREFIX` selected during
+The 25 locally built runtime images are tagged under the `CEDAR_IMAGE_PREFIX` selected during
 configuration; the two Java bases use `CEDAR_BASE_IMAGE_PREFIX`. If you change either prefix,
 rebuild under the new values or pull a complete published set from those repositories.
 
@@ -114,7 +114,7 @@ rebuild under the new values or pull a complete published set from those reposit
 
 After selecting `cedarcli mode docker` during configuration, start the complete deployment. The CLI
 checks configuration, networking, certificates, and ports; starts each stack in dependency order;
-waits for health; and checks authentication and the six public frontend routes:
+waits for health; and checks authentication and the seven public frontend routes:
 
 ```bash
 cedarcli docker start all --pull missing --timeout 1800
@@ -134,8 +134,8 @@ Three persistent deployment modes are available, although this installation guid
 
 | Mode | What the CLI starts and checks |
 | --- | --- |
-| `docker` | All 24 core containers and all six public frontend routes |
-| `hybrid` | The 18-container backend plus six native frontend routes through Docker nginx |
+| `docker` | All 25 core containers and all seven public frontend routes |
+| `hybrid` | The 18-container backend plus seven native frontend routes through Docker nginx |
 | `native` | The host-based backend and frontend processes; Docker commands are rejected |
 
 Check that all CEDAR containers are running and healthy:
@@ -144,7 +144,7 @@ Check that all CEDAR containers are running and healthy:
 cedarcli docker status
 ```
 
-Status uses the configured mode. In Docker mode the grouped table includes 24 service rows with
+Status uses the configured mode. In Docker mode the grouped table includes 25 service rows with
 `Health`, `Image`, `Ports`, and `Restarts`, followed by the authentication and frontend-route
 acceptance summary. A healthy container marked `MISMATCH` is not accepted: its running image does
 not match the selected train or local development tag.

@@ -145,10 +145,9 @@ answers before the stored representation is checked.
 
 A label search is a way to find a candidate, not evidence that the candidate is
 valid. Controlled-term verification uses the exact identifier and the complete
-field constraints, including ontology versions and class, branch, or value-set
-restrictions. The [field's actions](../json-schema-spec/controlled-terms.md#actions)
-also matter. A deletion excludes the exact term across sources. A move can
-restore a term if the relevant version of its source supplies it. Search rank
+field constraints, including vocabulary versions, individual terms and branch
+restrictions. A [delete action](../json-schema-spec/controlled-terms.md#actions)
+excludes the exact term across sources. Search rank
 alone does not establish membership. External-authority verification uses the corresponding authority's
 identifier and record lookup rules.
 

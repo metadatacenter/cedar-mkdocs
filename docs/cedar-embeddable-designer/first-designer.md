@@ -5,7 +5,7 @@ reads the resulting template. This example starts a new template in plain HTML.
 
 ## Install the Components
 
-To reproduce the [CEDAR 3.0.6 integration](../install-overview/index.md), install these package versions.
+Install the components and record their exact versions in your project.
 
 ```shell
 npm install --save-exact cedar-embeddable-designer cedar-embeddable-editor cedar-embeddable-value-constraint-designer

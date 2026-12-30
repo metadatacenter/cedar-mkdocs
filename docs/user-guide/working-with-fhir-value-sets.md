@@ -12,7 +12,9 @@ terminology store so previews, autocomplete, and validation work out of the box.
 
 ## How FHIR Maps to CEDAR
 
-FHIR and CEDAR use different names for the same pieces of a value set.
+CEDAR imports a FHIR `ValueSet` as a coded value constraint. Its YAML document uses
+`type: value-constraint` and `datatype: iri`. Individual codes appear under `values` as
+`type: term` entries. A field can bind to a published version of that constraint.
 
 | HL7 FHIR | CEDAR |
 | --- | --- |

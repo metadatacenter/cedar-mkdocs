@@ -16,8 +16,8 @@ The library requires Java 21 and is built with Maven. Follow the repository's bu
 </dependency>
 ```
 
-For CEDAR 3.0.6, set `cedar-artifact-library.version` to `3.0.6`. For a local
-development build use the version in the library checkout. The examples below
+Set `cedar-artifact-library.version` to the version of the CEDAR release you target.
+For local development, use the version in the library checkout. The examples below
 can run in one method with these imports.
 
 ```java
@@ -55,7 +55,8 @@ NumericField completed = NumericField.builder()
     .build();
 ```
 
-A controlled-term field binds its value to terms drawn from an ontology, a branch, a class, or a value set. This one draws from the Human Disease Ontology:
+A controlled-term field can draw from an entire ontology, a branch or individual terms.
+This example uses the Human Disease Ontology.
 
 ```java
 ControlledTermField disease = ControlledTermField.builder()

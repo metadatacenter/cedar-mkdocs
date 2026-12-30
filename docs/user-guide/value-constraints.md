@@ -117,9 +117,7 @@ vessel*), and excludes two individual terms (*Nevus simplex* and *Sporadic arter
 
 [![Draft Vascular Anomaly Classification showing a referenced constraint, an intersection group, and two excluded ISSVA terms](../img/userguide/vc-exclude-draft.png){:width="100%" class="centered"}](../img/userguide/vc-exclude-draft.png "Open the full-size draft example"){:target="_blank" rel="noopener"}
 
-Standalone value constraints keep all exclusions together in this single section rather than listing
-them per ontology, as inline controlled-term fields in a template do. If you open a constraint that
-carries legacy per-ontology exclusions, CEDAR moves them here automatically.
+The **Exclude** list applies to the combined results of all sources in the constraint.
 
 ## Publishing and Previewing a Value Constraint
 

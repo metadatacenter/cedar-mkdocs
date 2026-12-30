@@ -74,9 +74,8 @@ one entry in `problems`—including document-level structural issues such as an
 unsaved template that has no `@id` (`missingTemplateIdentifier`) or an instance
 whose `schema:isBasedOn` does not match the template (`templateMismatch`).
 
-The newer members remain optional in the TypeScript interface for compatibility
-with older report producers. Current CEE reports supply the save facts and
-semantic results; `pendingValidation` is present when checks are unresolved.
+CEE reports include the save decision and semantic results.
+`pendingValidation` is present when checks are unresolved.
 Before a template is loaded (or after a rejected instance), the getter returns an
 empty report (`problems: []`, `structurallyValid: false`, `canSave: false`,
 `valid: false`, `isValid: false`); hosts should not enable saving until `canSave`
@@ -91,9 +90,8 @@ Use `canSave` for the save control. A structurally valid answer outside the
 field's range can have `canSave: true` and `valid: false`. The `validity` member
 of a `metadataChange` event reflects `valid` (`isValid`), so it is not the save decision.
 
-The report is included in the `metadataChange` event (and its deprecated `change`
-alias). Asynchronous validation also emits `validationChange`, whose `detail` is
-the report itself:
+The `metadataChange` event includes the report. Asynchronous validation also emits
+`validationChange` with the report itself in `detail`.
 
 ```javascript
 function updateValidation(report) {

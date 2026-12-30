@@ -211,8 +211,7 @@ terms, or draw from external vocabularies not held locally, are not expanded int
 though a branch can still be found by its root term.
 
 When searching through the REST API, you can also narrow results by exact or bounded answer count
-(`value_count`, `min_values`, and `max_values`) — for example, to find only two-answer Yes/No
-value sets. See
+(`value_count`, `min_values`, and `max_values`) — for example, to find constraints with just two permitted answers, such as Yes and No. See
 [Find Value Constraints](../developer-guide/cedar-rest-apis/working-with-artifacts.md#find-value-constraints).
 
 ## Advanced Searching - Patterns

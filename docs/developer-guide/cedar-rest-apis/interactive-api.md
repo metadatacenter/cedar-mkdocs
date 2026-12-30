@@ -24,13 +24,13 @@ and enter that complete value in the write operation's `If-Match` field.
 
 ## Compare With the Release
 
-For offline comparison, use the generated OpenAPI documents from the same
-release tag. CEDAR 3.0.13 includes the
-[resource API](https://github.com/metadatacenter/cedar-resource-server/blob/release-3.0.13/cedar-resource-server-application/src/main/resources/assets/swagger-api/swagger.yaml),
-[terminology API](https://github.com/metadatacenter/cedar-terminology-server/blob/release-3.0.13/cedar-terminology-server-application/src/main/resources/assets/swagger-api/swagger.yaml),
-and [group API](https://github.com/metadatacenter/cedar-group-server/blob/release-3.0.13/cedar-group-server-application/src/main/resources/assets/swagger-api/swagger.yaml),
-alongside the matching OpenAPI specifications in the messaging, openview, bridge, monitor, and user
-service repositories at the same tag.
+For offline comparison, select the deployment's release tag in each service
+repository. The development branches contain the generated
+[resource API](https://github.com/metadatacenter/cedar-resource-server/blob/develop/cedar-resource-server-application/src/main/resources/assets/swagger-api/swagger.yaml),
+[terminology API](https://github.com/metadatacenter/cedar-terminology-server/blob/develop/cedar-terminology-server-application/src/main/resources/assets/swagger-api/swagger.yaml),
+and [group API](https://github.com/metadatacenter/cedar-group-server/blob/develop/cedar-group-server-application/src/main/resources/assets/swagger-api/swagger.yaml),
+alongside corresponding specifications in the messaging, OpenView, bridge, monitor
+and user service repositories.
 Use the running service's reference to check which changes have reached a deployment.
 
 ## Interpreting Response Schemas

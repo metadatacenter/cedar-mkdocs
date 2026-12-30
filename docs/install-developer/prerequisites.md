@@ -36,8 +36,8 @@ Add OpenSSL to your shell path and keep this setting in your shell profile.
 export PATH="$(brew --prefix openssl@3)/bin:$PATH"
 ```
 
-For CEDAR 3.0.6, `cedarcli build` and `cedarcli native` select Maven 3.9.14,
-Node 24.22.1, Python 3.14 and Chrome for Testing. They provision
+The CLI toolchain specifies Maven 3.9.16, Node 26.15.1, Python 3.14 and Chrome for
+Testing. The build and native commands provision
 missing tools under `$CEDAR_HOME/.cedar/toolchains` for their own commands.
 The first build needs network access. The frontend projects install Angular
 and their other build dependencies from their lockfiles.
@@ -46,8 +46,7 @@ and their other build dependencies from their lockfiles.
 
 Use **Node 26.15.1** throughout the frontend reactor, including the Angular applications,
 components, model library and consumer demos. CI and the CLI's
-toolchain check use this exact security-patched version. Angular 22 accepts
-`^22.22.3 || ^24.15.0 || >=26`; Node 20 cannot build it.
+toolchain check use this exact version.
 
 If the installed version differs, the CLI verifies the Node archive against
 the SHA-256 in its toolchain manifest and caches it. The CLI only changes the

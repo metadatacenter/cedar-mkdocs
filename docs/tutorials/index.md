@@ -10,8 +10,8 @@ straight to the one you need.
   then publish a versioned release and share it on the public web.
 - [**CEDAR Controlled Term Tutorial**](cedar_term_tutorial.md): build a Tissue
   Sample template and constrain its fields to an ontology, a branch, and
-  individual classes, then fill out a metadata instance. Add a PFAS template
-  constrained to EPA method value sets and search for chemicals by name or identifier.
+  individual terms, then fill out a metadata instance. The optional PFAS exercise
+  combines two published constraints and binds them to a template.
 - [**CEDAR MCPs Tutorial**](cedar_mcps_tutorial.md): build the same kind of
   template by conversation with an AI assistant, using the CEDAR and BioPortal MCP
   servers to resolve terms, assemble the template, and preview it.

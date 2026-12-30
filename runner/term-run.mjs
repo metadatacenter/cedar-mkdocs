@@ -13,7 +13,7 @@ const { values } = parseArgs({ options: {
   folder: { type: 'string', default: 'CEDAR Controlled Term Tutorial' },
   headed: { type: 'boolean', default: false },
   release: { type: 'boolean', default: false },
-  section: { type: 'string', default: 'all' },
+  section: { type: 'string', default: 'ontology' },
 } });
 if (!['all', 'ontology', 'pfas'].includes(values.section)) {
   throw new Error('--section must be all, ontology, or pfas.');

@@ -9,11 +9,11 @@ its health check:
 cedarcli docker status
 ```
 
-For a Docker deployment, the grouped table should contain 24 healthy, `current` service rows with
+For a Docker deployment, the grouped table should contain 25 healthy, `current` service rows with
 the expected ports and zero unexplained restarts, followed by successful authentication and
 frontend-route checks. `MISMATCH` is a failure even when health is green because the container is
 not running the configured image set. `hybrid` mode expects 18 containers and additionally checks
-the six routes served by native frontend processes.
+the seven routes served by native frontend processes.
 
 If no mode is configured, repeat the [catalog, image and mode settings](configuration.md)
 before starting Docker. If another mode is already configured, stop it and run
@@ -37,6 +37,7 @@ You can open any of the browser applications directly:
 
 | Application | URL |
 | --- | --- |
+| Template Editor | [https://cedar.metadatacenter.orgx/](https://cedar.metadatacenter.orgx/) |
 | Workspace | [https://workspace.metadatacenter.orgx/](https://workspace.metadatacenter.orgx/) |
 | Template Designer | [https://designer.metadatacenter.orgx/](https://designer.metadatacenter.orgx/) |
 | OpenView | [https://openview.metadatacenter.orgx/](https://openview.metadatacenter.orgx/) |

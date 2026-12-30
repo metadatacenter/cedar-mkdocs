@@ -5,13 +5,12 @@ repositories, rebuild the affected software, and run a native, hybrid, or Docker
 developers build applications that use CEDAR through its model, libraries, and REST APIs. This
 guide covers both.
 
-## CEDAR 3.x
+## Platform, Model and Package Versions
 
-The examples use [CEDAR 3.0.6](https://github.com/metadatacenter/cedar-development/tree/release-3.0.6)
-as the release baseline. The platform version, the artifact model version (`1.6.0`),
-and the public npm package versions advance independently. Use the
-[release guide](../developer-guide/cedarcli/release.md) for the component versions
-that went into that release.
+The platform, artifact model and public npm packages have separate versions.
+An artifact's [model version](../yaml-spec/core-structure.md#model-version) describes
+the rules for reading it. The [release guide](../developer-guide/cedarcli/release.md)
+explains how to match the component packages to a platform build.
 
 ## Developing and Integrating With CEDAR
 

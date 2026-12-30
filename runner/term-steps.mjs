@@ -20,9 +20,9 @@ export async function addControlledField(page, field, capture) {
   await addField(page, { ...field, type: 'Controlled Terms' }, capture);
   await page.getByRole('group', { name: field.name, exact: true })
     .getByRole('button', { name: 'Expand field settings', exact: true }).click();
-  await page.getByRole('tab', { name: 'Constraints', exact: true }).click();
-  await button(page, 'Edit controlled-term constraints').click();
-  await picker(page).getByRole('searchbox', { name: 'Find terms', exact: true }).waitFor();
+  await page.getByRole('tab', { name: 'Constraint', exact: true }).click();
+  await button(page, 'Select controlled-term constraints').click();
+  await picker(page).getByRole('searchbox').first().waitFor();
   return picker(page);
 }
 
@@ -33,15 +33,15 @@ async function settleSearch(page) {
 }
 
 export async function search(page, query, tab) {
-  await picker(page).getByRole('searchbox', { name: 'Find terms', exact: true }).fill(query);
+  await picker(page).getByRole('searchbox').first().fill(query);
   await settleSearch(page);
   await picker(page).getByRole('tab', { name: new RegExp(`^${tab}(?: |$)`) }).click();
 }
 
-async function applySelection(page, rowName) {
-  await button(picker(page), 'Select').click();
+async function applySelection(page, rowName, action = 'Select') {
+  await button(picker(page), action).click();
   await picker(page).getByRole('region', { name: 'Field constraints' })
-    .getByRole('row', { name: rowName }).waitFor();
+    .getByRole('row', { name: rowName }).first().waitFor();
   await button(picker(page), 'Done').click();
   await picker(page).waitFor({ state: 'hidden' });
 }
@@ -54,24 +54,22 @@ export async function collapseSettings(page) {
 export async function wholeOntology(page, capture) {
   const dialog = await addControlledField(page, TERM.cellType.field, capture);
   await settleSearch(page);
-  await dialog.getByRole('button', { name: /^Cell Type in / }).waitFor();
   await capture('03-picker-modes');
   await search(page, TERM.cellType.query, 'Ontologies');
   const result = dialog.getByRole('button', { name: /^Cell Ontology\s*CL/ });
   await result.waitFor();
   await capture('04-ontology-search');
   await result.click();
-  await dialog.getByRole('heading', { name: 'Ontology details', exact: true }).waitFor();
   await button(dialog, 'Select').waitFor();
   await capture('05-ontology-selected');
-  await applySelection(page, /^Ontology Cell Ontology /);
+  await applySelection(page, /Cell Ontology/i);
   await capture('06-cell-type-constrained');
   await collapseSettings(page);
 }
 
 async function filterOntology(page, acronym, capture, shotName) {
   const dialog = picker(page);
-  await button(dialog, 'Ontologies').click();
+  await button(dialog, 'All ontologies').click();
   await dialog.getByRole('checkbox', { name: new RegExp(`^${acronym} `) }).check();
   if (shotName) await capture(shotName);
   await button(dialog, 'Apply').click();
@@ -81,8 +79,8 @@ async function filterOntology(page, acronym, capture, shotName) {
 export async function organBranch(page, capture) {
   const dialog = await addControlledField(page, TERM.organ.field, capture);
   await search(page, 'organ', 'Terms');
-  await dialog.getByRole('button', { name: /^Organ in / }).click();
-  await dialog.locator('.children.terms .opens').first().waitFor();
+  await dialog.getByRole('button', { name: /^organ in /i }).click();
+  await settleSearch(page);
   await capture('07-organ-unscoped');
   // Find the ontology by name before narrowing. A broad query's ontology
   // facets may omit Uberon even when one of its terms is among the results.
@@ -94,10 +92,9 @@ export async function organBranch(page, capture) {
   await capture('09-organ-scoped');
   await button(dialog, 'organ 1 ontology').click();
   await dialog.getByRole('button', { name: /^UBERON\s*· Uber Anatomy Ontology/ }).click();
-  await dialog.getByRole('list', { name: 'Hierarchy', exact: true }).waitFor();
-  await dialog.getByText('UBERON_0000062', { exact: true }).waitFor();
+  await dialog.getByRole('tree', { name: 'Hierarchy' }).waitFor();
   await capture('10-organ-branch');
-  await applySelection(page, /UBERON/);
+  await applySelection(page, /UBERON/, 'Select branch');
   await capture('11-organ-constrained');
   await collapseSettings(page);
 }
@@ -108,10 +105,9 @@ export async function addAssayTerm(page, term, index, capture) {
   await filterOntology(page, 'OBI');
   await button(dialog, `${term.query} in 1 ontology`).click();
   await dialog.getByRole('button', { name: /^OBI\s*· Ontology for Biomedical Investigations/ }).click();
-  await dialog.getByRole('heading', { name: 'Term details', exact: true }).waitFor();
-  await button(dialog, 'Select').waitFor();
+  await button(dialog, 'Select term').waitFor();
   if (index === 0) await capture('12-assay-search');
-  await button(dialog, 'Select').click();
+  await button(dialog, 'Select term').click();
   await button(dialog, `Remove constraint ${index + 1}`).waitFor();
   await button(dialog, 'Done').click();
   await dialog.waitFor({ state: 'hidden' });
@@ -121,7 +117,7 @@ export async function addAssayTerm(page, term, index, capture) {
 export async function assayClasses(page, capture) {
   await addControlledField(page, TERM.assay.field, capture);
   for (const [index, term] of TERM.assay.terms.entries()) {
-    if (index > 0) await button(page, 'Edit controlled-term constraints').click();
+    if (index > 0) await button(page, 'Select controlled-term constraints').click();
     await addAssayTerm(page, term, index, capture);
   }
   await capture('14-assay-classes');

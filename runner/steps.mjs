@@ -94,29 +94,29 @@ export async function richTemplate(page, capture) {
   await capture('11-rich-fields');
   await page.getByRole('group', { name: 'Disease', exact: true })
     .getByRole('button', { name: 'Expand field settings', exact: true }).click();
-  await page.getByRole('tab', { name: 'Constraints', exact: true }).click();
-  await button(page, 'Edit controlled-term constraints').waitFor({ state: 'visible' });
+  await page.getByRole('tab', { name: 'Constraint', exact: true }).click();
+  await button(page, 'Select controlled-term constraints').waitFor({ state: 'visible' });
   await capture('12-values-tab');
-  await button(page, 'Edit controlled-term constraints').click();
+  await button(page, 'Select controlled-term constraints').click();
   const picker = page.getByRole('dialog', { name: 'Controlled-term constraints', exact: true });
-  await picker.getByRole('button', { name: /^disease in /i }).waitFor({ state: 'visible' });
+  await picker.getByRole('searchbox').first().waitFor();
   await capture('13-term-picker');
-  await picker.getByRole('searchbox', { name: 'Find terms', exact: true }).fill(RICH.ontology.query);
-  await picker.getByRole('tab', { name: /^Ontologies / }).click();
+  await picker.getByRole('searchbox').first().fill(RICH.ontology.query);
+  await picker.getByRole('tab', { name: /^Ontologies/ }).click();
   await picker.getByRole('button', { name: /Human Disease Ontology\s*DOID/ }).waitFor({ state: 'visible' });
-  await button(picker, 'Ontologies').click();
-  await picker.getByRole('checkbox', { name: 'DOID Human Disease Ontology', exact: true }).check();
+  await button(picker, 'All ontologies').click();
+  await picker.getByRole('checkbox', { name: /^DOID Human Disease Ontology/ }).check();
   await capture('14-ontology-picker');
   await button(picker, 'Apply').click();
-  await picker.getByRole('searchbox', { name: 'Find terms', exact: true }).fill('disease');
-  await picker.getByRole('tab', { name: /^Branches / }).click();
+  await picker.getByRole('searchbox').first().fill('disease');
+  await picker.getByRole('tab', { name: /^Branches/ }).click();
   await button(picker, 'disease 1 ontology').click();
   await picker.getByRole('button', { name: /^DOID\s*· Human Disease Ontology/ }).click();
-  await picker.getByRole('list', { name: 'Hierarchy', exact: true }).waitFor({ state: 'visible' });
-  await button(picker, 'Select').waitFor({ state: 'visible' });
+  await picker.getByRole('tree', { name: 'Hierarchy' }).waitFor();
+  await button(picker, 'Select branch').waitFor({ state: 'visible' });
   await capture('15-select-branch');
-  await button(picker, 'Select').click();
-  await picker.getByRole('region', { name: 'Field constraints' }).getByText('Branch disease', { exact: true })
+  await button(picker, 'Select branch').click();
+  await picker.getByRole('region', { name: 'Field constraints' }).getByText(/disease/i).first()
     .waitFor({ state: 'visible' });
   await button(picker, 'Done').click();
   await picker.waitFor({ state: 'hidden' });

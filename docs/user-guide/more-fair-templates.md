@@ -157,7 +157,7 @@ Someone may already have defined the list of answers you need. CEDAR stores such
 templates. On the field's **Constraint** tab, click **Use published value constraint…**, search
 by name, and click **Bind** beside the one you want.
 
-![](../img/userguide/search-for-value-set-20191229.png){:width="80%" class="centered"}
+![Choosing a published constraint for a field](../img/userguide/vc-designer-bind-picker.png){:width="80%" class="centered"}
 
 ### Adding Your Own Terms
 

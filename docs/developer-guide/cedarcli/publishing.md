@@ -96,13 +96,8 @@ Development snapshots can change while keeping the same version name. That is us
 work, but it is unsafe for Docker and integration testing because two components can resolve
 different generations of the same snapshot.
 
-A build train gives a coordinated source state one unique ID. The ID combines the next development
-version with the time the train was created. When development was on `3.0.6-SNAPSHOT`,
-the 3.0.6 train ID was:
-
-```text
-3.0.6-dev.20261211.1429
-```
+A build train gives a coordinated source state one unique ID. The ID combines the
+snapshot base version with the build time in the form `<version>-dev.YYYYMMDD.HHMM`.
 
 Optionally rehearse source capture and dispatch without creating state or starting GitHub Actions:
 
@@ -133,20 +128,19 @@ cedarcli publish probe --upload
 it back, and deletes it. A passing upload shows that Nexus accepts writes now. It does not show that
 a large artifact will upload.
 
-A train intended for a release can also check, before dispatch, the release prerequisites a train
-cannot change:
+To check release prerequisites before dispatch, set the [release inputs](release.md#release-inputs)
+for the intended platform and component versions. You can run this check before you have a train ID.
 
 ```bash
 cedarcli publish train --dry-run \
-  --release-version 3.0.6 \
-  --next-version 3.0.7-SNAPSHOT \
-  --cee-version 2.0.46 \
-  --ced-version 1.0.8 \
-  --cevcd-version 1.0.0
+  --release-version "$VER" \
+  --next-version "$NEXT-SNAPSHOT" \
+  --cee-version "$PUBLIC_CEE_VERSION" \
+  --ced-version "$PUBLIC_CED_VERSION" \
+  --cevcd-version "$PUBLIC_CEVCD_VERSION"
 ```
 
-These are example inputs. Substitute the intended versions before running
-the command. Supply `--release-version`, `--next-version` and `--cee-version`
+Supply `--release-version`, `--next-version` and `--cee-version`
 together. The release version must match the source snapshot base and the start
 of the train ID. Include the optional CED and CEVCD versions to rehearse their
 promotions too. The final proofs use the completed train during release planning.
@@ -159,7 +153,7 @@ has not yet indexed a fresh run or returns a transient network or 502/503/504 er
 repository, commit SHA, attempt, and backoff delay. Pending or failing CI runs, 401/403
 authorization errors, malformed responses, and runs that stay missing fail immediately, with the
 workflow URL printed for pending jobs. Preflight also scans `.npmrc` key names without printing
-values or tokens: deprecated authentication keys stop the run, while harmless author-metadata
+values or tokens: unsupported authentication keys stop the run, while harmless author-metadata
 warnings are reported once as an advisory.
 
 Then create the train with:
@@ -196,8 +190,8 @@ exact `cedar-cli` commit captured in the train, its rules always match the local
 That same preflight step verifies that every frontend lockfile's SHA-256 digest and reviewed
 `npm audit` counts match the recorded baseline, so any dependency change must be audited and
 recorded before the Maven build begins. Under npm 11, required install scripts are approved by
-exact package version, and strict policy rejects any newly introduced unreviewed install script.
-Existing advisory counts in older frontend lockfiles remain visible so they cannot grow unnoticed,
+exact package version, and strict policy rejects any install script that has not been reviewed.
+Existing advisory counts in frontend lockfiles remain visible so they cannot grow unnoticed,
 while CEE's production dependency audit must remain at zero advisories.
 
 `cedarcli publish baselines` lists the baselines that no longer match their lockfiles, which are

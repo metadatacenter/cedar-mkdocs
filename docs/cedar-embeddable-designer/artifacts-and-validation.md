@@ -20,10 +20,6 @@ success. A host should check for unsaved changes before calling them. They also
 work in host read-only mode, so loading a different document does not require
 temporarily allowing edits.
 
-`template`, `currentTemplate`, and `templateChange` remain compatibility aliases
-on CED. New integrations should use the artifact names, which also describe
-standalone elements correctly.
-
 ## Read the Current Document
 
 `currentArtifact` returns the complete root artifact as a JavaScript object.
@@ -83,7 +79,7 @@ accepted model still holds its previous value.
 | `issues` | Model, draft, and host findings with locations and user-facing messages. |
 | `pendingValidation` | Present while asynchronous pattern checks are running. |
 | `semanticChecks` | Coverage and results of terminology verification, when present. |
-| `superseded` | Legacy or unsupported stored values that the designer replaced on load, when present. |
+| `superseded` | Unsupported stored values that the designer replaced on load, when present. |
 
 Listen for `validationChange` (whose event `detail` is the updated report) to
 enable or disable the host's save button. Saving stays disabled while an

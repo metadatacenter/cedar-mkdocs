@@ -7,10 +7,9 @@ of free disk space. Half of the host's CPU cores is a reasonable starting point.
 the terminology service to use a large local catalog instead of BioPortal, allocate 32 GB of memory;
 the ordinary installation in this guide uses BioPortal.
 
-The current setup has been verified on an Apple Silicon Mac. The CEDAR 3.0.6 toolchain checks for
-Docker Desktop 4.93.0 or later. Use Compose v2 (`docker compose`).
-Other Docker Desktop platforms may work, but the complete
-installation has not recently been exercised on them.
+On macOS, use Docker Desktop 4.93.0 or later and the `docker compose` command.
+Check the Docker VM's kernel with `docker run --rm alpine uname -r`. The MongoDB
+image refuses to start on Linux kernels from 6.19.0 through 7.0.13.
 
 You will also need Git, Python 3.14, and OpenSSL. Git retrieves the core Docker repositories, Python
 runs the CEDAR command-line helper, and OpenSSL creates certificates that your browser can trust.

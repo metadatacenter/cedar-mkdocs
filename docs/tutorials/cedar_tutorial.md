@@ -70,11 +70,9 @@ metadata instances.
 
 First, create a folder to hold everything you build in this tutorial.
 
-Click **New +** at the top left. The menu lists the things CEDAR lets you create
-— a **Folder**, a **Field**, an **Element**, or a **Template**.
-Choose **Folder**.
+Click **New +** at the top left and choose **Folder**.
 
-![The New menu, showing Folder, Field, Element, and Template](img/01-new-menu.jpg)
+![The New menu with the Folder option](img/01-new-menu.jpg)
 
 Name the folder something you'll recognize, such as `CEDAR Tutorial`, and click
 **Create**.
@@ -214,11 +212,12 @@ Add three fields:
 
 Now constrain **Disease** so its values must come from a real biomedical
 ontology rather than free text. Expand the Disease field's settings and switch
-to **Constraints** — this is where you declare where its allowed values come from.
+to the **Constraint** tab. Until you choose a source for Disease, the designer
+flags the empty constraint.
 
-![The Constraints tab of the Disease field](img/12-values-tab.jpg)
+![The Constraint tab of the Disease field](img/12-values-tab.jpg)
 
-Click **Edit** under **Choose a vocabulary constraint** to open CEDAR's
+Click **Select** beside **Choose a constraint** to open CEDAR's
 **controlled-term picker**.
 
 The picker searches ontologies from **BioPortal**, an open repository of
@@ -230,25 +229,23 @@ will then be a real disease concept with a resolvable identifier, not free text.
 ![The controlled-term picker](img/13-term-picker.jpg)
 
 Results also show source releases, with an **of N** control for the release
-history. Leave the default **latest** selection for this tutorial.
+history. Leave the vocabulary release unchanged for this exercise.
 
-In **Find terms**, search for `Human Disease Ontology` and choose the
+In **Find terms, branches, or ontologies**, enter `Human Disease Ontology` and choose the
 **Ontologies** results tab. To restrict the next search to that ontology, open
-the **Ontologies** filter button, check **DOID Human Disease Ontology**, and
+**All ontologies** under **Narrow search to**, check **DOID Human Disease Ontology**, and
 click **Apply**.
 
 ![Narrowing the search to the Human Disease Ontology (DOID)](img/14-ontology-picker.jpg)
 
 Replace the search text with `disease` and switch to **Branches**. Open the
 **disease** result, then click its **DOID · Human Disease Ontology** entry to
-show the hierarchy. Check that **Branch details** identifies `DOID_4`, the root
-of the disease hierarchy. This branch allows that class and its descendants,
-rather than every class imported into the ontology. Click **Select**, then
-**Done** to apply the selection to the field.
+show the hierarchy. The **disease** branch (`DOID:4`) includes the root and
+its descendants. Click **Select branch**, then **Done**.
 
 ![Selecting the disease branch of DOID](img/15-select-branch.jpg)
 
-The Constraints tab now shows the field constrained to the disease **Branch**
+The **Constraint** tab shows the field constrained to the disease **Branch**
 from DOID. From here on, anyone filling in Disease can pick only a term from
 within that branch — the constraint travels with the template.
 

@@ -17,15 +17,13 @@ and the 27 field-type tokens.
 `xsd:decimal`, `xsd:int`, `xsd:long`, `xsd:short`, `xsd:byte`, `xsd:float`, `xsd:double`,
 `xsd:date`, `xsd:time`, `xsd:dateTime`.
 
-**`granularity`**, **`coarsestGranularity`**, **`finestGranularity`**: `year`, `month`, `day`, `hour`, `minute`, `second`, `decimalSecond`.
+**`granularity`**, **`coarsestGranularity`**, **`finestGranularity`**: `year`, `month`, `day`, `hour`, `minute`, `second`, `fractional-second`.
 
 **`inputTimeFormat`**: `12h`, `24h`.
 
-**Value-specification `type`**: `ontology`, `branch`, `class`, `valueSet` (inline fields only),
+**Value-specification `type`**: `ontology`, `branch`, `term`,
 `reference` (standalone coded value constraints), `intersection` (standalone coded value constraints).
 
 **Branch `operator`**: `is-a`, `descendant-of`, `descendant-leaf`.
-
-**`termType`**: `class`, `value`.
 
 **`action`**: `delete`.

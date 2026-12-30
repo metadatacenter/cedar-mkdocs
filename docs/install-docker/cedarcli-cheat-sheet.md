@@ -61,8 +61,8 @@ the clearer group spellings are `frontends` and `microservices`.
 
 | Mode | Runtime selected by the CLI |
 | --- | --- |
-| `docker` | All 24 core containers, including the six frontend applications |
-| `hybrid` | The 18-container Docker backend, with Docker nginx routing to six native frontend servers |
+| `docker` | All 25 core containers, including the seven frontend applications |
+| `hybrid` | The 18-container Docker backend, with Docker nginx routing to seven native frontend servers |
 | `native` | The complete host-based deployment; Docker commands are unavailable |
 
 ## Image Selection and Pulling
@@ -148,7 +148,7 @@ cedarcli publish train --resume "$TRAIN_ID"
 ```
 
 `cedarcli publish train --dry-run` checks prerequisites without starting a workflow or reserving an
-ID. A live run allocates an identifier such as `3.0.6-dev.20261211.1429`. `train-status` summarizes
+ID. A live run allocates a unique train ID. `train-status` summarizes
 the Maven, npm, and Docker stages, points to any failed job or step, and tells you whether to
 resume, start a new train, or wait; adding `--watch` prints live progress and a one-minute status
 update during long steps. The dry run checks CI status on every captured `develop` commit (retrying
@@ -162,7 +162,7 @@ it already recorded; start a new train whenever newer commits need to be include
 For a formal release, set `VER` to the unused release version, `NEXT` to the next
 version without the `-SNAPSHOT` suffix, `TRAIN_ID` to a completed train, and
 the three `PUBLIC_*_VERSION` variables to the matching npm releases. See the
-[worked example](../developer-guide/cedarcli/release.md#cedar-3x-release-example).
+[release inputs](../developer-guide/cedarcli/release.md#release-inputs).
 Run `plan` first. Use `start` only to publish the release.
 
 ```bash

@@ -48,7 +48,7 @@ also supplies `rdfs`, `skos`, and definitions for `rdfs:label`, `skos:notation`,
 `pav:derivedFrom`. Each of these ten definitions has exactly one member, `@type`.
 For example, `{"@type": "@id"}` makes the template link an IRI. An empty definition
 can turn the link into text and an added `@id` can change the predicate. Both forms
-are invalid, including under older templates that left the term object open.
+are invalid.
 See the [complete list](members.md#instance-contexts).
 
 ```json
@@ -182,8 +182,7 @@ In a template, `properties._annotations` describes the structure of annotations
 on an instance. CEDAR also checks each property IRI and value when it validates
 the instance. An element definition declares the same optional pair of
 instance properties as a template. Each occurrence can supply its own annotations,
-including in a list. A previously saved element that lacks these declarations must
-be regenerated before adding occurrence annotations. The template's own annotations sit at the top level, outside
+including in a list. The template's own annotations sit at the top level, outside
 `properties` and the form's `_ui.order`. See
 [Annotations on a Record](../cedar-model/rdf-serialization.md#annotations-on-a-record)
 for the corresponding RDF and the separate treatment of annotations on definitions.

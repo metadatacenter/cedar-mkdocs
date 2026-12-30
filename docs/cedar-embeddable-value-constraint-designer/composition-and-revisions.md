@@ -17,10 +17,8 @@ under `_valueConstraints`:
 | Intersection groups (`allOf`) | **Add intersection group…** | One-level group of at least two operands (terms, branches, ontologies, or references); admits only terms admitted by **every** member of the group. |
 | Top-level exclusions (`exclude`) | Collapsible **Exclude** section | Removes terms, branches, ontologies, references, or intersection groups from the admitted set. |
 
-Standalone value constraints place all exclusions together under `exclude`
-rather than per ontology. CEVCD hides per-ontology exclusions on standalone
-artifacts and automatically moves any legacy per-ontology exclusions it loads
-into the top-level **Exclude** list.
+The **Exclude** list applies to the combined results from every source. A standalone
+value constraint stores this list in `exclude`.
 
 ### Branch Scope and Obsolete Terms
 

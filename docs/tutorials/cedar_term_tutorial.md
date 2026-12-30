@@ -12,15 +12,11 @@ thing. CEDAR instead lets you constrain the field to terms drawn from an ontolog
 repository, so every value someone enters is a real, resolvable identifier that
 means the same thing to everyone and to every program. CEDAR draws terms from
 [BioPortal](https://bioportal.bioontology.org), an open repository of biomedical
-ontologies, and from other sources of controlled vocabularies and value sets.
+ontologies, and from other sources of controlled vocabularies.
 
-There are three ways to constrain a field with ontology terms, and they differ in how
-much you reuse and how much you assemble yourself. You can bind the field to an
-entire ontology, to a single branch of one, or to a set of individual classes you
-choose one at a time. They run from the most reuse to the most bespoke, and that
-is the order this tutorial follows. A fourth approach uses a *value set*: a named
-list of allowed values maintained for a particular purpose. You will use EPA's
-PFAS method lists to try that approach too.
+You can select an ontology, a branch or individual terms directly on a field.
+When several fields need the same answers, you can also define the rules once
+and bind each field to a published [value constraint](../user-guide/value-constraints.md).
 
 One thing this tutorial deliberately shows is that the right term rarely just
 appears. BioPortal holds hundreds of ontologies, the same word names different
@@ -28,9 +24,9 @@ things in many of them, and the concept you want is often buried deep inside a
 large ontology rather than sitting at the top. Finding it takes searching,
 narrowing, and judgment.
 
-You will build **Tissue Sample** with three kinds of ontology constraint, then
-**PFAS Test** with value-set constraints. You need a CEDAR account and about
-30 minutes.
+You will build **Tissue Sample** with three kinds of ontology constraint.
+An optional **PFAS Test** exercise shows how to reuse and combine published
+constraints. You need a CEDAR account for the hands-on steps.
 
 ## Start the Template
 
@@ -56,18 +52,17 @@ types: the Cell Ontology. When an ontology's whole scope matches your field, the
 simplest and most complete constraint is to bind the field to all of it.
 
 Choose **Add field → Controlled Terms** and name the field `Cell Type`. Expand
-its settings using the chevron, select **Constraints**, and click **Edit** beside
-**Choose a vocabulary constraint**. The controlled-term picker opens. Its
-**Terms**, **Branches**, **Ontologies**, and **Value sets** tabs let you choose what kind of
-constraint to add. For this field you want a whole ontology.
+its settings using the chevron, select **Constraint**, and click **Select** beside
+**Choose a constraint**. The picker offers **Terms**, **Branches**
+and **Ontologies**. For this field, choose a whole ontology.
 
 ![Choosing what to search for in the picker](term-img/03-picker-modes.jpg)
 
 Results identify their source, such as BioPortal or OBO Foundry, alongside the
 ontology acronym. They also show source releases, with an **of N** control for
-the release history. Leave the default **latest** selection for this tutorial.
+the release history. Leave the vocabulary release unchanged for this exercise.
 
-In **Find terms**, search for `Cell Ontology` and choose the **Ontologies** tab.
+In **Find terms, branches, or ontologies**, enter `Cell Ontology` and choose the **Ontologies** tab.
 Find **Cell Ontology (CL)** among the results. The counts beside the results
 refer to terms matching your search, not to the total size of each ontology. This
 is the first point where judgment matters, and it matters more than a single clean
@@ -84,14 +79,13 @@ than to some other collection that merely mentions cells.
 
 ![The Cell Ontology, found in BioPortal](term-img/04-ontology-search.jpg)
 
-Click the **Cell Ontology** result with the acronym **CL**. The **Ontology details**
-panel identifies it, and the result expands to show its ontology IRI.
-Click **Select** to add the whole ontology to **Selected terms**, then **Done**
-to apply the constraint to the field.
+Click the **Cell Ontology** result with the acronym **CL** to see its ontology IRI.
+Click **Select** to add the whole ontology to the **Constraint** table, then
+**Done** to apply the constraint to the field.
 
 ![The Cell Ontology opened, with the whole-ontology option](term-img/05-ontology-selected.jpg)
 
-The **Constraints** tab now shows the field bound to the entire Cell Ontology
+The **Constraint** tab now shows the field bound to the entire Cell Ontology
 (source CL). Terms from that ontology are allowed values; terms outside it are
 not.
 
@@ -110,7 +104,7 @@ is part of the work.
 
 This field is also where finding the term takes real work, so it is worth doing
 carefully. Collapse the Cell Type settings, add a **Controlled Terms** field
-named `Organ`, and open **Constraints → Edit**. Search for `organ` on the
+named `Organ`, and open **Constraint → Select**. Search for `organ` on the
 **Terms** tab. The result shows the problem with a bare term search: many
 matches across many ontologies, with classes named variations of "organ".
 Open the **Organ** result group to see the ontologies that use that label. The
@@ -121,14 +115,13 @@ the right source.
 
 The way through is to recognize which of these ontologies is the one to trust for
 anatomy and narrow the search to it. For anatomy that is Uberon, the Uber Anatomy
-Ontology, an OBO Foundry standard used across biomedicine. Replace the text in
-**Find terms** with `Uber Anatomy Ontology` and choose the **Ontologies** tab.
-Open the **Ontologies** filter, check **UBERON Uber Anatomy Ontology**, and
+Ontology, an OBO Foundry standard used across biomedicine. Enter `Uber Anatomy Ontology` and choose the **Ontologies** tab.
+Under **Narrow search to**, open **All ontologies**, check **UBERON Uber Anatomy Ontology**, and
 click **Apply**. This keeps subsequent searches within Uberon.
 
 ![Narrowing the search to Uberon](term-img/08-organ-scope.jpg)
 
-Change **Find terms** back to `organ` and switch to **Branches**. The query
+Change the search text back to `organ` and switch to **Branches**. The query
 now returns only Uberon branches. The concept you want is `organ`, with the
 identifier `UBERON:0000062`. Beneath it
 sit compound organ, sense organ, and the rest of the anatomy you would expect a
@@ -137,8 +130,8 @@ sample's organ to be.
 ![The search narrowed to Uberon's organ classes](term-img/09-organ-scoped.jpg)
 
 Open the **organ** result group and click its **UBERON · Uber Anatomy Ontology**
-entry. The hierarchy opens. Check that **Branch details** identifies
-`UBERON_0000062`, then click **Select** and **Done**.
+entry. Check that **organ** is the expanded node in the hierarchy. Click
+**Select branch** and then **Done**.
 
 ![Selecting organ and choosing to take its branch](term-img/10-organ-branch.jpg)
 
@@ -157,20 +150,20 @@ should accept only a few specific assays, so rather than reuse an existing
 grouping you name the exact terms.
 
 Collapse the Organ settings, add a **Controlled Terms** field named `Assay
-Type`, and open **Constraints → Edit**. Search for `histopathology assay` on
-the **Terms** tab. Use the **Ontologies** filter to narrow to **OBI Ontology for
+Type`, and open **Constraint → Select**. Search for `histopathology assay` on
+the **Terms** tab. Use **All ontologies** to narrow the search to **OBI Ontology for
 Biomedical Investigations**. Open the matching result group and click its
 **OBI** entry to inspect the term.
 
 ![Searching OBI for the first assay type](term-img/12-assay-search.jpg)
 
-Click **Select**, then **Done**. One class is now on the field. To add the next,
-click **Edit** to open the picker again and repeat.
+Click **Select term** and then **Done**. To add another term, click
+**Select** on the field to reopen the picker.
 
 ![The field with its first assembled class](term-img/13-assay-one.jpg)
 
 Repeat for `imaging assay` and then `microscopy assay`. Each search contributes
-one class. The **Constraints** tab now lists all three, assembled by hand into
+one class. The **Constraint** tab now lists all three, assembled by hand into
 exactly the set of assays this template permits. The classes need not come from the same
 ontology; you could draw each from wherever it is best defined and combine them
 on one field.
@@ -221,12 +214,13 @@ not as text but as the ontology terms behind them, each with a stable identifier
 ready for anyone or any program
 to interpret without guesswork.
 
-## PFAS Value Sets
+## Reuse Published Constraints for PFAS
 
-A value set is useful when your field should accept the members of an existing
-list. For example, EPA Methods 533 and 537.1 each target a specific set of PFAS
-chemicals. CEDAR uses EPA's Substance Registry Services (SRS) lists for membership
-and CompTox for chemical identifiers, names, and synonyms.
+EPA Methods 533 and 537.1 each target a specific list of PFAS chemicals.
+Suppose your lab publishes a controlled-term constraint for each method.
+Each constraint lists the chemicals by their CompTox identifiers, using
+the EPA Substance Registry Services lists below to determine membership.
+You can then build a form that records which chemical a lab measured.
 
 This example has three optional fields:
 
@@ -236,109 +230,47 @@ This example has three optional fields:
 | PFAS Method 537.1 | [EPA Method 537.1 list](https://cdxapps.epa.gov/oms-substance-registry-services/substance-list-details/475) | 18 |
 | PFAS Drinking Water | Both method lists together | 29 |
 
-The lists overlap, so selecting both gives 29 distinct chemicals, not 43. EPA's
-[comparison of Methods 533 and 537.1](https://www.epa.gov/sites/production/files/2019-12/documents/table_of_pfas_methods_533_and_537.1.pdf)
-shows which chemicals each method includes.
+The lists overlap. A chemical in both lists counts once in the combined field.
+The EPA's [comparison of Methods 533 and 537.1](https://www.epa.gov/sites/production/files/2019-12/documents/table_of_pfas_methods_533_and_537.1.pdf)
+shows which chemicals the methods share.
 
-### Select a Method List
+### Combine the Two Methods
 
-Return to **Workspace**, choose **New → Template**, and name the template
-`PFAS Test`. Add this description:
+To try this exercise, you need access to published controlled-term constraints
+for both methods. Check the terms in each published version against the EPA
+lists before using it. If your workspace has no such constraints, you can
+[create and publish them](../user-guide/value-constraints.md#building-controlled-term-constraints)
+from the individual terms available in your terminology service.
 
-> Three optional chemical fields restricted to EPA Method 533, EPA Method 537.1,
-> and both method lists together. Each selected value set links to its EPA list;
-> selected chemicals link to CompTox.
+1. In **Workspace**, choose **New → Value constraint**. Name it `PFAS Drinking Water`
+   and select **Controlled term** on the **Constraint** tab.
+2. Click **Reference value constraint…** and select the published version for
+   Method 533. Repeat for Method 537.1. Keep the two references as separate
+   entries so a chemical qualifies if either method includes it.
+3. Save the draft and [preview its terms](../user-guide/value-constraints.md#checking-admitted-terms-with-preview).
+   For the lists above, you should find 29 distinct chemicals. Check that
+   perfluorooctanoic acid (PFOA) appears only once, then publish the constraint.
 
-Add a **Controlled Terms** field named `PFAS Method 533`. In its settings, leave
-**Requirement** as **Optional** and enter this **Display description**:
+### Bind the Fields
 
-> Choose a PFAS chemical from EPA Method 533 (25 chemicals). Search by name,
-> synonym, CAS number or DTXSID.
+Create a template named `PFAS Test` with the three optional **Controlled Terms**
+fields in the table. For the second field, use `PFAS Method 537-1` as its key
+and `PFAS Method 537.1` as its display name. Field keys cannot contain a period.
 
-Open **Constraints → Edit**, search for `PFAS`, and select the **Value sets**
-tab. The results include both method lists and a combined list, each with its
-membership count.
+On each field's **Constraint** tab, click **Use published value constraint…**,
+choose the corresponding published version and click **Bind**. Use the
+combined constraint for **PFAS Drinking Water**. See
+[Using a Value Constraint in a Template](../user-guide/value-constraints.md#using-a-value-constraint-in-a-template)
+for an illustrated example.
 
-![The PFAS value sets and their membership counts](term-img/20-pfas-value-sets.jpg)
-
-Click **PFAS — EPA Method 533** from **EPA-PFAS**. The **Value set details**
-panel identifies the list and its EPA source. Click **Select**, then **Done**.
-
-![Selecting the EPA Method 533 value set](term-img/21-pfas-set-selected.jpg)
-
-Add another **Controlled Terms** field named `PFAS Method 537.1`. Under
-**Configuration**, set **Key** to `PFAS Method 537-1`, because a field key
-cannot contain a period. Keep **Display name** as `PFAS Method 537.1` so the
-form shows the method's correct name. Leave the field optional and use this
-display description:
-
-> Choose a PFAS chemical from EPA Method 537.1 (18 chemicals). Search by name,
-> synonym, CAS number or DTXSID.
-
-Open **Constraints → Edit**, search for `PFAS` on **Value sets**, and select
-**PFAS — EPA Method 537.1**. Click **Select**, then **Done**.
-
-### Combine Two Value Sets
-
-Add a third optional **Controlled Terms** field named `PFAS Drinking Water`,
-with this display description:
-
-> Choose a PFAS chemical from either EPA Method 533 or EPA Method 537.1 (two
-> selected value sets; 29 distinct chemicals). Search by name, synonym, CAS
-> number or DTXSID.
-
-Open its constraint picker and search for `PFAS` on **Value sets**. Select
-**PFAS — EPA Method 533** and click **Select**. Then select **PFAS — EPA Method
-537.1** and click **Select** again. Keep both rows in **Selected terms**, then
-click **Done**. The field accepts a chemical from either list, with duplicates
-offered only once. Selecting the two method lists separately also keeps a link
-to each EPA list on the field.
-
-![Both EPA method lists selected for the combined field](term-img/22-pfas-combined-sets.jpg)
-
-Collapse the field settings and click **Save**. Each value-set name links to its
-EPA page, so you can inspect the source of the allowed values.
-
-![The saved PFAS Test template with its three constrained fields](term-img/23-pfas-template.jpg)
-
-### Find and Select Chemicals
-
-Return to **Workspace** and choose **Populate** from the template's **⋮** menu.
-Each field searches only within its selected value sets. You can search by a
-chemical's name, a synonym, its CAS number, or its CompTox DTXSID identifier.
-For example, all four of these searches in **PFAS Method 533** find the same
-chemical:
-
-| Search By | Example |
-| --- | --- |
-| Name | `Perfluorooctanoic acid` |
-| Synonym | `PFOA` |
-| CAS number | `335-67-1` |
-| DTXSID | `DTXSID8031865` |
-
-![Finding PFOA by its DTXSID within the Method 533 value set](term-img/24-pfas-search.jpg)
-
-Select **Perfluorooctanoic acid** in **PFAS Method 533**. In **PFAS Method
-537.1**, search for `PFOS` and select **Perfluorooctanesulfonic acid**. In
-**PFAS Drinking Water**, search for `PFHxA` and select **Perfluorohexanoic acid**.
-Click **Save** and wait for **Saved**.
-
-![The saved PFAS instance containing PFOA, PFOS, and PFHxA](term-img/25-pfas-filled.jpg)
-
-The external-link icon beside each selected chemical opens its CompTox page.
-The value therefore carries a chemical identifier as well as the displayed
-name, while the template records which method lists constrain the choice.
+Save the template and choose **Populate** from its Workspace menu. In the
+combined field, select **Perfluorooctanoic acid** and save the instance.
+The answer identifies the chemical. The field binding identifies which
+published rules admitted it.
 
 ## Choosing a Constraint
 
-Whichever approach you used, the result is the same in kind. The field no longer
-accepts arbitrary text, only terms that already carry an agreed meaning and a
-stable identifier. Which method to reach for is a question of fit: a whole
-ontology when it is about exactly your field, a branch when only part of an
-ontology applies, and assembled classes when nothing existing fits and you must
-name the values yourself. Use a value set when an existing named list captures
-the choices your field should allow, and combine lists when either one's members
-are acceptable. None of them is automatic. The right terms have to be
-found before a field can point at them. That work is what makes the payoff
-possible: values that mean the same thing to everyone, drawn from vocabularies
-you share rather than invent.
+Choose an ontology when its whole vocabulary fits the question. Use a branch
+when only one part applies, or list individual terms when you need exact
+control over the choices. Publish a reusable constraint when several fields
+should share those choices or when you need to combine them with other lists.

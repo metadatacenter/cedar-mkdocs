@@ -163,15 +163,14 @@ for a complete template instance example.
 Use `{}` for an unanswered IRI field. Its value schema omits `required`.
 On a populated answer, `@id` names the resource and must be an absolute IRI.
 If present, `@type` names a class and must also be an absolute IRI, even on
-a field with no answer yet. Some older field schemas allow several distinct
-class IRIs. The spelling `"@type": "@id"` belongs in a
+a field with no answer yet. Supply multiple distinct class IRIs only when the
+field schema accepts an array. The spelling `"@type": "@id"` belongs in a
 [context definition](members.md#instance-contexts). It is invalid on an answer.
 
 Vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`) requires
 `@id`. These keys have no context mapping and stay in the source during RDF
-export. CEDAR accepts and validates them on instances of older published templates
-that predate their declaration. Check the stored field schema before adding other
-optional keys. For instance, an answer can carry `skos:prefLabel` only if the field
+export. Check the field schema before adding other optional keys. For instance,
+an answer can carry `skos:prefLabel` only if the field
 schema permits it. The generated schema above omits it.
 
 ### Standalone and Nested Fields

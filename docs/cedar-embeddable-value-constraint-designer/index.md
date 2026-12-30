@@ -7,8 +7,8 @@ from a single JavaScript bundle:
 - `<cedar-embeddable-value-constraint-designer>` authors and inspects standalone
   CEDAR value-constraint artifacts across controlled terms (`iri`), `text`,
   `numeric`, `temporal`, `duration`, and `boolean` datatype families.
-- `<cedar-embeddable-term-picker>` searches ontologies, branches, individual terms,
-  value sets, and ontology properties and returns structured selections.
+- `<cedar-embeddable-term-picker>` searches the vocabulary categories enabled by
+  the host and returns structured selections.
 
 Following the same two-element bundle design as
 [CEDAR Embeddable Editor (CEE)](../cedar-embeddable-editor/index.md) and its
@@ -28,10 +28,10 @@ template layout:
   text, numeric, temporal, duration, and Boolean rules in one place, complete
   with live validation, references to other published constraints, intersection
   groups, exclusions, admitted-term preview and export, and revision comparisons.
-- **Controlled-term selection.** A single search updates match counts across
-  ontologies, branches, individual terms, value sets, and ontology properties,
-  letting authors inspect releases and return structured selections to a host or
-  to CED.
+- **Controlled-term selection.** In the Template Designer, a single search
+  finds whole ontologies, branches and individual terms. A host can configure
+  [additional search categories](selections.md#understand-constraint-kinds),
+  including ontology properties.
 
 ## How the Components Fit Together
 
@@ -77,7 +77,7 @@ selections through its events:
 
 | Picker Workflow | Result |
 |---|---|
-| Field constraints | A set of ontologies, branches, individual terms, or value sets defining a field's allowed values. |
+| Field constraints | A combination of ontologies, branches and individual terms defining a field's allowed values. |
 | Default term | One term selected within a field's existing constraints. |
 | Ontology property | An object, datatype, or annotation property for the host's semantic mapping workflow. |
 

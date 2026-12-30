@@ -37,10 +37,9 @@ cedarcli git checkout develop
 cedarcli git pull
 ```
 
-Use `main` for the current released branches. To inspect a particular release,
-use its tag in the relevant platform repository, for example
-`git -C "$CEDAR_HOME/cedar-parent" show release-3.0.6:pom.xml`. The public
-npm components use [their own versions](release.md#cedar-3x-release-example).
+Use `main` for the released branches. To inspect a particular release, set `RELEASE_TAG`
+to its full tag name and run `git -C "$CEDAR_HOME/cedar-parent" show "$RELEASE_TAG:pom.xml"`.
+The public npm components use [their own versions](release.md#release-inputs).
 
 To update the released branches across the checkout, run the following commands.
 

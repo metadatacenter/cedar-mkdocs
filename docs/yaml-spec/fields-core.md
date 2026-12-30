@@ -29,10 +29,10 @@ The settings fall into a few groups.
 | `required` | boolean | optional | A value must be supplied. Default false. |
 | `recommended` | boolean | optional | A value is encouraged but not enforced. |
 
-These settings govern answer completeness rather than structural validity: an instance with an
-unfilled required field can still be structurally valid, and in YAML unanswered fields are
-omitted. Static and attribute-value fields carry neither setting, and any default value must
-satisfy the field's constraints.
+An unfilled required field can still be structurally valid. The
+[instance rules](instances-core.md#field-values) describe how YAML represents
+unanswered fields. Static and attribute-value fields carry neither setting, and any
+default value must satisfy the field's constraints.
 
 ### Repetition
 

@@ -69,8 +69,7 @@ records, where each contributor is a repeat of the same element.
 
 The model's semantic grounding comes from controlled terms and reusable value constraints.
 A field may require its value to be a term from a named ontology, from a branch of an
-ontology (with a scope operator and optional depth), from a chosen set of classes, or from a
-curated value set.
+ontology (with a scope operator and optional depth), or from a list of individual terms.
 
 A standalone **value constraint** packages value rules — for text, numbers, dates and times,
 durations, Booleans, or controlled terms — as a versioned artifact that multiple fields can

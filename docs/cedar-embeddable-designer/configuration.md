@@ -79,7 +79,7 @@ these choices in memory for one element, so an author returns to the defaults on
 every reload unless the host stores them.
 
 The `preferences` property and the `preferencesChange` event let a host store
-them. Both were added after CED 0.1.3. CEFD has no preferences.
+them. CEFD has no preferences.
 
 ```javascript
 const key = 'designer-preferences';

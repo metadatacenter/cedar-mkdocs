@@ -38,7 +38,7 @@ Use Angular property bindings, shown by square brackets:
     [config]="ceeConfig"
     [templateObject]="artifact.template"
     [instanceObject]="artifact.instance"
-    (change)="onChange($event)"
+    (metadataChange)="onChange($event)"
   ></cedar-embeddable-editor>
 }
 ```
@@ -69,19 +69,21 @@ save(): void {
 ```
 
 Follow [Save an Instance](templates-and-metadata.md#save-an-instance) for exact
-numeric serialization and server-assigned identifiers. Listen for both `change`
+numeric serialization and server-assigned identifiers. Listen for both `metadataChange`
 and `validationChange` when updating the host's save controls.
 
-Copy the bundle as an Angular asset:
+Include the editor bundle in the Angular build options. Keep any other entries in `assets`.
 
 ```json
-"assets": [
-  {
-    "glob": "cedar-embeddable-editor.js",
-    "input": "node_modules/cedar-embeddable-editor",
-    "output": "/assets"
-  }
-]
+{
+  "assets": [
+    {
+      "glob": "cedar-embeddable-editor.js",
+      "input": "node_modules/cedar-embeddable-editor",
+      "output": "/assets"
+    }
+  ]
+}
 ```
 
 Then load it from `index.html`:

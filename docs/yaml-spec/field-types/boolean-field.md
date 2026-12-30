@@ -27,6 +27,16 @@ An instance stores a typed native boolean literal rather than a string:
     datatype: xsd:boolean
 ```
 
-An unanswered single Boolean field is omitted in YAML. Inside a repeating list, a cleared
-entry is written as `value: null` alongside `datatype: xsd:boolean` so that the entry's
-position is preserved.
+A field without an answer can be absent from `children`. When the instance explicitly
+records a cleared Boolean, both full and compact YAML preserve `value: null` with
+`datatype: xsd:boolean`. This also preserves the position of a cleared entry in a
+repeating field. In the following example the first answer is unset and the second
+answer is false.
+
+```yaml
+  consent-recorded:
+    - datatype: xsd:boolean
+      value: null
+    - datatype: xsd:boolean
+      value: false
+```

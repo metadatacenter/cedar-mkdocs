@@ -55,8 +55,8 @@ BioPortal, continue with [image repositories](#select-the-cedar-image-repositori
 ## Version-Aware Terminology Search
 
 The [embedded value constraint designer and term picker](../cedar-embeddable-value-constraint-designer/first-designer.md)
-needs a version-aware terminology service. To run one locally, first
-[prepare a populated store](https://github.com/metadatacenter/cedar-development/blob/release-3.0.6/ops/VERSIONING-RUNBOOK.md#serving-the-store)
+need a version-aware terminology service. To run one locally, first
+[prepare a populated store](https://github.com/metadatacenter/cedar-development/blob/develop/ops/TERMINOLOGY-RUNBOOK.md#serving-the-store)
 in `$CEDAR_HOME/cedar-term`. Include `catalog.sqlite`, its snapshot files and
 `search-index.sqlite` for searches across vocabularies. Compose mounts this
 directory read-only at `/cedar/term`. Select the **container** path before
@@ -83,7 +83,7 @@ export CEDAR_BASE_IMAGE_PREFIX=nexus.bmir.stanford.edu/docker-cedar-internal
 
 Anonymous reads are enabled for these repositories, so an ordinary installation does not need a
 Nexus login. The values use Docker image syntax, not web addresses: do not add `https://`, an image
-tag, or a trailing slash. The runtime prefix controls the 24 images Compose pulls and starts. The
+tag, or a trailing slash. The runtime prefix controls the 25 images Compose pulls and starts. The
 base prefix identifies the two Java base images used only while constructing images. CLI image
 cleanup covers both prefixes, so keep them unchanged throughout a build and deployment.
 
@@ -109,7 +109,7 @@ cedarcli env status
 
 Before changing modes, the CLI checks that nothing from another topology is still running on the
 same ports. Selecting `docker` or `hybrid` rejects running native backend or infrastructure
-services, and `hybrid` rejects leftover Docker frontend containers while allowing the six native
+services, and `hybrid` rejects leftover Docker frontend containers while allowing the seven native
 frontend servers. Before running `cedarcli mode --clear`, stop whatever the current mode manages
 (native services for `native`, Docker containers for `docker`, or both for `hybrid`, plus the
 optional admin stack via `cedarcli docker stop admin` if it is running). If the saved mode and the

@@ -181,7 +181,7 @@ cee.eventHandler = {
 - `ready` runs once after the first successful render. It is not replayed when a
   handler is attached later.
 - `valueChanged(path, value)` is available for field mutations, although the
-  typed DOM `change` event is preferable when the application also needs
+  typed DOM `metadataChange` event is preferable when the application also needs
   structural changes, validity, or the current report.
 
 Each callback is optional. Unlike configuration and artifact inputs,

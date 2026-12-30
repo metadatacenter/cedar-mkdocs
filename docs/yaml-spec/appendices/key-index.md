@@ -60,7 +60,7 @@ Keys, in alphabetical order, with the page that defines each.
 | `overrideLabel` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
 | `prefLabel` | [Fields: Core Structure](../fields-core.md#semantic-labels), [Instances: Core Structure](../instances-core.md#field-values) |
 | `previousVersion` | [Versioning and Status](../versioning.md) |
-| `propertyIri` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
+| `propertyIri` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration), [Named Attributes](../field-types/attribute-value-field.md#in-an-instance) |
 | `recommended` | [Fields: Core Structure](../fields-core.md) |
 | `regex` | [Text Field](../field-types/text-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `required` | [Fields: Core Structure](../fields-core.md) |
@@ -69,7 +69,8 @@ Keys, in alphabetical order, with the page that defines each.
 | `sourceIri` | [Controlled Term Field](../field-types/controlled-term-field.md), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `sourceName` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `sourceSystem` | [Controlled Term Field](../field-types/controlled-term-field.md), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
-| `sourceUri` | [Controlled Term Field](../field-types/controlled-term-field.md) |
+| `sourceServiceUri` | [Ontologies](../field-types/controlled-term-field.md#an-entire-ontology), [Actions](../field-types/controlled-term-field.md#actions), [Constraint Operands](../value-constraints.md#operands) |
+| `sourceVersion` | [Pinning a Version](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `status` | [Versioning and Status](../versioning.md) |
 | `termBaseIri` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termBaseLabel` | [Controlled Term Field](../field-types/controlled-term-field.md) |
@@ -78,12 +79,10 @@ Keys, in alphabetical order, with the page that defines each.
 | `termIri` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termLabel` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termMaxDepth` | [Controlled Term Field](../field-types/controlled-term-field.md) |
-| `termType` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `timezoneEnabled` | [Temporal Field](../field-types/temporal-field.md), [Reusable Value Constraints](../value-constraints.md) |
-| `to` | [Controlled Term Field](../field-types/controlled-term-field.md#actions) |
-| `type` | [Core Artifact Structure](../core-structure.md#the-type-discriminator) |
+| `type` | [Core Artifact Structure](../core-structure.md#the-type-discriminator), [Value Specifications](../field-types/controlled-term-field.md#value-specifications), [Constraint Operands](../value-constraints.md#operands), [Nested Elements](../instances-core.md#nested-elements) |
 | `unit` | [Numeric Field](../field-types/numeric-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `value` | [Instances: Core Structure](../instances-core.md#field-values), [Annotations](../annotations.md) |
 | `values` | [Field Types](../field-types/index.md), [Controlled Term Field](../field-types/controlled-term-field.md), [Reusable Value Constraints](../value-constraints.md#controlled-term-constraints) |
-| `version` | [Versioning and Status](../versioning.md), [Reusable Value Constraints](../value-constraints.md), [Pinning a Version](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
+| `version` | [Versioning and Status](../versioning.md), [Reusable Value Constraints](../value-constraints.md) |
 | `width` | [Fields: Core Structure](../fields-core.md), [Static Fields](../field-types/static-fields.md) |

@@ -108,14 +108,14 @@ A temporal constraint chooses a case-sensitive `datatype` — `xsd:date`, `xsd:t
 | `datatype` | Allowed `granularity` values |
 | --- | --- |
 | `xsd:date` | `year`, `month`, `day` |
-| `xsd:time` | `hour`, `minute`, `second`, `decimalSecond` |
-| `xsd:dateTime` | `day`, `hour`, `minute`, `second`, `decimalSecond` |
+| `xsd:time` | `hour`, `minute`, `second`, `fractional-second` |
+| `xsd:dateTime` | `day`, `hour`, `minute`, `second`, `fractional-second` |
 
-At clock precision (`hour` through `decimalSecond`), `timezoneEnabled` (boolean) is required.
+At clock precision (`hour` through `fractional-second`), `timezoneEnabled` (boolean) is required.
 At `year`, `month`, or `day` precision — or when `granularity` is omitted — `timezoneEnabled` is
 forbidden.
 
-Legacy datatype-only temporal definitions omit both `granularity` and `timezoneEnabled`, leaving
+Datatype-only temporal definitions omit both `granularity` and `timezoneEnabled`, leaving
 precision and timezone to each bound field. When a constraint states `granularity`, it owns
 precision and timezone while leaving `inputTimeFormat` (`12h` or `24h`) on the bound field.
 
@@ -137,7 +137,7 @@ timezoneEnabled: true
 A duration constraint sets `datatype: xsd:duration` (the full IRI
 `http://www.w3.org/2001/XMLSchema#duration` is also accepted). `coarsestGranularity` and
 `finestGranularity` restrict which units may appear, chosen from `year`, `month`, `day`, `hour`,
-`minute`, `second`, and `decimalSecond` with coarsest ≥ finest in unit size; omit either end to
+`minute`, `second`, and `fractional-second` with coarsest ≥ finest in unit size; omit either end to
 leave it unrestricted.
 
 `minValue` and `maxValue` are valid XSD 1.1 duration literals with `minValue` ≤ `maxValue`. Both
@@ -194,16 +194,16 @@ Each entry in `values` or `exclude` selects one of five operand kinds via `type`
 
 | Entry `type` | Keys | What it contributes |
 | --- | --- | --- |
-| `ontology` | `sourceAcronym`, `sourceName`, optional `sourceUri`, `sourceIri`, `sourceSystem`, `version`, `links`, `termCount` | Every term in a vocabulary. `sourceUri` is optional and never derived automatically. |
-| `branch` | `sourceAcronym`, `sourceName`, `termBaseIri`, `termBaseLabel`, `termMaxDepth` (`>= 0`, `0` = unlimited), optional `operator`, `sourceIri`, `sourceSystem`, `version`, `links` | Terms in an ontology branch. `operator` (valid only on `branch`) selects `is-a` *(default: root and descendants)*, `descendant-of` *(descendants without root)*, or `descendant-leaf` *(leaf descendants with no children)*. |
-| `class` | `sourceAcronym`, `termIri`, `termType` (`class` or `value`), `termLabel`, optional `termDisplayLabel`, `sourceIri`, `sourceSystem`, `version`, `links` | One explicitly named term. |
+| `ontology` | `sourceAcronym`, `sourceName`, optional `sourceServiceUri`, `sourceIri`, `sourceSystem`, `sourceVersion`, `links`, `termCount` | Every term in a vocabulary. `sourceServiceUri` is optional and never derived automatically. |
+| `branch` | `sourceAcronym`, `sourceName`, `termBaseIri`, `termBaseLabel`, `termMaxDepth` (`>= 0`, `0` = unlimited), optional `operator`, `sourceIri`, `sourceSystem`, `sourceVersion`, `links` | Terms in an ontology branch. `operator` (valid only on `branch`) selects `is-a` *(default: root and descendants)*, `descendant-of` *(descendants without root)*, or `descendant-leaf` *(leaf descendants with no children)*. |
+| `term` | `sourceAcronym`, `termIri`, `termLabel`, optional `termDisplayLabel`, `sourceIri`, `sourceSystem`, `sourceVersion`, `links` | One explicitly named term. |
 | `reference` | `id`, `version` | Every term admitted by an exact published revision of another `datatype: iri` value constraint. |
-| `intersection` | `of` (sequence of at least two atomic operands: `ontology`, `branch`, `class`, or `reference`) | Only terms admitted by **every** member of `of`. Valid in both `values` and `exclude`; intersections are one level deep and cannot nest. |
+| `intersection` | `of` (sequence of at least two atomic operands: `ontology`, `branch`, `term`, or `reference`) | Only terms admitted by **every** member of `of`. Valid in both `values` and `exclude`; intersections are one level deep and cannot nest. |
 
-Unlike inline [controlled-term fields](field-types/controlled-term-field.md), standalone value
-constraints do not accept legacy `valueSet` entries or field-level `actions`. Represent
-enumerated value-set members directly as `class` entries, and place every exclusion in the
-top-level `exclude` sequence.
+Use one `term` entry per explicit choice. As on an [inline field](field-types/controlled-term-field.md#individual-terms),
+`sourceAcronym: "LOCAL"` identifies a local value. All other acronyms identify ontology
+classes. This convention also applies inside `of` and `exclude`. Standalone constraints put
+exclusions in `exclude`. Only inline fields use `actions`.
 
 ### Composing With References
 
@@ -218,9 +218,9 @@ definition, a reference states only `type`, `id`, and `version`.
 
 ### Vocabulary Pins and Freeze-on-Publish
 
-While drafting, any `ontology`, `branch`, or `class` operand may leave `version` unset (or set
-`version: "latest"`, the only scalar string accepted), or pin a snapshot explicitly with
-`version: { id, effectiveDate, declaredVersion }` where `id` is required and nonblank.
+While drafting, any `ontology`, `branch`, or `term` operand may leave `sourceVersion` unset (or set
+`sourceVersion: "latest"`, the only scalar string accepted), or pin a snapshot explicitly with
+`sourceVersion: { id, effectiveDate, declaredVersion }` where `id` is required and nonblank.
 
 Vocabularies evolve over time, so publishing a controlled-term value constraint freezes it
 atomically to keep its admitted terms reproducible:
@@ -228,9 +228,9 @@ atomically to keep its admitted terms reproducible:
 - Every unpinned `ontology` and `branch` across `values`, `exclude`, and `intersection.of` is
   resolved and pinned to the active snapshot in CEDAR's terminology store, using one consistent
   release per `(sourceSystem, sourceAcronym)` across the document.
-- Pre-existing pins on `ontology`, `branch`, and `class` entries are verified against the
+- Pre-existing pins on `ontology`, `branch`, and `term` entries are verified against the
   terminology store and preserved unchanged.
-- Unpinned explicit `class` entries are preserved as-is.
+- Unpinned explicit `term` entries are preserved as-is.
 - `reference` entries already identify an immutable published revision and remain unchanged.
 
 ### Complete Controlled-Term Example
@@ -260,21 +260,20 @@ values:
     termBaseLabel: "epithelial cell"
     termMaxDepth: 0
     operator: descendant-of
-    version:
+    sourceVersion:
       id: "a1b2c3d4e5f6"
       effectiveDate: "2026-07-01"
       declaredVersion: "2026-07-01"
   - type: reference
     id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000004"
     version: 2.0.0
-- type: class
+- type: term
   sourceSystem: "bioportal"
   sourceAcronym: "CL"
   sourceIri: "http://purl.obolibrary.org/obo/cl"
   termIri: "http://purl.obolibrary.org/obo/CL_0000540"
-  termType: class
   termLabel: "neuron"
-  version:
+  sourceVersion:
     id: "a1b2c3d4e5f6"
     effectiveDate: "2026-07-01"
     declaredVersion: "2026-07-01"
@@ -282,12 +281,11 @@ exclude:
 - type: reference
   id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000005"
   version: 1.1.0
-- type: class
+- type: term
   sourceSystem: "bioportal"
   sourceAcronym: "CL"
   sourceIri: "http://purl.obolibrary.org/obo/cl"
   termIri: "http://purl.obolibrary.org/obo/CL_0000082"
-  termType: class
   termLabel: "epithelial cell of lung"
 includeInactive: true
 ```
@@ -359,9 +357,8 @@ A bound field follows three strict authoring rules:
   (`minLength`, `maxLength`, `regex`, `unit`, `minValue`, `maxValue`, `decimalPlaces`, `values`,
   `exclude`, `includeInactive`, `actions`, `coarsestGranularity`, `finestGranularity`). Mixing
   inline rules with `constraint` is refused.
-- **Temporal presentation vs. legacy rules:** On a bound temporal field, `inputTimeFormat` stays
-  on the field; `granularity` and `timezoneEnabled` appear on the field only when bound to a legacy
-  datatype-only temporal revision.
+- **Temporal fields** keep `inputTimeFormat` on the field. Specify `granularity` and
+  `timezoneEnabled` on the field only when the constraint defines just the datatype.
 
 ### Resolution, Model Version, and Retention
 
@@ -393,4 +390,4 @@ Standalone value constraints follow the same three serialization levels as other
 | Full | All repository metadata, `modelVersion: 1.7.0`, `status`, `version`, `previousVersion`, `derivedFrom`, and provenance. |
 
 Semantic references — `constraint` on a bound field, `reference` entries inside `values` or
-`exclude`, and terminology `version` pins — are preserved in all three forms.
+`exclude`, and terminology `sourceVersion` pins — are preserved in all three forms.

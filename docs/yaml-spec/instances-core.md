@@ -21,7 +21,7 @@ children:
 Which keys a field's value carries depends on the kind of value. A plain literal carries
 just `value`. A typed literal adds `datatype` (numbers, temporal values, durations, and
 Booleans). A controlled term carries `id` with a `label`, and may also carry `notation`
-and fill-time vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`).
+and fill-time vocabulary provenance (`sourceSystem`, `sourceIri`, and `sourceVersion`).
 
 ```yaml
 type: instance
@@ -44,9 +44,9 @@ children:
     label: "eyelid disease"
 ```
 
-Write string, numeric, temporal, and duration answers as strings, while native Boolean answers
-(`datatype: xsd:boolean`) use YAML booleans (`true` or `false`, or `null` when cleared in a
-repeating list). Language-tagged strings add `language` alongside `value` (for example
+Write text, numeric, temporal and duration answers as strings. A [Boolean answer](field-types/boolean-field.md)
+uses `datatype: xsd:boolean` with `true`, `false` or an explicit `null` for a cleared value.
+Language-tagged strings add `language` alongside `value` (for example
 `value: "Étude"` with `language: "fr"`). Omit `language` when unknown. A populated
 literal may have a language tag or a datatype, never both. Keep `label` for answers
 that identify a resource. Links and external-authority answers use `id`. A single
@@ -56,9 +56,12 @@ identifies its RDF class (literal values cannot carry `instanceType`, and resour
 carry `datatype`). Both `id` and `instanceType` must be absolute IRIs; keywords such as `@id` are
 not valid class names.
 
-Both full and compact YAML omit unanswered fields declared by the template when they have
-no label or notation, even when they have a datatype. A [named attribute](field-types/attribute-value-field.md#in-an-instance)
-with its own `propertyIri` keeps that mapping because the template cannot restore it.
+Both full and compact YAML omit empty template fields that have no value, identifier,
+label or notation. A datatype alone does not preserve an empty field. Two cases carry
+extra information. A cleared Boolean keeps its explicit `null`, and a
+[named attribute](field-types/attribute-value-field.md#in-an-instance) keeps its
+`propertyIri` because the template cannot restore that mapping.
+
 When validating an instance or exporting it to RDF, supply the template to restore child
 property mappings and the declared field structure. Although YAML readers accept a nonempty
 list of types on a single answer, CEDAR field definitions permit only one datatype per
@@ -85,26 +88,26 @@ preferred label in a vocabulary constraint belongs on the field definition.
 
 A term or identifier value drawn from a controlled vocabulary or external authority can record
 where the value came from and which vocabulary release supplied it directly on the answer using
-`sourceSystem`, `sourceIri`, and `version`, placed after `language` in both full and compact
+`sourceSystem`, `sourceIri`, and `sourceVersion`, placed after `language` in both full and compact
 YAML.
 
 | Key | Value | Presence | Meaning |
 | --- | --- | --- | --- |
 | `sourceSystem` | string | optional | The service or registry that supplied the term (for example `"bioportal"`, `"orcid"`, `"ror"`). |
 | `sourceIri` | IRI | optional | The canonical IRI of the source vocabulary or authority. |
-| `version` | mapping | optional | The resolved vocabulary release that answered at fill time. |
-| `version.id` | string | required in `version` | Content hash identifying the exact snapshot within `sourceIri`. |
-| `version.effectiveDate` | string | optional | Release or ingest calendar date of the snapshot (quote date-like values in YAML). |
-| `version.declaredVersion` | string | optional | Version label declared by the upstream vocabulary, when present. |
+| `sourceVersion` | mapping | optional | The resolved vocabulary release that answered at fill time. |
+| `sourceVersion.id` | string | required in `sourceVersion` | Content hash identifying the exact snapshot within `sourceIri`. |
+| `sourceVersion.effectiveDate` | string | optional | Release or ingest calendar date of the snapshot (quote date-like values in YAML). |
+| `sourceVersion.declaredVersion` | string | optional | Version label declared by the upstream vocabulary, when present. |
 
 All provenance keys are optional and require an `id` on the field value; a value without `id`
 cannot carry provenance. Unversioned external authorities such as ORCID, ROR, and RRID record
-`sourceSystem` and `sourceIri` without `version`. Provenance keys remain in the instance
+`sourceSystem` and `sourceIri` without `sourceVersion`. Provenance keys remain in the instance
 document and are omitted when exporting an instance to RDF.
 
-The following complete YAML instance shows vocabulary provenance on a top-level controlled-term
-answer, inside a repeated element, alongside an unversioned external authority answer and a
-plain legacy term without provenance.
+The following instance records vocabulary provenance on a top-level answer and inside a
+repeated element. It also includes an unversioned external authority and a term without
+provenance.
 
 ```yaml
 type: instance
@@ -118,7 +121,7 @@ children:
     notation: "DOID:9351"
     sourceSystem: "bioportal"
     sourceIri: "http://purl.obolibrary.org/obo/doid"
-    version:
+    sourceVersion:
       id: "63ef56df1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5"
       effectiveDate: "2026-07-01"
       declaredVersion: "2026-06-30"
@@ -135,7 +138,7 @@ children:
         notation: "NCBITaxon:9606"
         sourceSystem: "bioportal"
         sourceIri: "http://purl.obolibrary.org/obo/ncbitaxon"
-        version:
+        sourceVersion:
           id: "b7c1d2e3f4a5968778695a4b3c2d1e0f9a8b7c6d5e4f30211203f4e5d6c7b8a9"
           effectiveDate: "2025-12-05"
           declaredVersion: "1.40"
@@ -168,6 +171,23 @@ its `id` and `label`.
   - id: "http://purl.obolibrary.org/obo/DOID_10763"
     label: "hypertension"
 ```
+
+Both full and compact YAML omit empty literal and IRI entries in a repeating field.
+For example,
+the JSON array `[{"@value": null}, {"@value": "genomics"}]` produces this one-entry list
+under `children`.
+
+```yaml
+  keywords:
+  - value: "genomics"
+```
+
+An empty object (`{}`) in a list of controlled terms is also omitted. The remaining
+answers keep their relative order. Converting the YAML back to JSON places
+`"genomics"` at index 0 because the YAML records no position for the empty entry.
+If no entries remain, the field is omitted. A [cleared Boolean](field-types/boolean-field.md)
+keeps its position, and a [repeating element](#nested-elements) preserves each occurrence,
+including empty ones.
 
 ## Nested Elements
 

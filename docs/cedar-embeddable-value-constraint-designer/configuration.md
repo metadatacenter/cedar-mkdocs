@@ -62,7 +62,7 @@ Set the service and selection mode before assigning a query:
 |---|---|
 | `terminologyBaseUrl` | Base URL of the CEDAR terminology service, as an absolute `http` or `https` URL or a path such as `/terminology/`. Set it explicitly. |
 | `query` | Search text; assigning it starts or updates the search. |
-| `termTypes` | Enabled categories: `ontology`, `branch`, `class`, `valueSet`, or `property`. By default, `constraints` mode enables all five, `constraint` mode enables all except `property`, and `term` mode enables only `class`; passing `[]` enables none. |
+| `termTypes` | Enabled categories: `ontology`, `branch`, `class`, or `property`. By default, `constraints` mode enables all four, `constraint` mode enables all except `property`, and `term` mode enables only `class`; passing `[]` enables none. |
 | `maximumTerms` | Optional positive whole-number limit on table entries. |
 | `constraintSet` | Existing constraints, actions, and optional `includeInactive` flag to edit in the table workflow. |
 | `selectionMode` | `constraints`, `constraint`, or `term`; see [Controlled-Term Selections](selections.md). |

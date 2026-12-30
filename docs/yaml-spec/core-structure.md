@@ -44,7 +44,7 @@ isBasedOn: "https://repo.metadatacenter.org/templates/7b8977e"
 Quoted and plain strings carry the same model value, and readers accept both. The canonical CEDAR
 writers use plain scalars only for structural values whose complete vocabulary CEDAR controls:
 `type`, `modelVersion`, `status`, `version`, `datatype`, `action`, `granularity`, `coarsestGranularity`,
-`finestGranularity`, `termType`, `operator`, and
+`finestGranularity`, `operator`, and
 `inputTimeFormat`. A value must also be a recognized member for that key; `version` and
 `modelVersion` must have the three-part form `N.N.N`.
 

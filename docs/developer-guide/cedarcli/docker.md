@@ -27,12 +27,11 @@ cedarcli docker status
 want Docker to check the registry again, or `--pull never` when the selected images must come only
 from the local cache.
 
-Select a verified train by ID to reproduce a specific deployment. For example,
-CEDAR 3.0.6 used `3.0.6-dev.20261211.1429`. A Git release tag such as
-`release-3.0.6` identifies the tooling. Supply the train ID for the images.
+To reproduce a deployment, set `TRAIN_ID` to the verified train's identifier.
+The train selects the application images. A Git release tag selects the tooling.
 
 ```bash
-cedarcli docker start all --train 3.0.6-dev.20261211.1429 --pull missing --timeout 1800
+cedarcli docker start all --train "$TRAIN_ID" --pull missing --timeout 1800
 ```
 
 `cedarcli docker status` renders one grouped table for infrastructure, microservices, and, in full

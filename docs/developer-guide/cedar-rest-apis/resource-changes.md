@@ -1,8 +1,7 @@
 # Resource Changes and API Conventions
 
-These examples use the CEDAR 3.0.13 resource and terminology APIs. Check the
-target deployment's [interactive reference](interactive-api.md) before migrating
-a client from an earlier release.
+Check the [interactive reference](interactive-api.md) for the resource and terminology
+services on your deployment.
 
 ## Names and Identifiers
 
@@ -18,10 +17,10 @@ other; authorization, ownership, and conditional-write rules are identical.
 
 The matching type-qualified selector also works as one encoded path segment, for example
 `groups%2F<UUID>` on a group route or `categories%2F<UUID>` on a category route. A selector naming
-the wrong resource type is rejected with 400. A full IRI is preserved exactly, including its host;
-UUID shorthand resolves within the current deployment and must not be used to retarget a historical
-IRI. Responses retain the stored full IRI. The dedicated `/categories/root` and `/categories/tree`
-reads and protections for the root category and built-in groups are unchanged.
+the wrong resource type is rejected with 400. UUID shorthand resolves within the current
+deployment. To address a resource on a different repository base, send the full IRI.
+Responses preserve the stored IRI, including its host. Use `/categories/root` and
+`/categories/tree` to read the root category and the category hierarchy.
 
 This path convention does not change identifiers inside JSON bodies. Preserve identifiers returned
 by the API there. User and terminology routes have their own identifier types, described in their
@@ -103,12 +102,6 @@ or compact YAML. All other artifact types must be submitted as JSON — non-obje
 unconvertible JSON-LD returns 400 — and convert to `jsonld`, `json`, or `rdf-nquad` (to fetch a
 stored artifact as YAML, call its `GET` endpoint with `format=yaml`).
 
-The older command routes (`/command/validate`, `/command/convert`,
-`/command/check-update-template/{id}`, `/command/publish-create-draft-template/{id}`,
-`/command/inclusions-subgraph-preview`, and `/command/inclusions-subgraph-update`) were retired in
-3.0.6, as were the legacy rename, ownership, DOI, and publication command routes now handled by the
-`PATCH` endpoints above.
-
 ## Categories and Users
 
 Attach or detach categories on an artifact with `POST /command/attach-categories` and
@@ -135,10 +128,10 @@ under `GET /versions/current`, which accepts `source_acronym`, `term_iri`, or `c
 an optional `source_system`, defaulting to `bioportal`), or `source_acronym` together with
 `term_iri` to find the latest local release of that source containing that exact term.
 
-Starting in 3.0.6, `GET /search/hierarchy` rejects legacy camelCase query parameters with 400, and
-`POST /bioportal/validate-term` rejects the former `iri` request key. Send `termIri` (or `system`
-and `code`, with optional `version` and `codeMapping`) alongside `valueConstraints`, while keeping
-`termUri` inside any `_valueConstraints.actions` entries where the artifact model requires it.
+Use snake_case query parameters for `GET /search/hierarchy`. For
+`POST /bioportal/validate-term`, send `termIri` or the pair `system` and `code`
+(with optional `version` and `codeMapping`) alongside `valueConstraints`.
+An action in `_valueConstraints.actions` identifies its term with `termUri`.
 
 ### Verify a Term
 
@@ -146,7 +139,7 @@ Use the [terminology service address](authentication.md) to check the exact
 term (by `termIri`, or by `system` and `code` with optional `version` and `codeMapping`) against
 the field's constraints. In the request body, `valueConstraints`
 contains the contents of the field's `_valueConstraints` object — either grouped constraints
-(`ontologies`, `branches`, `classes`, `valueSets`, optional `actions`) or a composed rule
+(`ontologies`, `branches`, `classes`, optional `actions`) or a composed rule
 (`values` and optional `exclude`), with optional `includeInactive` and branch operators (`is-a`,
 `descendant-of`, `descendant-leaf`). This example
 checks membership in the Cell Ontology.
@@ -164,8 +157,7 @@ curl "$CEDAR_TERMINOLOGY_API/bioportal/validate-term" \
         "uri": "https://data.bioontology.org/ontologies/CL"
       }],
       "branches": [],
-      "classes": [],
-      "valueSets": []
+      "classes": []
     }
   }'
 ```
