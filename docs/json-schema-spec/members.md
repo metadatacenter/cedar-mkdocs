@@ -34,7 +34,7 @@ to those common keys.
 | --- | --- |
 | Template or element | `@context`, `properties` and `required`. Each child sits under its own key in `properties`. |
 | Literal field | `@context`, `properties` and `_valueConstraints`. Use `required` for the value keys. A bound field also carries `_valueConstraintRef`. |
-| IRI field | `@context`, `properties` and `_valueConstraints`. The answer may be empty, so the writer omits `required`. |
+| IRI field | `@context`, `properties` and `_valueConstraints`. The answer may be empty, so the writer omits `required`. A bound controlled-term field also carries `_valueConstraintRef`. |
 | Static field | The meta-schema allows `@context` and `properties`. The field collects no answer. |
 | Attribute-value field | `@context`. The group lists names. Its parent defines the answer shape. |
 | Standalone value constraint | `@context` and `_valueConstraints`. It has no JSON Schema wrapper or `_ui`. |
@@ -130,17 +130,17 @@ The [YAML representation](../yaml-mapping.md) puts a declared child's mapping in
 ## Downloadable Meta-Schemas
 
 These files are the Draft 4 inputs to the validator at revision
-[`b15456f`](https://github.com/metadatacenter/cedar-model-validation-library/tree/b15456f/src/main/resources).
-The [manifest](schemas/b15456f/manifest.json) gives the full revision and SHA-256
+[`68e04ec`](https://github.com/metadatacenter/cedar-model-validation-library/tree/68e04ec/src/main/resources).
+The [manifest](schemas/68e04ec/manifest.json) gives the full revision and SHA-256
 digest of each file. The revision identifies these validation rules independently
 of an artifact's `schema:schemaVersion`.
 
 | Check | Meta-schema |
 | --- | --- |
-| Container | [Template](schemas/b15456f/template-meta-schema.json) or [element](schemas/b15456f/element-meta-schema.json) |
-| Field | [Literal](schemas/b15456f/literal-field-meta-schema.json), [IRI](schemas/b15456f/iri-field-meta-schema.json) or [static](schemas/b15456f/static-field-meta-schema.json) |
-| Repeated field, including an attribute-value group | [Multi-instance field](schemas/b15456f/multi-instance-field-meta-schema.json) |
-| Reusable constraint | [Standalone value constraint](schemas/b15456f/value-constraint-meta-schema.json) |
+| Container | [Template](schemas/68e04ec/template-meta-schema.json) or [element](schemas/68e04ec/element-meta-schema.json) |
+| Field | [Literal](schemas/68e04ec/literal-field-meta-schema.json), [IRI](schemas/68e04ec/iri-field-meta-schema.json) or [static](schemas/68e04ec/static-field-meta-schema.json) |
+| Repeated field, including an attribute-value group | [Multi-instance field](schemas/68e04ec/multi-instance-field-meta-schema.json) |
+| Reusable constraint | [Standalone value constraint](schemas/68e04ec/value-constraint-meta-schema.json) |
 
 To check an instance, use the actual template or element as its schema.
 Enable format checks and apply the [model validation rules](../developer-guide/cedar-artifact-validation-architecture.md)
