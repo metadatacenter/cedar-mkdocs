@@ -80,7 +80,21 @@ curl --get "$CEDAR_API/search" \
   --data-urlencode "sharing=shared-with-everybody" \
   --data-urlencode "min_version=1" \
   --data-urlencode "max_version=1" \
+  --data-urlencode "created_after=2026-01-01T00:00:00Z" \
   --data-urlencode "sort=-version" \
+  --data-urlencode "limit=20"
+```
+
+Example targeting title text, ownership, and OpenView visibility:
+
+```bash
+curl --get "$CEDAR_API/search" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  --data-urlencode "q=cancer" \
+  --data-urlencode "q_fields=name" \
+  --data-urlencode "owned_by=me" \
+  --data-urlencode "is_open=true" \
+  --data-urlencode "publication_status=bibo:published" \
   --data-urlencode "limit=20"
 ```
 
@@ -404,6 +418,18 @@ curl --get "$CEDAR_API/search" \
   --data-urlencode 'q=[pv]=Yes AND [pv]=No' \
   --data-urlencode "resource_types=value-constraint" \
   --data-urlencode "value_count=2"
+```
+
+This request finds published standalone value constraints drawing from `NCIT` via an ontology or
+branch rule (including rules above the 1,000-term expansion cap):
+
+```bash
+curl --get "$CEDAR_API/search" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  --data-urlencode "resource_types=value-constraint" \
+  --data-urlencode "publication_status=bibo:published" \
+  --data-urlencode "term_source=NCIT" \
+  --data-urlencode "rule_kind=ontology,branch"
 ```
 
 `/search-deep` (including continuations) accepts all of these parameters. `value_count`
