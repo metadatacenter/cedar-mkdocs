@@ -16,10 +16,12 @@ More advanced search patterns, using wildcards and boolean expressions (with AND
 
 A search covers every resource you can open, whichever folder you start it from, so it can return
 more than you want to scan. You can limit it to resources that have been shared. Click **Shared with
-Me** in the left sidebar to search the resources shared with you or with a group you belong to, or
-**Shared with Everyone** to search those shared with every CEDAR user. A resource shared in both ways is
-found in both. Then type the search string as before. Your searches stay within that set until you click
-**Home**.
+Me** in the left sidebar to browse folders and artifacts shared directly with you or with a group
+you belong to, or **Shared with Everyone** to browse those shared directly with every CEDAR user.
+Browsing those views shows the directly shared folders and artifacts rather than flattening every
+nested item out of its folder; typing a search string or applying a content filter then searches
+across all matching resources inside those shared folders too. A resource shared in both ways is
+found in both. Your searches stay within that set until you click **Home**.
 
 The menus above the results narrow them further. **Type** keeps
 [the types of resource you choose](#constraining-the-results-by-type), and **Last modified** keeps the
@@ -210,9 +212,19 @@ local terminology store expands them to 1,000 terms or fewer. Rules that admit m
 terms, or draw from external vocabularies not held locally, are not expanded into the search index,
 though a branch can still be found by its root term.
 
-When searching through the REST API, you can also narrow results by exact or bounded answer count
-(`value_count`, `min_values`, and `max_values`) — for example, to find constraints with just two permitted answers, such as Yes and No. See
-[Find Value Constraints](../developer-guide/cedar-rest-apis/working-with-artifacts.md#find-value-constraints).
+When searching through the REST API (`/search` and `/search-deep`), you can also narrow results
+by exact or bounded answer count (`value_count`, `min_values`, and `max_values`, including uncapped
+totals above 1,000 when reported by terminology expansion), vocabulary or code-system acronym
+(`term_source`), source system (`source_system`), rule shape (`rule_kind`), targeted text fields
+(`q_fields`), semantic version ranges (`min_version`, `max_version`, and `sort=version`), creation
+or modification timestamps (`created_after`/`created_before`, `modified_after`/`modified_before`),
+owner or creator (`owned_by`, `created_by`, `sharing=owned-by-me`), multiple categories
+(`category_id` with `category_match`), recursive folder scope (`folder_id`), OpenView visibility
+(`is_open`), or composable template-instance queries (`is_based_on` with `q`, general filters, and
+up to 10 paired `boolean_path`/`boolean_answer` predicates). Each coded hit also returns
+`valueCount`, `termSources`, and `answersExpanded` alongside any `matchedValues` snippets. See
+[Working With Artifacts](../developer-guide/cedar-rest-apis/working-with-artifacts.md#find-the-template-you-need)
+and [Find Value Constraints](../developer-guide/cedar-rest-apis/working-with-artifacts.md#find-value-constraints).
 
 ## Advanced Searching - Patterns
 

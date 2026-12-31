@@ -142,10 +142,14 @@ An offset tells the server how many rows to skip, so a deep page costs as much a
 it. Two listings are too large for that to be affordable, and page instead with a cursor that records
 where the previous page ended. They are the stated exceptions to offset paging.
 
-**Deep search on the resource server.** `/search-deep` can walk the whole repository. A client starts
-a walk with `continuation=start`, and each page answers with a `continuation` token to send for the
-next one. The token belongs to the user and the search that produced it. A token sent by another user,
-or with a different query, is refused with 400. A walk may change its `limit` between pages.
+**Deep search on the resource server.** Shallow `/search` enforces the 10,000-row OpenSearch result
+window (`offset + limit <= 10,000`) uniformly across all search views (including `sharing` views and
+`is_based_on`), and suppresses `next` and `last` links whose page would exceed that window so it
+never emits links it will reject with 400. `/search-deep` can walk the whole repository. A client starts a walk with
+`continuation=start`, and each page answers with a `continuation` token to send for the next one. The
+token belongs to the user, query, sort, and all active filters that produced it. A token sent by
+another user, or with any changed query, sort, or filter parameter, is refused with 400. A walk may
+change its `limit` between pages.
 
 **The monitor's raw log query.** `POST /logs/query` returns raw log rows newest first. When more rows
 remain, the result carries a `nextCursor` in the form `<timestamp>,<id>`, which the client sends back

@@ -39,21 +39,63 @@ the result contains only resources that the account identified by the API key ma
 resources shared directly, through a group, or through a folder. The result provides the stable
 identifiers needed for later requests.
 
-`/search` and `/search-deep` also accept `is_based_on` to list instances of a specific template
-revision (optionally narrowed with `boolean_path` and `boolean_answer`), and ISO-8601
-`modified_after` (inclusive) and `modified_before` (exclusive) bounds.
+`/search` and `/search-deep` execute all search views uniformly on OpenSearch (only `?id=`
+single-resource lookup and `?mode=special-folders` remain graph-backed, and refuse incompatible
+indexed-only filters with `400`). Shallow `/search` enforces
+a 10,000-row result window (`offset + limit <= 10,000`) across all search views and omits `next` and
+`last` links past that window; to walk beyond
+10,000 rows, use `/search-deep?continuation=start` and follow each response's `continuation` token.
 
-Combine `category_id` with `sharing=shared-with-me` or `sharing=shared-with-everybody`
-to return their intersection. Both `/search` and `/search-deep` apply these filters before sorting,
-pagination and `totalCount`. Omitting `q` and supplying `q=*` produce the same matching set for
-this combination. An unknown category returns an empty list with `totalCount: 0`. A `category_id`
-that is not the full identifier of a category, such as a UUID alone, returns `400 Bad Request`.
+All search parameters apply identically to `/search` and `/search-deep` and are evaluated before
+sorting, pagination, and `totalCount`:
+
+| Parameter | Format & Semantics |
+| --- | --- |
+| `q` | Free-text query (names, descriptions, versions, identifiers), `field:value` predicates, or `[pv]`/`[pv]=` answer predicates. Supports phrases, `*`/`?`, `AND`, `OR`, `NOT`, and parentheses. |
+| `q_fields` | Comma-separated or repeated: `name`, `description`, `identifier`. Restricts plain (unprefixed) text terms in `q` to the named fields; does not restrict `[pv]` or `field:value` predicates. Cannot combine with `id` or `mode`. |
+| `resource_types` | Comma-separated: `folder`, `field`, `element`, `template`, `instance`, `value-constraint`. |
+| `version` | Version selector for schema artifacts: `latest`, `latest-by-status`, or `all`. |
+| `publication_status` | `bibo:draft`, `bibo:published`, or `all`. When set to `bibo:draft` or `bibo:published`, **non-versioned resources (folders and instances) are excluded**; only schema artifacts carrying that status are returned. |
+| `min_version`, `max_version` | Inclusive semantic version bounds (`M`, `M.m`, or `M.m.p`; segments `0..2147483647`, no leading zeros). For `min_version`: `M` means `>= M.0.0` and `M.m` means `>= M.m.0`. For `max_version`: `M` means `<= M.2147483647.2147483647` (e.g. `max_version=0` matches all `0.x.x` versions; `min_version=1&max_version=1` matches all `1.x.x` versions) and `M.m` means `<= M.m.2147483647`. Excludes folders and instances. Orthogonal to `version`. Cannot combine with `id`, `is_based_on`, or `mode`. |
+| `sort` | Comma-separated: `name`, `lastUpdatedOnTS`, `createdOnTS`, `version`, `foldersFirst` (prefix `-` for descending). `version` sorts numerically by semantic version with unversioned resources last. Text searches without `sort` rank by best match. |
+| `created_after`, `created_before` | ISO-8601 instants (`created_after` inclusive, `created_before` exclusive, e.g. `2026-11-25T00:00:00Z`). Cannot combine with `id` or `mode`. |
+| `modified_after`, `modified_before` | ISO-8601 instants (`modified_after` inclusive, `modified_before` exclusive). |
+| `sharing` | `shared-with-me`, `shared-with-everybody`, or `owned-by-me` (resources owned by the caller). Plain `shared-with-me` and `shared-with-everybody` browse requests (no `q` and no content/advanced filters) return only directly shared folders and artifacts without flattening descendants; adding `q` (including `q=*`) or any content/advanced filter searches all matching descendants inside shared folders. |
+| `owned_by`, `created_by` | Repeatable or comma-separated user identifiers (UUID, `users/<uuid>`, `me`, or full user IRI; up to 20 values, ORed within each parameter). Cannot combine with `id` or `mode`. |
+| `category_id`, `category_match` | Repeatable or comma-separated full `http(s)` category IRIs (up to 20). Non-URI values return `400`. When multiple categories are supplied, `category_match=any` (default, OR) or `category_match=all` (AND) controls matching. A single `category_id` also populates `categoryName` and `categoryPath` on the response. |
+| `is_based_on` | Template UUID, `templates/<uuid>`, or full IRI. Returns instances of that template revision. **Composes freely** with `q`, `category_id`, `category_match`, `sharing`, `owned_by`, `created_by`, `created_*`, `modified_*`, `folder_id`, `is_open`, and 1–10 paired `boolean_path`/`boolean_answer` predicates (ANDed). Refuses non-instance `resource_types`, `id`, `mode`, `datatype`, `value_count`/`min_values`/`max_values`, `term_source`, `source_system`, `rule_kind`, `min_version`/`max_version`, or non-`all` `version`/`publication_status` with `400`. |
+| `boolean_path`, `boolean_answer` | Paired structural JSON Pointer(s) and Boolean state (`true`, `false`, `answered`, `unanswered`), repeatable 1–10 times with `is_based_on`; pairs are ANDed. |
+| `folder_id` | Folder UUID, `folders/<uuid>`, or full IRI. Requires read access on the requested folder and matches readable resources anywhere beneath it; missing and unreadable folders return identical empty `200` responses without disclosing existence or directly shared descendants. Cannot combine with `id` or `mode`. |
+| `is_open` | Literal `true` or `false`. Matches resources publicly readable on OpenView, either directly or through an open ancestor folder. Non-boolean values return `400`. Cannot combine with `id` or `mode`. |
+| `datatype`, `value_count`, `min_values`, `max_values`, `term_source`, `source_system`, `rule_kind` | Value-constraint and coded-field filters (see [Find Value Constraints](#find-value-constraints)). Cannot combine with `id`, `is_based_on`, or `mode`. |
+
+Example combining categories, sharing, version bounds, and creation window:
 
 ```bash
 curl --get "$CEDAR_API/search" \
   -H "Authorization: apiKey $CEDAR_API_KEY" \
-  --data-urlencode "category_id=<CATEGORY_ID>" \
+  --data-urlencode "category_id=<CATEGORY_ID_1>" \
+  --data-urlencode "category_id=<CATEGORY_ID_2>" \
+  --data-urlencode "category_match=all" \
   --data-urlencode "sharing=shared-with-everybody" \
+  --data-urlencode "min_version=1" \
+  --data-urlencode "max_version=1" \
+  --data-urlencode "sort=-version" \
+  --data-urlencode "limit=20"
+```
+
+Example composing `is_based_on` with text search, folder scope, and two Boolean predicates:
+
+```bash
+curl --get "$CEDAR_API/search" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  --data-urlencode "is_based_on=<TEMPLATE_ID>" \
+  --data-urlencode "q=disease:CRC" \
+  --data-urlencode "folder_id=<FOLDER_ID>" \
+  --data-urlencode "boolean_path=/Samples/Frozen" \
+  --data-urlencode "boolean_answer=true" \
+  --data-urlencode "boolean_path=/Samples/Consent" \
+  --data-urlencode "boolean_answer=answered" \
   --data-urlencode "limit=20"
 ```
 
@@ -348,8 +390,13 @@ default best-match order standalone value constraints and compact lists rank ahe
 and catch-all lists.
 
 To filter by exact or bounded answer cardinality, add `value_count` or `min_values`/`max_values`
-(each an integer ≥ 1, counted before paging). This request finds standalone value constraints whose
-entire answer set is exactly *Yes* and *No*:
+(each an integer ≥ 1, counted before paging, including uncapped totals above 1,000 when reported
+by terminology expansion). You can also filter value constraints and fields by vocabulary acronym
+(`term_source`, e.g. `NCIT,HP,LOINC`, case-insensitive — matches even whole-ontology and unexpanded
+rules exceeding 1,000 terms), terminology source system (`source_system`, e.g. `bioportal,fhir,comptox`),
+and rule shape (`rule_kind`: `enumerated`, `branch`, `ontology`, `value-set`, `reference`,
+`intersection`). This request finds standalone value constraints whose entire answer set is
+exactly *Yes* and *No*:
 
 ```bash
 curl --get "$CEDAR_API/search" \
@@ -359,14 +406,18 @@ curl --get "$CEDAR_API/search" \
   --data-urlencode "value_count=2"
 ```
 
-`/search-deep` (including continuations) accepts the same cardinality parameters. `value_count`
+`/search-deep` (including continuations) accepts all of these parameters. `value_count`
 cannot be combined with `min_values` or `max_values`, `min_values` cannot exceed `max_values`, and
-none of them can be combined with `id`, `is_based_on`, or `mode` (invalid combinations return
-`400 Bad Request`). Constraints exceeding the 1,000-term indexing cap have no indexed `valueCount`
-and do not match cardinality filters.
+none of `datatype`, `value_count`, `min_values`, `max_values`, `term_source`, `source_system`, or
+`rule_kind` can be combined with `id`, `is_based_on`, or `mode` (invalid combinations return
+`400 Bad Request`). Unexpanded constraints whose total count is unknown or capped have no indexed
+`valueCount` and do not match cardinality filters, but still match `term_source`, `source_system`,
+and `rule_kind`.
 
-Each indexed value-constraint or field hit carries `valueCount` when known and, for `[pv]` queries,
-up to three `matchedValues` snippets showing which answers matched without returning the full list.
+Each indexed value-constraint or field hit carries `valueCount` when known (including uncapped totals
+above 1,000), `termSources` (cited vocabulary acronyms), `answersExpanded` (`true` when every admitted
+answer is indexed, `false` for unexpanded or over-cap rules), and, for `[pv]` queries, up to three
+`matchedValues` snippets showing which answers matched without returning the full list.
 `[pv]` with no answer directly after it returns `400 Bad Request`.
 [Finding Resources](../../user-guide/finding-resources.md#advanced-searching-listed-answers)
 describes the query forms.
