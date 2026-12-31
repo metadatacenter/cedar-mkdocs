@@ -205,7 +205,9 @@ Two checks read continuous integration rather than artifacts. `cedarcli check ci
 state at every `develop` head a train would capture, and `cedarcli check ci-env` compares each Java
 repository's CI environment block against the one its tests require, rewriting the copies that have
 drifted under `--apply`. `cedarcli check main` is separate again: it names any repository whose
-`main` has changed files that `develop` has not, which a release would otherwise replace.
+`main` has changed files that `develop` has not, which a release would otherwise replace. It also
+reports the repositories whose `main` lacks a GitHub ruleset that should protect it. That report does
+not affect the exit code.
 
 Use `cedarcli check versions` before coordinated publication or release work. Run
 `cedarcli check openapi` after changing any REST resource annotation and before dispatching a train,

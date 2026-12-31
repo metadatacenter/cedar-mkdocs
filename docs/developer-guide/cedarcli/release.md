@@ -204,7 +204,9 @@ and running CI cannot be accepted, and there is no flag that skips the check for
 identity for CEDAR's Nexus registry, the release version is unused in every repository and absent
 from the target Maven and npm namespaces, and each remote accepts a dry-run push of every ref it
 will later receive: `main`, `develop`, `release/pre-<version>`, the release tag, and, where
-applicable, `release/post-<next-version>`.
+applicable, `release/post-<next-version>`. GitHub evaluates no rule against a dry-run push, so the CLI
+also reads the rules GitHub applies to `main` in each repository. It refuses a repository whose rules
+would refuse the release's push, or whose answer GitHub hides or does not give.
 Nexus authorization cannot be inferred from the variables being present, because Nexus reads fall
 back to anonymous and succeed either way. The CLI prefers `BMIR_NEXUS_USERNAME` and
 `BMIR_NEXUS_PASSWORD` when both are set; otherwise it reads the `bmir-nexus-releases` server entry
