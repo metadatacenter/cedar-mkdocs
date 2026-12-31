@@ -102,6 +102,9 @@ list — across the combined matches before computing `totalCount` and slicing p
 pages reflect the filtered results. Because integrated retrieval enumerates sources directly rather
 than ranking search matches, the two routes can return terms in different orders.
 
+An integrated search that does not finish within the server's time limit, 25 seconds by default,
+returns `503 Service Unavailable` and no results. The same request can be sent again.
+
 When sending term IRIs in JSON request bodies to integrated search or retrieval, supply the raw
 absolute IRI. Characters such as `+` and literal percent escapes such as `%2B` are
 preserved. GET routes that carry a term IRI in the URL path — such as class
