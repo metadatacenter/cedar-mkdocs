@@ -1,8 +1,9 @@
 # Core Artifact Structure
 
 An artifact opens with keys that describe what it is and give its name and identity.
-The first three examples use [compact YAML](minimal-and-full.md). Select
-[compact mode](#model-version) to read them without a model version.
+The examples below show the start of a document. The first three use
+[compact YAML](minimal-and-full.md), which retains the root `id` and omits
+`modelVersion`. Select [compact mode](#model-version) to read these schemas.
 
 ```yaml
 type: text-field
@@ -39,27 +40,45 @@ id: "https://repo.metadatacenter.org/template-instances/1f9a2b3"
 isBasedOn: "https://repo.metadatacenter.org/templates/7b8977e"
 ```
 
+## Document Syntax
+
+A CEDAR document contains one YAML mapping. Keys are case-sensitive and must be
+unique within their mapping. Write each key as a scalar name. Mapping order
+has no effect on the meaning of the keys. The order of a sequence can matter,
+as it does for the fields on a form or the occurrences of an element.
+
+CEDAR reads YAML 1.2 core scalars. A quoted `"true"` is text, whereas `true` is
+a Boolean. Quote strings that look like numbers, Booleans or nulls, including
+identifiers with leading zeros. Write counts as integers, so `minItems: 3`
+uses the right type. An alias must refer to an earlier anchor and cannot
+introduce a cycle. Readers limit nesting and alias expansion. Custom tags and
+merge semantics are outside the CEDAR format.
+
+Leave out an optional key when it has no value. An empty mapping (`{}`), an
+empty sequence (`[]`) or a key followed by a blank value is not a placeholder.
+For example, a template with no children omits `children`. The
+[instance rules](instances-core.md#unanswered-fields) describe the limited
+cases where `value: null` carries information.
+
 ## Scalar Style
 
-Quoted and plain strings carry the same model value, and readers accept both. The canonical CEDAR
-writers use plain scalars only for structural values whose complete vocabulary CEDAR controls:
-`type`, `modelVersion`, `status`, `version`, `datatype`, `action`, `granularity`, `coarsestGranularity`,
-`finestGranularity`, `operator`, and
-`inputTimeFormat`. A value must also be a recognized member for that key; `version` and
-`modelVersion` must have the three-part form `N.N.N`.
+The examples use plain strings for structural values whose vocabulary CEDAR controls,
+including `type`, `modelVersion`, `status`, `version`, `datatype`, `action`, `granularity`, `coarsestGranularity`,
+`finestGranularity`, `operator` and `inputTimeFormat`. A structural value must
+belong to the [vocabulary for its key](appendices/controlled-vocabularies.md).
+Both `version` and `modelVersion` have the three-part form `N.N.N`.
 
-All other strings are double-quoted in canonical output, including names, descriptions, identifiers,
-IRIs, timestamps, and values supplied by an external vocabulary. The examples throughout this
-specification are written in that style, so what they show is what a CEDAR writer emits.
-
-A template, element or field describes the structure of metadata. A standalone
-[value constraint](value-constraints.md) defines rules that fields can share.
-An instance holds metadata that conforms to a template.
+The canonical style double-quotes other string values, including names,
+descriptions, identifiers, IRIs, timestamps and vocabulary labels. A writer
+can also minimize quoting where the scalar remains a string. Both styles
+represent the same artifact.
 
 ## The `type` Discriminator
 
-Every definition opens with `type`, whose value names the artifact kind and, for fields, the
-field type. The reader dispatches on it. The value fixes which further keys are meaningful.
+The `type` key identifies the artifact and determines which other keys apply.
+Templates, elements and fields describe the structure of metadata. A standalone
+[value constraint](value-constraints.md) defines rules that fields can share.
+An instance holds the metadata itself.
 
 | Value | Artifact |
 |-------|----------|
@@ -81,15 +100,18 @@ field type. The reader dispatches on it. The value fixes which further keys are 
 
 ## Identity
 
-An artifact's `id` is its own identifier, an IRI. The model fixes no particular form for it.
-Any valid IRI serves. In practice CEDAR mints identifiers under its own repository, so a
-CEDAR `id` usually looks like `https://repo.metadatacenter.org/templates/7b8977e`, with a
-path segment naming the artifact kind and a trailing identifier. An `id` from another source
-is equally valid, as long as it is a well-formed IRI.
+A document root's `id` is its own absolute IRI. CEDAR usually assigns one under
+its repository, such as `https://repo.metadatacenter.org/templates/7b8977e`.
+A [standalone value constraint](value-constraints.md#structure-and-metadata)
+has a more specific identifier rule that also applies to references to it.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
 | `id` | IRI | conditional | The artifact's own identifier. Present when the artifact has been assigned one. |
+
+A nested schema can carry a temporary relative `id` during authoring. The
+repository replaces it on write. Its `configuration.propertyIri`, when
+supplied, must already be absolute.
 
 Full YAML preserves assigned identifiers at every depth. Compact YAML keeps the
 document root's identity and omits nested schema and element occurrence identifiers.
@@ -98,7 +120,7 @@ It keeps IRIs that are answers, such as a selected term's `id`. See
 
 ## Field Types
 
-A field's `type` is one of 27 field types, each collecting a particular kind of value.
+A field's `type` selects one of 27 ways to collect a value or display content.
 
 | Field type | Collects |
 |-----------|----------|
@@ -108,7 +130,7 @@ A field's `type` is one of 27 field types, each collecting a particular kind of 
 | `duration-field` | An amount of time. |
 | `temporal-field` | A date, time, or datetime. |
 | `boolean-field` | A true/false value. |
-| `controlled-term-field` | A term from a controlled vocabulary. |
+| `controlled-term-field` | A term from a list or vocabulary. |
 | `radio-field` | One option, as radio buttons. |
 | `single-select-list-field` | One option, from a dropdown list. |
 | `checkbox-field` | Any number of options, as checkboxes. |
@@ -132,9 +154,11 @@ A field's `type` is one of 27 field types, each collecting a particular kind of 
 
 ## Model Version
 
-Full YAML records `modelVersion` at the root of each schema document and on each nested schema,
-whereas compact YAML and instances omit it. To read a [compact schema](minimal-and-full.md),
-select compact mode explicitly. Use full YAML for updates.
+A full schema requires `modelVersion` at the root. Writers also state it on every
+nested field and element. A hand-written child can omit it. When present, the version
+must match that child's own structure. Compact schemas and instances omit it.
+Select compact mode to read a [minimal or compact schema](minimal-and-full.md).
+Use full YAML for updates.
 
 | Model Version | Applies To |
 | --- | --- |

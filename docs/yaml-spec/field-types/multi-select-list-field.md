@@ -4,8 +4,9 @@ A multi-select list field collects any number of options from a fixed list, pres
 dropdown. It suits a longer list from which the author may pick several. In YAML its `type`
 is `multi-select-list-field`.
 
-The options are listed under `values`. Each has a `label`, and any number may be marked
-`selected` as defaults. A multi-select list field is multi-valued by nature and does not
+The [options and defaults](index.md#literal-choices-and-defaults) use `values`.
+Each option has a unique `label`, and any number may have `selected: true`.
+A multi-select list field is multi-valued by nature and does not
 take `multiple` in its `configuration`.
 
 ```yaml

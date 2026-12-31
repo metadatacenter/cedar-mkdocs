@@ -58,9 +58,11 @@ A few envelope rules distinguish value constraints from templates, elements, and
 ### What Belongs on the Field Instead
 
 A value constraint says only *which answers are valid*, never how a particular form places,
-repeats, or defaults a field. Field-local settings stay on each bound field: `required`,
-`recommended`, `multiple`, `minItems`, `maxItems`, `default`, `configuration`, `actions`,
-`literals`, and presentation keys (`hidden`, `continuePreviousLine`, `inputTimeFormat`).
+repeats, or defaults a field. A bound field retains its own `default` and
+presentation settings, including `inputTimeFormat` for a temporal field.
+A parent still sets requirements, repetition and display overrides in
+`configuration`. Only inline controlled-term fields can carry `actions`.
+Literal option lists belong to [choice fields](field-types/index.md#literal-choices-and-defaults).
 
 Readers also reject unknown keys and unsupported aliases (such as `value-domain`,
 `valueDomain`, `constraintIri`, or `constraintId`).
@@ -74,7 +76,7 @@ Each literal family enforces the same validation rules as the corresponding inli
 A text constraint sets `datatype: xsd:string`, as in the **Specimen code** example above.
 `minLength` and `maxLength` are nonnegative integers measured in Unicode code points, with
 `minLength` ≤ `maxLength`. `regex` is a nonempty regular expression checked for valid syntax and
-safe evaluation.
+safe evaluation. The ECMAScript pattern must match the whole value.
 
 ### Numeric
 
@@ -194,16 +196,18 @@ Each entry in `values` or `exclude` selects one of five operand kinds via `type`
 
 | Entry `type` | Keys | What it contributes |
 | --- | --- | --- |
-| `ontology` | `sourceAcronym`, `sourceName`, optional `sourceServiceUri`, `sourceIri`, `sourceSystem`, `sourceVersion`, `links`, `termCount` | Every term in a vocabulary. `sourceServiceUri` is optional and never derived automatically. |
-| `branch` | `sourceAcronym`, `sourceName`, `termBaseIri`, `termBaseLabel`, `termMaxDepth` (`>= 0`, `0` = unlimited), optional `operator`, `sourceIri`, `sourceSystem`, `sourceVersion`, `links` | Terms in an ontology branch. `operator` (valid only on `branch`) selects `is-a` *(default: root and descendants)*, `descendant-of` *(descendants without root)*, or `descendant-leaf` *(leaf descendants with no children)*. |
-| `term` | `sourceAcronym`, `termIri`, `termLabel`, optional `termDisplayLabel`, `sourceIri`, `sourceSystem`, `sourceVersion`, `links` | One explicitly named term. |
+| `ontology` | `vocabulary` with `acronym`, `system` and `name`, optional `termCount` (nonnegative), `links` | Every term in a vocabulary. |
+| `branch` | `vocabulary` with `acronym`, `system` and `name`, `termBaseIri`, `termBaseLabel`, optional `termMaxDepth`, `operator`, `links` | A branch. Depth must be nonnegative. Zero or omission means unlimited. Operators are `is-a`, `descendant-of` and `descendant-leaf`. |
+| `term` | `termIri` and `termLabel` are required. `termDisplayLabel` and `links` are optional. | One listed answer with optional `source`, or one term verified against `vocabulary`. |
 | `reference` | `id`, `version` | Every term admitted by an exact published revision of another `datatype: iri` value constraint. |
 | `intersection` | `of` (sequence of at least two atomic operands: `ontology`, `branch`, `term`, or `reference`) | Only terms admitted by **every** member of `of`. Valid in both `values` and `exclude`; intersections are one level deep and cannot nest. |
 
-Use one `term` entry per explicit choice. As on an [inline field](field-types/controlled-term-field.md#individual-terms),
-`sourceAcronym: "LOCAL"` identifies a local value. All other acronyms identify ontology
-classes. This convention also applies inside `of` and `exclude`. Standalone constraints put
-exclusions in `exclude`. Only inline fields use `actions`.
+Use the same [term rules](field-types/controlled-term-field.md#individual-terms)
+inside `values`, `of` and `exclude`. A `vocabulary` requests a lookup.
+Every vocabulary requires nonblank `acronym` and `system` strings, including nested
+operands. For example, use `vocabulary: {acronym: CL, system: bioportal}`.
+An answer without `vocabulary` is listed directly. Optional `source` text identifies
+its provider. Standalone constraints use `exclude`. Only inline fields use `actions`.
 
 ### Composing With References
 
@@ -218,16 +222,16 @@ definition, a reference states only `type`, `id`, and `version`.
 
 ### Vocabulary Pins and Freeze-on-Publish
 
-While drafting, any `ontology`, `branch`, or `term` operand may leave `sourceVersion` unset (or set
-`sourceVersion: "latest"`, the only scalar string accepted), or pin a snapshot explicitly with
-`sourceVersion: { id, effectiveDate, declaredVersion }` where `id` is required and nonblank.
+A vocabulary binding may leave `vocabulary.version` unset (or set
+`vocabulary.version: "latest"`, the only scalar string accepted), or pin a snapshot explicitly with
+`vocabulary.version: { id, effectiveDate, declaredVersion }` where `id` is required and nonblank.
 
 Vocabularies evolve over time, so publishing a controlled-term value constraint freezes it
 atomically to keep its admitted terms reproducible:
 
 - Every unpinned `ontology` and `branch` across `values`, `exclude`, and `intersection.of` is
   resolved and pinned to the active snapshot in CEDAR's terminology store, using one consistent
-  release per `(sourceSystem, sourceAcronym)` across the document.
+  release per `(vocabulary.system, vocabulary.acronym)` across the document.
 - Pre-existing pins on `ontology`, `branch`, and `term` entries are verified against the
   terminology store and preserved unchanged.
 - Unpinned explicit `term` entries are preserved as-is.
@@ -252,39 +256,42 @@ values:
 - type: intersection
   of:
   - type: branch
-    sourceSystem: "bioportal"
-    sourceAcronym: "CL"
-    sourceName: "Cell Ontology"
-    sourceIri: "http://purl.obolibrary.org/obo/cl"
+    vocabulary:
+      acronym: "CL"
+      system: "bioportal"
+      name: "Cell Ontology"
+      iri: "http://purl.obolibrary.org/obo/cl"
+      version:
+        id: "a1b2c3d4e5f6"
+        effectiveDate: "2026-07-01"
+        declaredVersion: "2026-07-01"
     termBaseIri: "http://purl.obolibrary.org/obo/CL_0000066"
     termBaseLabel: "epithelial cell"
     termMaxDepth: 0
     operator: descendant-of
-    sourceVersion:
-      id: "a1b2c3d4e5f6"
-      effectiveDate: "2026-07-01"
-      declaredVersion: "2026-07-01"
   - type: reference
     id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000004"
     version: 2.0.0
 - type: term
-  sourceSystem: "bioportal"
-  sourceAcronym: "CL"
-  sourceIri: "http://purl.obolibrary.org/obo/cl"
+  vocabulary:
+    acronym: "CL"
+    system: "bioportal"
+    iri: "http://purl.obolibrary.org/obo/cl"
+    version:
+      id: "a1b2c3d4e5f6"
+      effectiveDate: "2026-07-01"
+      declaredVersion: "2026-07-01"
   termIri: "http://purl.obolibrary.org/obo/CL_0000540"
   termLabel: "neuron"
-  sourceVersion:
-    id: "a1b2c3d4e5f6"
-    effectiveDate: "2026-07-01"
-    declaredVersion: "2026-07-01"
 exclude:
 - type: reference
   id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000005"
   version: 1.1.0
 - type: term
-  sourceSystem: "bioportal"
-  sourceAcronym: "CL"
-  sourceIri: "http://purl.obolibrary.org/obo/cl"
+  vocabulary:
+    acronym: "CL"
+    system: "bioportal"
+    iri: "http://purl.obolibrary.org/obo/cl"
   termIri: "http://purl.obolibrary.org/obo/CL_0000082"
   termLabel: "epithelial cell of lung"
 includeInactive: true
@@ -360,6 +367,69 @@ A bound field follows three strict authoring rules:
 - **Temporal fields** keep `inputTimeFormat` on the field. Specify `granularity` and
   `timezoneEnabled` on the field only when the constraint defines just the datatype.
 
+### A Reading and Its Timestamp
+
+This element uses the [temperature](#numeric) and [timestamp](#temporal)
+constraints above. The numeric field inherits the unit and range. The time
+field inherits minute precision and the timezone rule, but chooses how to
+display the clock.
+
+```yaml
+type: element
+name: "Temperature reading"
+modelVersion: 1.7.0
+children:
+- key: "temperature"
+  type: numeric-field
+  name: "Body temperature"
+  modelVersion: 1.7.0
+  constraint:
+    id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000011"
+    version: 1.0.0
+  configuration:
+    propertyIri: "https://example.org/temperature"
+- key: "observed-at"
+  type: temporal-field
+  name: "Time of observation"
+  modelVersion: 1.7.0
+  constraint:
+    id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000012"
+    version: 1.0.0
+  inputTimeFormat: 24h
+  configuration:
+    propertyIri: "https://example.org/observedAt"
+```
+
+### A Binding Inside a Template
+
+Here the specimen code field refers to the published text constraint at
+the start of this page. The template and that field use `1.7.0`. The
+independent notes field still uses `1.6.0`. Both children have a property
+binding because this is a full schema.
+
+```yaml
+type: template
+name: "Specimen registration"
+modelVersion: 1.7.0
+children:
+- key: "code"
+  type: text-field
+  name: "Specimen code"
+  modelVersion: 1.7.0
+  constraint:
+    id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000010"
+    version: 1.0.0
+  configuration:
+    propertyIri: "https://example.org/specimenCode"
+    required: true
+- key: "notes"
+  type: text-area-field
+  name: "Notes"
+  modelVersion: 1.6.0
+  configuration:
+    propertyIri: "https://example.org/notes"
+```
+
 ### Resolution, Model Version, and Retention
 
 **Unresolved bindings and validation.** Reading a bound field from YAML produces an
@@ -387,7 +457,7 @@ Standalone value constraints follow the same three serialization levels as other
 | --- | --- |
 | Minimal | `type: value-constraint`, `name`, optional `description`, `datatype`, and the rules; omits `id`, `status`, `version`, `modelVersion`, `previousVersion`, `derivedFrom`, and provenance. |
 | Compact | Same as minimal, plus the root `id`. |
-| Full | All repository metadata, `modelVersion: 1.7.0`, `status`, `version`, `previousVersion`, `derivedFrom`, and provenance. |
+| Full | `modelVersion: 1.7.0` and all assigned metadata. History links and provenance appear when available. |
 
 Semantic references — `constraint` on a bound field, `reference` entries inside `values` or
-`exclude`, and terminology `sourceVersion` pins — are preserved in all three forms.
+`exclude`, and terminology `vocabulary.version` pins — are preserved in all three forms.

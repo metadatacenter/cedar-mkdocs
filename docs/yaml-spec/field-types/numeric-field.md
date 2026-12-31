@@ -1,6 +1,6 @@
 # Numeric Field
 
-A numeric field collects a number. Its required `datatype` fixes the kind of number, from an
+A numeric field collects a number. Its `datatype` fixes the kind of number, from an
 integer of a given width to a decimal or floating-point value. `minValue` and `maxValue`
 bound the range, `decimalPlaces` sets how many digits follow the decimal point, and `unit`
 records a unit of measure shown alongside the value, written as a free-text label such as
@@ -10,7 +10,7 @@ omits `datatype`, bounds, precision, and `unit`.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
-| `datatype` | numeric datatype token | required | The value's type: `xsd:decimal`, `xsd:int`, `xsd:long`, `xsd:short`, `xsd:byte`, `xsd:float`, or `xsd:double`. |
+| `datatype` | numeric datatype token | defaults to `xsd:decimal` | The value's type: `xsd:decimal`, `xsd:int`, `xsd:long`, `xsd:short`, `xsd:byte`, `xsd:float`, or `xsd:double`. |
 | `minValue` | number | optional | Minimum value. |
 | `maxValue` | number | optional | Maximum value. |
 | `decimalPlaces` | integer | optional | Number of decimal places. |
@@ -28,8 +28,9 @@ omits `datatype`, bounds, precision, and `unit`.
 ```
 
 Both `minValue` and `maxValue` are inclusive, must fit the chosen datatype and precision, and must
-satisfy `minValue` ≤ `maxValue`. `decimalPlaces` is a nonnegative integer limit and should be
-omitted or `0` for integer datatypes. Always declare `datatype` explicitly.
+satisfy `minValue` ≤ `maxValue`. `decimalPlaces` is a nonnegative integer limit.
+For integer datatypes it must be zero or absent. Writers state the inline
+`datatype` explicitly, including the default `xsd:decimal`.
 
 A numeric `default` may be written as a bare number or as a quoted string. In an instance,
 the value is stored as a typed string (such as `value: "42"` with `datatype: xsd:int`), kept

@@ -20,8 +20,7 @@ children:
     name: "Country Name"
 ```
 
-An element's `children` may hold elements and fields. Because an element can itself hold
-elements, this allows nesting to any depth. An element may stand as its own definition or sit
+An element's `children` may hold elements and fields. Each nested element follows the same rules as its parent. An element may stand as its own definition or sit
 inside a template or another element. Each child has a nonblank key unique within
 this element. The [reserved child keys](templates-core.md#reserved-child-keys) apply
 at every level. The sequence determines the order on the form.
@@ -45,14 +44,18 @@ instanceType:
 
 ## Element Configuration
 
-Inside a parent, an element carries a `configuration` block. Its settings depend on where the
-element sits, not on the element itself. They fall into a few groups.
+Use `configuration` to set how an element appears in a particular parent.
+A standalone element omits this block. In a minimal schema you can also
+omit it when the parent uses the defaults.
 
 ### Repetition
 
 A repeating element stands for a list of occurrences. `multiple` marks it as repeating, and
 `minItems` and `maxItems` bound how many times it may occur. An absent `minItems` means zero.
-The CEDAR libraries write `minItems` explicitly for every repeating element.
+Writers state `minItems` for every repeating element. Both bounds must be
+nonnegative integers. A positive maximum must be at least the minimum.
+Readers treat `maxItems: 0` as unbounded and writers omit it. Omit both
+bounds on a single element.
 
 | Key | Value | Meaning |
 |-----|-------|---------|
@@ -62,9 +65,10 @@ The CEDAR libraries write `minItems` explicitly for every repeating element.
 
 ### Property Binding
 
-`propertyIri` sets the property the element maps to when its contents appear in an instance.
-It is the predicate the element takes in the RDF reading of an instance; see
-[Mapping to RDF](rdf-mapping.md).
+A nested element requires an absolute `configuration.propertyIri` in
+[full YAML](templates-core.md#child-property-bindings). It supplies the
+predicate that links the parent to each occurrence in [RDF](rdf-mapping.md).
+A standalone element has no parent and carries no `configuration` of its own.
 
 | Key | Value | Meaning |
 |-----|-------|---------|

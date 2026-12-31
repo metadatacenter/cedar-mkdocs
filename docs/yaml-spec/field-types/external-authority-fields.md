@@ -13,7 +13,10 @@ external registry or authority. Seven types are provided, one per authority.
 | `ext-pubmed-field` | PubMed identifiers. |
 | `ext-nih-grant-id-field` | NIH grant identifiers. |
 
-Each takes an optional `default` holding an IRI.
+All seven use the same structure. The `type` selects the registry.
+An optional `default` supplies a single absolute IRI. In an
+[instance](../instances-core.md#field-values) the selected identifier goes
+under `id`, with an optional `label` and source information.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
@@ -24,4 +27,22 @@ Each takes an optional `default` holding an IRI.
   type: ext-ror-field
   name: "Institution"
   default: "https://ror.org/00f54p054"
+- key: "investigator"
+  type: ext-orcid-field
+  name: "Principal investigator"
+- key: "grant"
+  type: ext-nih-grant-id-field
+  name: "NIH grant"
+- key: "resource"
+  type: ext-rrid-field
+  name: "Research resource"
+- key: "compound"
+  type: ext-pfas-field
+  name: "PFAS compound"
+- key: "publication"
+  type: ext-pubmed-field
+  name: "Publication"
+- key: "dataset"
+  type: ext-doi-field
+  name: "Dataset DOI"
 ```

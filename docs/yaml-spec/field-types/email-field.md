@@ -1,11 +1,20 @@
 # Email Field
 
-An email field collects a single email address. It takes no type-specific keys; the field
-type alone marks the value as an email address, distinguishing it from ordinary text. In
-YAML its `type` is `email-field`.
+A `email-field` collects an email address as text. A default supplies an
+initial answer. Optional length limits follow the [text field](text-field.md)
+rules and count Unicode code points. Only a single-line text field takes `regex`.
+
+| Key | Value | Meaning |
+| --- | --- | --- |
+| `minLength` | Nonnegative integer | Shortest permitted answer. |
+| `maxLength` | Nonnegative integer | Longest permitted answer. |
+| `default` | String | An initial answer that satisfies the field's limits. |
 
 ```yaml
 - key: "contact-email"
   type: email-field
   name: "Contact Email"
+  minLength: 3
+  maxLength: 80
+  default: "team@example.org"
 ```

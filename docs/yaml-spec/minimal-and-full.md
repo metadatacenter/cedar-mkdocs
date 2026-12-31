@@ -5,15 +5,27 @@ identity and metadata, that same stored artifact can be serialized in compact or
 YAML keeps only the document-root artifact's identity and omits repository-recorded metadata; full
 YAML carries the complete identity and metadata tree.
 
+| Form | Root `id` | Schema `modelVersion` | Child property bindings | Typical use |
+| --- | --- | --- | --- | --- |
+| Minimal | Omitted | May be omitted | May be left for the repository to assign | Create a new artifact |
+| Compact | Retained | Omitted | Omitted | Read a stored artifact |
+| Full | Retained when assigned | Required at the root | [Required for ordinary fields and elements](templates-core.md#child-property-bindings) | Exchange or update a stored artifact |
+
+The bindings column concerns schema children. An instance's named attributes
+carry their own mappings in either stored form. Instances never carry
+`modelVersion`.
+
 ## What an Artifact Requires
 
 A minimal template, element, or field begins with `type` and `name`, followed by any type-specific
 settings required by the [field type](field-types/index.md) and, for parents with members, a
 `children` sequence whose entries each carry a `key` (omit `children` when empty). A standalone
 [value constraint](value-constraints.md) requires `type: value-constraint`, `name`, `datatype`,
-and its rules, while a template instance also names its template with `isBasedOn`. Read a schema without
-`modelVersion` in [compact mode](core-structure.md#model-version). Full YAML includes
-`modelVersion` on the root schema and every nested schema.
+and its applicable rules. A template instance requires `type: instance`,
+`name` and `isBasedOn`. A [standalone element instance](instances-core.md#standalone-element-instances)
+can consist of `type: element-instance` alone. Read a schema without
+`modelVersion` in [compact mode](core-structure.md#model-version). Full YAML requires `modelVersion` at the root. Writers also state it on
+every nested schema.
 
 A minimal template, of the kind a person might author directly, carries just its structure:
 
@@ -40,7 +52,7 @@ written by hand.
 - `modelVersion` — the version of the CEDAR model the artifact conforms to. See [Core Artifact Structure](core-structure.md#model-version).
 - `version` and `status` — the released identity and lifecycle state. See [Versioning and Status](versioning.md).
 - `createdBy`, `createdOn`, `modifiedBy`, `modifiedOn` — provenance. See [Provenance](provenance.md).
-- `propertyIri` — the property each child binds to, minted as the artifact is first stored.
+- `propertyIri` — the property assigned to a child field or element when its author has left the binding to the repository.
 
 The same template can be written in full as follows.
 
@@ -71,10 +83,9 @@ children:
     propertyIri: "https://example.org/enrolled"
 ```
 
-An instance follows the same pattern. Authored minimally it needs only `type`, `name`,
-`isBasedOn`, and its field values under `children`; the system adds the `id` and provenance.
-`version`, `status`, and `modelVersion` belong to schema artifacts and do not appear on an
-instance.
+An instance carries its answers under `children` and any attribute-value
+groups alongside it. The repository adds the root `id` and provenance.
+Artifact `version` and `status` belong only to schema artifacts.
 
 ## Minimal Does Not Name an Artifact; Compact Does
 

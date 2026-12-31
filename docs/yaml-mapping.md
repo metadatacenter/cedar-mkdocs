@@ -211,7 +211,7 @@ definition. See [Artifact Structure](json-schema-spec/structure.md) and
 | `instanceType` | `properties.@type` | Permitted RDF classes, encoded as a `oneOf` with `enum` on templates and elements. See [Instance Types](json-schema-spec/semantics.md#instance-types). |
 | `prefLabel` | `skos:prefLabel` | Preferred semantic label on a field, element, or standalone value constraint. |
 | `altLabels` | `skos:altLabel` | Alternate semantic labels on a field, element, or standalone value constraint. |
-| `configuration.propertyIri` | `properties.@context.properties.<key>.enum` | Single-entry `enum` binding the child key to an RDF property IRI. See [Property Mappings](json-schema-spec/semantics.md#property-mappings). |
+| `configuration.propertyIri` | `properties.@context.properties.<key>.enum` | A single-entry `enum` binds the key to an absolute IRI. [Full YAML](yaml-spec/templates-core.md#child-property-bindings) requires the binding on ordinary child fields and elements. See [Property Mappings](json-schema-spec/semantics.md#property-mappings). |
 | `configuration.overrideLabel` | Parent `_ui.propertyLabels.<key>` | Parent-specific display label for the child. |
 | `configuration.overrideDescription` | Parent `_ui.propertyDescriptions.<key>` | Parent-specific display description for the child. |
 | `configuration.multiple` | Array wrapper (`"type": "array"`, child under `items`) | Omitted in YAML on inherently multi-valued fields (checkbox, multi-select list, attribute-value). |
@@ -282,9 +282,9 @@ repeating field), except for form-display settings that belong in `_ui`. See
 
 | YAML key | JSON location | Applies to and notes |
 | --- | --- | --- |
-| `minLength`, `maxLength` | `_valueConstraints.minLength`, `_valueConstraints.maxLength` | Text and text area fields; nonnegative Unicode code-point counts. |
+| `minLength`, `maxLength` | `_valueConstraints.minLength`, `_valueConstraints.maxLength` | Text, text area, email and phone fields. Lengths count Unicode code points. |
 | `regex` | `_valueConstraints.regex` | Single-line text fields. |
-| `default` | `_valueConstraints.defaultValue` | Form depends on the field: string for text, email, phone, temporal, and duration; numeric string in JSON for numeric; native boolean for Boolean; IRI string for link and external authorities; `{termUri, rdfs:label}` for controlled terms. |
+| `default` | `_valueConstraints.defaultValue` | JSON uses a string for text, contact details, [literal choices](yaml-spec/field-types/index.md#literal-choices-and-defaults), dates, times, durations and numbers. It uses a Boolean for a Boolean field, an IRI string for a link or external identifier and `{termUri, rdfs:label}` for a controlled term. |
 | `values` (`label`, `selected`) | `_valueConstraints.literals` (`label`, `selectedByDefault`) | Radio, checkbox, and list fields. JSON also writes `_valueConstraints.multipleChoice`. |
 | `datatype` (numeric) | `_valueConstraints.numberType` | Numeric fields (`xsd:decimal`, `xsd:int`, `xsd:long`, `xsd:short`, `xsd:byte`, `xsd:float`, `xsd:double`). |
 | `unit` | `_valueConstraints.unitOfMeasure` | Numeric fields. |
@@ -317,28 +317,36 @@ with an IRI value schema in [JSON](json-schema-spec/controlled-terms.md).
 An inline field lists `ontology`, `branch` and `term` entries in `values`. JSON stores them in
 `_valueConstraints.ontologies`, `branches` and `classes`.
 
-**The LOCAL convention.** A YAML `term` or action with `sourceAcronym: "LOCAL"` maps to
-JSON `type: "Value"`. Every other acronym maps to `"OntologyClass"`. The comparison is
-case-sensitive. The YAML writer rejects a JSON type that contradicts its source.
-To represent a list in both formats, use explicit terms or bind a reusable constraint.
+**Listed answers and vocabulary terms.** A `term` without `vocabulary` becomes
+`type: "Value"`. Optional `source` text becomes its JSON source, defaulting to `CEDAR`.
+A `term` with `vocabulary` becomes `type: "OntologyClass"`. Its JSON source is
+`vocabulary.acronym`. Writers use the explicit JSON type. A stored `Value` carrying
+a vocabulary identity, system or version needs review before YAML export. Export
+stops to preserve that information.
+
 On an inline field, `exclusions` on an ontology maps to that JSON ontology’s `exclusions`
 array. The listed IRIs are excluded only from that source. A standalone value constraint
 uses its top-level `exclude` list for exclusions across all sources.
 
 The JSON `valueSets` array must be absent or empty. It has no YAML counterpart.
 
-**Versions.** `sourceVersion` pins a vocabulary or records the release that supplied an
-answer. `version` identifies the artifact itself, a `constraint` binding or a
-`reference` operand. Both map to `version` in their respective JSON objects, except for
-artifact versions, which map to `pav:version`.
+Every YAML `vocabulary` requires a nonblank `system` and `acronym`. For a JSON
+constraint without `sourceSystem`, CEDAR writes `system: bioportal` in YAML.
+Converting that YAML back to JSON makes the existing optional `sourceSystem`
+explicit. Direct JSON reads and writes preserve the omission. Listed answers
+and instance provenance keep their existing representation.
+
+**Versions.** `vocabulary.version` pins a vocabulary. An instance records a release
+in `sourceVersion`. A binding or reference names a revision with `version`. Each maps
+to `version` in its own JSON object. Artifact versions map to `pav:version`.
 
 The following keys are shared across source kinds.
 
 | YAML | JSON | Meaning |
 | --- | --- | --- |
-| `sourceIri` | `iri` | Canonical vocabulary IRI, distinct from an ontology's service address (`sourceServiceUri` / `uri`). |
-| `sourceSystem` | `sourceSystem` | Vocabulary service; omission means BioPortal. |
-| `sourceVersion` (`id`, `effectiveDate`, `declaredVersion`) | `version` (`id`, `effectiveDate`, `declaredVersion`) | Snapshot pin. `"latest"` or omission means unpinned. |
+| `vocabulary.iri` | `iri` | Canonical vocabulary IRI, distinct from an ontology's service address (`vocabulary.serviceUri` / `uri`). |
+| `vocabulary.system` | `sourceSystem` | Terminology authority. Required in YAML. |
+| `vocabulary.version` (`id`, `effectiveDate`, `declaredVersion`) | `version` (`id`, `effectiveDate`, `declaredVersion`) | Snapshot pin. `"latest"` or omission means unpinned. |
 | `links` (`landingPage`, `icon`) | `links` (`landingPage`, `icon`) | Optional display URLs. |
 | `includeInactive` (on the field) | `_valueConstraints.includeInactive` | Admits obsolete or retired terms when `true`. |
 
@@ -347,39 +355,41 @@ JSON counterpart:
 
 | YAML `values` entry | YAML key | JSON array and key | Notes |
 | --- | --- | --- | --- |
-| `type: ontology` | `sourceAcronym` | `ontologies[].acronym` | Vocabulary acronym. |
-| | `sourceName` | `ontologies[].name` | Vocabulary display name. |
-| | `sourceServiceUri` | `ontologies[].uri` | Optional service address; never derived from the acronym. |
+| `type: ontology` | `vocabulary.acronym` | `ontologies[].acronym` | Vocabulary acronym. |
+| | `vocabulary.name` | `ontologies[].name` | Vocabulary display name. |
+| | `vocabulary.serviceUri` | `ontologies[].uri` | Optional service address; never derived from the acronym. |
+| | `exclusions` | `ontologies[].exclusions` | Distinct term IRIs excluded from this entry alone. |
 | | `termCount` | `ontologies[].numTerms` | Optional term count. |
-| `type: branch` | `sourceAcronym` | `branches[].acronym` | Source ontology acronym. |
-| | `sourceName` | `branches[].source` | Source ontology display name. |
+| `type: branch` | `vocabulary.acronym` | `branches[].acronym` | Source ontology acronym. |
+| | `vocabulary.name` | `branches[].source` | Source ontology display name. |
 | | `termBaseIri` | `branches[].uri` | Branch root term IRI. |
 | | `termBaseLabel` | `branches[].name` | Branch root label. |
 | | `termMaxDepth` | `branches[].maxDepth` | An omitted YAML depth becomes `0` (unlimited). |
 | | `operator` | `branches[].operator` | `"is-a"` (default when omitted), `"descendant-of"`, or `"descendant-leaf"`. |
-| `type: term` | `sourceAcronym` | `classes[].source` | Source vocabulary acronym. |
+| `type: term` | `vocabulary.acronym` or `source` | `classes[].source` | Vocabulary acronym or list provenance. |
 | | `termIri` | `classes[].uri` | Individual term IRI. |
 | | `termLabel` | `classes[].prefLabel` | Preferred label from the vocabulary. |
 | | `termDisplayLabel` | `classes[].label` | Custom form label; defaults to `termLabel` when omitted in YAML. |
-| | Inferred from `sourceAcronym` | `classes[].type` | `LOCAL` gives `Value`. Other sources give `OntologyClass`. |
+| | Presence of `vocabulary` | `classes[].type` | Present gives `OntologyClass`. Absent gives `Value`. |
 
 For example, the following pinned branch constraint in YAML:
 
 ```yaml
 values:
 - type: branch
-  sourceSystem: "bioportal"
-  sourceAcronym: "OBI"
-  sourceName: "Ontology for Biomedical Investigations"
-  sourceIri: "http://purl.obolibrary.org/obo/obi"
+  vocabulary:
+    acronym: "OBI"
+    system: "bioportal"
+    name: "Ontology for Biomedical Investigations"
+    iri: "http://purl.obolibrary.org/obo/obi"
+    version:
+      id: "3c4d5e6f7a8b"
+      effectiveDate: "2026-04-20"
+      declaredVersion: "2026-04-20"
   termBaseIri: "http://purl.obolibrary.org/obo/OBI_0000070"
   termBaseLabel: "assay"
   termMaxDepth: 3
   operator: descendant-of
-  sourceVersion:
-    id: "3c4d5e6f7a8b"
-    effectiveDate: "2026-04-20"
-    declaredVersion: "2026-04-20"
 ```
 
 maps to this entry inside `_valueConstraints` in JSON:
@@ -408,18 +418,19 @@ maps to this entry inside `_valueConstraints` in JSON:
 
 ### Actions, Defaults, and Answers
 
-Exclusions apply to the field's combined results rather than to individual source entries;
-compare [Actions in YAML](yaml-spec/field-types/controlled-term-field.md#actions) and
-[Actions in JSON](json-schema-spec/controlled-terms.md#actions). Actions follow the same `LOCAL` convention as terms.
+A delete action applies to the combined results. An ontology's `exclusions`
+apply only to that entry. Compare [Actions in YAML](yaml-spec/field-types/controlled-term-field.md#actions) and
+[Actions in JSON](json-schema-spec/controlled-terms.md#actions). Actions follow the same rule as terms.
 
 | Concept | YAML | JSON |
 | --- | --- | --- |
 | Result actions list | `actions` | `_valueConstraints.actions` |
 | Exclude a term | `action: delete` | `"action": "delete"` |
 | Excluded term IRI | `termIri` | `termUri` |
-| Action source acronym | `sourceAcronym` | `source` |
-| Action source address | `sourceServiceUri` | `sourceUri` |
-| Action target kind | Inferred from `sourceAcronym` | `type` (`OntologyClass` or `Value`) |
+| Action source | `vocabulary.acronym` or `source` | `source` |
+| Action system | `vocabulary.system` | Derived from the matching field vocabulary. An unmatched acronym uses `bioportal`. JSON actions have no system property. |
+| Action source address | `vocabulary.serviceUri` or `sourceServiceUri` for a list | `sourceUri` |
+| Action target kind | Presence of `vocabulary` | `type` (`OntologyClass` or `Value`) |
 | Default term | `default` (`id`, `label`) | `_valueConstraints.defaultValue` (`termUri`, `rdfs:label`) |
 | Selected term in an instance | `id`, `label`, optional `notation`, `prefLabel` | `@id`, `rdfs:label`, optional `skos:notation`, `skos:prefLabel` |
 | Fill-time vocabulary provenance | `sourceSystem`, `sourceIri`, `sourceVersion` | `sourceSystem`, `sourceIri`, `version` beside `@id` (unmapped in `@context`; omitted from RDF) |
@@ -442,9 +453,11 @@ templates stay self-contained for form rendering and validation. Six field types
 [Bound Fields](json-schema-spec/value-constraints.md#bound-fields).
 
 For reusable constraints the same naming rules apply inside `values`, `exclude` and
-`intersection.of`. JSON uses `type: "class"` with `termType: "value"` for `LOCAL` and
-`termType: "class"` otherwise. YAML `sourceServiceUri` and `sourceVersion` map to
-JSON `sourceUri` and `version` on these operands.
+`intersection.of`. A listed answer maps to `type: "class"` with `termType: "value"`.
+A vocabulary term maps to `type: "class"` with `termType: "class"`. JSON keeps
+`sourceAcronym` for either the list source or vocabulary acronym. Inside
+`vocabulary`, `name`, `system`, `iri`, `serviceUri` and `version` map to JSON
+`sourceName`, `sourceSystem`, `sourceIri`, `sourceUri` and `version` respectively.
 
 | Concept | YAML | JSON | Notes |
 | --- | --- | --- | --- |

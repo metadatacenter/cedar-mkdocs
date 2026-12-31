@@ -18,5 +18,7 @@ standalone value constraints, and instances.
 | `xsd:date` | Calendar date. |
 | `xsd:time` | Time of day. |
 | `xsd:dateTime` | Date and time. |
+| `xsd:anyURI` | URI written as a literal in an instance. |
 
-The token `iri` is used where a value is an IRI rather than a typed literal.
+A URI literal carries `value` and `datatype: xsd:anyURI`. A link or term
+identifies a resource with `id`. Controlled-term rules use `datatype: iri`.

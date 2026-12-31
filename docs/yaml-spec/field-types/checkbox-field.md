@@ -4,8 +4,9 @@ A checkbox field collects any number of options from a fixed list, presented as 
 It suits a short list from which the author may pick several at once. In YAML its `type` is
 `checkbox-field`.
 
-The options are listed under `values`. Each has a `label`, and any number may be marked
-`selected` as defaults. A checkbox field is multi-valued by nature and does not take
+The [options and defaults](index.md#literal-choices-and-defaults) use `values`.
+Each option has a unique `label`, and any number may have `selected: true`.
+A checkbox field is multi-valued by nature and does not take
 `multiple` in its `configuration`.
 
 ```yaml

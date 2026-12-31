@@ -74,10 +74,9 @@ which may come from different ontologies. Here an Assay Type field offers two te
 
 Here `source` identifies the originating vocabulary (commonly by acronym), `prefLabel` holds the
 term's preferred label from that vocabulary, and `label` holds the display label shown in the form
-(supply both even when they are identical). For a local term, pair `"source": "LOCAL"`
-with `"type": "Value"`. For an ontology term, use the vocabulary acronym and
-`"type": "OntologyClass"`. The case-sensitive `LOCAL` convention lets YAML express
-both as `type: term`. See the [example with a local term](#actions).
+(supply both even when they are identical). For a listed answer use `"type": "Value"` with its provenance in `source`.
+For an ontology term use `"type": "OntologyClass"` with the vocabulary acronym in
+`source`. The type determines how to check the IRI. See the [example](#actions).
 
 ## Branches
 
@@ -176,7 +175,7 @@ assay. Compare the
   "classes": [
     {
       "uri": "https://example.org/values/other",
-      "source": "LOCAL",
+      "source": "CEDAR",
       "label": "Other",
       "prefLabel": "Other",
       "type": "Value"

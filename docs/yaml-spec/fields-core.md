@@ -1,14 +1,14 @@
 # Fields: Core Structure
 
-A field collects one value, or a list of values. In YAML its `type` names its
-[field type](field-types/index.md). The type-specific keys differ, but every field shares the
-same frame: the [core keys](core-structure.md) each artifact carries, plus a
-`configuration` block when the field sits inside a parent.
+A field's `type` determines what it collects or displays. The definition
+carries the [core keys](core-structure.md) and any [type-specific settings](field-types/index.md).
+Its placement in a template or element adds a `key` and, where needed,
+a `configuration` mapping.
 
 ## Field Configuration
 
-A field placed inside a template or element carries a `configuration` block. Its settings
-depend on where the field sits, not on the field's own type. The most common is `required`.
+The same field can be mandatory on one form and optional on another.
+In this minimal template fragment, the parent requires a study name.
 
 ```yaml
 - key: "study-name"
@@ -18,7 +18,20 @@ depend on where the field sits, not on the field's own type. The most common is 
     required: true
 ```
 
-The settings fall into a few groups.
+The child kind determines which settings apply. A field's own constraints,
+such as a text length limit, stay alongside its `name`.
+
+| Placement | Requirement | Repetition | Presentation |
+| --- | --- | --- | --- |
+| Ordinary input field | `required` and `recommended` | Optional | Label overrides, `hidden` and `continuePreviousLine` |
+| Radio buttons | Same as other input fields | Single answer | Same as other input fields |
+| Checkbox or multi-select list | Same as other input fields | Always a list | Same as other input fields |
+| Attribute-value group | Neither | Always a list of attributes in the model | Same as other input fields |
+| Static field | Neither | None | Label overrides and `hidden`, plus dimensions for images and videos |
+| [Element](elements-core.md#element-configuration) | Neither | Optional | Label overrides |
+
+Full YAML requires a [property binding](#property-binding) for each child
+element and input field except attribute-value groups. Static fields need no binding.
 
 ### Requirement
 
@@ -27,7 +40,7 @@ The settings fall into a few groups.
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
 | `required` | boolean | optional | A value must be supplied. Default false. |
-| `recommended` | boolean | optional | A value is encouraged but not enforced. |
+| `recommended` | boolean | optional | A value is encouraged but not enforced. Default false. |
 
 An unfilled required field can still be structurally valid. The
 [instance rules](instances-core.md#field-values) describe how YAML represents
@@ -36,11 +49,16 @@ default value must satisfy the field's constraints.
 
 ### Repetition
 
-By default a field collects one value. `multiple` makes it collect a list, and `minItems`
-and `maxItems` bound the length. Checkbox, multi-select list, and attribute-value fields are
-multi-valued by nature and omit `multiple`. An attribute-value group has a minimum of zero. An absent
-`minItems` means zero. The CEDAR libraries write `minItems` explicitly for every field
-that collects a list, so only a document written by hand leaves it out.
+Use `multiple: true` to collect repeated answers from a field that normally
+takes one. Radio buttons always collect one choice and static fields collect
+none. Omit `multiple` for a checkbox, multi-select list or attribute-value
+group, which already allows several entries. An attribute-value group has
+a minimum of zero.
+
+Only a repeating or inherently multi-valued field takes bounds. Both bounds
+are nonnegative integers and a positive maximum must be at least the minimum.
+Readers treat `maxItems: 0` as unbounded. Writers omit an unbounded maximum
+and always state the minimum, including zero.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
@@ -59,7 +77,7 @@ takes in the RDF reading of an instance; see [Mapping to RDF](rdf-mapping.md).
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
-| `propertyIri` | IRI | optional | The property the field binds to in an instance. |
+| `propertyIri` | absolute IRI | conditional | Required in [full YAML](templates-core.md#child-property-bindings) for each input field except an attribute-value group. Static fields need no binding. |
 
 ### Presentation
 
@@ -75,9 +93,9 @@ previous field rather than on a new line.
 | `hidden` | boolean | optional | The field is hidden in the form. |
 | `continuePreviousLine` | boolean | optional | Lay the field out on the same line as the previous one. |
 
-Both flags default to `false`; hiding a field leaves its answer in the instance, and
-`continuePreviousLine` is omitted on static fields. Images and videos can also set `width` and
-`height` inside `configuration`; see [Static Fields](field-types/static-fields.md).
+Both flags default to `false`. Hiding a field leaves its answer in the instance.
+Static fields omit `continuePreviousLine`. Images and videos can also set
+`width` and `height` inside `configuration`. See [Static Fields](field-types/static-fields.md).
 
 ## Nested and Standalone Fields
 
@@ -88,8 +106,21 @@ and laid out there. Placing presentation or requirement settings at the top leve
 field is refused. A field written as a top-level definition has no parent, so it has no
 `configuration`, and a reader refuses one. Its own presentation settings (`hidden`,
 `continuePreviousLine`, and the static-field `width` and `height`) appear directly among the
-field's keys instead. It is neither required nor recommended, and it does not repeat, until a
-parent says so.
+field's keys instead. A standalone definition carries no parent-imposed
+repetition bounds or requirements. The field type still determines whether
+it accepts several answers.
+
+For example, a standalone definition can hide a field and give it an
+initial value. When the field becomes a child, `hidden` moves into
+`configuration` and `default` stays on the field.
+
+```yaml
+type: text-field
+name: "Record source"
+modelVersion: 1.6.0
+default: "Study register"
+hidden: true
+```
 
 ## Semantic Labels
 

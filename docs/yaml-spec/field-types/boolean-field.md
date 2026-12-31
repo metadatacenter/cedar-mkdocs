@@ -19,7 +19,8 @@ gets its datatype from the definition it references and omits `datatype` in YAML
 | `datatype` | `xsd:boolean` | The field's XSD datatype (omitted on a bound field). |
 | `default` | boolean | Optional initial choice (`true` or `false`). |
 
-An instance stores a typed native boolean literal rather than a string:
+A Boolean answer has exactly two keys, `value` and `datatype`. Use the
+native Boolean `true` or `false`. Quoting either would make it a string.
 
 ```yaml
   consent-recorded:

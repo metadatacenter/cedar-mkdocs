@@ -40,10 +40,12 @@ extra-attributes:
     datatype: xsd:date
 ```
 
-Each attribute can carry a `propertyIri` to bind its name to an RDF predicate. In the
-example above, `Batch Number` uses `https://example.org/batchNumber` as its predicate. For
-a new attribute such as `Freezer ID`, CEDAR can assign a property IRI on save; supply one
-explicitly for direct RDF export or a verbatim write.
+Every stored attribute needs a property mapping at the level where it
+appears. In this record, `Batch Number` uses `https://example.org/batchNumber`
+as its predicate. A normal save can assign the missing IRI for a new
+attribute such as `Freezer ID`. Supply an absolute `propertyIri` explicitly
+for direct RDF export or a verbatim write. The group's own mapping cannot
+serve as a substitute.
 
 In the example, the author has named `Collection Date` but has yet to enter a date. To
 preserve an unanswered attribute in full or compact YAML, keep its `propertyIri` and any

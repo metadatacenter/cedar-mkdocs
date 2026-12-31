@@ -3,9 +3,10 @@
 CEDAR has five main kinds of field: core fields, controlled term fields, external authority
 fields, attribute-value fields, and static fields.
 
-Each field type has its own keys. A field placed inside a template or element also carries a
-`configuration` block for its parent-relative settings, such as `required` and `propertyIri`.
-See [Fields: Core Structure](../fields-core.md).
+The field type determines which rules and defaults the field can carry.
+[Configuration](../fields-core.md#field-configuration) describes its use in
+a particular form. Six field types can share rules through a
+[constraint binding](../value-constraints.md#binding-a-field).
 
 ## Core Fields
 
@@ -30,16 +31,56 @@ authority.
 | [`phone-number-field`](phone-number-field.md) | A phone number. |
 | [`email-field`](email-field.md) | An email address. |
 
+### Literal Choices and Defaults
+
+Radio buttons, checkboxes and the two list fields offer an ordered sequence
+of options under `values`. Each option is a mapping with a string `label`
+and an optional Boolean `selected`. Each label must be unique within the field
+because the label itself becomes the instance's `value`. Two entries with the
+same label are invalid even when their `selected` flags differ. Omitting
+`selected` has the same effect as `selected: false`. Writers retain an explicit
+`false`.
+
+Radio fields and single-select lists allow at most one option with
+`selected: true`. Repeating a single-select list allows one answer per
+occurrence, so the same limit applies. Radio fields cannot repeat.
+Checkboxes and multi-select lists can start with several selected options.
+
+A string `default` must match an offered label. Both formats retain it as a fallback.
+If any option is marked `selected: true`, the editor uses the selected options.
+For example, if the fallback is `Phase I` and `Phase II` is selected, the editor
+starts with `Phase II`. When editing the field definition, the template designer
+asks the author to resolve a conflicting fallback before saving. Prefer one
+mechanism when authoring a new field.
+
+```yaml
+- key: "phase"
+  type: single-select-list-field
+  name: "Study phase"
+  default: "Phase I"
+  values:
+  - label: "Phase I"
+  - label: "Phase II"
+```
+
+The corresponding instance entry under `children` is a literal. A checkbox
+or multi-select answer uses a [sequence of these entries](../instances-core.md#multiple-values).
+
+```yaml
+phase:
+  value: "Phase I"
+```
+
 ## Controlled Term Field
 
-A [controlled term field](controlled-term-field.md) binds a field's value to terms from a
-controlled vocabulary — an ontology, a branch of one, or individual terms — so
-the value is a shared, resolvable identifier rather than free text. This is what makes
-metadata from different authors and templates comparable and interoperable.
+A [controlled term field](controlled-term-field.md) stores the IRI of the selected
+answer. The field can list answers directly, require a vocabulary lookup, or
+combine both. A listed answer can record its provider in `source`. Use
+`vocabulary` to tell CEDAR where to verify a term.
 
 | Field type | Collects |
 |-----------|----------|
-| [`controlled-term-field`](controlled-term-field.md) | A term from a controlled vocabulary. |
+| [`controlled-term-field`](controlled-term-field.md) | A term from a list or vocabulary. |
 
 ## External Authority Fields
 

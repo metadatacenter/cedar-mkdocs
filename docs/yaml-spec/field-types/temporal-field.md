@@ -10,10 +10,10 @@ timezone rules from its definition.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
-| `datatype` | `xsd:date`, `xsd:time`, or `xsd:dateTime` | required | The temporal kind. |
+| `datatype` | `xsd:date`, `xsd:time`, or `xsd:dateTime` | defaults to `xsd:dateTime` | The temporal kind. |
 | `granularity` | `year`, `month`, `day`, `hour`, `minute`, `second`, or `fractional-second` | required | The finest unit recorded. |
 | `inputTimeFormat` | `12h` or `24h` | optional | Clock format; applies when granularity is finer than day. |
-| `timezoneEnabled` | boolean | conditional | Whether a clock value includes a timezone. |
+| `timezoneEnabled` | boolean | clock precision only | Whether a clock value includes a timezone. |
 | `default` | string | optional | Default value. |
 
 ```yaml
@@ -37,12 +37,14 @@ timezone rules from its definition.
 A default value can stop at the field's chosen granularity, while a stored instance always carries
 the datatype alongside a full lexical string: January 1 for a year-only date, the first of the
 month for a year-and-month date, zeros for omitted time components, and fractional seconds for
-`fractional-second`. Always state `datatype` explicitly.
+`fractional-second`. State `datatype` explicitly to make the intended kind clear.
 
 ## Timezone Settings
 
 At `year`, `month`, or `day` granularity, values carry no time of day and `timezoneEnabled` must
 be omitted. At clock precision (`hour`, `minute`, `second`, or `fractional-second`), set
 `timezoneEnabled: true` to record an offset or `timezoneEnabled: false` to omit offsets explicitly.
-Standalone temporal [value constraints](../value-constraints.md#temporal) use the same
-`granularity` and `timezoneEnabled` keys.
+An inline field may leave the timezone setting unspecified. Writers preserve
+the distinction between omission and `false`. A standalone temporal
+[value constraint](../value-constraints.md#temporal) that specifies clock
+precision requires an explicit Boolean.

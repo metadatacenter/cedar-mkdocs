@@ -1,9 +1,11 @@
 # Instances: Core Structure
 
-A template instance is an instance artifact. It holds metadata that conforms to a template.
-In YAML it identifies its template with `isBasedOn`. It gives a value for each field or nested
-element under `children`, keyed by the child's `key`. The `key` is the identifier the
-template assigns each child, not its display name.
+A template instance records answers against the template identified by
+`isBasedOn`. Its `children` mapping uses each field or element's `key`.
+Changing a display label leaves that key unchanged. A template lists its
+children in display order, so the instance need only identify them by key.
+[Attribute-value groups](field-types/attribute-value-field.md#in-an-instance)
+sit alongside `children`.
 
 ```yaml
 type: instance
@@ -18,10 +20,17 @@ children:
 
 ## Field Values
 
-Which keys a field's value carries depends on the kind of value. A plain literal carries
-just `value`. A typed literal adds `datatype` (numbers, temporal values, durations, and
-Booleans). A controlled term carries `id` with a `label`, and may also carry `notation`
-and fill-time vocabulary provenance (`sourceSystem`, `sourceIri`, and `sourceVersion`).
+Each answer is a mapping. The field definition determines which shape to
+use. Repeating a field puts a sequence of these mappings under one key.
+
+| Answer | How to write it |
+| --- | --- |
+| Text, email, phone or literal choice | A string `value`. A language-tagged string also carries `language`. |
+| Number, time, date or duration | A string `value` and its XSD `datatype`. |
+| Boolean | A native `true`, `false` or cleared `null` under `value` with `datatype: xsd:boolean`. |
+| Link, external identifier or controlled term | An `id` IRI. The field can also allow a `label`, other term metadata and resource classes under `instanceType`. |
+| Element | Its own [nested entries](#nested-elements). |
+| Static content | No entry in the instance. |
 
 ```yaml
 type: instance
@@ -44,28 +53,32 @@ children:
     label: "eyelid disease"
 ```
 
-Write text, numeric, temporal and duration answers as strings. A [Boolean answer](field-types/boolean-field.md)
-uses `datatype: xsd:boolean` with `true`, `false` or an explicit `null` for a cleared value.
-Language-tagged strings add `language` alongside `value` (for example
-`value: "Étude"` with `language: "fr"`). Omit `language` when unknown. A populated
-literal may have a language tag or a datatype, never both. Keep `label` for answers
-that identify a resource. Links and external-authority answers use `id`. A single
-field value cannot carry both `id` and `value`. For a literal answer, `datatype` identifies its
-XSD datatype; for a resource answer, `id` identifies the resource and `instanceType`, if present,
-identifies its RDF class (literal values cannot carry `instanceType`, and resource values cannot
-carry `datatype`). Both `id` and `instanceType` must be absolute IRIs; keywords such as `@id` are
-not valid class names.
+An answer uses either `id` or `value`. For a literal, specify the
+`datatype` or supply a `language` tag for text. Omit the tag when the
+language is unknown. Use one datatype per literal.
 
-Both full and compact YAML omit empty template fields that have no value, identifier,
-label or notation. A datatype alone does not preserve an empty field. Two cases carry
-extra information. A cleared Boolean keeps its explicit `null`, and a
-[named attribute](field-types/attribute-value-field.md#in-an-instance) keeps its
-`propertyIri` because the template cannot restore that mapping.
+An untyped `value` keeps its spelling as text. For example, readers
+preserve `007` as `"007"` and treat an untyped `true` as the text `"true"`.
+Quote text explicitly. A [Boolean answer](field-types/boolean-field.md)
+needs both the native Boolean and `datatype: xsd:boolean`.
 
-When validating an instance or exporting it to RDF, supply the template to restore child
-property mappings and the declared field structure. Although YAML readers accept a nonempty
-list of types on a single answer, CEDAR field definitions permit only one datatype per
-literal value.
+Here the title is a French string and the investigator is a resource
+with a stated RDF class.
+
+```yaml
+title:
+  value: "Étude de cohorte"
+  language: "fr"
+investigator:
+  id: "https://example.org/people/1"
+  instanceType: "https://schema.org/Person"
+  label: "Ada Smith"
+```
+
+Write resource identifiers and classes as absolute IRIs. A resource can
+state one class or a nonempty sequence of classes. The keys `datatype` and
+`instanceType` are specific to literals and resources respectively. Use
+`datatype: iri` only in a field or constraint definition.
 
 A controlled term value can carry two further labels drawn from its vocabulary. `prefLabel`
 holds the term's preferred label, the canonical name the vocabulary assigns it, which may
@@ -88,8 +101,9 @@ preferred label in a vocabulary constraint belongs on the field definition.
 
 A term or identifier value drawn from a controlled vocabulary or external authority can record
 where the value came from and which vocabulary release supplied it directly on the answer using
-`sourceSystem`, `sourceIri`, and `sourceVersion`, placed after `language` in both full and compact
-YAML.
+`sourceSystem`, `sourceIri` and `sourceVersion`. Full and compact YAML
+retain these keys. A recorded release is always a mapping. The unpinned
+setting `"latest"` belongs only in a definition.
 
 | Key | Value | Presence | Meaning |
 | --- | --- | --- | --- |
@@ -149,6 +163,24 @@ children:
         notation: "NEAN"
 ```
 
+## Unanswered Fields
+
+Both full and compact YAML omit a template-defined field with no value,
+identifier, label or notation. A datatype alone cannot keep the entry.
+Omit `children` when it has no entries. Readers refuse `{}`, `[]` and
+an ordinary `value: null` as placeholders.
+
+Some entries still carry information when the answer is empty.
+
+- A [cleared Boolean](field-types/boolean-field.md) preserves `datatype: xsd:boolean` and `value: null`.
+- A [named attribute](field-types/attribute-value-field.md#in-an-instance)
+  keeps its `propertyIri` and any applicable datatype. The template cannot
+  supply a name or mapping chosen by the instance author.
+- When reading an existing record, a label or notation can survive without an
+  identifier. An explicit `value: null` alongside that metadata preserves
+  the distinction between an unanswered literal and a resource with a label.
+  The template still determines which shapes are valid for that field.
+
 ## Multiple Values
 
 A field that accepts more than one value holds a list under its key. Each entry has the same
@@ -173,18 +205,16 @@ its `id` and `label`.
 ```
 
 Both full and compact YAML omit empty literal and IRI entries in a repeating field.
-For example,
-the JSON array `[{"@value": null}, {"@value": "genomics"}]` produces this one-entry list
-under `children`.
+For example, if the first keyword is unanswered and the second is
+`"genomics"`, the resulting sequence has one entry.
 
 ```yaml
   keywords:
   - value: "genomics"
 ```
 
-An empty object (`{}`) in a list of controlled terms is also omitted. The remaining
-answers keep their relative order. Converting the YAML back to JSON places
-`"genomics"` at index 0 because the YAML records no position for the empty entry.
+The remaining answers keep their relative order. YAML records no position
+for the missing keyword, so `"genomics"` is now the first answer.
 If no entries remain, the field is omitted. A [cleared Boolean](field-types/boolean-field.md)
 keeps its position, and a [repeating element](#nested-elements) preserves each occurrence,
 including empty ones.
@@ -225,9 +255,22 @@ children:
     id: "urn:uuid:2ebfdfef-b3ca-40a5-bc36-fe87b73c0727"
 ```
 
-Compact YAML omits nested identifiers, so it leaves out this otherwise empty single
-element. Both forms keep empty entries in a repeating element to preserve the number
-and order of occurrences.
+Compact YAML omits nested identifiers, so it leaves out this otherwise empty
+single element. Both forms preserve the number and order of occurrences
+in a repeating element. In this fragment the first visit has no answers.
+
+```yaml
+visits:
+- type: element-instance
+- children:
+    site:
+      value: "Stanford"
+```
+
+A nested occurrence can carry `type`, `id`, `instanceType`, `annotations`,
+`children` and its own attribute-value groups. Use `type: element-instance`
+whenever there is no `children` mapping to distinguish the occurrence,
+including when it holds only annotations or an attribute-value group.
 
 ## Instance Types
 
@@ -280,3 +323,16 @@ children:
   city:
     value: "Stanford"
 ```
+
+## Validating an Instance
+
+A YAML reader can reconstruct answers without knowing the template. To
+check that the child keys, answer types and repetitions match the form,
+supply the template identified by `isBasedOn`. CEDAR uses it to restore
+omitted answer slots and the properties of predefined children before
+validation or [RDF export](rdf-mapping.md).
+
+A malformed typed value can prevent a save. An unanswered required field
+or a well-formed number outside its declared range produces a warning on
+an otherwise structurally valid instance. A template's own default must
+satisfy its constraints. See [Validation Architecture](../developer-guide/cedar-artifact-validation-architecture.md).

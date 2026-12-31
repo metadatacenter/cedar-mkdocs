@@ -136,8 +136,10 @@ children:
     datatype: iri
     values:
       - type: ontology
-        sourceAcronym: "CL"
-        sourceName: "Cell Ontology"
+        vocabulary:
+          acronym: "CL"
+          system: "bioportal"
+          name: "Cell Ontology"
   - key: "organ"
     type: controlled-term-field
     name: "Organ"
@@ -145,8 +147,10 @@ children:
     datatype: iri
     values:
       - type: branch
-        sourceAcronym: "UBERON"
-        sourceName: "Uber Anatomy Ontology"
+        vocabulary:
+          acronym: "UBERON"
+          system: "bioportal"
+          name: "Uber Anatomy Ontology"
         termBaseIri: "http://purl.obolibrary.org/obo/UBERON_0000062"
         termBaseLabel: "organ"
         termMaxDepth: 0
@@ -157,15 +161,21 @@ children:
     datatype: iri
     values:
       - type: term
-        sourceAcronym: "OBI"
+        vocabulary:
+          acronym: "OBI"
+          system: "bioportal"
         termIri: "http://purl.obolibrary.org/obo/OBI_0002564"
         termLabel: "histopathology assay"
       - type: term
-        sourceAcronym: "OBI"
+        vocabulary:
+          acronym: "OBI"
+          system: "bioportal"
         termIri: "http://purl.obolibrary.org/obo/OBI_0000185"
         termLabel: "imaging assay"
       - type: term
-        sourceAcronym: "OBI"
+        vocabulary:
+          acronym: "OBI"
+          system: "bioportal"
         termIri: "http://purl.obolibrary.org/obo/OBI_0002119"
         termLabel: "microscopy assay"
 ```

@@ -380,8 +380,10 @@ Each item in `values` or `exclude` is one of five operand types:
 | `"intersection"` | `of` *(array of at least two atomic operands: `class`, `branch`, `ontology`, or `reference`)* | Only terms admitted by every operand in `of`. Valid in `values` and `exclude`; never nests inside another intersection. |
 
 For [YAML interchange](../yaml-mapping.md#standalone-value-constraints-and-bound-fields),
-use `"termType": "value"` with `"sourceAcronym": "LOCAL"` and `"termType": "class"` with
-other acronyms. YAML writes both as `type: term` and uses the acronym to determine the kind.
+`"termType": "value"` identifies a listed answer and `"termType": "class"` identifies
+a vocabulary term. YAML writes both as `type: term`. Only a vocabulary term has
+a `vocabulary` object. `sourceAcronym` retains the list's provenance or the
+vocabulary acronym.
 
 Put exclusions in `exclude`. References must form an acyclic graph. Only bound fields
 carry `resolved` snapshots.

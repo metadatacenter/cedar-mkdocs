@@ -21,8 +21,9 @@ Five types are available.
 The three types that display something carry it in `content`. What `content` holds depends
 on the type. A `static-rich-text` field stores its formatted text, written as HTML. A
 `static-image` field stores the image's URL. A `static-youtube-video` field stores the
-video's URL. The two break types, `static-section-break` and `static-page-break`, take their
-label from `name` and carry no `content`.
+video's URL. A section or page break takes its heading from `name`.
+Both break types can omit `content`. The libraries preserve a supplied
+content string on either kind of break.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
@@ -33,6 +34,23 @@ label from `name` and carry no `content`.
   type: static-rich-text
   name: "Introduction"
   content: "<p>Please complete <strong>all</strong> fields.</p>"
+```
+
+The order in `children` determines where a section begins and where
+a new page starts. These three entries place a video under a heading
+and start the next page after the video.
+
+```yaml
+- key: "instructions"
+  type: static-section-break
+  name: "Instructions"
+- key: "demonstration"
+  type: static-youtube-video
+  name: "Demonstration"
+  content: "https://www.youtube.com/embed/EXAMPLE1234"
+- key: "results"
+  type: static-page-break
+  name: "Results"
 ```
 
 ## Image and Video Size

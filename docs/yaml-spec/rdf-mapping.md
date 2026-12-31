@@ -9,8 +9,9 @@ Two keys carry the semantics that make this possible.
 
 - **`instanceType`** on a template or element lists the permitted classes. On an instance
   or element occurrence it states the actual classes, each giving an `rdf:type` triple.
-- **`propertyIri`**, on each child, gives the property the child binds to. It becomes the
-  predicate that links the resource to the child's value.
+- **`propertyIri`** in a child's `configuration` supplies the predicate linking
+  the parent to the answer or element. Each [named attribute](field-types/attribute-value-field.md#in-an-instance)
+  supplies its own predicate. Static fields contribute no answers.
 
 The instance supplies the rest. Its `id` is the subject. Each field value is an object: a
 controlled term or link contributes its IRI, a plain or typed value contributes a literal. A
@@ -117,6 +118,6 @@ inst:1f9a2b3
 The condition's IRI lets a query find studies that use the same term. The complete
 export also includes the term's label as a statement about that IRI, the record's
 name, and the link to its template. Vocabulary provenance on the answer
-(`sourceSystem`, `sourceIri`, and `version`) stays in the instance document.
+(`sourceSystem`, `sourceIri`, and `sourceVersion`) stays in the instance document.
 [RDF Serialization](../cedar-model/rdf-serialization.md) covers the complete RDF conversion
 rules, including how template property mappings and annotations map to triples.

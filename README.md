@@ -69,6 +69,14 @@ You can see the content served by this dev server at http://localhost:8000/
 This is the same check CI runs. It fails on warnings, including missing navigation targets and
 recognized broken Markdown links. Preview changed pages with `mkdocs serve` as well.
 
+### Check the YAML specification
+
+Run `python tools/check_yaml_spec.py` to check the key index, its references and the
+coverage of keys, field types, bindings and constraint operands in the worked examples. In a CEDAR checkout,
+`python tools/check_yaml_spec.py --models` also compares the inventory with the Java
+and TypeScript source declarations. These checks inspect YAML structure. Use the
+model readers to verify the meaning of an example.
+
 ### Build clean documentation
     mkdocs build --clean
 

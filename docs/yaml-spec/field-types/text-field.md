@@ -9,7 +9,7 @@ match a regular expression. In YAML its `type` is `text-field`.
 |-----|-------|----------|---------|
 | `minLength` | integer | optional | Minimum length. |
 | `maxLength` | integer | optional | Maximum length. |
-| `regex` | string | optional | A pattern the value must match. |
+| `regex` | string | optional | A nonempty ECMAScript pattern matched against the entire value. |
 | `default` | string | optional | Default value. |
 
 These keys are specific to a text field. Inside a template or element, the field also carries

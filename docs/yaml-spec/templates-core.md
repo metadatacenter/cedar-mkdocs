@@ -25,6 +25,24 @@ child by its `key`, never by its `name`.
 The sequence determines the form's display order, including static fields. Every nested
 element has its own sequence.
 
+## Child Property Bindings
+
+The `key` locates a child within its parent. The `propertyIri` gives that
+relationship a meaning outside the form. In full YAML, give each child
+element and input field an absolute IRI at `configuration.propertyIri`.
+The rule applies at every depth, including inside a repeating element.
+
+Two kinds of field need no binding. Static fields have no answer to bind.
+An attribute-value group may have its own mapping, and each
+[named attribute](field-types/attribute-value-field.md#in-an-instance)
+has a separate property.
+
+In minimal YAML you can let the repository assign the child bindings.
+Compact schema output omits them.
+
+The [Study template](rdf-mapping.md#a-template-that-carries-semantics) shows
+how each binding becomes a predicate in the resulting graph.
+
 ## Reserved Child Keys
 
 Certain child keys are reserved across the CEDAR model because they identify built-in
@@ -57,6 +75,31 @@ header and a footer, content shown above and below the form.
 |-----|-------|----------|---------|
 | `header` | string | optional | Content shown above the form. |
 | `footer` | string | optional | Content shown below the form. |
+
+For example, this minimal template gives a form an application identifier,
+sets its language and places instructions around its questions.
+
+```yaml
+type: template
+name: "Study registration"
+identifier: "REG-01"
+language: "en"
+header: "Enter the study title as it appears in the protocol."
+footer: "Check the registration number before submitting."
+children:
+- key: "title"
+  type: text-field
+  name: "Study title"
+  prefLabel: "Title"
+  altLabels:
+  - "Study name"
+- key: "number"
+  type: text-field
+  name: "Registration number"
+  configuration:
+    recommended: true
+    continuePreviousLine: true
+```
 
 ## Instance Type
 

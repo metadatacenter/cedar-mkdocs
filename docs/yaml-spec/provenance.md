@@ -1,8 +1,9 @@
 # Provenance
 
-Every artifact records where it came from: who created it and when, and who last changed it
-and when. This provenance travels with the artifact, so its history stays legible wherever
-it is stored or exchanged. Both schema artifacts and instances carry it.
+Full YAML can record who created an artifact, who last changed it and when.
+These facts belong to each schema definition, template instance or standalone
+element instance. A nested element occurrence shares its record's history.
+Compact YAML omits these keys.
 
 ```yaml
 type: template
@@ -36,4 +37,15 @@ points to a different artifact that served as the source.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
-| `derivedFrom` | IRI | optional | The source artifact of this copy. |
+| `derivedFrom` | absolute IRI | optional | The source of a copied schema artifact or template instance. |
+
+For example, an author can base a new template on a published study
+template and record the original's identifier. Element instances do
+not carry `derivedFrom`.
+
+```yaml
+type: template
+name: "Follow-up study"
+modelVersion: 1.6.0
+derivedFrom: "https://repo.metadatacenter.org/templates/7b8977e"
+```

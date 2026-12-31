@@ -4,8 +4,10 @@ A radio field collects one option from a fixed list, presented as radio buttons.
 short list where every option should stay visible at once. In YAML its `type` is
 `radio-field`.
 
-The options are listed under `values`. Each has a `label`, and one may be marked `selected`
-as the default.
+List the [options](index.md#literal-choices-and-defaults) under `values`. Each has
+a unique `label`, and at most one may have `selected: true`. Radio buttons
+cannot repeat. To collect repeated single choices, use a
+[single-select list](single-select-list-field.md) with `configuration.multiple: true`.
 
 ```yaml
 - key: "handedness"

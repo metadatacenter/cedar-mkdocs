@@ -11,11 +11,17 @@ and the 27 field-type tokens.
 `static-rich-text`, `static-image`, `static-youtube-video`, `static-section-break`,
 `static-page-break`.
 
+**`modelVersion`**: [`1.6.0` and `1.7.0`](../core-structure.md#model-version).
+
 **`status`**: `draft`, `published`.
 
 **Literal `datatype`**: `xsd:string` (standalone value constraints), `xsd:boolean`, `xsd:duration`,
 `xsd:decimal`, `xsd:int`, `xsd:long`, `xsd:short`, `xsd:byte`, `xsd:float`, `xsd:double`,
-`xsd:date`, `xsd:time`, `xsd:dateTime`.
+`xsd:date`, `xsd:time`, `xsd:dateTime`, `xsd:anyURI` (instance literals).
+
+**Resource `datatype`**: `iri` on an inline controlled-term field or a reusable
+controlled-term constraint. A [resource answer](../instances-core.md#field-values)
+uses `id`.
 
 **`granularity`**, **`coarsestGranularity`**, **`finestGranularity`**: `year`, `month`, `day`, `hour`, `minute`, `second`, `fractional-second`.
 

@@ -18,7 +18,7 @@ value, or a list of values when it is allowed to repeat.
 
 Every field fixes the kind of value it accepts. A field may collect free text, a number, a
 date or time, a duration, a Boolean (`true`/`false`), a web link, or a term drawn from a
-controlled vocabulary. Specialized fields
+list or vocabulary. Specialized fields
 collect an email address, a telephone number, or an identifier such as an ORCID or a DOI. A
 further kind presents fixed content — a heading, an image, an explanatory note — and
 collects nothing.
@@ -85,7 +85,8 @@ term and exclude particular entries from the terms it offers.
 
 ## Identity and History
 
-Every artifact is identified and records its own history — when it was created and last
-changed, and how its versions succeed one another. This lets metadata refer to the exact
-version of a template it was built against, and lets a specification evolve without breaking
-that reference.
+A repository assigns each stored artifact an `id`. An artifact can also
+record who created it, who last changed it and when. A schema artifact
+has a [version history](versioning.md). A template instance identifies the
+template revision it follows through `isBasedOn`, so publishing a new
+template revision leaves existing records tied to the original one.

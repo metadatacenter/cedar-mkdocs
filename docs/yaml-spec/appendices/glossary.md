@@ -19,7 +19,8 @@ instance.
 
 **Instance** — filled-in metadata conforming to a template.
 
-**Controlled term** — a value drawn from a controlled vocabulary, identified by an IRI.
+**[Controlled term](../field-types/controlled-term-field.md#individual-terms)** — an answer
+identified by an IRI. A list can admit the answer directly, or a vocabulary can verify it.
 
 **Value constraint** — a rule set defining the values a field accepts (text, numeric, temporal,
 duration, Boolean, or controlled terms), either declared inline on a field or stored as a
