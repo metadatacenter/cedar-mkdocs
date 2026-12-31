@@ -67,7 +67,7 @@ sorting, pagination, and `totalCount`:
 | `boolean_path`, `boolean_answer` | Paired structural JSON Pointer(s) and Boolean state (`true`, `false`, `answered`, `unanswered`), repeatable 1–10 times with `is_based_on`; pairs are ANDed. |
 | `folder_id` | Folder UUID, `folders/<uuid>`, or full IRI. Requires read access on the requested folder and matches readable resources anywhere beneath it; missing and unreadable folders return identical empty `200` responses without disclosing existence or directly shared descendants. Cannot combine with `id` or `mode`. |
 | `is_open` | Literal `true` or `false`. Matches resources publicly readable on OpenView, either directly or through an open ancestor folder. Non-boolean values return `400`. Cannot combine with `id` or `mode`. |
-| `datatype`, `value_count`, `min_values`, `max_values`, `term_source`, `source_system`, `rule_kind` | Value-constraint and coded-field filters (see [Find Value Constraints](#find-value-constraints)). Cannot combine with `id`, `is_based_on`, or `mode`. |
+| `datatype`, `value_count`, `min_values`, `max_values`, `term_source`, `source_system`, `rule_kind` | Value-constraint and field filters (`datatype` covers value constraints and typed fields; the rest filter value constraints and coded fields — see [Find Value Constraints](#find-value-constraints)). Cannot combine with `id`, `is_based_on`, or `mode`. |
 
 Example combining categories, sharing, version bounds, and creation window:
 
@@ -377,9 +377,10 @@ published at exactly that version. A draft, another version, a blank, repeated, 
 
 ### Find Value Constraints
 
-Search finds value constraints with `resource_types=value-constraint`. Each value-constraint result
-carries its `datatype`, such as `iri` for a coded value constraint or `xsd:duration` for a duration,
-so a client can choose one whose datatype suits a field. The optional `datatype` parameter narrows
+Search finds value constraints with `resource_types=value-constraint` and standalone fields with
+`resource_types=field`. Each value-constraint or typed field result carries its `datatype`, such as
+`iri` for a coded value constraint or controlled-term field, or `xsd:duration` for a duration, so a
+client can match compatible definitions and fields directly from search hits. The optional `datatype` parameter narrows
 the result to one datatype or a comma-separated list of them. This request lists the published
 coded value constraints the account can read:
 
@@ -392,9 +393,23 @@ curl --get "$CEDAR_API/search" \
   --data-urlencode "datatype=iri"
 ```
 
-`/search-deep` accepts the same parameter. A value constraint indexed before its deployment added
-`datatype` has no `datatype` in its result, and no `datatype` filter matches it until the search
-index is rebuilt.
+`datatype` matches both **value constraints** and **standalone fields** (numeric fields use
+`numberType`, temporal fields use `temporalType`, duration fields use `xsd:duration`, boolean
+fields use `xsd:boolean`, controlled-term textfields and IRI input types (`link`, `ext-ror`,
+`ext-orcid`, `ext-doi`, `ext-rrid`, `ext-pubmed`, `ext-pfas`, and `ext-nih-grant-id`) use `iri`, plain text and literal
+choice fields use `xsd:string`, and static/attribute-value fields carry no datatype). Pass
+`resource_types=value-constraint` or `resource_types=field` when you want only one resource kind:
+
+```bash
+curl --get "$CEDAR_API/search" \
+  -H "Authorization: apiKey $CEDAR_API_KEY" \
+  --data-urlencode "resource_types=field" \
+  --data-urlencode "datatype=xsd:duration"
+```
+
+`/search-deep` accepts the same parameter. A value constraint or field indexed before its deployment
+added `datatype` has no `datatype` in its result, and no `datatype` filter matches it until the
+search index is rebuilt.
 
 A query can also name an answer. `[pv]` before a word or a quoted phrase finds value constraints
 and fields whose listed or locally expanded (up to 1,000 terms) answers match that label, code,
@@ -408,7 +423,7 @@ To filter by exact or bounded answer cardinality, add `value_count` or `min_valu
 by terminology expansion). You can also filter value constraints and fields by vocabulary acronym
 (`term_source`, e.g. `NCIT,HP,LOINC`, case-insensitive — matches even whole-ontology and unexpanded
 rules exceeding 1,000 terms), terminology source system (`source_system`, e.g. `bioportal,fhir,comptox`),
-and rule shape (`rule_kind`: `enumerated`, `branch`, `ontology`, `value-set`, `reference`,
+and rule shape (`rule_kind`: `enumerated`, `branch`, `ontology`, `reference`,
 `intersection`). This request finds standalone value constraints whose entire answer set is
 exactly *Yes* and *No*:
 
@@ -440,7 +455,8 @@ none of `datatype`, `value_count`, `min_values`, `max_values`, `term_source`, `s
 `valueCount` and do not match cardinality filters, but still match `term_source`, `source_system`,
 and `rule_kind`.
 
-Each indexed value-constraint or field hit carries `valueCount` when known (including uncapped totals
+Each indexed value-constraint or field hit carries `datatype` when applicable (value constraints and
+non-static, non-attribute-value fields), `valueCount` when known (including uncapped totals
 above 1,000), `termSources` (cited vocabulary acronyms), `answersExpanded` (`true` when every admitted
 answer is indexed, `false` for unexpanded or over-cap rules), and, for `[pv]` queries, up to three
 `matchedValues` snippets showing which answers matched without returning the full list.

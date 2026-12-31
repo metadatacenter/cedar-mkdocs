@@ -213,9 +213,11 @@ terms, or draw from external vocabularies not held locally, are not expanded int
 though a branch can still be found by its root term.
 
 When searching through the REST API (`/search` and `/search-deep`), you can also narrow results
-by exact or bounded answer count (`value_count`, `min_values`, and `max_values`, including uncapped
-totals above 1,000 when reported by terminology expansion), vocabulary or code-system acronym
-(`term_source`), source system (`source_system`), rule shape (`rule_kind`), targeted text fields
+by datatype (`datatype` on value constraints and fields, such as `iri`, `xsd:string`, `xsd:float`,
+`xsd:date`, or `xsd:duration`), exact or bounded answer count (`value_count`, `min_values`, and
+`max_values`, including uncapped totals above 1,000 when reported by terminology expansion),
+vocabulary or code-system acronym (`term_source`), source system (`source_system`), rule shape
+(`rule_kind`: `enumerated`, `branch`, `ontology`, `reference`, `intersection`), targeted text fields
 (`q_fields`), semantic version ranges (`min_version`, `max_version`, and `sort=version`), creation
 or modification timestamps (`created_after`/`created_before`, `modified_after`/`modified_before`),
 owner or creator (`owned_by`, `created_by`, `sharing=owned-by-me`), multiple categories
