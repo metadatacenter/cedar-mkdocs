@@ -5,10 +5,11 @@ author names each attribute and gives its value, so the field suits metadata who
 properties are not known when the template is designed. In YAML its `type` is
 `attribute-value-field`.
 
-The definition takes no type-specific keys, since the attribute names are not known until the
-instance is filled in. The group is inherently repeatable. In `configuration` omit
-`multiple`, use `minItems: 0`, and optionally set `maxItems`. An optional `propertyIri`
-on the group is separate from the property IRIs assigned to its individual attributes.
+The definition takes no type-specific keys, since the attribute names are not known until
+the instance is filled in. The group is inherently repeatable, so its `configuration`
+cannot take `multiple`. Use `minItems: 0`, and optionally set `maxItems`. An optional
+`propertyIri` on the group is separate from the property IRIs assigned to its individual
+attributes.
 
 ```yaml
 - key: "extra-attributes"
@@ -81,9 +82,10 @@ the keys of either form: `type`, `name`, `description`, `id`, `instanceType`, `c
 [`annotations`](../annotations.md), `createdOn`, `createdBy`, `modifiedOn` and `modifiedBy`.
 
 These reservations add to the [reserved child keys](../templates-core.md#reserved-child-keys)
-that apply to every field and element. The attribute names an instance author supplies are
-subject only to the latter. An attribute may be called `type`, for example, because it is
-written beneath the field's `key`.
+that apply to every field and element. The names an instance author gives to attributes are less
+restricted. An attribute may be called `type`, for example, because it is written beneath the
+field's `key`. It may also begin with `$` or contain a period, which a child key may not. The
+other reserved child keys are refused as attribute names too.
 
 An attribute name such as `Shelf` is a label whose RDF predicate is bound separately via
 `propertyIri`. Under `annotations`, by contrast, each key supplies the property IRI directly

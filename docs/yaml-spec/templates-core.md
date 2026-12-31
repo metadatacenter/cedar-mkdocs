@@ -32,9 +32,9 @@ relationship a meaning outside the form. In full YAML, give each child
 element and input field an absolute IRI at `configuration.propertyIri`.
 The rule applies at every depth, including inside a repeating element.
 
-Two kinds of field need no binding. Static fields have no answer to bind.
-An attribute-value group may have its own mapping, and each
-[named attribute](field-types/attribute-value-field.md#in-an-instance)
+Two kinds of field are exceptions. A static field has no answer to bind, so it
+cannot take a `propertyIri`. An attribute-value group may have its own mapping,
+and each [named attribute](field-types/attribute-value-field.md#in-an-instance)
 has a separate property.
 
 In minimal YAML you can let the repository assign the child bindings.
@@ -46,21 +46,24 @@ how each binding becomes a predicate in the resulting graph.
 ## Reserved Child Keys
 
 Certain child keys are reserved across the CEDAR model because they identify built-in
-metadata or runtime-reserved object properties. No field or element may take:
+metadata or runtime-reserved object properties. A reader refuses a field or element that takes:
 
 - a key that begins with `@`;
 - one of the reserved CEDAR metadata properties `schema:name`, `schema:description`,
   `schema:identifier`, `schema:isBasedOn`, `pav:createdOn`, `pav:createdBy`,
   `pav:lastUpdatedOn`, `pav:derivedFrom`, `oslc:modifiedBy`, `rdfs:label`, `skos:notation`,
   `skos:prefLabel`, `skos:altLabel`, or `_annotations`;
-- `__proto__`, `constructor`, or `prototype`;
-- a key beginning with `$` or containing a period (`.`).
+- `__proto__`, `constructor`, or `prototype`.
+
+A key that begins with `$` or contains a period (`.`) is also reserved. A reader opens a template
+or element that has such a child, so that its author can see the key and change it. Validation
+refuses the key, so CEDAR does not store the template or element until it is changed.
 
 Keys such as `type`, `name`, and `children` remain available to an ordinary field or element,
 because an instance writes its values under `children`. An attribute-value field is written
 beside `children`, so its key has [further reservations](field-types/attribute-value-field.md#reserved-keys).
-The attribute names an instance author supplies for an attribute-value field are subject to
-the first three reservations above (they may still begin with `$` or contain a period).
+The names an instance author gives to the attributes of an attribute-value field are subject to
+the reservations a reader enforces. Those names may begin with `$` or contain a period.
 
 Avoid naming a child or attribute `xsd`, `rdfs`, `skos`, `schema`, `pav`, or `oslc`, which
 belong to CEDAR's standard vocabulary prefixes. Choose a different key when binding a

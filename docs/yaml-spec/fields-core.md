@@ -31,7 +31,7 @@ such as a text length limit, stay alongside its `name`.
 | [Element](elements-core.md#element-configuration) | Neither | Optional | Label overrides |
 
 Full YAML requires a [property binding](#property-binding) for each child
-element and input field except attribute-value groups. Static fields need no binding.
+element and input field except attribute-value groups. A static field cannot take one.
 
 ### Requirement
 
@@ -51,9 +51,9 @@ default value must satisfy the field's constraints.
 
 Use `multiple: true` to collect repeated answers from a field that normally
 takes one. Radio buttons always collect one choice and static fields collect
-none. Omit `multiple` for a checkbox, multi-select list or attribute-value
-group, which already allows several entries. An attribute-value group has
-a minimum of zero.
+none. A checkbox field, multi-select list or attribute-value group already
+allows several entries, so its `configuration` cannot take `multiple`. An
+attribute-value group has a minimum of zero.
 
 Only a repeating or inherently multi-valued field takes bounds. Both bounds
 are nonnegative integers and a positive maximum must be at least the minimum.
@@ -77,7 +77,7 @@ takes in the RDF reading of an instance; see [Mapping to RDF](rdf-mapping.md).
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
-| `propertyIri` | absolute IRI | conditional | Required in [full YAML](templates-core.md#child-property-bindings) for each input field except an attribute-value group. Static fields need no binding. |
+| `propertyIri` | absolute IRI | conditional | Required in [full YAML](templates-core.md#child-property-bindings) for each input field except an attribute-value group. Refused on a static field. |
 
 ### Presentation
 

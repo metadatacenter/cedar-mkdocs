@@ -18,7 +18,9 @@ modifiedBy: "https://metadatacenter.org/users/6d21a88"
 ## Creation and Modification
 
 Four keys record who created and last modified the artifact, and when. Datetimes are ISO-8601
-with offset, and the `*By` keys are IRIs identifying the acting user.
+with offset, and the `*By` keys are IRIs identifying the acting user. Write an absolute IRI for a
+user. CEDAR refuses text that is not a well-formed IRI, such as `Ada Smith`, but it does not check
+that the IRI is absolute or that it identifies a user.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|

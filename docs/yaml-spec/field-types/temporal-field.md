@@ -12,7 +12,7 @@ timezone rules from its definition.
 |-----|-------|----------|---------|
 | `datatype` | `xsd:date`, `xsd:time`, or `xsd:dateTime` | defaults to `xsd:dateTime` | The temporal kind. |
 | `granularity` | `year`, `month`, `day`, `hour`, `minute`, `second`, or `fractional-second` | required | The finest unit recorded. |
-| `inputTimeFormat` | `12h` or `24h` | optional | Clock format; applies when granularity is finer than day. |
+| `inputTimeFormat` | `12h` or `24h` | clock precision only | Whether the form shows a 12- or 24-hour clock. |
 | `timezoneEnabled` | boolean | clock precision only | Whether a clock value includes a timezone. |
 | `default` | string | optional | Default value. |
 
@@ -41,10 +41,10 @@ month for a year-and-month date, zeros for omitted time components, and fraction
 
 ## Timezone Settings
 
-At `year`, `month`, or `day` granularity, values carry no time of day and `timezoneEnabled` must
-be omitted. At clock precision (`hour`, `minute`, `second`, or `fractional-second`), set
-`timezoneEnabled: true` to record an offset or `timezoneEnabled: false` to omit offsets explicitly.
-An inline field may leave the timezone setting unspecified. Writers preserve
-the distinction between omission and `false`. A standalone temporal
-[value constraint](../value-constraints.md#temporal) that specifies clock
-precision requires an explicit Boolean.
+At `year`, `month`, or `day` granularity, values carry no time of day, so a reader refuses
+`timezoneEnabled` and `inputTimeFormat`. At clock precision (`hour`, `minute`, `second`, or
+`fractional-second`), set `timezoneEnabled: true` to record an offset or `timezoneEnabled: false`
+to omit offsets explicitly. An inline field may leave the timezone setting unspecified. Writers
+preserve the distinction between omission and `false`. A standalone temporal
+[value constraint](../value-constraints.md#temporal) that specifies clock precision requires an
+explicit Boolean.

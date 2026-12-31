@@ -33,7 +33,8 @@ Standalone value constraints — and any field, element, or template that binds 
 A standalone value constraint opens with `type: value-constraint` and the standard schema artifact
 metadata: `name`, optional `description`, `identifier`, `language`, `prefLabel`, `altLabels`,
 versioning, provenance, and `annotations`. Following the metadata, `datatype` selects
-one of six rule families and fixes which rule keys may appear:
+one of six rule families and fixes which rule keys may appear. Write it exactly as the
+[datatype table](appendices/datatypes.md) does.
 
 | Datatype family | `datatype` value | Rule keys |
 | --- | --- | --- |
@@ -104,8 +105,8 @@ decimalPlaces: 1
 
 ### Temporal
 
-A temporal constraint chooses a case-sensitive `datatype` — `xsd:date`, `xsd:time`, or
-`xsd:dateTime` — and pairs it with a matching `granularity`:
+A temporal constraint has a `datatype` of `xsd:date`, `xsd:time` or `xsd:dateTime` and pairs it
+with a matching `granularity`:
 
 | `datatype` | Allowed `granularity` values |
 | --- | --- |
@@ -136,15 +137,17 @@ timezoneEnabled: true
 
 ### Duration
 
-A duration constraint sets `datatype: xsd:duration` (the full IRI
-`http://www.w3.org/2001/XMLSchema#duration` is also accepted). `coarsestGranularity` and
-`finestGranularity` restrict which units may appear, chosen from `year`, `month`, `day`, `hour`,
-`minute`, `second`, and `fractional-second` with coarsest ≥ finest in unit size; omit either end to
-leave it unrestricted.
+A duration constraint sets `datatype: xsd:duration`. An answer must be expressible exactly in the
+units from `coarsestGranularity` to `finestGranularity`. The units are `year`, `month`, `day`,
+`hour`, `minute`, `second` and `fractional-second`. The coarsest unit cannot be smaller than the
+finest, and either end can be omitted to leave it unrestricted. A constraint from `hour` to
+`minute` accepts `PT90M` and `P1D`, which is 24 hours, but not `PT90S`.
 
-`minValue` and `maxValue` are valid XSD 1.1 duration literals with `minValue` ≤ `maxValue`. Both
-bounds must be comparable: a calendar month has no fixed length in days, so month/year durations
-cannot be compared directly against day/time durations.
+`minValue` and `maxValue` are XSD 1.1 duration literals, and either can be negative. The minimum
+must not exceed the maximum, and the two must be comparable. A month is always shorter than 32
+days, so a range from `P1M` to `P32D` is valid. A range from `P1M` to `P30D` is refused, because a
+month can be shorter or longer than 30 days. The [duration field](field-types/duration-field.md)
+follows the same rules.
 
 ```yaml
 type: value-constraint
@@ -162,9 +165,8 @@ finestGranularity: minute
 
 ### Boolean
 
-A Boolean constraint sets `datatype: xsd:boolean` (or
-`http://www.w3.org/2001/XMLSchema#boolean`) and takes no additional rule keys. Each bound field
-sets its own default value when needed.
+A Boolean constraint sets `datatype: xsd:boolean` and takes no additional rule keys. Each bound
+field sets its own default value when needed.
 
 ```yaml
 type: value-constraint
@@ -189,6 +191,10 @@ admits.
 | `values` | nonempty sequence of unique operands | required | Operands whose union forms the base admitted set. |
 | `exclude` | nonempty sequence of unique operands | optional | Operands subtracted from the admitted set. Omit when empty. |
 | `includeInactive` | boolean | optional | When `true`, admits terms marked obsolete or retired by their source. Defaults to `false`, omitted when `false`, and forbidden on non-`iri` datatypes. |
+
+List each operand once. A reader accepts a repeated operand, since the repeat changes nothing, but
+validation refuses two identical entries in `values` or in `exclude`. It accepts a repeat among the
+members of an `intersection`.
 
 ### Operands
 
@@ -216,9 +222,10 @@ rules. Every reference must name an absolute `/value-constraints/<id>` IRI and a
 published `major.minor.patch` `version` (`0.0.0` is invalid) targeting another `datatype: iri`
 constraint.
 
-Self-references and dependency cycles are forbidden. Resolution is bounded to a maximum nesting
-depth of **32** and at most **256** distinct referenced value constraints. On a standalone
-definition, a reference states only `type`, `id`, and `version`.
+A reader refuses a constraint that refers to itself, whichever version the reference names. A cycle
+through other constraints is found when the references are resolved, and it is refused then.
+Resolution is bounded to a maximum nesting depth of **32** and at most **256** distinct referenced
+value constraints. On a standalone definition, a reference states only `type`, `id`, and `version`.
 
 ### Vocabulary Pins and Freeze-on-Publish
 

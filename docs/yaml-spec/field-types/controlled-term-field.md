@@ -13,6 +13,9 @@ to standalone value constraints rather than inline fields.
 
 ## Value Specifications
 
+An inline field needs at least one entry in `values`. A reader opens a field that has none, so that
+its author can add one, but validation refuses to store it. An empty sequence is refused on reading.
+
 Use `type: term` for a single choice. Both kinds of choice carry an absolute
 `termIri` and a `termLabel`. The field determines how to check that IRI.
 
@@ -30,9 +33,11 @@ example, `{acronym: CL, system: bioportal}` selects the Cell Ontology in BioPort
 CEDAR's terminology server can serve a locally ingested copy. The system name
 does not specify a network endpoint.
 
-`vocabulary.iri` identifies the vocabulary. [Pinning a Version](#pinning-a-version)
-explains how `vocabulary.version` selects a release. Optional `links` on the entry
-can supply HTTP or HTTPS URLs for a `landingPage` and an `icon`.
+`vocabulary.iri` identifies the vocabulary. Write an absolute IRI. CEDAR checks
+that the text is a well-formed IRI but accepts a relative one, which would
+identify no vocabulary. [Pinning a Version](#pinning-a-version) explains how
+`vocabulary.version` selects a release. Optional `links` on the entry can supply
+HTTP or HTTPS URLs for a `landingPage` and an `icon`.
 
 ### An Entire Ontology
 
@@ -274,9 +279,10 @@ Each term entry pins independently, so a field can mix terms from different vers
 
 ## Combining Specifications
 
-A field permits the union of its entries. For example, the following field offers all terms
-from CL and two additional terms from UBERON. Writers group entries in the order `ontology`,
-`term`, `branch`. Search ranking determines the order of the results.
+A field permits the union of its entries. For example, the following field offers all terms from CL
+and two additional terms from UBERON. Writers group entries in the order `ontology`, `term`,
+`branch`. Search ranking determines the order of the results. List each entry once. A reader
+accepts a repeated entry, but validation refuses a field with two identical ones.
 
 To remove particular terms from an inline field, use [actions](#actions). To share a list of
 terms across fields, publish a [reusable value constraint](../value-constraints.md#controlled-term-constraints)
@@ -411,12 +417,12 @@ The other removes the imaging assay using the OBI `vocabulary`.
 
 Integrated search applies actions **before paging**, removing every occurrence of
 each listed `termIri` across all sources. Deleting a branch root leaves its descendants
-eligible. Include at most one action per term.
+eligible. One action is enough for each term.
 
-Older stored fields can contain `action: move` with an integer `to` position.
-The YAML readers and writers preserve these entries. Integrated search ignores
-them because the position referred to a particular page of search results.
-Use only `delete` when writing new actions.
+Older stored fields can contain `action: move` with an integer `to` position, and they can contain
+several actions for one term. The YAML readers and writers preserve these entries. Integrated
+search ignores a `move` because the position referred to a particular page of search results. Use
+only `delete` when writing new actions.
 
 ## Default Value
 

@@ -96,7 +96,11 @@ An instance holds the metadata itself.
 | `name` | string | conditional | Required for schema artifacts and template instances. Optional on a standalone element instance. |
 | `description` | string | optional | A description of the artifact. Omitted when empty. |
 | `identifier` | string | optional | An application-defined identifier for a schema artifact, distinct from `id`. Not necessarily an IRI. Omitted when empty. |
-| `language` | string | optional | The natural language of the schema artifact's content, as an IETF BCP 47 language tag (for example `en`). Omitted when empty. |
+| `language` | string | optional | The natural language of the schema artifact's content, as an IETF BCP 47 language tag such as `en` or `en-US`. |
+
+Leave out `language` when the language is unknown. A reader refuses an empty tag. Validation
+also refuses text that does not have the form of a tag, such as `english language`. It does not
+look the tag up, so a well-formed tag that names no language is accepted.
 
 ## Identity
 
@@ -182,11 +186,19 @@ standalone absolute IRI accepted by CEDAR. It names the property whose value is 
 
 Beside an instance's `children`, any non-reserved key whose value is a mapping is read as an
 attribute-value field, since only the template can say whether the instance holds one by that name.
-A key there whose value is not a mapping is refused. Validate the instance against its template to
-check that each group exists and owns its answers. Reserved envelope keys such as
-[`annotations`](annotations.md) keep their own meaning in that position.
+A key there whose value is not a mapping is refused. So is a group with the same name as one of the
+`children` beside it, because a name identifies one member of the instance. Validate the instance
+against its template to check that each group exists and owns its answers. Reserved envelope keys
+such as [`annotations`](annotations.md) keep their own meaning in that position.
 
-Misplaced or unsupported settings are refused in the same way: a nested field must place its
-presentation and requirement settings inside `configuration`, elements reject field-only settings,
-static fields reject `continuePreviousLine`, `required`, and `recommended`, and attribute-value
-fields reject `required` and `recommended`.
+Misplaced or unsupported settings are refused in the same way. A nested field must place its
+presentation and requirement settings inside `configuration`, and an element rejects settings that
+only a field has. The type of a field rules out some settings as well:
+
+- A static field collects no answer, so it rejects `propertyIri`, `required` and `recommended`. It
+  also rejects `continuePreviousLine`.
+- An attribute-value field rejects `required` and `recommended`.
+- Checkbox fields, multi-select list fields and attribute-value fields always hold a list, so they
+  reject `multiple`, whether it is `true` or `false`.
+- A temporal field with a `granularity` of `year`, `month` or `day` records no time of day, so it
+  rejects `inputTimeFormat`.

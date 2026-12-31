@@ -17,7 +17,7 @@ and the 27 field-type tokens.
 
 **Literal `datatype`**: `xsd:string` (standalone value constraints), `xsd:boolean`, `xsd:duration`,
 `xsd:decimal`, `xsd:int`, `xsd:long`, `xsd:short`, `xsd:byte`, `xsd:float`, `xsd:double`,
-`xsd:date`, `xsd:time`, `xsd:dateTime`, `xsd:anyURI` (instance literals).
+`xsd:date`, `xsd:time`, `xsd:dateTime`, `xsd:anyURI` (named attributes in an instance).
 
 **Resource `datatype`**: `iri` on an inline controlled-term field or a reusable
 controlled-term constraint. A [resource answer](../instances-core.md#field-values)

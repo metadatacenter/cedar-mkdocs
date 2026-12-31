@@ -53,6 +53,10 @@ starts with `Phase II`. When editing the field definition, the template designer
 asks the author to resolve a conflicting fallback before saving. Prefer one
 mechanism when authoring a new field.
 
+A choice field can omit `values` while its options are undecided. The field can be read and stored,
+although it offers nothing to choose. An empty sequence is refused, as every
+[empty placeholder](../core-structure.md#document-syntax) is.
+
 ```yaml
 - key: "phase"
   type: single-select-list-field

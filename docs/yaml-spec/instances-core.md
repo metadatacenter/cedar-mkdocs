@@ -53,9 +53,10 @@ children:
     label: "eyelid disease"
 ```
 
-An answer uses either `id` or `value`. For a literal, specify the
-`datatype` or supply a `language` tag for text. Omit the tag when the
-language is unknown. Use one datatype per literal.
+An answer uses either `id` or `value`. For a literal, specify the `datatype` or
+supply a `language` tag for text. A literal cannot have both, because a tagged
+string already has a datatype of its own. Omit the tag when the language is
+unknown. Use one datatype per literal.
 
 An untyped `value` keeps its spelling as text. For example, readers
 preserve `007` as `"007"` and treat an untyped `true` as the text `"true"`.
@@ -75,10 +76,11 @@ investigator:
   label: "Ada Smith"
 ```
 
-Write resource identifiers and classes as absolute IRIs. A resource can
-state one class or a nonempty sequence of classes. The keys `datatype` and
-`instanceType` are specific to literals and resources respectively. Use
-`datatype: iri` only in a field or constraint definition.
+Write resource identifiers and classes as absolute IRIs. A resource can state
+one class or a nonempty sequence of distinct classes. The keys `datatype` and
+`instanceType` are specific to literals and resources respectively, and only a
+literal can have a `language`. Use `datatype: iri` only in a field or constraint
+definition.
 
 A controlled term value can carry two further labels drawn from its vocabulary. `prefLabel`
 holds the term's preferred label, the canonical name the vocabulary assigns it, which may
@@ -107,7 +109,7 @@ setting `"latest"` belongs only in a definition.
 
 | Key | Value | Presence | Meaning |
 | --- | --- | --- | --- |
-| `sourceSystem` | string | optional | The service or registry that supplied the term (for example `"bioportal"`, `"orcid"`, `"ror"`). |
+| `sourceSystem` | nonempty string | optional | The service or registry that supplied the term (for example `"bioportal"`, `"orcid"`, `"ror"`). |
 | `sourceIri` | IRI | optional | The canonical IRI of the source vocabulary or authority. |
 | `sourceVersion` | mapping | optional | The resolved vocabulary release that answered at fill time. |
 | `sourceVersion.id` | string | required in `sourceVersion` | Content hash identifying the exact snapshot within `sourceIri`. |
@@ -118,6 +120,10 @@ All provenance keys are optional and require an `id` on the field value; a value
 cannot carry provenance. Unversioned external authorities such as ORCID, ROR, and RRID record
 `sourceSystem` and `sourceIri` without `sourceVersion`. Provenance keys remain in the instance
 document and are omitted when exporting an instance to RDF.
+
+A `sourceIri` should be absolute, since a relative one identifies no vocabulary. CEDAR checks only
+that it is a well-formed IRI. It does not check that a `sourceVersion` has a `sourceIri` beside it,
+or that the release it names exists.
 
 The following instance records vocabulary provenance on a top-level answer and inside a
 repeated element. It also includes an unversioned external authority and a term without
@@ -246,7 +252,8 @@ An occurrence can carry [annotations](annotations.md#element-occurrences) in
 
 An element can already have an identifier before anyone fills in its fields. Full YAML
 keeps that identifier. When there are no children to write, `type: element-instance`
-distinguishes the element from a link field.
+distinguishes the element from a link field. An occurrence with `children` needs no such
+distinction. It can state the same `type`, and writers leave it out.
 
 ```yaml
 children:
@@ -268,9 +275,10 @@ visits:
 ```
 
 A nested occurrence can carry `type`, `id`, `instanceType`, `annotations`,
-`children` and its own attribute-value groups. Use `type: element-instance`
-whenever there is no `children` mapping to distinguish the occurrence,
-including when it holds only annotations or an attribute-value group.
+`children` and its own attribute-value groups. The only `type` it accepts is
+`element-instance`, which it must state whenever there is no `children` mapping to
+distinguish the occurrence. That includes an occurrence that holds only annotations
+or an attribute-value group.
 
 ## Instance Types
 
@@ -312,7 +320,8 @@ repository's. An element that states classes and holds no value is still written
 An element instance can also stand on its own, outside any template instance, using
 `type: element-instance`. It may carry `id`, `instanceType`, `children`, and `annotations`,
 plus an optional `name`, `description`, and, in full YAML, provenance.
-Only template instances use `isBasedOn`.
+Only template instances use `isBasedOn`. A standalone element instance does not record
+which element it was written for, so whoever validates it must supply that element.
 
 ```yaml
 type: element-instance
@@ -326,11 +335,30 @@ children:
 
 ## Validating an Instance
 
-A YAML reader can reconstruct answers without knowing the template. To
-check that the child keys, answer types and repetitions match the form,
-supply the template identified by `isBasedOn`. CEDAR uses it to restore
-omitted answer slots and the properties of predefined children before
-validation or [RDF export](rdf-mapping.md).
+A YAML reader can reconstruct answers without knowing the template. It checks the shape of
+the document, and it refuses an answer that contradicts itself, such as one with both `id`
+and `value`. To check that the child keys, answer types and repetitions match the form,
+supply the template identified by `isBasedOn`. CEDAR uses it to restore omitted answer
+slots and the properties of predefined children before validation or
+[RDF export](rdf-mapping.md).
+
+Validation then compares each answer with its field. A reader accepts every answer in this
+table, and validation refuses it.
+
+| Answer | Why validation refuses it |
+| --- | --- |
+| `{value: "42", datatype: xsd:integer}` for a field with `datatype: xsd:int` | The answer must state the field's own datatype. |
+| `{value: "42"}` for a numeric field | A number, date, time or duration must state its datatype. |
+| `{value: "2020-13-45", datatype: xsd:date}` | The text is not a value of its datatype. |
+| `{value: "https://example.org/1"}` for a link field | The field takes an `id`. |
+| `{id: "https://example.org/1"}` for a text field | The field takes a `value`. |
+| `{id: "people/1"}` | An identifier must be an absolute IRI. |
+| `{value: "blue", label: "Blue"}` | A literal has no label. |
+| `{label: "eyelid disease"}` for a controlled-term field | A label needs the `id` of its term. |
+| `{value: "Titre", language: "in French"}` | The text is not a language tag. |
+
+A text field and a named attribute have no datatype of their own, so validation accepts any
+datatype there that is an absolute IRI.
 
 A malformed typed value can prevent a save. An unanswered required field
 or a well-formed number outside its declared range produces a warning on
