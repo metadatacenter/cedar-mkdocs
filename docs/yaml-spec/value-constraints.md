@@ -256,6 +256,8 @@ values:
 - type: intersection
   of:
   - type: branch
+    termBaseIri: "http://purl.obolibrary.org/obo/CL_0000066"
+    termBaseLabel: "epithelial cell"
     vocabulary:
       acronym: "CL"
       system: "bioportal"
@@ -265,14 +267,14 @@ values:
         id: "a1b2c3d4e5f6"
         effectiveDate: "2026-07-01"
         declaredVersion: "2026-07-01"
-    termBaseIri: "http://purl.obolibrary.org/obo/CL_0000066"
-    termBaseLabel: "epithelial cell"
     termMaxDepth: 0
     operator: descendant-of
   - type: reference
     id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000004"
     version: 2.0.0
 - type: term
+  termIri: "http://purl.obolibrary.org/obo/CL_0000540"
+  termLabel: "neuron"
   vocabulary:
     acronym: "CL"
     system: "bioportal"
@@ -281,19 +283,17 @@ values:
       id: "a1b2c3d4e5f6"
       effectiveDate: "2026-07-01"
       declaredVersion: "2026-07-01"
-  termIri: "http://purl.obolibrary.org/obo/CL_0000540"
-  termLabel: "neuron"
 exclude:
 - type: reference
   id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000005"
   version: 1.1.0
 - type: term
+  termIri: "http://purl.obolibrary.org/obo/CL_0000082"
+  termLabel: "epithelial cell of lung"
   vocabulary:
     acronym: "CL"
     system: "bioportal"
     iri: "http://purl.obolibrary.org/obo/cl"
-  termIri: "http://purl.obolibrary.org/obo/CL_0000082"
-  termLabel: "epithelial cell of lung"
 includeInactive: true
 ```
 

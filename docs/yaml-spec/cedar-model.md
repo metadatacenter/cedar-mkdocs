@@ -70,6 +70,10 @@ records, where each contributor is a repeat of the same element.
 The model's semantic grounding comes from controlled terms and reusable value constraints.
 A field may require its value to be a term from a named ontology, from a branch of an
 ontology (with a scope operator and optional depth), or from a list of individual terms.
+Each [individual term](field-types/controlled-term-field.md#individual-terms) has an IRI and
+a label. A `vocabulary` tells CEDAR which terminology system and vocabulary to consult.
+Without it, the list defines the permitted answer. For example, a caDSR permissible value
+can record `source: caDSR` to identify who supplied the list.
 
 A standalone **value constraint** packages value rules — for text, numbers, dates and times,
 durations, Booleans, or controlled terms — as a versioned artifact that multiple fields can

@@ -94,13 +94,13 @@ branch of Uberon, so the value must be an organ.
   datatype: iri
   values:
   - type: branch
+    termBaseIri: "http://purl.obolibrary.org/obo/UBERON_0000062"
+    termBaseLabel: "organ"
     vocabulary:
       acronym: "UBERON"
       system: "bioportal"
       name: "Uber Anatomy Ontology"
       iri: "http://purl.obolibrary.org/obo/uberon"
-    termBaseIri: "http://purl.obolibrary.org/obo/UBERON_0000062"
-    termBaseLabel: "organ"
     termMaxDepth: 0
     operator: is-a
 ```
@@ -119,7 +119,7 @@ values:
     termIri: https://example.org/answers/other
     termLabel: Other
   - type: term
-    termIri: https://example.org/permissible-values/unknown
+    termIri: https://repo.metadatacenter.org/cadsr/value-domains/8500001/meanings/711/code=UNK
     termLabel: Unknown
     source: caDSR
   - type: term
@@ -130,8 +130,11 @@ values:
       system: bioportal
 ```
 
-Here an **Assay Type** field permits exactly three assay classes from the Ontology for
-Biomedical Investigations.
+In the caDSR example, the form displays **Unknown** and the submitted code is
+`UNK`. The illustrative IRI includes the value domain's public ID (`8500001`),
+the value meaning's public ID (`711`) and the exact code, percent-encoded as needed.
+When the importer groups equivalent meanings into one choice, it uses the lowest
+numeric meaning ID in that group. The meaning version stays out of the IRI.
 
 `termLabel` gives the preferred label from the list or vocabulary. Use
 `termDisplayLabel` for different wording on the form. Writers omit it when
@@ -148,6 +151,9 @@ it matches the preferred label.
 | `termLabel` | string | The preferred label from the list or vocabulary. |
 | `termDisplayLabel` | string | An optional label specific to this field. |
 
+Here an **Assay Type** field permits exactly three assay classes from the Ontology for
+Biomedical Investigations.
+
 ```yaml
 - key: "assay-type"
   type: controlled-term-field
@@ -155,26 +161,26 @@ it matches the preferred label.
   datatype: iri
   values:
   - type: term
-    vocabulary:
-      acronym: "OBI"
-      system: "bioportal"
-      iri: "http://purl.obolibrary.org/obo/obi"
     termIri: "http://purl.obolibrary.org/obo/OBI_0002564"
     termLabel: "histopathology assay"
-  - type: term
     vocabulary:
       acronym: "OBI"
       system: "bioportal"
       iri: "http://purl.obolibrary.org/obo/obi"
+  - type: term
     termIri: "http://purl.obolibrary.org/obo/OBI_0000185"
     termLabel: "imaging assay"
-  - type: term
     vocabulary:
       acronym: "OBI"
       system: "bioportal"
       iri: "http://purl.obolibrary.org/obo/obi"
+  - type: term
     termIri: "http://purl.obolibrary.org/obo/OBI_0002119"
     termLabel: "microscopy assay"
+    vocabulary:
+      acronym: "OBI"
+      system: "bioportal"
+      iri: "http://purl.obolibrary.org/obo/obi"
 ```
 
 Here the same field renames one of its terms for the people filling it in, while the term itself is
@@ -182,11 +188,11 @@ unchanged:
 
 ```yaml
   - type: term
+    termIri: "http://purl.obolibrary.org/obo/OBI_0002564"
+    termLabel: "histopathology assay"
     vocabulary:
       acronym: "OBI"
       system: "bioportal"
-    termIri: "http://purl.obolibrary.org/obo/OBI_0002564"
-    termLabel: "histopathology assay"
     termDisplayLabel: "Histopathology"
 ```
 
@@ -234,6 +240,8 @@ one `values` entry with a `vocabulary.version` added; the surrounding field is u
 
 ```yaml
 - type: branch
+  termBaseIri: "http://purl.obolibrary.org/obo/UBERON_0000062"
+  termBaseLabel: "organ"
   vocabulary:
     acronym: "UBERON"
     system: "bioportal"
@@ -243,8 +251,6 @@ one `values` entry with a `vocabulary.version` added; the surrounding field is u
       id: "7a8b9c0d1e2f"
       effectiveDate: "2026-05-30"
       declaredVersion: "2026-05-01"
-  termBaseIri: "http://purl.obolibrary.org/obo/UBERON_0000062"
-  termBaseLabel: "organ"
   termMaxDepth: 0
 ```
 
@@ -254,6 +260,8 @@ Each term entry pins independently, so a field can mix terms from different vers
 
 ```yaml
 - type: term
+  termIri: "http://purl.obolibrary.org/obo/OBI_0002564"
+  termLabel: "histopathology assay"
   vocabulary:
     acronym: "OBI"
     system: "bioportal"
@@ -262,8 +270,6 @@ Each term entry pins independently, so a field can mix terms from different vers
       id: "3c4d5e6f7a8b"
       effectiveDate: "2026-04-20"
       declaredVersion: "2026-04-20"
-  termIri: "http://purl.obolibrary.org/obo/OBI_0002564"
-  termLabel: "histopathology assay"
 ```
 
 ## Combining Specifications
@@ -289,17 +295,17 @@ and bind the fields to it.
       name: "Cell Ontology"
       iri: "http://purl.obolibrary.org/obo/cl"
   - type: term
-    vocabulary:
-      acronym: "UBERON"
-      system: "bioportal"
     termIri: "http://purl.obolibrary.org/obo/UBERON_0000178"
     termLabel: "blood"
-  - type: term
     vocabulary:
       acronym: "UBERON"
       system: "bioportal"
+  - type: term
     termIri: "http://purl.obolibrary.org/obo/UBERON_0002481"
     termLabel: "bone tissue"
+    vocabulary:
+      acronym: "UBERON"
+      system: "bioportal"
 ```
 
 Here a **Sample Type** field permits any cell type (all of the Cell Ontology) plus the two named
@@ -364,8 +370,9 @@ JSON actions store only the acronym and service address. If the field has no
 matching vocabulary, only `bioportal` can be recovered. An action cannot distinguish
 two systems with the same acronym on one field.
 
-This example offers the OBI assay branch and a single value from an illustrative local
-collection, and excludes the imaging assay wherever it occurs.
+This field combines the OBI assay branch with two answers from a study registry.
+One action removes a retired registry answer using the list's `sourceServiceUri`.
+The other removes the imaging assay using the OBI `vocabulary`.
 
 ```yaml
 - key: "assay"
@@ -376,15 +383,24 @@ collection, and excludes the imaging assay wherever it occurs.
   - type: term
     termIri: "https://example.org/values/other"
     termLabel: "Other"
+    source: "Study registry"
+  - type: term
+    termIri: "https://example.org/values/unspecified"
+    termLabel: "Unspecified"
+    source: "Study registry"
   - type: branch
+    termBaseIri: "http://purl.obolibrary.org/obo/OBI_0000070"
+    termBaseLabel: "assay"
     vocabulary:
       acronym: "OBI"
       system: "bioportal"
       name: "Ontology for Biomedical Investigations"
-    termBaseIri: "http://purl.obolibrary.org/obo/OBI_0000070"
-    termBaseLabel: "assay"
     termMaxDepth: 0
   actions:
+  - action: delete
+    termIri: "https://example.org/values/unspecified"
+    source: "Study registry"
+    sourceServiceUri: "https://example.org/values"
   - action: delete
     termIri: "http://purl.obolibrary.org/obo/OBI_0000185"
     vocabulary:
@@ -393,10 +409,9 @@ collection, and excludes the imaging assay wherever it occurs.
       serviceUri: "https://data.bioontology.org/ontologies/OBI"
 ```
 
-Integrated search applies actions **before paging**, removing every match for each listed
-`termIri` across all sources (deleting a branch root removes only that identifier and leaves its
-descendants eligible — for instance, "assay", "imaging assay", "Other" becomes "assay", "Other").
-Include at most one action per term.
+Integrated search applies actions **before paging**, removing every occurrence of
+each listed `termIri` across all sources. Deleting a branch root leaves its descendants
+eligible. Include at most one action per term.
 
 Older stored fields can contain `action: move` with an integer `to` position.
 The YAML readers and writers preserve these entries. Integrated search ignores

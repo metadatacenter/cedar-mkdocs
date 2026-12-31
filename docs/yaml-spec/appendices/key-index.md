@@ -3,9 +3,12 @@
 The index lists the keys used to author CEDAR YAML. A child key, a named
 attribute or an annotation IRI is supplied by the author. The same
 structural key can have different meanings depending on its parent.
+For the `to` position preserved in older move actions, see
+[Actions](../field-types/controlled-term-field.md#actions).
 
 | Key | Defined in |
 |-----|-----------|
+| `acronym` | [Vocabulary](../field-types/controlled-term-field.md#value-specifications) |
 | `action` | [Controlled Term Field](../field-types/controlled-term-field.md#actions) |
 | `actions` | [Controlled Term Field](../field-types/controlled-term-field.md#actions) |
 | `altLabels` | [Fields](../fields-core.md#semantic-labels), [Elements](../elements-core.md), [Reusable Value Constraints](../value-constraints.md#structure-and-metadata) |
@@ -39,6 +42,7 @@ structural key can have different meanings depending on its parent.
 | `includeInactive` | [Controlled Term Field](../field-types/controlled-term-field.md#including-inactive-terms), [Reusable Value Constraints](../value-constraints.md#controlled-term-constraints) |
 | `inputTimeFormat` | [Temporal Field](../field-types/temporal-field.md) |
 | `instanceType` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md), [Instances: Core Structure](../instances-core.md#instance-types) |
+| `iri` | [Vocabulary Identity](../field-types/controlled-term-field.md#value-specifications) |
 | `isBasedOn` | [Instances: Core Structure](../instances-core.md) |
 | `key` | [Templates: Core Structure](../templates-core.md), [Reserved Child Keys](../templates-core.md#reserved-child-keys), [Attribute-Value Field](../field-types/attribute-value-field.md#reserved-keys), [Fields: Core Structure](../fields-core.md) |
 | `label` | [Radio Field](../field-types/radio-field.md), [Controlled Term Field](../field-types/controlled-term-field.md), [Instances: Core Structure](../instances-core.md) |
@@ -55,7 +59,7 @@ structural key can have different meanings depending on its parent.
 | `modifiedBy` | [Provenance](../provenance.md) |
 | `modifiedOn` | [Provenance](../provenance.md) |
 | `multiple` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
-| `name` | [Core Artifact Structure](../core-structure.md#descriptive-keys) |
+| `name` | [Core Artifact Structure](../core-structure.md#descriptive-keys), [Vocabulary](../field-types/controlled-term-field.md#an-entire-ontology) |
 | `notation` | [Instances: Core Structure](../instances-core.md#field-values) |
 | `of` | [Reusable Value Constraints](../value-constraints.md#operands) |
 | `operator` | [Controlled Term Field](../field-types/controlled-term-field.md#a-branch-of-an-ontology), [Reusable Value Constraints](../value-constraints.md#operands) |
@@ -68,12 +72,14 @@ structural key can have different meanings depending on its parent.
 | `regex` | [Text Field](../field-types/text-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `required` | [Fields: Core Structure](../fields-core.md) |
 | `selected` | [Radio Field](../field-types/radio-field.md), [Single-Select List Field](../field-types/single-select-list-field.md), [Checkbox Field](../field-types/checkbox-field.md), [Multi-Select List Field](../field-types/multi-select-list-field.md) |
+| `serviceUri` | [Ontology Service](../field-types/controlled-term-field.md#an-entire-ontology) |
 | `source` | [Listed Answers](../field-types/controlled-term-field.md#individual-terms) |
 | `sourceIri` | [Instances](../instances-core.md#vocabulary-provenance) |
 | `sourceServiceUri` | [List Actions](../field-types/controlled-term-field.md#actions) |
 | `sourceSystem` | [Instances](../instances-core.md#vocabulary-provenance) |
 | `sourceVersion` | [Instances](../instances-core.md#vocabulary-provenance) |
 | `status` | [Versioning and Status](../versioning.md) |
+| `system` | [Terminology System](../field-types/controlled-term-field.md#value-specifications) |
 | `termBaseIri` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termBaseLabel` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termCount` | [Controlled Term Field](../field-types/controlled-term-field.md) |
@@ -82,11 +88,10 @@ structural key can have different meanings depending on its parent.
 | `termLabel` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termMaxDepth` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `timezoneEnabled` | [Temporal Field](../field-types/temporal-field.md), [Reusable Value Constraints](../value-constraints.md) |
-| `to` | [Stored move actions](../field-types/controlled-term-field.md#actions) |
 | `type` | [Core Artifact Structure](../core-structure.md#the-type-discriminator), [Value Specifications](../field-types/controlled-term-field.md#value-specifications), [Constraint Operands](../value-constraints.md#operands), [Nested Elements](../instances-core.md#nested-elements) |
 | `unit` | [Numeric Field](../field-types/numeric-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `value` | [Instances: Core Structure](../instances-core.md#field-values), [Annotations](../annotations.md) |
 | `values` | [Literal Choices](../field-types/index.md#literal-choices-and-defaults), [Controlled Term Field](../field-types/controlled-term-field.md), [Reusable Value Constraints](../value-constraints.md#controlled-term-constraints) |
-| `version` | [Versioning and Status](../versioning.md), [Reusable Value Constraints](../value-constraints.md) |
-| `vocabulary` (`acronym`, `name`, `system`, `iri`, `serviceUri`, `version`) | [Controlled Term Field](../field-types/controlled-term-field.md#value-specifications), [Constraint Operands](../value-constraints.md#operands) |
+| `version` | [Versioning and Status](../versioning.md), [Reusable Value Constraints](../value-constraints.md), [Vocabulary](../field-types/controlled-term-field.md#pinning-a-version) |
+| `vocabulary` | [Controlled Term Field](../field-types/controlled-term-field.md#value-specifications), [Constraint Operands](../value-constraints.md#operands) |
 | `width` | [Fields: Core Structure](../fields-core.md), [Static Fields](../field-types/static-fields.md) |

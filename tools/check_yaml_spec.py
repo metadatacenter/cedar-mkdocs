@@ -11,9 +11,16 @@ SPEC = ROOT / "docs/yaml-spec"
 INDEX = SPEC / "appendices/key-index.md"
 # Preserved for old artifacts, outside the current authoring vocabulary.
 LEGACY = {"to", "valueRecommendation"}
+# Both libraries share these names with their JSON constraint codecs. Authored YAML
+# nests the corresponding acronym and name under vocabulary.
+JSON_ONLY = {"sourceAcronym", "sourceName"}
 ARTIFACTS = {"template", "element", "instance", "element-instance", "value-constraint"}
 OPERANDS = {"ontology", "branch", "term", "reference", "intersection"}
 FIELD = re.compile(r"(?:static-[a-z-]+|[a-z-]+-field)$")
+ENTRY_HEADERS = {
+    "term": ["type", "termIri", "termLabel"],
+    "branch": ["type", "termBaseIri", "termBaseLabel"],
+}
 
 
 def check(label, expected, actual):
@@ -34,20 +41,42 @@ def model_vocabulary(keys, fields):
     ts_types = set(re.findall(r"^\s*\w+: '([^']+)',",
                               (ts / "types/wrapped-types/YamlArtifactType.ts").read_text(), re.M))
     # resolved belongs to a materialized reference snapshot, never to authored YAML.
-    check("TypeScript keys vs index", ts_keys - LEGACY - {"resolved"}, keys)
+    check("TypeScript keys vs index", ts_keys - LEGACY - JSON_ONLY - {"resolved"}, keys)
     check("TypeScript artifact types", ts_types, ARTIFACTS | fields)
 
     constants = dict(re.findall(r'public static final String (\w+) = "([^"]+)";',
                                 (java / "yaml/YamlConstants.java").read_text()))
     java_fields = {v for v in constants.values() if FIELD.fullmatch(v)}
     check("Java field types", java_fields, fields)
-    # YamlConstants also includes discriminator values, statuses and action names.
+    # IRI doubles as a datatype and the vocabulary.iri key.
     tokens = {"TEMPLATE", "ELEMENT", "INSTANCE", "ELEMENT_INSTANCE", "DRAFT_STATUS",
-              "PUBLISHED_STATUS", "IRI", "ONTOLOGY", "TERM", "BRANCH", "REFERENCE",
+              "PUBLISHED_STATUS", "DEFAULT_LIST_SOURCE", "ONTOLOGY", "TERM", "BRANCH", "REFERENCE",
               "INTERSECTION", "DELETE_ACTION", "MOVE_ACTION"}
     java_keys = {v for k, v in constants.items() if k not in tokens} - java_fields
     java_keys.update(re.findall(r'VALUE_CONSTRAINTS_(?:EXCLUDE|OF) = "([^"]+)";', model.read_text()))
-    check("Java keys vs index", java_keys - LEGACY, keys)
+    check("Java keys vs index", java_keys - LEGACY - JSON_ONLY, keys)
+
+
+def check_entry(entries, kind):
+    """Keep examples in writer order. The YAML readers accept other key orders."""
+    header = ENTRY_HEADERS.get(kind)
+    if header and list(entries)[:len(header)] != header:
+        raise ValueError(f"Start each {kind} example with {', '.join(header)}")
+    binding = entries.get("vocabulary")
+    if binding is None and kind not in {"ontology", "branch"}:
+        return
+    if "source" in entries:
+        raise ValueError("An entry cannot combine source and vocabulary")
+    if not isinstance(binding, yaml.MappingNode):
+        raise ValueError(f"Expected a vocabulary mapping for {kind}")
+    fields = {key.value: value for key, value in binding.value}
+    required = ["system", "acronym"]
+    if kind in {"ontology", "branch"}:
+        required.append("name")
+    for key in required:
+        value = fields.get(key)
+        if not isinstance(value, yaml.ScalarNode) or not value.value.strip():
+            raise ValueError(f"Expected a nonblank vocabulary.{key}")
 
 
 def collect(node, keys, types, bindings, visited):
@@ -66,8 +95,12 @@ def collect(node, keys, types, bindings, visited):
         kind = entries.get("type")
         if isinstance(kind, yaml.ScalarNode):
             types.add(kind.value)
+            if kind.value in {"ontology", "branch", "term"}:
+                check_entry(entries, kind.value)
             if "constraint" in entries:
                 bindings.add(kind.value)
+        elif isinstance(entries.get("action"), yaml.ScalarNode):
+            check_entry(entries, "action")
     elif isinstance(node, yaml.SequenceNode):
         for item in node.value:
             collect(item, keys, types, bindings, visited)
@@ -77,16 +110,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--models", action="store_true", help="compare with sibling CEDAR libraries")
     args = parser.parse_args()
-    rows = re.findall(r"^\| `(\w+)` \| (.+) \|$", INDEX.read_text(), re.M)
+    index = INDEX.read_text()
+    rows = re.findall(r"^\| `(\w+)` \| (.+) \|$", index, re.M)
     keys = {key for key, _ in rows}
-    if not keys or len(rows) != len(keys):
-        raise SystemExit("Expected one index row per key")
+    if not keys or len(rows) != len(keys) or len(rows) != len(re.findall(r"^\| `", index, re.M)):
+        raise SystemExit("Expected one index row per key, with a single key in the first column")
     for key, row in rows:
         pages = re.findall(r"\]\(([^)#]+\.md)(?:#[^)]+)?\)", row)
         if not pages:
             raise SystemExit(f"{key}: no linked definition")
         for page in pages:
-            if not re.search(rf"`(?:\w+\.)?{key}`", (INDEX.parent / page).read_text()):
+            # Definitions can use a dotted key or an inline example such as `selected: true`.
+            if not re.search(rf"`(?:\w+\.)?{key}(?:: [^`\n]+)?`", (INDEX.parent / page).read_text()):
                 raise SystemExit(f"{key}: linked page {page} does not mention the key")
 
     fields = {v for v in re.findall(r"^\| `([a-z-]+)` \|", (SPEC / "core-structure.md").read_text(), re.M)
@@ -97,12 +132,14 @@ def main():
                               (SPEC / "value-constraints.md").read_text(), re.M))
     used, types, bindings = set(), set(), set()
     count = 0
-    for page in sorted(SPEC.rglob("*.md")):
-        for block in re.finditer(r"^```ya?ml\n(.*?)^```", page.read_text(), re.M | re.S):
+    for page in [*sorted(SPEC.rglob("*.md")), ROOT / "docs/yaml-mapping.md"]:
+        text = page.read_text()
+        for block in re.finditer(r"^```ya?ml\n(.*?)^```", text, re.M | re.S):
             try:
                 collect(yaml.compose(block[1], Loader=yaml.BaseLoader), used, types, bindings, set())
             except (ValueError, yaml.YAMLError) as error:
-                raise SystemExit(f"{page}: {error}") from error
+                line = text.count("\n", 0, block.start(1)) + 1
+                raise SystemExit(f"{page}:{line}: {error}") from error
             count += 1
     # Examples also contain author-chosen child names, attributes and annotation IRIs.
     check("Indexed keys in examples", keys, keys & used)

@@ -41,6 +41,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Check the YAML key index and worked examples
+        run: python tools/check_yaml_spec.py
+
       # --strict promotes MkDocs warnings to failures, which is what makes this
       # a gate: a broken internal link or a nav entry naming a missing page
       # aborts the build instead of shipping a dead link.

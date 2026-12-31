@@ -377,6 +377,8 @@ For example, the following pinned branch constraint in YAML:
 ```yaml
 values:
 - type: branch
+  termBaseIri: "http://purl.obolibrary.org/obo/OBI_0000070"
+  termBaseLabel: "assay"
   vocabulary:
     acronym: "OBI"
     system: "bioportal"
@@ -386,8 +388,6 @@ values:
       id: "3c4d5e6f7a8b"
       effectiveDate: "2026-04-20"
       declaredVersion: "2026-04-20"
-  termBaseIri: "http://purl.obolibrary.org/obo/OBI_0000070"
-  termBaseLabel: "assay"
   termMaxDepth: 3
   operator: descendant-of
 ```

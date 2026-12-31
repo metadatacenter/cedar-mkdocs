@@ -72,7 +72,9 @@ recognized broken Markdown links. Preview changed pages with `mkdocs serve` as w
 ### Check the YAML specification
 
 Run `python tools/check_yaml_spec.py` to check the key index, its references and the
-coverage of keys, field types, bindings and constraint operands in the worked examples. In a CEDAR checkout,
+worked examples in the YAML specification and mapping guide. CI runs this check before
+building the site. It checks vocabulary bindings and the order of term identifiers and
+labels in examples, as well as coverage of keys, field types and constraint operands. In a CEDAR checkout,
 `python tools/check_yaml_spec.py --models` also compares the inventory with the Java
 and TypeScript source declarations. These checks inspect YAML structure. Use the
 model readers to verify the meaning of an example.
