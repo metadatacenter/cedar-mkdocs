@@ -80,6 +80,10 @@ present and set to `true`, the option is selected when presented. Store the sele
 label in `@value`. For example, choosing France and Germany yields
 `[{"@value": "France"}, {"@value": "Germany"}]`.
 
+Each label must be unique within the field, because the label identifies the answer. At most
+one option of a radio field or a single-select list can have `selectedByDefault: true`. The
+validator refuses a field that breaks either rule.
+
 | Input type | `multipleChoice` | Shape when placed in a parent |
 | --- | --- | --- |
 | `radio` | Always `false` | One answer per occurrence |

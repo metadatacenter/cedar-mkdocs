@@ -38,9 +38,17 @@ IRIs exactly as written, including the scheme and final slash or hash.
 
 The writer includes `xsd`, `pav`, `bibo`, `oslc`, and `schema` for templates and elements.
 An ordinary field or standalone [value constraint](value-constraints.md#standalone-value-constraint-artifacts)
-adds `skos` (with `bibo` optional on standalone value constraints). Static fields use `schema`,
-`pav`, `bibo`, and `oslc`. An optional `@language` in the schema artifact's context gives its
-language.
+adds `skos`. Static fields use `schema`, `pav`, `bibo`, and `oslc`. An optional `@language` in
+the schema artifact's context gives its language.
+
+A schema artifact's context must state each of these prefixes with its fixed IRI. Every context
+except a static field's must also define `schema:name`, `schema:description`, `pav:createdOn`,
+`pav:createdBy`, `pav:lastUpdatedOn`, and `oslc:modifiedBy`. An ordinary field and a value
+constraint also define `skos:prefLabel` and `skos:altLabel`. Each definition has exactly one
+member, `@type`. The context can hold no other entry except `@language` and, where the artifact
+has annotations, `_annotations`. Two omissions are valid. A field or a value constraint can leave
+out `bibo`, and a static field can leave out its whole `@context`. The validator and the strict
+JSON readers refuse an artifact that breaks these rules.
 
 The template requires the instance context to declare `xsd`, `pav`, `schema`, and `oslc`,
 along with definitions for the seven required metadata properties below. The writer

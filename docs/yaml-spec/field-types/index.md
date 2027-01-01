@@ -46,6 +46,10 @@ Radio fields and single-select lists allow at most one option with
 occurrence, so the same limit applies. Radio fields cannot repeat.
 Checkboxes and multi-select lists can start with several selected options.
 
+CEDAR does not store a field that repeats a label or selects more options than its type allows.
+The [JSON Schema form](../../json-schema-spec/value-constraints.md#literal-choices) follows the
+same rules.
+
 A string `default` must match an offered label. Both formats retain it as a fallback.
 If any option is marked `selected: true`, the editor uses the selected options.
 For example, if the fallback is `Phase I` and `Phase II` is selected, the editor
