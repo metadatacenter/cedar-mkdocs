@@ -48,8 +48,8 @@ one of six rule families and fixes which rule keys may appear. Write it exactly 
 A few envelope rules distinguish value constraints from templates, elements, and fields:
 
 - **Identity (`id`):** When assigned, `id` must be an absolute `http` or `https` IRI ending in
-  `/value-constraints/<id>` with no query or fragment. Minimal YAML omits it before repository
-  assignment.
+  `/value-constraints/<id>` with no query or fragment. Each revision has an `id` of its own, so a
+  new version of a constraint has a new `id`. Minimal YAML omits it before repository assignment.
 - **Lifecycle defaults (`version`, `status`):** When omitted on a standalone YAML document,
   readers default to `0.0.1` and `draft`.
 - Each key under [`annotations`](annotations.md) must be a standalone absolute IRI
@@ -220,12 +220,40 @@ its provider. Standalone constraints use `exclude`. Only inline fields use `acti
 A `reference` operand pulls in another published controlled-term constraint without copying its
 rules. Every reference must name an absolute `/value-constraints/<id>` IRI and an exact non-zero
 published `major.minor.patch` `version` (`0.0.0` is invalid) targeting another `datatype: iri`
-constraint.
+constraint. The `id` alone identifies the revision, and `version` must equal that revision's version.
+A reader cannot compare the two without the referenced revision. Resolving the reference compares
+them, and a mismatch is refused then.
 
 A reader refuses a constraint that refers to itself, whichever version the reference names. A cycle
 through other constraints is found when the references are resolved, and it is refused then.
 Resolution is bounded to a maximum nesting depth of **32** and at most **256** distinct referenced
 value constraints. On a standalone definition, a reference states only `type`, `id`, and `version`.
+
+### Moving an Inline Rule Into a Standalone Constraint
+
+An inline field and a standalone constraint write the same `ontology`, `branch` and `term` entries,
+but they store them differently and remove terms in different ways. An inline field stores three
+lists, one for each kind of entry, and removes terms with `actions`. Its stored form has no `values`
+or `exclude` list, and the readers refuse either on a field that is not bound. A standalone
+constraint stores `values` and `exclude` as two ordered lists, which can also hold references and
+intersections. CEDAR keeps both forms, so existing fields stay valid as they are.
+
+To share an inline rule, convert each of its parts.
+
+| Inline rule | Standalone form | Admits the same terms |
+| --- | --- | --- |
+| Entries in `values` | The same entries in `values`, in any order. A standalone constraint keeps the order. An inline field keeps it only among entries of one kind. | Yes. The order does not affect which terms are admitted. |
+| `exclusions` on an `ontology` | A `term` entry in `exclude` for each IRI. | Only when no other entry admits those terms. `exclusions` removes a term from one ontology, and `exclude` removes it from the whole union. |
+| `action: delete` | A `term` entry in `exclude` with the action's `termIri` and no `vocabulary`. Supply a `termLabel`, which an action does not store. | Yes. Both remove the term from the whole union. |
+| `action: move` | Nothing. | Yes. A move does not change which terms are admitted, and integrated search ignores it. |
+| `includeInactive` | The same key. | Yes. |
+
+When another entry does admit an excluded term, a reference keeps the conversion exact. Publish the
+ontology and its `exclude` list as a constraint of their own, with the same `includeInactive`, and add
+a `reference` to it in `values`.
+
+An inline entry without `vocabulary.version` follows the current release of its vocabulary. Publishing
+the constraint [pins it](#vocabulary-pins-and-freeze-on-publish) to one release.
 
 ### Vocabulary Pins and Freeze-on-Publish
 
@@ -366,7 +394,8 @@ A bound field follows three strict authoring rules:
 
 - **`constraint` takes only `id` and `version`:** `id` is the constraint's
   `/value-constraints/<id>` IRI, and `version` is its exact non-zero published `major.minor.patch`
-  version.
+  version. The `id` identifies one revision, and `version` must equal that revision's version. A
+  mismatch is refused when the binding is resolved.
 - **No inline rule mixing:** A bound field must omit `datatype` and every shared rule key
   (`minLength`, `maxLength`, `regex`, `unit`, `minValue`, `maxValue`, `decimalPlaces`, `values`,
   `exclude`, `includeInactive`, `actions`, `coarsestGranularity`, `finestGranularity`). Mixing
