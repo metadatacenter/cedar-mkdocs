@@ -268,11 +268,12 @@ value constraints. On a standalone definition, a reference states only `type`, `
 ### Moving an Inline Rule Into a Standalone Constraint
 
 An inline field and a standalone constraint write the same `ontology`, `branch` and `term` entries,
-but they store them differently and remove terms in different ways. An inline field stores three
-lists, one for each kind of entry, and removes terms with `actions`. Its stored form has no `values`
-or `exclude` list, and the readers refuse either on a field that is not bound. A standalone
-constraint stores `values` and `exclude` as two ordered lists, which can also hold references and
-intersections. CEDAR keeps both forms, so existing fields stay valid as they are.
+but their JSON Schema stores them differently, and they remove terms in different ways. An inline
+field writes one `values` list in YAML. Its JSON Schema stores three lists, one for each kind of entry,
+and the JSON readers refuse a `values` or `exclude` list on a field that is not bound. An inline field
+removes terms with `actions`, and the YAML readers refuse `exclude` on it. A standalone constraint
+writes `values` and `exclude` as two ordered lists in both forms. Those lists can also hold references
+and intersections. CEDAR keeps both ways of storing entries, so existing fields stay valid as they are.
 
 To share an inline rule, convert each of its parts.
 
