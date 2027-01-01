@@ -14,8 +14,9 @@ More advanced search patterns, using wildcards and boolean expressions (with AND
 
 ### Narrowing the List of Returned Resources
 
-A search covers every resource you can open, whichever folder you start it from, so it can return
-more than you want to scan. You can limit it to resources that have been shared. Click **Shared with
+A search covers every resource you can open, whichever folder you start it from, unless you have
+[set a filter inside that folder](#filters-inside-a-folder). It can therefore return more than you
+want to scan. You can limit it to resources that have been shared. Click **Shared with
 Me** in the left sidebar to browse folders and artifacts shared directly with you or with a group
 you belong to, or **Shared with Everyone** to browse those shared directly with every CEDAR user.
 Browsing those views shows the directly shared folders and artifacts rather than flattening every
@@ -26,7 +27,8 @@ found in both. Your searches stay within that set until you click **Home**.
 The menus above the results narrow them further. **Type** keeps
 [the types of resource you choose](#constraining-the-results-by-type), and **Last modified** keeps the
 resources changed within a period you choose. The third menu shows either all versions of a resource
-or only the latest.
+or only the latest. **More filters** holds [18 further filters](#narrowing-the-results-with-more-filters),
+such as the owner of a resource or the template behind a metadata instance.
 
 The figure below shows the results of a search for "Antibody".
 
@@ -67,9 +69,122 @@ without **Folder**, folders are hidden there too.
 
 CEDAR saves the filter in your profile, so it is still set the next time you sign in.
 
+## Narrowing the Results With More Filters
+
+You often know something about a resource besides the words in its title: who made it, whether it has
+been published, or which template it was filled in from. The **More filters** menu turns such facts
+into filters. You can combine them with each other, with **Type** and **Last modified**, and with the
+words in the search bar, and CEDAR lists only the resources that satisfy all of them. The filters
+also work when the search bar is empty.
+
+### Setting a Filter
+
+Click **More filters** and choose a filter. The menu opens with ten of the filters. Click **Show all
+18 filters** to see the rest, as the figure shows, or type part of a filter's name in **Find a
+filter**.
+
+![](../img/userguide/more-filters.png){:width="75%" class="centered"}
+
+Each filter opens a panel in which you make your choice and click **Apply**. The filter then has a
+button of its own in the row, worded with your choice, such as **Owner: Me** or **Up to 4 answers**.
+Click the button to change the choice, or click the **×** beside it to remove the filter. **Clear
+filters** removes all of them, including **Type** and **Last modified**.
+
+Suppose a folder holds the metadata of many antibody experiments, and you need the entries about the
+CD20 antibody. Open the folder and set the **Template** filter to *Antibody Experiment*. Then set
+**Field value** to the field name *Antibody Name* and the value *CD20*. The list now holds only the
+instances made from that template with CD20 in that field.
+
+![](../img/userguide/more-filters-set.png){:width="75%" class="centered"}
+
+CEDAR saves these filters in your profile, as it does the type filter. They are also part of the page
+address, so you can send someone a link to a filtered list. They see only the resources that they can
+open themselves, and **Me** then means the person who opens the link.
+
+### Filters Inside a Folder
+
+A folder normally lists only what it holds directly. When you set one of these filters inside a
+folder, CEDAR searches that folder and every folder inside it. A **Folder** button appears in the row
+to show where the search takes place, such as **Folder: Study Folder** in the example. Click the
+button to choose another folder, or click its **×** to search everywhere. When you remove the last of
+the other filters, CEDAR shows the folder's own contents again. The folder is the one filter that
+CEDAR does not save in your profile.
+
+### Filters for Any Resource
+
+These filters apply to more than one type of resource.
+
+| Filter | What it keeps |
+| --- | --- |
+| **Owner** | Resources that belong to you or to any of the people you add |
+| **Created** | Resources created within a period you choose |
+| **Category** | Resources in the [categories](categories.md) you choose |
+| **Status** | Drafts, or published versions |
+| **Folder** | Resources in one folder and in every folder inside it |
+| **Created by** | Resources made by you or by any of the people you add |
+| **Version range** | Versions between two version numbers, both included |
+| **OpenView** | Resources with [OpenView](openview.md) enabled, or those without it |
+| **Search in** | Resources with the words in the search bar in their name, description or identifier, whichever you choose |
+
+If you choose several categories, you can ask for resources in any of them or only for those in all of
+them. In **Version range**, you can write a version as `2`, `2.1` or `2.1.0`, and leave either end
+empty. Folders and metadata instances have neither a status nor a version, so **Status** and **Version
+range** leave them out. A resource inside a folder that has OpenView enabled counts as enabled too.
+
+### Filters for Value Constraints and Fields
+
+A [value constraint](value-constraints.md) or a standalone field governs which answers people can give,
+often as a list of terms. These filters find one by its answers and by the rules that produce them.
+
+| Filter | What it keeps |
+| --- | --- |
+| **Answer** | Lists that admit an answer you type |
+| **Number of answers** | Lists of a certain size, such as at most 10 answers |
+| **Vocabulary** | Lists that draw answers from a vocabulary you choose |
+| **Datatype** | Rules for one kind of answer, such as controlled terms, text or numbers |
+| **Source** | Lists whose terms come from BioPortal, FHIR or CompTox |
+| **Rule kind** | Lists built in one way, such as from listed terms or from a branch of an ontology |
+
+An answer can be a label, a code such as `C80134`, or the address of a term. The **Answer** filter
+also finds longer answers that contain yours, so *Female* finds *Female person*. Select **Whole answer
+only** to leave those out. If you add several answers, you can ask for lists that admit all of them or
+any of them. To find lists of an exact size, write the same number in both boxes of **Number of
+answers**.
+
+### Filters for Metadata Instances
+
+These filters find metadata by the template it was made from and by the values people entered.
+
+| Filter | What it keeps |
+| --- | --- |
+| **Template** | Instances made from one version of a template |
+| **Field value** | Instances with a certain value in a field |
+| **Yes/No answer** | Instances with certain answers to the Yes/No fields of a template |
+
+**Field value** takes a field name, a value, or both. A value without a name is looked for in every
+field. A name without a value finds every instance with that field, along with the templates, elements
+and fields that carry the name.
+
+**Yes/No answer** needs a template, and asks you to choose one if the **Template** filter is not set. It
+then lists that template's Yes/No fields. For each field you can ask for **Yes**, **No**, **Answered** or
+**Not answered**, for up to ten fields at once.
+
+### Filters That Do Not Go Together
+
+**Template** finds only metadata instances. It therefore cannot be combined with filters that leave
+instances out, which are **Status**, **Version range** and every filter for value constraints and
+fields except **Answer**. It also cannot be combined with a type filter that includes anything besides
+**Instance**. The menu dims a filter that does not go with one you have set, and names the other one, as in
+**Not with Template**. Remove that filter to make the dimmed one available.
+
+**Community Folders** accepts four of the 18 filters: **Category**, **Status**, **Answer** and **Field
+value**.
+
 ## Advanced Searching - Search Fields
 
 This section contains some examples of the query syntax that can be used to find CEDAR artifacts by field name and/or value.
+To look for a single field or value without the syntax, use the **Field value** filter under
+[More filters](#filters-for-metadata-instances).
 
 Here "field name" means the field's own name or preferred label (`skos:prefLabel`) — not a
 different internal property key or a custom display-label override set inside a parent template,
@@ -161,8 +276,11 @@ search does not look at these answers.
 To find an answer, search for its text first, for example *Former Smoker*. Then click **Find value
 constraints and fields that list this as an answer** under the heading of the search results. CEDAR
 looks for the text as a phrase in the answers of the value constraints and fields you can see. The
-link clears the type filter and keeps the other filters. It does not appear when the search already
-uses a field name, a wildcard or an operator such as OR.
+link clears the type filter and the [filters for metadata instances](#filters-for-metadata-instances),
+and keeps the other filters. It does not appear when the search already uses a field name, a wildcard
+or an operator such as OR. The **Answer** filter under
+[More filters](#filters-for-value-constraints-and-fields) finds the same lists without the link, and
+you can combine it with words typed in the search bar.
 
 The link writes `[pv]` in front of the text, and you can type this yourself. Type `[pv]` directly
 before an answer to find the value constraints and fields that admit it. The letters stand for

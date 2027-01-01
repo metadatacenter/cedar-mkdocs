@@ -175,7 +175,7 @@ await runWorkspaceCapture({
     await page.keyboard.press('Escape');
   }
 
-  // ── 3. Finding Resources (search, sort, filter, field_search_example_1/2) ──
+  // ── 3. Finding Resources (search, sort, filter, more-filters, more-filters-set, field_search_example_1/2) ──
   if (wants('finding')) {
     step('finding-seed');
     const abFolderId = await client.createSubfolder(auth, folderId, 'Antibody Study', 'Antibody research artifacts');
@@ -264,6 +264,30 @@ await runWorkspaceCapture({
     }
     await page.waitForTimeout(300);
     await capture('filter');
+    await page.keyboard.press('Escape');
+
+    // The address sets these filters, because applying one in its popover saves it in the account's profile.
+    step('more-filters');
+    const selector = (id) => id.split('/').slice(-2).join('/');
+    const listingUrl = (query) => `${workspace.origin}/dashboard?${new URLSearchParams({ sort: 'name', view: 'list', ...query })}`;
+    await page.goto(listingUrl({ folderId }));
+    await page.locator(`[data-resource-id="${abFolderId}"]`).first().waitFor({ state: 'visible', timeout: 20_000 });
+    await setInfoPanel(false);
+    await page.getByRole('button', { name: 'More filters', exact: true }).click();
+    const filterMenu = page.getByRole('dialog', { name: 'More filters', exact: true });
+    await filterMenu.getByRole('button', { name: 'Show all 18 filters', exact: true }).click();
+    await filterMenu.getByRole('button', { name: 'Show fewer', exact: true }).waitFor({ state: 'visible' });
+    await page.evaluate(() => document.activeElement?.blur?.());
+    await capture('more-filters');
+    await page.keyboard.press('Escape');
+
+    step('more-filters-set');
+    await page.goto(listingUrl({ folderId, is_based_on: selector(abTpl.id), field: 'Antibody Name|CD20' }));
+    await page.locator('tbody tr', { hasText: 'Antibody Validation Metadata' }).waitFor({ state: 'visible', timeout: 20_000 });
+    await setInfoPanel(false);
+    await page.locator('cedar-filter-chip').getByRole('button', { name: /^Field Antibody Name/ }).click();
+    await page.getByRole('dialog', { name: 'Filter by Field value', exact: true }).waitFor({ state: 'visible' });
+    await capture('more-filters-set');
     await page.keyboard.press('Escape');
 
     // Dataset template + instance matching the exact field_search_example_1/2 examples
