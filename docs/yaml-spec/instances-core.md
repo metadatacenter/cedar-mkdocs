@@ -5,7 +5,7 @@ A template instance records answers against the template identified by
 Changing a display label leaves that key unchanged. A template lists its
 children in display order, so the instance need only identify them by key.
 [Attribute-value groups](field-types/attribute-value-field.md#in-an-instance)
-sit under `attributeGroups`, alongside `children`.
+sit under `children` with the other answers.
 
 ```yaml
 type: instance
@@ -274,11 +274,15 @@ visits:
       value: "Stanford"
 ```
 
-A nested occurrence can carry `type`, `id`, `instanceType`, `annotations`,
-`children` and `attributeGroups`. The only `type` it accepts is
-`element-instance`, which it must state whenever there is no `children` mapping to
-distinguish the occurrence. That includes an occurrence that holds only annotations
-or attribute-value groups.
+A nested occurrence can carry `type`, `id`, `instanceType`, `annotations` and
+`children`. The only `type` it accepts is `element-instance`, which it must state
+whenever there is no `children` mapping to distinguish the occurrence. That includes
+an occurrence that holds only annotations.
+
+The keys of a mapping under `children` say what it is. A mapping with `children` or
+`type` is a nested element, and one with any other key from the tables of field values
+is an answer. A mapping with none of these keys is an attribute-value group, whose
+keys are the [names of its attributes](field-types/attribute-value-field.md#reserved-attribute-names).
 
 ## Instance Types
 

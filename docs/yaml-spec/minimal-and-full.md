@@ -83,8 +83,8 @@ children:
     propertyIri: "https://example.org/enrolled"
 ```
 
-An instance carries its answers under `children` and any attribute-value
-groups under `attributeGroups`. The repository adds the root `id` and provenance.
+An instance carries its answers and any attribute-value groups under
+`children`. The repository adds the root `id` and provenance.
 Artifact `version` and `status` belong only to schema artifacts.
 
 ## Minimal Does Not Name an Artifact; Compact Does

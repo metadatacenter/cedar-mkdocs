@@ -59,11 +59,12 @@ A key that begins with `$` or contains a period (`.`) is also reserved. A reader
 template or element that has such a child, so that its author can see the key and change it. Validation
 refuses the key, so CEDAR does not store the template or element until it is changed.
 
-Keys such as `type`, `name`, and `children` remain available to an ordinary field or element,
-because an instance writes its values under `children`. The key of an attribute-value field has
-[further reservations](field-types/attribute-value-field.md#reserved-keys).
+Keys such as `type`, `name`, and `children` remain available to every field and element,
+because an instance writes its values under `children`.
 The names an instance author gives to the attributes of an attribute-value field are subject to
-the reservations a reader enforces. Those names may begin with `$` or contain a period.
+the reservations a reader enforces and to
+[further reservations](field-types/attribute-value-field.md#reserved-attribute-names) of their own.
+Those names may begin with `$` or contain a period.
 
 Avoid naming a child or attribute `xsd`, `rdfs`, `skos`, `schema`, `pav`, or `oslc`, which
 belong to CEDAR's standard vocabulary prefixes. Choose a different key when binding a

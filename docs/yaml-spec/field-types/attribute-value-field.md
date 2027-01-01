@@ -20,9 +20,8 @@ attributes.
 ## In an Instance
 
 The template defines the group. The person filling in the form names the attributes
-within it. In YAML, the template or element instance that holds the group writes it under
-`attributeGroups`, a mapping that sits alongside `children`. The group appears there by its
-`key`, and each attribute appears under the group by name.
+within it. In YAML, the group sits under `children` by its `key`, as any other child does, and each
+attribute appears under the group by name.
 
 ```yaml
 type: instance
@@ -31,7 +30,6 @@ isBasedOn: "https://repo.metadatacenter.org/templates/ec3f500"
 children:
   study-name:
     value: "Cardiology cohort"
-attributeGroups:
   extra-attributes:
     Batch Number:
       propertyIri: "https://example.org/batchNumber"
@@ -43,8 +41,9 @@ attributeGroups:
       datatype: xsd:date
 ```
 
-An instance with no group omits `attributeGroups`. A reader refuses a group written directly
-beside `children`, and its message names `attributeGroups`.
+CEDAR writes the groups after the other children and leaves out a group that has no attributes. A
+reader accepts them in any order. It refuses a group written beside `children`, and its message says
+that a group belongs under `children`.
 
 Every stored attribute needs a property mapping at the level where it
 appears. In this record, `Batch Number` uses `https://example.org/batchNumber`
@@ -65,7 +64,7 @@ and all its groups. Here the template declares both `extra-attributes` and
 `storage-details`.
 
 ```yaml
-attributeGroups:
+children:
   extra-attributes:
     Batch Number:
       value: "3"
@@ -76,20 +75,26 @@ attributeGroups:
       value: "4"
 ```
 
-## Reserved Keys
+## Reserved Attribute Names
 
-CEDAR refuses an attribute-value field whose `key` is one of the metadata keys of an instance.
-The reserved keys depend on the field's parent. In a template they are `type`, `name`,
-`description`, `id`, `instanceType`, `isBasedOn`, `derivedFrom`, `children`,
-[`annotations`](../annotations.md), `createdOn`, `createdBy`, `modifiedOn` and `modifiedBy`. In an
-element they are the same keys without `isBasedOn` and `derivedFrom`, which an element instance
-does not carry.
+A group shares `children` with answers and nested elements. A reader tells them apart by the keys each
+mapping has, so an attribute cannot take a key that an answer or a nested element can have. CEDAR
+refuses an attribute with one of these names:
 
-These reservations add to the [reserved child keys](../templates-core.md#reserved-child-keys)
-that apply to every field and element. The names an instance author gives to attributes are less
-restricted. An attribute may be called `type`, for example. It may also begin with `$` or contain
-a period, which a child key may not. The other reserved child keys are refused as attribute
-names too.
+- `value`, `id`, `label`, `notation`, `prefLabel`, `language`, `datatype` and `instanceType`, which
+  describe an answer;
+- `sourceSystem`, `sourceIri` and `sourceVersion`, which record where a controlled term came from;
+- `type`, `children` and `annotations`, which describe a nested element.
+
+The comparison is exact and case-sensitive, so `Language` and `Value` are allowed. The rule applies to
+JSON as well, so that every stored instance can be written as YAML.
+
+An attribute also cannot take one of the [reserved child keys](../templates-core.md#reserved-child-keys)
+that begin with `@`, identify CEDAR metadata or name a runtime object property. Unlike a child key, it
+may begin with `$` or contain a period.
+
+The `key` of the attribute-value field itself has no further restrictions. It follows the same rules as
+the key of any other child, so a group may be called `type` or `name`.
 
 An attribute name such as `Shelf` is a label whose RDF predicate is bound separately via
 `propertyIri`. Under `annotations`, by contrast, each key supplies the property IRI directly

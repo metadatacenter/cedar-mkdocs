@@ -80,8 +80,9 @@ Child keys are unique within their parent and cannot be blank, start with `$`
 or contain a period. Both child keys and runtime attribute names must avoid
 the [reserved names](../yaml-spec/templates-core.md#reserved-child-keys), including
 names beginning with `@`, instance metadata keys and JavaScript object internals.
-An attribute-value group's own key also avoids the [YAML metadata keys of its
-parent](../yaml-spec/field-types/attribute-value-field.md#reserved-keys).
+An attribute name also avoids the [keys of an answer or a nested element in
+YAML](../yaml-spec/field-types/attribute-value-field.md#reserved-attribute-names), such as
+`value`, `id` and `type`.
 
 * Put every declared child in `_ui.order` exactly once. Only those keys can have
   entries in `_ui.propertyLabels` and `_ui.propertyDescriptions`.

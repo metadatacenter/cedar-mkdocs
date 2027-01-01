@@ -169,9 +169,11 @@ Because the group is optional, its key is omitted from the parent's `required` l
 `minItems` must be `0`, and it carries no `_valueConstraints`. An embedded group may set
 `maxItems`, whereas a standalone attribute-value field has no upper bound.
 
-The group key must also respect the [additional reserved names](../yaml-spec/field-types/attribute-value-field.md#reserved-keys)
-that keep the group distinct from its parent's metadata when exchanged as YAML.
-For example, `name` can be a user-defined attribute, but it cannot be the group key.
+The group key follows the same rules as any other [child key](members.md#child-and-attribute-names).
+The names of the attributes have
+[reservations of their own](../yaml-spec/field-types/attribute-value-field.md#reserved-attribute-names),
+which keep a group distinct from an answer or a nested element when exchanged as YAML.
+For example, `name` can be a user-defined attribute or a group key, but `value` can only be a group key.
 
 ### The Values and Their Property IRIs
 
@@ -213,9 +215,10 @@ and “Alias” could contain the following entries.
 ```
 
 A template or element may include several attribute-value groups. Every user-supplied attribute
-name must be nonblank, unique within its parent, and distinct from both declared child keys and
-[reserved keys](structure.md#child-keys), and each listed name must have a matching sibling value
-object in the parent. Conversely, exactly one group must list each dynamic answer.
+name must be nonblank, unique within its parent, and distinct from declared child keys,
+[reserved keys](structure.md#child-keys) and
+[reserved attribute names](../yaml-spec/field-types/attribute-value-field.md#reserved-attribute-names).
+Each listed name must have a matching sibling value object in the parent. Conversely, exactly one group must list each dynamic answer.
 Its position in the array gives its display order.
 
 Give each named attribute a property IRI in its parent's `@context`, even if its value is

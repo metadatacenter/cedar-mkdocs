@@ -180,14 +180,14 @@ nothing, which would lose its value without a word. The same holds for a key tha
 for another field type. A `unit` belongs to a `numeric-field`, so a `text-field` that states one is
 refused.
 
-An instance uses the template's child keys under `children` and `attributeGroups`, and the
-author's attribute names inside each attribute-value group. Under [`annotations`](annotations.md), each key must be a
+An instance uses the template's child keys under `children`, and the author's attribute names inside
+each attribute-value group. Under [`annotations`](annotations.md), each key must be a
 standalone absolute IRI accepted by CEDAR. It names the property whose value is text or a link.
 
 A reader without the template cannot say whether an instance has a child or a group by a given
 name. Validate the instance against its template to check that each group exists and owns its
-answers. A reader does refuse a group with the same name as one of the `children` beside
-`attributeGroups`, because a name identifies one member of the instance.
+answers. A misspelled key in an answer that has no other key reads as the name of an attribute. The
+reader refuses that as well, because an attribute's value is a mapping.
 
 Misplaced or unsupported settings are refused in the same way. A nested field must place its
 presentation and requirement settings inside `configuration`, and an element rejects settings that
