@@ -198,7 +198,8 @@ explains how the tag selects either kind of test.
 
 Before scheduling an unattended train and release, run `cedarcli check unattended`.
 Include `--npm` for a public npm release. This checks branches, uncommitted or
-unpushed work, failed CI, and registry and GitHub sign-ins. Pending CI and missing
+unpushed work, failed CI, stale npm lock baselines, and registry and GitHub sign-ins.
+Run `cedarcli git pull` first, because baselines are read from the checkouts. Pending CI and missing
 smoke evidence are reported so the run can wait for CI and perform smoke itself.
 
 Two checks read continuous integration rather than artifacts. `cedarcli check ci` reports the CI
