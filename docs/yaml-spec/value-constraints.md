@@ -76,8 +76,43 @@ Each literal family enforces the same validation rules as the corresponding inli
 
 A text constraint sets `datatype: xsd:string`, as in the **Specimen code** example above.
 `minLength` and `maxLength` are nonnegative integers measured in Unicode code points, with
-`minLength` ≤ `maxLength`. `regex` is a nonempty regular expression checked for valid syntax and
-safe evaluation. The ECMAScript pattern must match the whole value.
+`minLength` ≤ `maxLength`. `regex` is a nonempty [regular expression](#regular-expressions) that the
+whole value must match.
+
+#### Regular Expressions
+
+The same rules govern `regex` in a standalone constraint and on a
+[text field](field-types/text-field.md). A pattern uses ECMAScript syntax, the regular expression
+syntax of JavaScript, and is read without flags. Matching is therefore case-sensitive, and a dot
+does not match a line break.
+
+Write the pattern bare, without the slashes and flags of a JavaScript literal. In `/[a-z]{2,}/gi`
+the slashes and the letters `gi` are text to match, so the pattern accepts `/abc/gi` and refuses
+`abc`. The bare pattern for two or more letters in either case is `[A-Za-z]{2,}`.
+
+The pattern must match the whole value. `[0-9]+` accepts `12` and refuses `a12`. An enclosing `^`
+and `$` can be written and change nothing.
+
+A pattern is not read in Unicode mode. A dot or a character class matches one UTF-16 code unit,
+while `minLength` and `maxLength` count code points. The two counts differ only for a character above
+U+FFFF, such as an emoji. The pattern `.` refuses 😀 and `..` accepts it, although it has a length
+of 1. The escapes of Unicode mode, `\p{…}`, `\P{…}` and `\u{…}`, are invalid. Write the character
+itself, a range such as `[À-ÿ]`, or `\u` followed by four hexadecimal digits.
+
+Two constructs that recent JavaScript engines accept are also invalid:
+
+- Inline flags, such as `(?i:a)`.
+- A group name that two groups share, or that contains anything except ASCII letters, digits, `$`
+  and `_`.
+
+A pattern can have at most 10,000 UTF-16 code units and can nest groups at most 248 deep. CEDAR also
+counts the steps that matching takes and stops after 1,000,000. A repetition inside a repetition,
+such as `(a+)+b`, can pass that count on a value of 20 characters.
+
+Readers refuse an invalid pattern and one that exceeds the length or nesting limit. They also refuse
+a field whose `default` does not match its pattern or reaches the step limit. When an answer reaches
+the step limit, validation reports the check as incomplete. CEDAR does not treat the answer as a
+mismatch and can still save the instance, but does not report it as valid.
 
 ### Numeric
 

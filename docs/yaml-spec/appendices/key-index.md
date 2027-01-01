@@ -69,7 +69,7 @@ For the `to` position preserved in older move actions, see
 | `previousVersion` | [Versioning and Status](../versioning.md) |
 | `propertyIri` | [Child Property Bindings](../templates-core.md#child-property-bindings), [Fields](../fields-core.md#property-binding), [Elements: Core Structure](../elements-core.md#element-configuration), [Named Attributes](../field-types/attribute-value-field.md#in-an-instance) |
 | `recommended` | [Fields: Core Structure](../fields-core.md) |
-| `regex` | [Text Field](../field-types/text-field.md), [Reusable Value Constraints](../value-constraints.md) |
+| `regex` | [Regular Expressions](../value-constraints.md#regular-expressions), [Text Field](../field-types/text-field.md) |
 | `required` | [Fields: Core Structure](../fields-core.md) |
 | `selected` | [Radio Field](../field-types/radio-field.md), [Single-Select List Field](../field-types/single-select-list-field.md), [Checkbox Field](../field-types/checkbox-field.md), [Multi-Select List Field](../field-types/multi-select-list-field.md) |
 | `serviceUri` | [Ontology Service](../field-types/controlled-term-field.md#an-entire-ontology) |

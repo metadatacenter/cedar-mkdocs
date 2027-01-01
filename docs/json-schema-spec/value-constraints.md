@@ -39,8 +39,8 @@ satisfy its constraints. See [Validation Architecture](../developer-guide/cedar-
 
 Text fields and text areas may have properties `minLength` and `maxLength` that indicate
 minimum and maximum lengths for strings. Both are nonnegative integers measured in Unicode
-code points. The minimum cannot exceed the maximum. Use `regex` on a single-line text field to specify a regular
-expression. For example, a study code may consist of two capital letters and four digits.
+code points. The minimum cannot exceed the maximum. Use `regex` on a single-line text field to specify a
+[regular expression](../yaml-spec/value-constraints.md#regular-expressions). For example, a study code may consist of two capital letters and four digits.
 
 ```json
 {

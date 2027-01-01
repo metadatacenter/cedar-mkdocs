@@ -3,13 +3,14 @@
 A text field collects a single line of free text, the usual choice for a short,
 unconstrained value such as a name or an identifier. Optional keys bound and validate what
 the author enters. `minLength` and `maxLength` limit its length, and `regex` requires it to
-match a regular expression. In YAML its `type` is `text-field`.
+match a [regular expression](../value-constraints.md#regular-expressions). In YAML its `type` is
+`text-field`.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
 | `minLength` | integer | optional | Minimum length. |
 | `maxLength` | integer | optional | Maximum length. |
-| `regex` | string | optional | An ECMAScript pattern matched against the entire value. |
+| `regex` | string | optional | A [regular expression](../value-constraints.md#regular-expressions) that the whole value must match. |
 | `default` | string | optional | Default value. |
 
 These keys are specific to a text field. Inside a template or element, the field also carries
