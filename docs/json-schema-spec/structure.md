@@ -160,7 +160,8 @@ Inside `version`, `id` is the nonblank snapshot content hash; `effectiveDate` an
 [Controlled-Term Provenance in JSON-LD](semantics.md#controlled-term-provenance-in-json-ld)
 for a complete template instance example.
 
-Use `{}` for an unanswered IRI field. Its value schema omits `required`.
+Use `{}` for an unanswered IRI field. Its value schema omits `required`. An answer with a
+null `@id` is invalid.
 On a populated answer, `@id` names the resource and must be an absolute IRI.
 If present, `@type` names a class and must also be an absolute IRI, even on
 a field with no answer yet. Supply multiple distinct class IRIs only when the
@@ -171,7 +172,8 @@ Vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`) requires
 `@id`. These keys have no context mapping and stay in the source during RDF
 export. Check the field schema before adding other optional keys. For instance,
 an answer can carry `skos:prefLabel` only if the field
-schema permits it. The generated schema above omits it.
+schema permits it. The generated schema above omits it. In any answer, `rdfs:label`,
+`skos:notation`, and `skos:prefLabel` take a string or null.
 
 ### Standalone and Nested Fields
 
