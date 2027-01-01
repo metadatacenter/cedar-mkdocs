@@ -281,8 +281,7 @@ Each term entry pins independently, so a field can mix terms from different vers
 
 A field permits the union of its entries. For example, the following field offers all terms from CL
 and two additional terms from UBERON. Writers group entries in the order `ontology`, `term`,
-`branch`. Search ranking determines the order of the results. List each entry once. A reader
-accepts a repeated entry, but validation refuses a field with two identical ones.
+`branch`. Search ranking determines the order of the results.
 
 To remove particular terms from an inline field, use [actions](#actions). To share a list of
 terms across fields, publish a [reusable value constraint](../value-constraints.md#controlled-term-constraints)
@@ -316,6 +315,22 @@ and bind the fields to it.
 
 Here a **Sample Type** field permits any cell type (all of the Cell Ontology) plus the two named
 UBERON classes *blood* and *bone tissue* — a single merged list of choices.
+
+### Repeated Entries
+
+List each entry once. Readers and validation refuse an entry that repeats an earlier one. Key order
+does not distinguish two entries, and neither does a key that states its default:
+
+| Key | Stated default |
+| --- | --- |
+| `version` in `vocabulary` | `latest` |
+| `operator` | `is-a` |
+| `termMaxDepth` | `0` |
+| `termDisplayLabel` | the same text as `termLabel` |
+| `source` on a term without a `vocabulary` | `CEDAR` |
+
+Entries that differ in any other way are distinct, even when they select the same terms. A branch
+entry can therefore accompany an entry for the whole ontology.
 
 ### Choosing the Scope of an Exclusion
 

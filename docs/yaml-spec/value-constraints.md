@@ -227,9 +227,10 @@ admits.
 | `exclude` | nonempty sequence of unique operands | optional | Operands subtracted from the admitted set. Omit when empty. |
 | `includeInactive` | boolean | optional | When `true`, admits terms marked obsolete or retired by their source. Defaults to `false`, omitted when `false`, and forbidden on non-`iri` datatypes. |
 
-List each operand once. A reader accepts a repeated operand, since the repeat changes nothing, but
-validation refuses two identical entries in `values` or in `exclude`. It accepts a repeat among the
-members of an `intersection`.
+List each operand once in `values` and once in `exclude`. Readers and validation refuse a repeated
+operand, including one that differs only by
+[stating a default](field-types/controlled-term-field.md#repeated-entries). The members of an
+`intersection` can repeat.
 
 ### Operands
 
