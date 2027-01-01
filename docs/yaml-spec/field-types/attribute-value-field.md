@@ -20,8 +20,9 @@ attributes.
 ## In an Instance
 
 The template defines the group. The person filling in the form names the attributes
-within it. In YAML, the group's `key` sits alongside `children` in the template or
-element instance. Each attribute appears under the group by name.
+within it. In YAML, the template or element instance that holds the group writes it under
+`attributeGroups`, a mapping that sits alongside `children`. The group appears there by its
+`key`, and each attribute appears under the group by name.
 
 ```yaml
 type: instance
@@ -30,16 +31,20 @@ isBasedOn: "https://repo.metadatacenter.org/templates/ec3f500"
 children:
   study-name:
     value: "Cardiology cohort"
-extra-attributes:
-  Batch Number:
-    propertyIri: "https://example.org/batchNumber"
-    value: "3"
-  Freezer ID:
-    value: "F-12"
-  Collection Date:
-    propertyIri: "https://example.org/collectionDate"
-    datatype: xsd:date
+attributeGroups:
+  extra-attributes:
+    Batch Number:
+      propertyIri: "https://example.org/batchNumber"
+      value: "3"
+    Freezer ID:
+      value: "F-12"
+    Collection Date:
+      propertyIri: "https://example.org/collectionDate"
+      datatype: xsd:date
 ```
+
+An instance with no group omits `attributeGroups`. A reader refuses a group written directly
+beside `children`, and its message names `attributeGroups`.
 
 Every stored attribute needs a property mapping at the level where it
 appears. In this record, `Batch Number` uses `https://example.org/batchNumber`
@@ -60,32 +65,31 @@ and all its groups. Here the template declares both `extra-attributes` and
 `storage-details`.
 
 ```yaml
-extra-attributes:
-  Batch Number:
-    value: "3"
-storage-details:
-  Freezer ID:
-    value: "F-12"
-  Shelf:
-    value: "4"
+attributeGroups:
+  extra-attributes:
+    Batch Number:
+      value: "3"
+  storage-details:
+    Freezer ID:
+      value: "F-12"
+    Shelf:
+      value: "4"
 ```
 
 ## Reserved Keys
 
-An attribute-value field's `key` is written beside its parent's own keys rather than under
-`children`, so it may not be one of them. The reserved keys depend on the parent. In a
-template, the field sits beside every key of the instance: `type`, `name`, `description`,
-`id`, `instanceType`, `isBasedOn`, `derivedFrom`, `children`, [`annotations`](../annotations.md), `createdOn`,
-`createdBy`, `modifiedOn` and `modifiedBy`. In an element, the field sits beside the keys of an
-element instance, which can be written nested in its parent or on its own, so it may take none of
-the keys of either form: `type`, `name`, `description`, `id`, `instanceType`, `children`,
-[`annotations`](../annotations.md), `createdOn`, `createdBy`, `modifiedOn` and `modifiedBy`.
+CEDAR refuses an attribute-value field whose `key` is one of the metadata keys of an instance.
+The reserved keys depend on the field's parent. In a template they are `type`, `name`,
+`description`, `id`, `instanceType`, `isBasedOn`, `derivedFrom`, `children`,
+[`annotations`](../annotations.md), `createdOn`, `createdBy`, `modifiedOn` and `modifiedBy`. In an
+element they are the same keys without `isBasedOn` and `derivedFrom`, which an element instance
+does not carry.
 
 These reservations add to the [reserved child keys](../templates-core.md#reserved-child-keys)
 that apply to every field and element. The names an instance author gives to attributes are less
-restricted. An attribute may be called `type`, for example, because it is written beneath the
-field's `key`. It may also begin with `$` or contain a period, which a child key may not. The
-other reserved child keys are refused as attribute names too.
+restricted. An attribute may be called `type`, for example. It may also begin with `$` or contain
+a period, which a child key may not. The other reserved child keys are refused as attribute
+names too.
 
 An attribute name such as `Shelf` is a label whose RDF predicate is bound separately via
 `propertyIri`. Under `annotations`, by contrast, each key supplies the property IRI directly

@@ -60,8 +60,8 @@ template or element that has such a child, so that its author can see the key an
 refuses the key, so CEDAR does not store the template or element until it is changed.
 
 Keys such as `type`, `name`, and `children` remain available to an ordinary field or element,
-because an instance writes its values under `children`. An attribute-value field is written
-beside `children`, so its key has [further reservations](field-types/attribute-value-field.md#reserved-keys).
+because an instance writes its values under `children`. The key of an attribute-value field has
+[further reservations](field-types/attribute-value-field.md#reserved-keys).
 The names an instance author gives to the attributes of an attribute-value field are subject to
 the reservations a reader enforces. Those names may begin with `$` or contain a period.
 

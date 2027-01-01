@@ -84,7 +84,7 @@ children:
 ```
 
 An instance carries its answers under `children` and any attribute-value
-groups alongside it. The repository adds the root `id` and provenance.
+groups under `attributeGroups`. The repository adds the root `id` and provenance.
 Artifact `version` and `status` belong only to schema artifacts.
 
 ## Minimal Does Not Name an Artifact; Compact Does
