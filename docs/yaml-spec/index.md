@@ -28,34 +28,34 @@ type: template
 name: "Study"
 description: "Basic metadata for a clinical study"
 children:
-- key: "study-title"
-  type: text-field
-  name: "Study Title"
-  configuration:
-    required: true
-- key: "condition"
-  type: controlled-term-field
-  name: "Condition"
-  datatype: iri
-  values:
-  - type: ontology
-    vocabulary:
-      acronym: "DOID"
-      system: "bioportal"
-      name: "Human Disease Ontology"
-      iri: "http://purl.obolibrary.org/obo/doid"
-- key: "investigator"
-  type: element
-  name: "Investigator"
-  configuration:
-    multiple: true
-    minItems: 1
-  children:
-  - key: "full-name"
+  - key: "study-title"
     type: text-field
-    name: "Full Name"
+    name: "Study Title"
     configuration:
       required: true
+  - key: "condition"
+    type: controlled-term-field
+    name: "Condition"
+    datatype: iri
+    values:
+      - type: ontology
+        vocabulary:
+          acronym: "DOID"
+          system: "bioportal"
+          name: "Human Disease Ontology"
+          iri: "http://purl.obolibrary.org/obo/doid"
+  - key: "investigator"
+    type: element
+    name: "Investigator"
+    children:
+      - key: "full-name"
+        type: text-field
+        name: "Full Name"
+        configuration:
+          required: true
+    configuration:
+      multiple: true
+      minItems: 1
 ```
 
 A template opens with `type` and `name`. Inside a template or element, `children` lists the
@@ -77,9 +77,9 @@ children:
     id: "http://purl.obolibrary.org/obo/DOID_2841"
     label: "asthma"
   investigator:
-  - children:
-      full-name:
-        value: "Ada Lovelace"
+    - children:
+        full-name:
+          value: "Ada Lovelace"
 ```
 
 Plain text answers take a `value`, controlled terms record an `id` and display `label`, and a

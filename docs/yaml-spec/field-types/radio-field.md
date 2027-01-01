@@ -14,7 +14,7 @@ cannot repeat. To collect repeated single choices, use a
   type: radio-field
   name: "Handedness"
   values:
-  - label: "Left"
-  - label: "Right"
-    selected: true
+    - label: "Left"
+    - label: "Right"
+      selected: true
 ```

@@ -14,8 +14,8 @@ A checkbox field is multi-valued by nature and does not take
   type: checkbox-field
   name: "Symptoms"
   values:
-  - label: "Fever"
-  - label: "Cough"
-    selected: true
-  - label: "Fatigue"
+    - label: "Fever"
+    - label: "Cough"
+      selected: true
+    - label: "Fatigue"
 ```

@@ -14,7 +14,7 @@ rules and count Unicode code points. Only a single-line text field takes `regex`
 - key: "contact-phone"
   type: phone-number-field
   name: "Contact Phone"
+  default: "+1 650 555 0101"
   minLength: 3
   maxLength: 30
-  default: "+1 650 555 0101"
 ```

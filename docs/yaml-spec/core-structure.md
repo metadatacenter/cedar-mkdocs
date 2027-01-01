@@ -3,7 +3,7 @@
 An artifact opens with keys that describe what it is and give its name and identity.
 The examples below show the start of a document. The first three use
 [compact YAML](minimal-and-full.md), which retains the root `id` and omits
-`modelVersion`. Select [compact mode](#model-version) to read these schemas.
+`modelVersion`. Read them in [compact mode](minimal-and-full.md#compact-mode).
 
 ```yaml
 type: text-field
@@ -51,8 +51,12 @@ CEDAR reads YAML 1.2 core scalars. A quoted `"true"` is text, whereas `true` is
 a Boolean. Quote strings that look like numbers, Booleans or nulls, including
 identifiers with leading zeros. Write counts as integers, so `minItems: 3`
 uses the right type. An alias must refer to an earlier anchor and cannot
-introduce a cycle. Readers limit nesting and alias expansion. Custom tags and
-merge semantics are outside the CEDAR format.
+introduce a cycle. Custom tags and merge semantics are outside the CEDAR format.
+
+A reader refuses a document that nests mappings and sequences more than 50 levels deep. Every
+mapping and every sequence counts as one level. In a template, each element inside another uses two:
+one for the `children` sequence and one for the element itself. A template can therefore nest elements
+about 20 deep. Readers also limit how far aliases can expand a document.
 
 Leave out an optional key when it has no value. An empty mapping (`{}`), an
 empty sequence (`[]`) or a key followed by a blank value is not a placeholder.
@@ -160,9 +164,8 @@ A field's `type` selects one of 27 ways to collect a value or display content.
 
 A full schema requires `modelVersion` at the root. Writers also state it on every
 nested field and element. A hand-written child can omit it. When present, the version
-must match that child's own structure. Compact schemas and instances omit it.
-Select compact mode to read a [minimal or compact schema](minimal-and-full.md).
-Use full YAML for updates.
+must match that child's own structure. Instances never have it. Minimal and compact
+schemas omit it, and a reader accepts them in [compact mode](minimal-and-full.md#compact-mode).
 
 | Model Version | Applies To |
 | --- | --- |

@@ -170,10 +170,10 @@ field schema accepts an array. The spelling `"@type": "@id"` belongs in a
 
 Vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`) requires
 `@id`. These keys have no context mapping and stay in the source during RDF
-export. Check the field schema before adding other optional keys. For instance,
-an answer can carry `skos:prefLabel` only if the field
-schema permits it. The generated schema above omits it. In any answer, `rdfs:label`,
-`skos:notation`, and `skos:prefLabel` take a string or null.
+export. An answer can have only the keys that its field schema declares, and a field
+schema can declare only the keys shown above. Validation therefore refuses
+`skos:prefLabel` on an answer, although the readers and writers preserve it. In any
+answer, `rdfs:label` and `skos:notation` take a string or null.
 
 ### Standalone and Nested Fields
 

@@ -2,22 +2,22 @@
 
 An element groups related fields and elements so that templates can reuse them.
 This minimal address definition lists its members under `children`. Read it in
-[compact mode](core-structure.md#model-version).
+[compact mode](minimal-and-full.md#compact-mode).
 
 ```yaml
 type: element
 name: "Address"
 children:
-- key: "street"
-  type: text-field
-  name: "Street"
-- key: "country"
-  type: element
-  name: "Country"
-  children:
-  - key: "country-name"
+  - key: "street"
     type: text-field
-    name: "Country Name"
+    name: "Street"
+  - key: "country"
+    type: element
+    name: "Country"
+    children:
+      - key: "country-name"
+        type: text-field
+        name: "Country Name"
 ```
 
 An element's `children` may hold elements and fields. Each nested element follows the same rules as its parent. An element may stand as its own definition or sit
@@ -38,8 +38,8 @@ each stated class must be one of the classes permitted by the element definition
 
 ```yaml
 instanceType:
-- "https://schema.org/Dataset"
-- "https://schema.org/CreativeWork"
+  - "https://schema.org/Dataset"
+  - "https://schema.org/CreativeWork"
 ```
 
 ## Element Configuration
@@ -88,14 +88,14 @@ for this placement, without changing the element itself.
 - key: "address"
   type: element
   name: "Address"
+  children:
+    - key: "street"
+      type: text-field
+      name: "Street"
   configuration:
+    overrideLabel: "Postal Address"
+    overrideDescription: "The mailing address for this site"
     multiple: true
     minItems: 0
     maxItems: 4
-    overrideLabel: "Postal Address"
-    overrideDescription: "The mailing address for this site"
-  children:
-  - key: "street"
-    type: text-field
-    name: "Street"
 ```

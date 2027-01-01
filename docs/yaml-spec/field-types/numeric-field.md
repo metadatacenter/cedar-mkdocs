@@ -22,9 +22,9 @@ omits `datatype`, bounds, precision, and `unit`.
   type: numeric-field
   name: "Treatment Completed %"
   datatype: xsd:int
+  default: 0
   minValue: 0
   maxValue: 100
-  default: 0
 ```
 
 Both `minValue` and `maxValue` are inclusive, must fit the chosen datatype and precision, and must

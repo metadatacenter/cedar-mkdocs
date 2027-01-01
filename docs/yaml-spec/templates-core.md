@@ -2,18 +2,18 @@
 
 A template describes one kind of record. It lists the fields and elements of that record
 in order under `children`. This minimal definition uses
-[compact mode](core-structure.md#model-version).
+[compact mode](minimal-and-full.md#compact-mode).
 
 ```yaml
 type: template
 name: "Study"
 children:
-- key: "study-name"
-  type: text-field
-  name: "Study Name"
-- key: "address"
-  type: element
-  name: "Address"
+  - key: "study-name"
+    type: text-field
+    name: "Study Name"
+  - key: "address"
+    type: element
+    name: "Address"
 ```
 
 Each entry in `children` is a field or element, told apart by its own `type`. Its `key` is
@@ -85,24 +85,24 @@ sets its language and places instructions around its questions.
 
 ```yaml
 type: template
+language: "en"
 name: "Study registration"
 identifier: "REG-01"
-language: "en"
 header: "Enter the study title as it appears in the protocol."
 footer: "Check the registration number before submitting."
 children:
-- key: "title"
-  type: text-field
-  name: "Study title"
-  prefLabel: "Title"
-  altLabels:
-  - "Study name"
-- key: "number"
-  type: text-field
-  name: "Registration number"
-  configuration:
-    recommended: true
-    continuePreviousLine: true
+  - key: "title"
+    type: text-field
+    name: "Study title"
+    prefLabel: "Title"
+    altLabels:
+      - "Study name"
+  - key: "number"
+    type: text-field
+    name: "Registration number"
+    configuration:
+      recommended: true
+      continuePreviousLine: true
 ```
 
 ## Instance Type
@@ -114,6 +114,6 @@ each stated class must be one of the classes permitted by the template.
 
 ```yaml
 instanceType:
-- "https://schema.org/Dataset"
-- "https://schema.org/CreativeWork"
+  - "https://schema.org/Dataset"
+  - "https://schema.org/CreativeWork"
 ```

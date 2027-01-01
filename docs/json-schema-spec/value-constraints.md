@@ -454,7 +454,7 @@ constraint, and admits inactive terms:
             "termMaxDepth": 0,
             "operator": "descendant-of",
             "version": {
-              "id": "a1b2c3d4e5f6",
+              "id": "a3886e618ec1a8e1671e26e05e0854e36b4ff0de08633cd497df0fe6909e8aee",
               "effectiveDate": "2026-07-01",
               "declaredVersion": "2026-07-01"
             }
@@ -475,7 +475,7 @@ constraint, and admits inactive terms:
         "termType": "class",
         "termLabel": "neuron",
         "version": {
-          "id": "a1b2c3d4e5f6",
+          "id": "a3886e618ec1a8e1671e26e05e0854e36b4ff0de08633cd497df0fe6909e8aee",
           "effectiveDate": "2026-07-01",
           "declaredVersion": "2026-07-01"
         }

@@ -67,8 +67,8 @@ although it offers nothing to choose. An empty sequence is refused, as every
   name: "Study phase"
   default: "Phase I"
   values:
-  - label: "Phase I"
-  - label: "Phase II"
+    - label: "Phase I"
+    - label: "Phase II"
 ```
 
 The corresponding instance entry under `children` is a literal. A checkbox

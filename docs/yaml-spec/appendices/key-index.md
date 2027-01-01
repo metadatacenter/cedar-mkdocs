@@ -3,12 +3,10 @@
 The index lists the keys used to author CEDAR YAML. A child key, a named
 attribute or an annotation IRI is supplied by the author. The same
 structural key can have different meanings depending on its parent.
-For the `to` position preserved in older move actions, see
-[Actions](../field-types/controlled-term-field.md#actions).
 
 | Key | Defined in |
 |-----|-----------|
-| `acronym` | [Vocabulary](../field-types/controlled-term-field.md#value-specifications) |
+| `acronym` | [Vocabulary](../field-types/controlled-term-field.md#identifying-a-vocabulary) |
 | `action` | [Controlled Term Field](../field-types/controlled-term-field.md#actions) |
 | `actions` | [Controlled Term Field](../field-types/controlled-term-field.md#actions) |
 | `altLabels` | [Fields](../fields-core.md#semantic-labels), [Elements](../elements-core.md), [Reusable Value Constraints](../value-constraints.md#structure-and-metadata) |
@@ -21,7 +19,7 @@ For the `to` position preserved in older move actions, see
 | `continuePreviousLine` | [Fields: Core Structure](../fields-core.md) |
 | `createdBy` | [Provenance](../provenance.md) |
 | `createdOn` | [Provenance](../provenance.md) |
-| `datatype` | [Reusable Value Constraints](../value-constraints.md), [Boolean Field](../field-types/boolean-field.md), [Duration Field](../field-types/duration-field.md), [Numeric Field](../field-types/numeric-field.md), [Temporal Field](../field-types/temporal-field.md), [Instances: Core Structure](../instances-core.md) |
+| `datatype` | [Inline Fields](datatypes.md#the-datatype-of-an-inline-field), [Reusable Value Constraints](../value-constraints.md), [Boolean Field](../field-types/boolean-field.md), [Duration Field](../field-types/duration-field.md), [Numeric Field](../field-types/numeric-field.md), [Temporal Field](../field-types/temporal-field.md), [Instances: Core Structure](../instances-core.md) |
 | `decimalPlaces` | [Numeric Field](../field-types/numeric-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `declaredVersion` | [Controlled Term Field](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `default` | [Field Types](../field-types/index.md), [Literal Choices](../field-types/index.md#literal-choices-and-defaults), [Controlled Terms](../field-types/controlled-term-field.md#default-value) |
@@ -42,7 +40,7 @@ For the `to` position preserved in older move actions, see
 | `includeInactive` | [Controlled Term Field](../field-types/controlled-term-field.md#including-inactive-terms), [Reusable Value Constraints](../value-constraints.md#controlled-term-constraints) |
 | `inputTimeFormat` | [Temporal Field](../field-types/temporal-field.md) |
 | `instanceType` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md), [Instances: Core Structure](../instances-core.md#instance-types) |
-| `iri` | [Vocabulary Identity](../field-types/controlled-term-field.md#value-specifications) |
+| `iri` | [Vocabulary](../field-types/controlled-term-field.md#identifying-a-vocabulary), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `isBasedOn` | [Instances: Core Structure](../instances-core.md) |
 | `key` | [Templates: Core Structure](../templates-core.md), [Reserved Child Keys](../templates-core.md#reserved-child-keys), [Fields: Core Structure](../fields-core.md) |
 | `label` | [Radio Field](../field-types/radio-field.md), [Controlled Term Field](../field-types/controlled-term-field.md), [Instances: Core Structure](../instances-core.md) |
@@ -59,7 +57,7 @@ For the `to` position preserved in older move actions, see
 | `modifiedBy` | [Provenance](../provenance.md) |
 | `modifiedOn` | [Provenance](../provenance.md) |
 | `multiple` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
-| `name` | [Core Artifact Structure](../core-structure.md#descriptive-keys), [Vocabulary](../field-types/controlled-term-field.md#an-entire-ontology) |
+| `name` | [Core Artifact Structure](../core-structure.md#descriptive-keys), [Vocabulary](../field-types/controlled-term-field.md#identifying-a-vocabulary) |
 | `notation` | [Instances: Core Structure](../instances-core.md#field-values) |
 | `of` | [Reusable Value Constraints](../value-constraints.md#operands) |
 | `operator` | [Controlled Term Field](../field-types/controlled-term-field.md#a-branch-of-an-ontology), [Reusable Value Constraints](../value-constraints.md#operands) |
@@ -72,14 +70,11 @@ For the `to` position preserved in older move actions, see
 | `regex` | [Regular Expressions](../value-constraints.md#regular-expressions), [Text Field](../field-types/text-field.md) |
 | `required` | [Fields: Core Structure](../fields-core.md) |
 | `selected` | [Radio Field](../field-types/radio-field.md), [Single-Select List Field](../field-types/single-select-list-field.md), [Checkbox Field](../field-types/checkbox-field.md), [Multi-Select List Field](../field-types/multi-select-list-field.md) |
-| `serviceUri` | [Ontology Service](../field-types/controlled-term-field.md#an-entire-ontology) |
+| `serviceUri` | [Vocabulary](../field-types/controlled-term-field.md#identifying-a-vocabulary) |
 | `source` | [Listed Answers](../field-types/controlled-term-field.md#individual-terms) |
-| `sourceIri` | [Instances](../instances-core.md#vocabulary-provenance) |
 | `sourceServiceUri` | [List Actions](../field-types/controlled-term-field.md#actions) |
-| `sourceSystem` | [Instances](../instances-core.md#vocabulary-provenance) |
-| `sourceVersion` | [Instances](../instances-core.md#vocabulary-provenance) |
 | `status` | [Versioning and Status](../versioning.md) |
-| `system` | [Terminology System](../field-types/controlled-term-field.md#value-specifications) |
+| `system` | [Vocabulary](../field-types/controlled-term-field.md#identifying-a-vocabulary), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `termBaseIri` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termBaseLabel` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termCount` | [Controlled Term Field](../field-types/controlled-term-field.md) |
@@ -92,6 +87,6 @@ For the `to` position preserved in older move actions, see
 | `unit` | [Numeric Field](../field-types/numeric-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `value` | [Instances: Core Structure](../instances-core.md#field-values), [Annotations](../annotations.md) |
 | `values` | [Literal Choices](../field-types/index.md#literal-choices-and-defaults), [Controlled Term Field](../field-types/controlled-term-field.md), [Reusable Value Constraints](../value-constraints.md#controlled-term-constraints) |
-| `version` | [Versioning and Status](../versioning.md), [Reusable Value Constraints](../value-constraints.md), [Vocabulary](../field-types/controlled-term-field.md#pinning-a-version) |
-| `vocabulary` | [Controlled Term Field](../field-types/controlled-term-field.md#value-specifications), [Constraint Operands](../value-constraints.md#operands) |
+| `version` | [Versioning and Status](../versioning.md), [Reusable Value Constraints](../value-constraints.md), [Vocabulary](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
+| `vocabulary` | [Controlled Term Field](../field-types/controlled-term-field.md#identifying-a-vocabulary), [Constraint Operands](../value-constraints.md#operands), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `width` | [Fields: Core Structure](../fields-core.md), [Static Fields](../field-types/static-fields.md) |

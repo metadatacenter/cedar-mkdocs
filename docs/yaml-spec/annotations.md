@@ -46,8 +46,8 @@ investigator when additional investigators are added.
 type: instance
 name: "Study metadata"
 id: "https://repo.metadatacenter.org/template-instances/6677"
-isBasedOn: "https://repo.metadatacenter.org/templates/4353"
 instanceType: "https://example.org/Study"
+isBasedOn: "https://repo.metadatacenter.org/templates/4353"
 children:
   studyTitle:
     value: "A study of sleep"

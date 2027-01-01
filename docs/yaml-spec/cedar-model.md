@@ -58,7 +58,8 @@ instance can be checked against it for completeness and validity.
 
 Elements and fields are arranged within a template or an element, and that arrangement
 nests. An element sits within a template; a field or a further element sits within that
-element; and so on, with no fixed limit on depth.
+element; and so on. The model itself sets no limit on depth, although a serialization can. A
+[YAML document](core-structure.md#document-syntax) has one.
 
 An item may also repeat. A field or element marked as multiple stands for a list rather than
 a single occurrence, and its number of occurrences can be bounded by a minimum and a
@@ -71,9 +72,9 @@ The model's semantic grounding comes from controlled terms and reusable value co
 A field may require its value to be a term from a named ontology, from a branch of an
 ontology (with a scope operator and optional depth), or from a list of individual terms.
 Each [individual term](field-types/controlled-term-field.md#individual-terms) has an IRI and
-a label. A `vocabulary` tells CEDAR which terminology system and vocabulary to consult.
-Without it, the list defines the permitted answer. For example, a caDSR permissible value
-can record `source: caDSR` to identify who supplied the list.
+a label. A term can identify the vocabulary it comes from and the terminology system that holds
+that vocabulary, and CEDAR then checks the term there. Otherwise the list itself defines the
+permitted answer and can record who supplied it. A permissible value from caDSR is one example.
 
 A standalone **value constraint** packages value rules — for text, numbers, dates and times,
 durations, Booleans, or controlled terms — as a versioned artifact that multiple fields can
@@ -89,8 +90,8 @@ term and exclude particular entries from the terms it offers.
 
 ## Identity and History
 
-A repository assigns each stored artifact an `id`. An artifact can also
+A repository assigns each stored artifact an identifier. An artifact can also
 record who created it, who last changed it and when. A schema artifact
 has a [version history](versioning.md). A template instance identifies the
-template revision it follows through `isBasedOn`, so publishing a new
-template revision leaves existing records tied to the original one.
+template revision it follows, so publishing a new template revision leaves
+existing records tied to the original one.

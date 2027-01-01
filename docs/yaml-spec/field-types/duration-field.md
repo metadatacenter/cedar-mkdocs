@@ -2,14 +2,15 @@
 
 A duration field collects a span of time expressed as an XSD 1.1 duration literal — such as
 `PT1H30M` for one hour and thirty minutes — rather than a calendar date or clock time (for those,
-use a [temporal field](temporal-field.md)). In YAML its `type` is `duration-field`, and an inline
-definition sets `datatype: xsd:duration`. A [bound field](../value-constraints.md#binding-a-field)
+use a [temporal field](temporal-field.md)). In YAML its `type` is `duration-field`. An inline
+definition has the datatype `xsd:duration`, which writers state and a reader supplies when the key is
+missing. A [bound field](../value-constraints.md#binding-a-field)
 inherits its datatype, bounds, and granularity limits from a standalone value constraint while
 keeping any field-local `default`.
 
 | Key | Value | Presence | Meaning |
 | --- | --- | --- | --- |
-| `datatype` | `xsd:duration` | required | The field's XSD datatype (omitted on a bound field). |
+| `datatype` | `xsd:duration` | optional | The field's XSD datatype (omitted on a bound field). |
 | `minValue` | XSD 1.1 duration string | optional | Inclusive minimum duration. |
 | `maxValue` | XSD 1.1 duration string | optional | Inclusive maximum duration. |
 | `coarsestGranularity` | unit token | optional | Largest unit with which a value can be expressed. |
@@ -47,8 +48,8 @@ In a YAML instance, a duration answer is stored as a typed string literal:
 
 ```yaml
   processing-time:
-    value: "PT1H30M"
     datatype: xsd:duration
+    value: "PT1H30M"
 ```
 
 A reader keeps a malformed duration such as `1 day` as it was written, and validation prevents the

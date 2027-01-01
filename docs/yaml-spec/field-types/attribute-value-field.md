@@ -32,18 +32,17 @@ children:
     value: "Cardiology cohort"
   extra-attributes:
     Batch Number:
-      propertyIri: "https://example.org/batchNumber"
       value: "3"
+      propertyIri: "https://example.org/batchNumber"
     Freezer ID:
       value: "F-12"
     Collection Date:
-      propertyIri: "https://example.org/collectionDate"
       datatype: xsd:date
+      propertyIri: "https://example.org/collectionDate"
 ```
 
 CEDAR writes the groups after the other children and leaves out a group that has no attributes. A
-reader accepts them in any order. It refuses a group written beside `children`, and its message says
-that a group belongs under `children`.
+reader accepts them in any order.
 
 Every stored attribute needs a property mapping at the level where it
 appears. In this record, `Batch Number` uses `https://example.org/batchNumber`
@@ -81,9 +80,8 @@ A group shares `children` with answers and nested elements. A reader tells them 
 mapping has, so an attribute cannot take a key that an answer or a nested element can have. CEDAR
 refuses an attribute with one of these names:
 
-- `value`, `id`, `label`, `notation`, `prefLabel`, `language`, `datatype` and `instanceType`, which
-  describe an answer;
-- `sourceSystem`, `sourceIri` and `sourceVersion`, which record where a controlled term came from;
+- `value`, `id`, `label`, `notation`, `prefLabel`, `language`, `datatype`, `instanceType` and
+  `vocabulary`, which describe an answer;
 - `type`, `children` and `annotations`, which describe a nested element.
 
 The comparison is exact and case-sensitive, so `Language` and `Value` are allowed. The rule applies to

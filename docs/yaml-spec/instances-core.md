@@ -40,14 +40,14 @@ children:
   study-name:
     value: "Cardiology cohort"
   participants:
-    value: "2323"
     datatype: xsd:int
+    value: "2323"
   processing-time:
-    value: "PT1H30M"
     datatype: xsd:duration
+    value: "PT1H30M"
   consent-recorded:
-    value: true
     datatype: xsd:boolean
+    value: true
   disease:
     id: "http://purl.obolibrary.org/obo/DOID_530"
     label: "eyelid disease"
@@ -71,8 +71,8 @@ title:
   value: "Étude de cohorte"
   language: "fr"
 investigator:
-  id: "https://example.org/people/1"
   instanceType: "https://schema.org/Person"
+  id: "https://example.org/people/1"
   label: "Ada Smith"
 ```
 
@@ -82,48 +82,47 @@ one class or a nonempty sequence of distinct classes. The keys `datatype` and
 literal can have a `language`. Use `datatype: iri` only in a field or constraint
 definition.
 
-A controlled term value can carry two further labels drawn from its vocabulary. `prefLabel`
-holds the term's preferred label, the canonical name the vocabulary assigns it, which may
-differ from the `label` shown to the author. `notation` holds the term's short code or
-accession within the vocabulary.
+A controlled-term answer can also carry `notation`, the term's short code or accession within its
+vocabulary.
 
 ```yaml
-  disease:
-    id: "http://purl.obolibrary.org/obo/DOID_530"
-    label: "eyelid disease"
-    prefLabel: "eyelid disease"
-    notation: "DOID:530"
+disease:
+  id: "http://purl.obolibrary.org/obo/DOID_530"
+  label: "eyelid disease"
+  notation: "DOID:530"
 ```
 
-Controlled-term answers allow `label`, `notation`, and vocabulary provenance. Only include
-`prefLabel` on an answer when the template explicitly permits it on that field. A term's
-preferred label in a vocabulary constraint belongs on the field definition.
+Readers and writers also handle `prefLabel` on an answer, the name that the vocabulary prefers for the
+term. Leave it out of an instance. No field definition can permit the key on its answers, so
+validation refuses an answer that has it. The preferred name belongs in the field definition, where
+[`termLabel`](field-types/controlled-term-field.md#individual-terms) records it.
 
 ### Vocabulary Provenance
 
-A term or identifier value drawn from a controlled vocabulary or external authority can record
-where the value came from and which vocabulary release supplied it directly on the answer using
-`sourceSystem`, `sourceIri` and `sourceVersion`. Full and compact YAML
-retain these keys. A recorded release is always a mapping. The unpinned
-setting `"latest"` belongs only in a definition.
+A controlled term or an external identifier can record where it came from. The answer has a
+`vocabulary` mapping beside its `id`, with the `system`, `iri` and `version` keys that a
+[field definition](field-types/controlled-term-field.md#identifying-a-vocabulary) also uses. In a
+definition, `vocabulary` tells CEDAR where to look for terms. In an answer, it records the source
+that supplied the chosen term when the form was filled in. Full and compact YAML both retain it.
 
 | Key | Value | Presence | Meaning |
 | --- | --- | --- | --- |
-| `sourceSystem` | nonempty string | optional | The service or registry that supplied the term (for example `"bioportal"`, `"orcid"`, `"ror"`). |
-| `sourceIri` | IRI | optional | The canonical IRI of the source vocabulary or authority. |
-| `sourceVersion` | mapping | optional | The resolved vocabulary release that answered at fill time. |
-| `sourceVersion.id` | string | required in `sourceVersion` | Content hash identifying the exact snapshot within `sourceIri`. |
-| `sourceVersion.effectiveDate` | string | optional | Release or ingest calendar date of the snapshot (quote date-like values in YAML). |
-| `sourceVersion.declaredVersion` | string | optional | Version label declared by the upstream vocabulary, when present. |
+| `system` | nonempty string | optional | The service or registry that supplied the term, such as `bioportal`, `orcid` or `ror`. |
+| `iri` | IRI | optional | The canonical IRI of the vocabulary or authority. |
+| `version` | mapping | optional | The vocabulary release that supplied the term. |
+| `version.id` | string | required in `version` | The [content hash](field-types/controlled-term-field.md#pinning-a-version) of the release. It is not an IRI. |
+| `version.effectiveDate` | string | optional | The date on which the release was published or ingested. |
+| `version.declaredVersion` | string | optional | The version that the vocabulary declares for itself. |
 
-All provenance keys are optional and require an `id` on the field value; a value without `id`
-cannot carry provenance. Unversioned external authorities such as ORCID, ROR, and RRID record
-`sourceSystem` and `sourceIri` without `sourceVersion`. Provenance keys remain in the instance
-document and are omitted when exporting an instance to RDF.
+A `vocabulary` needs at least one of its three keys, and only an answer with an `id` can have one. An
+authority that issues no releases, such as ORCID, ROR or RRID, supplies `system` and `iri` without a
+`version`. A `version` is always a mapping, because an answer records the release that was used. The
+unpinned setting `latest` belongs only in a definition, as do `acronym`, `name` and `serviceUri`.
+Quote the strings inside a `version`. An unquoted `1.40` is a number, and a reader refuses it there.
 
-A `sourceIri` should be absolute, since a relative one identifies no vocabulary. CEDAR checks only
-that it is a well-formed IRI. It does not check that a `sourceVersion` has a `sourceIri` beside it,
-or that the release it names exists.
+Write `vocabulary.iri` as an absolute IRI, since a relative one identifies no vocabulary. CEDAR
+checks only that it is a well-formed IRI. It does not check that a `version` has an `iri` beside it,
+or that the release exists. An [RDF export](rdf-mapping.md) leaves out the whole mapping.
 
 The following instance records vocabulary provenance on a top-level answer and inside a
 repeated element. It also includes an unversioned external authority and a term without
@@ -139,34 +138,37 @@ children:
     id: "http://purl.obolibrary.org/obo/DOID_9351"
     label: "diabetes mellitus"
     notation: "DOID:9351"
-    sourceSystem: "bioportal"
-    sourceIri: "http://purl.obolibrary.org/obo/doid"
-    sourceVersion:
-      id: "63ef56df1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5"
-      effectiveDate: "2026-07-01"
-      declaredVersion: "2026-06-30"
+    vocabulary:
+      system: "bioportal"
+      iri: "http://purl.obolibrary.org/obo/doid"
+      version:
+        id: "63ef56df1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5"
+        effectiveDate: "2026-07-01"
+        declaredVersion: "2026-06-30"
   investigator:
     id: "https://orcid.org/0000-0003-3325-793X"
     label: "Mark Musen"
-    sourceSystem: "orcid"
-    sourceIri: "https://orcid.org/"
+    vocabulary:
+      system: "orcid"
+      iri: "https://orcid.org/"
   visits:
-  - children:
-      species:
-        id: "http://purl.obolibrary.org/obo/NCBITaxon_9606"
-        label: "Homo sapiens"
-        notation: "NCBITaxon:9606"
-        sourceSystem: "bioportal"
-        sourceIri: "http://purl.obolibrary.org/obo/ncbitaxon"
-        sourceVersion:
-          id: "b7c1d2e3f4a5968778695a4b3c2d1e0f9a8b7c6d5e4f30211203f4e5d6c7b8a9"
-          effectiveDate: "2025-12-05"
-          declaredVersion: "1.40"
-  - children:
-      species:
-        id: "http://purl.obolibrary.org/obo/NCBITaxon_63221"
-        label: "Homo sapiens neanderthalensis"
-        notation: "NEAN"
+    - children:
+        species:
+          id: "http://purl.obolibrary.org/obo/NCBITaxon_9606"
+          label: "Homo sapiens"
+          notation: "NCBITaxon:9606"
+          vocabulary:
+            system: "bioportal"
+            iri: "http://purl.obolibrary.org/obo/ncbitaxon"
+            version:
+              id: "b7c1d2e3f4a5968778695a4b3c2d1e0f9a8b7c6d5e4f30211203f4e5d6c7b8a9"
+              effectiveDate: "2025-12-05"
+              declaredVersion: "1.40"
+    - children:
+        species:
+          id: "http://purl.obolibrary.org/obo/NCBITaxon_63221"
+          label: "Homo sapiens neanderthalensis"
+          notation: "NEAN"
 ```
 
 ## Unanswered Fields
@@ -195,8 +197,8 @@ shape it would have as a single value. For a plain literal field, each entry car
 
 ```yaml
   keywords:
-  - value: "genomics"
-  - value: "oncology"
+    - value: "genomics"
+    - value: "oncology"
 ```
 
 A controlled-term field behaves the same way. Each entry is a full controlled term, carrying
@@ -204,10 +206,10 @@ its `id` and `label`.
 
 ```yaml
   conditions:
-  - id: "http://purl.obolibrary.org/obo/DOID_2841"
-    label: "asthma"
-  - id: "http://purl.obolibrary.org/obo/DOID_10763"
-    label: "hypertension"
+    - id: "http://purl.obolibrary.org/obo/DOID_2841"
+      label: "asthma"
+    - id: "http://purl.obolibrary.org/obo/DOID_10763"
+      label: "hypertension"
 ```
 
 Both full and compact YAML omit empty literal and IRI entries in a repeating field.
@@ -216,7 +218,7 @@ For example, if the first keyword is unanswered and the second is
 
 ```yaml
   keywords:
-  - value: "genomics"
+    - value: "genomics"
 ```
 
 The remaining answers keep their relative order. YAML records no position
@@ -239,12 +241,12 @@ level. A repeating element holds a list of such entries.
       city:
         value: "Stanford"
   contributors:
-  - children:
-      full-name:
-        value: "Ada Lovelace"
-  - children:
-      full-name:
-        value: "Alan Turing"
+    - children:
+        full-name:
+          value: "Ada Lovelace"
+    - children:
+        full-name:
+          value: "Alan Turing"
 ```
 
 An occurrence can carry [annotations](annotations.md#element-occurrences) in
@@ -268,10 +270,10 @@ in a repeating element. In this fragment the first visit has no answers.
 
 ```yaml
 visits:
-- type: element-instance
-- children:
-    site:
-      value: "Stanford"
+  - type: element-instance
+  - children:
+      site:
+        value: "Stanford"
 ```
 
 A nested occurrence can carry `type`, `id`, `instanceType`, `annotations` and
@@ -295,8 +297,8 @@ type: instance
 name: "SDY232"
 id: "https://repo.metadatacenter.org/template-instances/1f9a2b3"
 instanceType:
-- "https://schema.org/Dataset"
-- "https://schema.org/CreativeWork"
+  - "https://schema.org/Dataset"
+  - "https://schema.org/CreativeWork"
 isBasedOn: "https://repo.metadatacenter.org/templates/ec3f500"
 children:
   study-name:

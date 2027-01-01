@@ -42,10 +42,18 @@ element and input field except attribute-value groups. A static field cannot tak
 | `required` | boolean | optional | A value must be supplied. Default false. |
 | `recommended` | boolean | optional | A value is encouraged but not enforced. Default false. |
 
-An unfilled required field can still be structurally valid. The
-[instance rules](instances-core.md#field-values) describe how YAML represents
-unanswered fields. Static and attribute-value fields carry neither setting, and any
-default value must satisfy the field's constraints.
+When a required field has no value, validation reports the instance as incomplete. The
+instance can still be saved, so an author can return to it. The
+[instance rules](instances-core.md#unanswered-fields) describe how YAML represents
+unanswered fields.
+
+`recommended` has no effect on validation. A form can mark the field so that its author
+knows an answer is wanted. A field can have both settings, and the stronger one then
+decides: validation reports a missing value, and CEDAR's editor marks the field as
+required.
+
+Static and attribute-value fields carry neither setting, and any default value must satisfy
+the field's constraints.
 
 ### Repetition
 
@@ -68,6 +76,26 @@ and always state the minimum, including zero.
 
 Repetition bounds count occurrences: a repeating `single-select-list-field` collects one option per
 occurrence, whereas a `multi-select-list-field` allows several options within a single control.
+
+On a field that collects a list, `required` and `minItems` check different things. `required` applies
+to each occurrence and reports one that has no value. `minItems` applies to the list and reports one
+that is too short. A list with no occurrences has nothing for `required` to check, so a field with
+`required: true` and a minimum of zero accepts an empty list. State both settings to ask for at least
+one answer, as this field does.
+
+```yaml
+- key: "keyword"
+  type: text-field
+  name: "Keyword"
+  configuration:
+    required: true
+    multiple: true
+    minItems: 1
+```
+
+Validation reports too few occurrences in the same way as a missing value, and the instance can still
+be saved. An instance in YAML [leaves out an empty occurrence](instances-core.md#multiple-values)
+unless it is a cleared Boolean, so there a missing answer usually shows as a list that is too short.
 
 ### Property Binding
 

@@ -15,7 +15,7 @@ and the 27 field-type tokens.
 
 **`status`**: `draft`, `published`.
 
-**Literal `datatype`**: `xsd:string` (standalone value constraints), `xsd:boolean`, `xsd:duration`,
+**Literal `datatype`**: `xsd:string` (text fields and standalone value constraints), `xsd:boolean`, `xsd:duration`,
 `xsd:decimal`, `xsd:int`, `xsd:long`, `xsd:short`, `xsd:byte`, `xsd:float`, `xsd:double`,
 `xsd:date`, `xsd:time`, `xsd:dateTime`, `xsd:anyURI` (named attributes in an instance).
 

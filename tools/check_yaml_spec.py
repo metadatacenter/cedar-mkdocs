@@ -12,8 +12,8 @@ INDEX = SPEC / "appendices/key-index.md"
 # Preserved for old artifacts, outside the current authoring vocabulary.
 LEGACY = {"to", "valueRecommendation"}
 # Both libraries share these names with their JSON constraint codecs. Authored YAML
-# nests the corresponding acronym and name under vocabulary.
-JSON_ONLY = {"sourceAcronym", "sourceName"}
+# nests the corresponding acronym, name, system and IRI under vocabulary.
+JSON_ONLY = {"sourceAcronym", "sourceName", "sourceSystem", "sourceIri"}
 ARTIFACTS = {"template", "element", "instance", "element-instance", "value-constraint"}
 OPERANDS = {"ontology", "branch", "term", "reference", "intersection"}
 FIELD = re.compile(r"(?:static-[a-z-]+|[a-z-]+-field)$")

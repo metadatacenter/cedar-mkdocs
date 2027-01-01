@@ -8,6 +8,7 @@ match a [regular expression](../value-constraints.md#regular-expressions). In YA
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
+| `datatype` | `xsd:string` | optional | The field's XSD datatype. Writers leave it out. |
 | `minLength` | integer | optional | Minimum length. |
 | `maxLength` | integer | optional | Maximum length. |
 | `regex` | string | optional | A [regular expression](../value-constraints.md#regular-expressions) that the whole value must match. |
@@ -34,7 +35,7 @@ Leave `regex` out when there is no pattern. A stored field can have an empty one
 preserves and treats as no restriction.
 To share text length and pattern rules across templates, a `text-field` can bind to a published
 `xsd:string` [value constraint](../value-constraints.md#binding-a-field) using `constraint`,
-omitting `minLength`, `maxLength`, and `regex` on the field.
+omitting `datatype`, `minLength`, `maxLength`, and `regex` on the field.
 
 For a fixed set of literals, use a [single-select list](single-select-list-field.md)
 or [radio buttons](radio-field.md). A free-text field cannot carry `values`.
@@ -44,7 +45,7 @@ or [radio buttons](radio-field.md). A free-text field cannot carry `values`.
   type: single-select-list-field
   name: "Phase"
   values:
-  - label: "Phase I"
-    selected: true
-  - label: "Phase II"
+    - label: "Phase I"
+      selected: true
+    - label: "Phase II"
 ```

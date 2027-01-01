@@ -16,13 +16,13 @@ id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-0
 status: published
 version: 1.0.0
 modelVersion: 1.7.0
-annotations:
-  "https://example.org/protocol":
-    id: "https://example.org/protocols/SP"
 datatype: xsd:string
 minLength: 5
 maxLength: 16
 regex: "^SP-[A-Z0-9]+$"
+annotations:
+  "https://example.org/protocol":
+    id: "https://example.org/protocols/SP"
 ```
 
 Standalone value constraints — and any field, element, or template that binds to one — use
@@ -64,9 +64,6 @@ presentation settings, including `inputTimeFormat` for a temporal field.
 A parent still sets requirements, repetition and display overrides in
 `configuration`. Only inline controlled-term fields can carry `actions`.
 Literal option lists belong to [choice fields](field-types/index.md#literal-choices-and-defaults).
-
-Readers also reject unknown keys and unsupported aliases (such as `value-domain`,
-`valueDomain`, `constraintIri`, or `constraintId`).
 
 ## Literal Value Constraints
 
@@ -234,22 +231,44 @@ operand, including one that differs only by
 
 ### Operands
 
-Each entry in `values` or `exclude` selects one of five operand kinds via `type`:
+Each entry in `values` or `exclude` is an **operand**, a rule that contributes a set of terms. Its
+`type` selects one of five kinds.
 
-| Entry `type` | Keys | What it contributes |
-| --- | --- | --- |
-| `ontology` | `vocabulary` with `acronym`, `system` and `name`, optional `termCount` (nonnegative), `links` | Every term in a vocabulary. |
-| `branch` | `vocabulary` with `acronym`, `system` and `name`, `termBaseIri`, `termBaseLabel`, optional `termMaxDepth`, `operator`, `links` | A branch. Depth must be nonnegative. Zero or omission means unlimited. Operators are `is-a`, `descendant-of` and `descendant-leaf`. |
-| `term` | `termIri` and `termLabel` are required. `termDisplayLabel` and `links` are optional. | One listed answer with optional `source`, or one term verified against `vocabulary`. |
-| `reference` | `id`, `version` | Every term admitted by an exact published revision of another `datatype: iri` value constraint. |
-| `intersection` | `of` (sequence of at least two atomic operands: `ontology`, `branch`, `term`, or `reference`) | Only terms admitted by **every** member of `of`. Valid in both `values` and `exclude`; intersections are one level deep and cannot nest. |
+| Entry `type` | What it contributes |
+| --- | --- |
+| `ontology` | Every term in a vocabulary. |
+| `branch` | The terms at or below a chosen term of a vocabulary. |
+| `term` | One listed answer, or one term verified against a vocabulary. |
+| `reference` | Every term admitted by an exact published revision of another `datatype: iri` value constraint. |
+| `intersection` | Only the terms that every member of its `of` list admits. |
 
-Use the same [term rules](field-types/controlled-term-field.md#individual-terms)
-inside `values`, `of` and `exclude`. A `vocabulary` requests a lookup.
-Every vocabulary requires nonblank `acronym` and `system` strings, including nested
-operands. For example, use `vocabulary: {acronym: CL, system: bioportal}`.
-An answer without `vocabulary` is listed directly. Optional `source` text identifies
-its provider. Standalone constraints use `exclude`. Only inline fields use `actions`.
+The first three kinds are the entries of an inline field, with the same
+[vocabulary keys](field-types/controlled-term-field.md#identifying-a-vocabulary) and the same
+[rules for a single term](field-types/controlled-term-field.md#individual-terms). Beside its `type`,
+each kind takes the following keys.
+
+| Entry `type` | Key | Presence | Meaning |
+| --- | --- | --- | --- |
+| `ontology` | `vocabulary` | required | Identifies the ontology. |
+| `ontology` | `termCount` | optional | Number of terms, as a nonnegative integer. |
+| `ontology` | `links` | optional | Links to a landing page and an icon. |
+| `branch` | `termBaseIri` | required | The IRI of the term at the root of the branch. |
+| `branch` | `termBaseLabel` | required | The label of that term. |
+| `branch` | `vocabulary` | required | Identifies the ontology that contains the branch. |
+| `branch` | `termMaxDepth` | optional | Levels below the root, as a nonnegative integer. Omission or `0` means unlimited. |
+| `branch` | `operator` | optional | The [scope of the branch](field-types/controlled-term-field.md#a-branch-of-an-ontology): `is-a`, `descendant-of` or `descendant-leaf`. |
+| `branch` | `links` | optional | Links to a landing page and an icon. |
+| `term` | `termIri` | required | The term's IRI. |
+| `term` | `termLabel` | required | The term's preferred label. |
+| `term` | `source` | optional | Who supplied a listed answer. Refused beside `vocabulary`. |
+| `term` | `vocabulary` | optional | Identifies the vocabulary in which CEDAR verifies the term. Without it, the term is a listed answer. |
+| `term` | `termDisplayLabel` | optional | A label specific to this constraint. |
+| `term` | `links` | optional | Links to a landing page and an icon. |
+| `reference` | `id` | required | The IRI of the referenced revision. |
+| `reference` | `version` | required | The version of that revision. |
+| `intersection` | `of` | required | A sequence of at least two operands of the other four kinds. |
+
+An `intersection` can appear in both `values` and `exclude`. It cannot contain another intersection.
 
 ### Composing With References
 
@@ -264,6 +283,12 @@ A reader refuses a constraint that refers to itself, whichever version the refer
 through other constraints is found when the references are resolved, and it is refused then.
 Resolution is bounded to a maximum nesting depth of **32** and at most **256** distinct referenced
 value constraints. On a standalone definition, a reference states only `type`, `id`, and `version`.
+
+Each constraint applies its own `includeInactive` to its own rules. A referenced constraint that
+leaves inactive terms out contributes none of them. One that admits them contributes them only to a
+constraint that also sets `includeInactive: true`, so an inactive term passes through a reference when
+both constraints allow it. In `exclude`, a reference removes only the terms that the referenced
+constraint admits. An inactive term that it leaves out is therefore not removed.
 
 ### Moving an Inline Rule Into a Standalone Constraint
 
@@ -282,7 +307,6 @@ To share an inline rule, convert each of its parts.
 | Entries in `values` | The same entries in `values`, in any order. A standalone constraint keeps the order. An inline field keeps it only among entries of one kind. | Yes. The order does not affect which terms are admitted. |
 | `exclusions` on an `ontology` | A `term` entry in `exclude` for each IRI. | Only when no other entry admits those terms. `exclusions` removes a term from one ontology, and `exclude` removes it from the whole union. |
 | `action: delete` | A `term` entry in `exclude` with the action's `termIri` and no `vocabulary`. Supply a `termLabel`, which an action does not store. | Yes. Both remove the term from the whole union. |
-| `action: move` | Nothing. | Yes. A move does not change which terms are admitted, and integrated search ignores it. |
 | `includeInactive` | The same key. | Yes. |
 
 When another entry does admit an excluded term, a reference keeps the conversion exact. Publish the
@@ -296,7 +320,8 @@ the constraint [pins it](#vocabulary-pins-and-freeze-on-publish) to one release.
 
 A vocabulary binding may leave `vocabulary.version` unset (or set
 `vocabulary.version: "latest"`, the only scalar string accepted), or pin a snapshot explicitly with
-`vocabulary.version: { id, effectiveDate, declaredVersion }` where `id` is required and nonblank.
+`vocabulary.version: { id, effectiveDate, declaredVersion }` where `id` is the release's
+[content hash](field-types/controlled-term-field.md#pinning-a-version) and is required.
 
 Vocabularies evolve over time, so publishing a controlled-term value constraint freezes it
 atomically to keep its admitted terms reproducible:
@@ -325,47 +350,47 @@ version: 1.0.0
 modelVersion: 1.7.0
 datatype: iri
 values:
-- type: intersection
-  of:
-  - type: branch
-    termBaseIri: "http://purl.obolibrary.org/obo/CL_0000066"
-    termBaseLabel: "epithelial cell"
+  - type: intersection
+    of:
+      - type: branch
+        termBaseIri: "http://purl.obolibrary.org/obo/CL_0000066"
+        termBaseLabel: "epithelial cell"
+        vocabulary:
+          acronym: "CL"
+          system: "bioportal"
+          name: "Cell Ontology"
+          iri: "http://purl.obolibrary.org/obo/cl"
+          version:
+            id: "a3886e618ec1a8e1671e26e05e0854e36b4ff0de08633cd497df0fe6909e8aee"
+            effectiveDate: "2026-07-01"
+            declaredVersion: "2026-07-01"
+        termMaxDepth: 0
+        operator: descendant-of
+      - type: reference
+        id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000004"
+        version: 2.0.0
+  - type: term
+    termIri: "http://purl.obolibrary.org/obo/CL_0000540"
+    termLabel: "neuron"
     vocabulary:
       acronym: "CL"
       system: "bioportal"
-      name: "Cell Ontology"
       iri: "http://purl.obolibrary.org/obo/cl"
       version:
-        id: "a1b2c3d4e5f6"
+        id: "a3886e618ec1a8e1671e26e05e0854e36b4ff0de08633cd497df0fe6909e8aee"
         effectiveDate: "2026-07-01"
         declaredVersion: "2026-07-01"
-    termMaxDepth: 0
-    operator: descendant-of
-  - type: reference
-    id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000004"
-    version: 2.0.0
-- type: term
-  termIri: "http://purl.obolibrary.org/obo/CL_0000540"
-  termLabel: "neuron"
-  vocabulary:
-    acronym: "CL"
-    system: "bioportal"
-    iri: "http://purl.obolibrary.org/obo/cl"
-    version:
-      id: "a1b2c3d4e5f6"
-      effectiveDate: "2026-07-01"
-      declaredVersion: "2026-07-01"
 exclude:
-- type: reference
-  id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000005"
-  version: 1.1.0
-- type: term
-  termIri: "http://purl.obolibrary.org/obo/CL_0000082"
-  termLabel: "epithelial cell of lung"
-  vocabulary:
-    acronym: "CL"
-    system: "bioportal"
-    iri: "http://purl.obolibrary.org/obo/cl"
+  - type: reference
+    id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000005"
+    version: 1.1.0
+  - type: term
+    termIri: "http://purl.obolibrary.org/obo/CL_0000082"
+    termLabel: "epithelial cell of lung"
+    vocabulary:
+      acronym: "CL"
+      system: "bioportal"
+      iri: "http://purl.obolibrary.org/obo/cl"
 includeInactive: true
 ```
 
@@ -383,10 +408,10 @@ control** constraint above:
 type: controlled-term-field
 name: "Cell type"
 description: "Observed epithelial cell or control."
-modelVersion: 1.7.0
 constraint:
   id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000020"
   version: 1.0.0
+modelVersion: 1.7.0
 ```
 
 Literal fields bind in the same way and still own field-local settings such as `default`:
@@ -395,20 +420,20 @@ Literal fields bind in the same way and still own field-local settings such as `
 type: duration-field
 name: "Procedure duration"
 description: "Time from the start to the end of the procedure."
-modelVersion: 1.7.0
 constraint:
   id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000042"
   version: 1.2.2
+modelVersion: 1.7.0
 ```
 
 ```yaml
 type: boolean-field
 name: "Consent recorded"
 description: "Was informed consent recorded for this specimen?"
-modelVersion: 1.7.0
 constraint:
   id: "https://repo.metadatacenter.org/value-constraints/50000000-0000-4000-8000-000000000042"
   version: 1.0.0
+modelVersion: 1.7.0
 default: true
 ```
 
@@ -452,25 +477,25 @@ type: element
 name: "Temperature reading"
 modelVersion: 1.7.0
 children:
-- key: "temperature"
-  type: numeric-field
-  name: "Body temperature"
-  modelVersion: 1.7.0
-  constraint:
-    id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000011"
-    version: 1.0.0
-  configuration:
-    propertyIri: "https://example.org/temperature"
-- key: "observed-at"
-  type: temporal-field
-  name: "Time of observation"
-  modelVersion: 1.7.0
-  constraint:
-    id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000012"
-    version: 1.0.0
-  inputTimeFormat: 24h
-  configuration:
-    propertyIri: "https://example.org/observedAt"
+  - key: "temperature"
+    type: numeric-field
+    name: "Body temperature"
+    constraint:
+      id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000011"
+      version: 1.0.0
+    modelVersion: 1.7.0
+    configuration:
+      propertyIri: "https://example.org/temperature"
+  - key: "observed-at"
+    type: temporal-field
+    name: "Time of observation"
+    constraint:
+      id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000012"
+      version: 1.0.0
+    modelVersion: 1.7.0
+    inputTimeFormat: 24h
+    configuration:
+      propertyIri: "https://example.org/observedAt"
 ```
 
 ### A Binding Inside a Template
@@ -485,22 +510,22 @@ type: template
 name: "Specimen registration"
 modelVersion: 1.7.0
 children:
-- key: "code"
-  type: text-field
-  name: "Specimen code"
-  modelVersion: 1.7.0
-  constraint:
-    id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000010"
-    version: 1.0.0
-  configuration:
-    propertyIri: "https://example.org/specimenCode"
-    required: true
-- key: "notes"
-  type: text-area-field
-  name: "Notes"
-  modelVersion: 1.6.0
-  configuration:
-    propertyIri: "https://example.org/notes"
+  - key: "code"
+    type: text-field
+    name: "Specimen code"
+    constraint:
+      id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000010"
+      version: 1.0.0
+    modelVersion: 1.7.0
+    configuration:
+      required: true
+      propertyIri: "https://example.org/specimenCode"
+  - key: "notes"
+    type: text-area-field
+    name: "Notes"
+    modelVersion: 1.6.0
+    configuration:
+      propertyIri: "https://example.org/notes"
 ```
 
 ### Resolution, Model Version, and Retention
@@ -529,7 +554,7 @@ Standalone value constraints follow the same three serialization levels as other
 | Form | What it includes |
 | --- | --- |
 | Minimal | `type: value-constraint`, `name`, optional `description`, `datatype`, and the rules; omits `id`, `status`, `version`, `modelVersion`, `previousVersion`, `derivedFrom`, and provenance. |
-| Compact | Same as minimal, plus the root `id`. |
+| Compact | Same as minimal, plus the root `id`. Reading it back in [compact mode](minimal-and-full.md#compact-mode) supplies `status: draft` and `version: 0.0.1`. |
 | Full | `modelVersion: 1.7.0` and all assigned metadata. History links and provenance appear when available. |
 
 Semantic references — `constraint` on a bound field, `reference` entries inside `values` or

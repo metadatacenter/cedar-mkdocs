@@ -43,37 +43,37 @@ child's property IRI beside its configuration. Each definition supplies its own
 
 ```yaml
 type: template
-modelVersion: 1.6.0
 name: "Study"
 description: "A clinical study"
+modelVersion: 1.6.0
 instanceType: "https://example.org/Study"
 children:
-- key: "studyTitle"
-  type: text-field
-  modelVersion: 1.6.0
-  name: "Study Title"
-  configuration:
-    required: true
-    propertyIri: "http://purl.org/dc/terms/title"
-- key: "pi"
-  type: element
-  modelVersion: 1.6.0
-  name: "Investigator"
-  configuration:
-    multiple: true
-    minItems: 1
-    maxItems: 4
-    overrideLabel: "Principal Investigators"
-    propertyIri: "https://example.org/hasPI"
-  children:
-  - key: "fullName"
+  - key: "studyTitle"
     type: text-field
+    name: "Study Title"
     modelVersion: 1.6.0
-    name: "Full Name"
-    description: "The full name of a person"
     configuration:
       required: true
-      propertyIri: "https://schema.org/name"
+      propertyIri: "http://purl.org/dc/terms/title"
+  - key: "pi"
+    type: element
+    name: "Investigator"
+    modelVersion: 1.6.0
+    children:
+      - key: "fullName"
+        type: text-field
+        name: "Full Name"
+        description: "The full name of a person"
+        modelVersion: 1.6.0
+        configuration:
+          required: true
+          propertyIri: "https://schema.org/name"
+    configuration:
+      propertyIri: "https://example.org/hasPI"
+      overrideLabel: "Principal Investigators"
+      multiple: true
+      minItems: 1
+      maxItems: 4
 ```
 
 In JSON Schema, the same template separates display order, label overrides, property bindings,
@@ -333,12 +333,12 @@ The JSON `valueSets` array must be absent or empty. It has no YAML counterpart.
 Every YAML `vocabulary` requires a nonblank `system` and `acronym`. For a JSON
 constraint without `sourceSystem`, CEDAR writes `system: bioportal` in YAML.
 Converting that YAML back to JSON makes the existing optional `sourceSystem`
-explicit. Direct JSON reads and writes preserve the omission. Listed answers
-and instance provenance keep their existing representation.
+explicit. Direct JSON reads and writes preserve the omission. The system in a
+definition is a lowercase token in both forms.
 
-**Versions.** `vocabulary.version` pins a vocabulary. An instance records a release
-in `sourceVersion`. A binding or reference names a revision with `version`. Each maps
-to `version` in its own JSON object. Artifact versions map to `pav:version`.
+**Versions.** `vocabulary.version` pins a vocabulary in a definition and records a
+release in an instance. A binding or reference names a revision with `version`. Each
+maps to `version` in its own JSON object. Artifact versions map to `pav:version`.
 
 The following keys are shared across source kinds.
 
@@ -376,20 +376,20 @@ For example, the following pinned branch constraint in YAML:
 
 ```yaml
 values:
-- type: branch
-  termBaseIri: "http://purl.obolibrary.org/obo/OBI_0000070"
-  termBaseLabel: "assay"
-  vocabulary:
-    acronym: "OBI"
-    system: "bioportal"
-    name: "Ontology for Biomedical Investigations"
-    iri: "http://purl.obolibrary.org/obo/obi"
-    version:
-      id: "3c4d5e6f7a8b"
-      effectiveDate: "2026-04-20"
-      declaredVersion: "2026-04-20"
-  termMaxDepth: 3
-  operator: descendant-of
+  - type: branch
+    termBaseIri: "http://purl.obolibrary.org/obo/OBI_0000070"
+    termBaseLabel: "assay"
+    vocabulary:
+      acronym: "OBI"
+      system: "bioportal"
+      name: "Ontology for Biomedical Investigations"
+      iri: "http://purl.obolibrary.org/obo/obi"
+      version:
+        id: "032584c8e6faf8d3629ac1656717463d3ef72e6e39ab785eb37db38739705a0e"
+        effectiveDate: "2026-04-20"
+        declaredVersion: "2026-04-20"
+    termMaxDepth: 3
+    operator: descendant-of
 ```
 
 maps to this entry inside `_valueConstraints` in JSON:
@@ -407,7 +407,7 @@ maps to this entry inside `_valueConstraints` in JSON:
       "maxDepth": 3,
       "operator": "descendant-of",
       "version": {
-        "id": "3c4d5e6f7a8b",
+        "id": "032584c8e6faf8d3629ac1656717463d3ef72e6e39ab785eb37db38739705a0e",
         "effectiveDate": "2026-04-20",
         "declaredVersion": "2026-04-20"
       }
@@ -433,7 +433,9 @@ apply only to that entry. Compare [Actions in YAML](yaml-spec/field-types/contro
 | Action target kind | Presence of `vocabulary` | `type` (`OntologyClass` or `Value`) |
 | Default term | `default` (`id`, `label`) | `_valueConstraints.defaultValue` (`termUri`, `rdfs:label`) |
 | Selected term in an instance | `id`, `label`, optional `notation`, `prefLabel` | `@id`, `rdfs:label`, optional `skos:notation`, `skos:prefLabel` |
-| Fill-time vocabulary provenance | `sourceSystem`, `sourceIri`, `sourceVersion` | `sourceSystem`, `sourceIri`, `version` beside `@id` (unmapped in `@context`; omitted from RDF) |
+| System that supplied a selected term | `vocabulary.system` | `sourceSystem` beside `@id` |
+| Vocabulary that supplied a selected term | `vocabulary.iri` | `sourceIri` beside `@id` |
+| Release that supplied a selected term | `vocabulary.version` | `version` beside `@id` |
 
 ## Standalone Value Constraints and Bound Fields
 
@@ -476,10 +478,10 @@ Compare a bound duration field in YAML:
 type: duration-field
 name: "Procedure duration"
 description: "Time from the start to the end of the procedure."
-modelVersion: 1.7.0
 constraint:
   id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000042"
   version: 1.2.2
+modelVersion: 1.7.0
 ```
 
 with the materialized `_valueConstraintRef` and `_valueConstraints` in JSON Schema:
@@ -519,8 +521,8 @@ declared child directly as a property on the parent object and pairs each level 
 | Declared child answers | `children.<key>` | Direct property `<key>` on the instance or element | Repeating fields and elements are lists/arrays in both formats. |
 | Literal answer | `value`, optional `datatype`, optional `language` | `@value`, optional `@type`, optional `@language` | String for text, numeric, temporal, and duration; native boolean for `xsd:boolean`. |
 | Unanswered field | Omitted except for [cleared Booleans](yaml-spec/field-types/boolean-field.md) and values with a label or notation | `{"@value": null}` (keeping `@type` when typed) or `{}` for IRI fields | Restored from the template or element schema when converting YAML to JSON. |
-| IRI or controlled-term answer | `id`, optional `instanceType`, optional `label`, `notation`, `prefLabel` | `@id`, optional `@type`, optional `rdfs:label`, `skos:notation`, `skos:prefLabel` | `instanceType` states RDF class(es) on resource answers; include `prefLabel` only where the stored schema allows `skos:prefLabel`. |
-| Fill-time vocabulary provenance | `sourceSystem`, `sourceIri`, `sourceVersion` (`id`, `effectiveDate`, `declaredVersion`) | `sourceSystem`, `sourceIri`, `version` on the IRI value object | Valid only alongside `@id`; unmapped in `@context` and omitted from RDF. See [Controlled-Term Provenance in JSON-LD](json-schema-spec/semantics.md#controlled-term-provenance-in-json-ld). |
+| IRI or controlled-term answer | `id`, optional `instanceType`, optional `label`, `notation`, `prefLabel` | `@id`, optional `@type`, optional `rdfs:label`, `skos:notation`, `skos:prefLabel` | `instanceType` states RDF class(es) on resource answers. No field schema can permit `skos:prefLabel` on an answer, so validation refuses `prefLabel` there. |
+| Fill-time vocabulary provenance | `vocabulary` with `system`, `iri` and `version` (`id`, `effectiveDate`, `declaredVersion`) | `sourceSystem`, `sourceIri` and `version` directly on the IRI value object | Valid only alongside `@id`; unmapped in `@context` and omitted from RDF. See [Controlled-Term Provenance in JSON-LD](json-schema-spec/semantics.md#controlled-term-provenance-in-json-ld). |
 | Nested element occurrence | Entry under `children.<key>` with its own `children` or `type: element-instance` | Object with `@context`, `@id`, optional `@type`, and child properties | Full YAML preserves an empty occurrence's `id`. Compact YAML omits nested IDs. See [Nested Elements](yaml-spec/instances-core.md#nested-elements). |
 | Attribute-value group | `children.<key>`, a mapping of attribute names to answers | Array of attribute names under `<key>`, sibling value objects, and `@context` entries | Both forms keep a named attribute's `propertyIri` when present, even if its answer is empty. See [Attribute-Value Fields](json-schema-spec/rendering.md#attribute-value-fields). |
 
@@ -536,10 +538,10 @@ children:
   studyTitle:
     value: "A study of sleep"
   pi:
-  - id: "https://example.org/people/1"
-    children:
-      fullName:
-        value: "Ada Smith"
+    - id: "https://example.org/people/1"
+      children:
+        fullName:
+          value: "Ada Smith"
 ```
 
 and the corresponding JSON-LD structure (omitting the standard metadata context declarations

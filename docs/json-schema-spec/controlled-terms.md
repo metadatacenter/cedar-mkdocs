@@ -122,7 +122,7 @@ terminology service when pinning a real entry.
       "iri": "http://purl.obolibrary.org/obo/cl",
       "sourceSystem": "bioportal",
       "version": {
-        "id": "a1b2c3d4e5f6",
+        "id": "49f567df95286cd30bd24d90048d03e3fe200ceca578780dfc7902818f4f82e1",
         "effectiveDate": "2026-06-15",
         "declaredVersion": "2026-06-15"
       },
@@ -137,7 +137,7 @@ terminology service when pinning a real entry.
 | Optional property | Meaning |
 | --- | --- |
 | `iri` | The source vocabulary's canonical IRI. A branch's `uri` still identifies the branch root. |
-| `sourceSystem` | The service supplying the vocabulary. Absence means BioPortal. |
+| `sourceSystem` | The service supplying the vocabulary, as a token that begins with a letter and contains only lowercase letters, digits and hyphens. Absence means BioPortal. |
 | `version` | A pin to a particular state of the vocabulary. Omission means the latest available state. |
 | `links` | An object with optional `landingPage` and `icon` HTTP or HTTPS URLs for display. |
 
@@ -239,7 +239,7 @@ fill-time vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`):
   "sourceSystem": "bioportal",
   "sourceIri": "http://purl.obolibrary.org/obo/obi",
   "version": {
-    "id": "3c4d5e6f7a8b",
+    "id": "032584c8e6faf8d3629ac1656717463d3ef72e6e39ab785eb37db38739705a0e",
     "effectiveDate": "2026-04-20",
     "declaredVersion": "2026-04-20"
   }

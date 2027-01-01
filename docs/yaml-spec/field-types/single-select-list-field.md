@@ -13,8 +13,8 @@ even when the field repeats.
   type: single-select-list-field
   name: "Vaccine"
   values:
-  - label: "Moderna"
-  - label: "Pfizer"
-  - label: "None"
-    selected: true
+    - label: "Moderna"
+    - label: "Pfizer"
+    - label: "None"
+      selected: true
 ```

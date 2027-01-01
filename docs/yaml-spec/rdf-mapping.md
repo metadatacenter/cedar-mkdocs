@@ -30,43 +30,43 @@ properties from shared vocabularies, whether general (such as `schema.org`) or d
 
 ## A Template That Carries Semantics
 
-The property and type bindings live in the template. This [full YAML](core-structure.md#model-version) Study template
+The property and type bindings live in the template. This [full YAML](minimal-and-full.md) Study template
 declares an `instanceType` for itself and its element, and a `propertyIri` for each child.
 
 ```yaml
 type: template
 name: "Study"
-modelVersion: 1.6.0
 id: "https://repo.metadatacenter.org/templates/7b8977e"
+modelVersion: 1.6.0
 instanceType: "https://schema.org/MedicalStudy"
 children:
-- key: "study-name"
-  type: text-field
-  name: "Study Name"
-  modelVersion: 1.6.0
-  configuration:
-    propertyIri: "https://schema.org/name"
-- key: "condition"
-  type: controlled-term-field
-  name: "Condition"
-  modelVersion: 1.6.0
-  datatype: iri
-  configuration:
-    propertyIri: "https://schema.org/healthCondition"
-- key: "contributor"
-  type: element
-  name: "Contributor"
-  modelVersion: 1.6.0
-  instanceType: "https://schema.org/Person"
-  configuration:
-    propertyIri: "https://schema.org/contributor"
-  children:
-  - key: "full-name"
+  - key: "study-name"
     type: text-field
-    name: "Full Name"
+    name: "Study Name"
     modelVersion: 1.6.0
     configuration:
       propertyIri: "https://schema.org/name"
+  - key: "condition"
+    type: controlled-term-field
+    name: "Condition"
+    modelVersion: 1.6.0
+    datatype: iri
+    configuration:
+      propertyIri: "https://schema.org/healthCondition"
+  - key: "contributor"
+    type: element
+    name: "Contributor"
+    modelVersion: 1.6.0
+    instanceType: "https://schema.org/Person"
+    children:
+      - key: "full-name"
+        type: text-field
+        name: "Full Name"
+        modelVersion: 1.6.0
+        configuration:
+          propertyIri: "https://schema.org/name"
+    configuration:
+      propertyIri: "https://schema.org/contributor"
 ```
 
 ## An Instance
@@ -77,8 +77,8 @@ bindings for its declared children.
 ```yaml
 type: instance
 name: "SDY232"
-instanceType: "https://schema.org/MedicalStudy"
 id: "https://repo.metadatacenter.org/template-instances/1f9a2b3"
+instanceType: "https://schema.org/MedicalStudy"
 isBasedOn: "https://repo.metadatacenter.org/templates/7b8977e"
 children:
   study-name:
@@ -117,7 +117,7 @@ inst:1f9a2b3
 
 The condition's IRI lets a query find studies that use the same term. The complete
 export also includes the term's label as a statement about that IRI, the record's
-name, and the link to its template. Vocabulary provenance on the answer
-(`sourceSystem`, `sourceIri`, and `sourceVersion`) stays in the instance document.
+name, and the link to its template. The answer's
+[vocabulary provenance](instances-core.md#vocabulary-provenance) stays in the instance document.
 [RDF Serialization](../cedar-model/rdf-serialization.md) covers the complete RDF conversion
 rules, including how template property mappings and annotations map to triples.

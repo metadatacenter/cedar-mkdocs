@@ -16,28 +16,52 @@ to standalone value constraints rather than inline fields.
 An inline field needs at least one entry in `values`. A reader accepts a field that has none, so that
 its author can add one, but validation refuses to store it. An empty sequence is refused on reading.
 
-Use `type: term` for a single choice. Both kinds of choice carry an absolute
-`termIri` and a `termLabel`. The field determines how to check that IRI.
+An entry with `type: term` offers a single term. It has an absolute `termIri` and a `termLabel`, and
+it takes one of two forms.
 
-- With `vocabulary`, CEDAR checks the term against the named ontology or code system.
-- Without `vocabulary`, the list itself admits the answer. Optional `source` text
-  records who supplied it. Omitting `source` gives the answer the source `CEDAR`.
+- A **vocabulary term** has a `vocabulary`. CEDAR checks the term against the vocabulary that the
+  mapping identifies.
+- A **listed answer** has no `vocabulary`. The entry itself admits the answer. Optional `source` text
+  records who supplied it, and an answer without `source` has the source `CEDAR`.
 
 A term cannot have both `source` and `vocabulary`. Neither the IRI's spelling nor a
 source name selects a lookup. Use `type: ontology` or `type: branch` to offer a set
-of terms from a vocabulary. Both also require `vocabulary.name`.
+of terms from a vocabulary. Every kind of entry can have `links`, a mapping of HTTP or HTTPS URLs for
+a `landingPage` and an `icon`.
 
-Every `vocabulary` must include two nonblank strings. The `system` identifies the
-terminology authority and the `acronym` identifies a vocabulary within it. For
-example, `{acronym: CL, system: bioportal}` selects the Cell Ontology in BioPortal.
-CEDAR's terminology server can serve a locally ingested copy. The system name
-does not specify a network endpoint.
+### Identifying a Vocabulary
 
-`vocabulary.iri` identifies the vocabulary. Write an absolute IRI. CEDAR checks
-that the text is a well-formed IRI but accepts a relative one, which would
-identify no vocabulary. [Pinning a Version](#pinning-a-version) explains how
-`vocabulary.version` selects a release. Optional `links` on the entry can supply
-HTTP or HTTPS URLs for a `landingPage` and an `icon`.
+A `vocabulary` mapping identifies one terminology and, when needed, one release of it. The `system`
+and `acronym` together select the vocabulary. For example, `{acronym: CL, system: bioportal}` selects
+the Cell Ontology in BioPortal. The system is an identifier rather than a network endpoint, so CEDAR's
+terminology server can answer from a copy that it has ingested.
+
+| Key | Value | Meaning |
+| --- | --- | --- |
+| `acronym` | nonblank string | Identifies the vocabulary within its system, as `CL` does. |
+| `system` | lowercase token | Identifies the terminology authority. The token begins with a letter and contains only lowercase letters, digits and hyphens, as in `bioportal`. |
+| `name` | nonblank string | The vocabulary's name, such as Cell Ontology. |
+| `iri` | IRI | The vocabulary's canonical identity, independent of the system that serves it. |
+| `serviceUri` | IRI | The address of the vocabulary in a terminology service. |
+| `version` | mapping or `latest` | The release to use. See [Pinning a Version](#pinning-a-version). |
+
+The kind of entry determines which of these keys its `vocabulary` has. Readers refuse a mapping that
+lacks a required key or has one that its entry does not take. An
+[instance answer](../instances-core.md#vocabulary-provenance) uses a smaller set of the same keys.
+
+| Key | `ontology` | `branch` | `term` | [Action](#actions) | Instance answer |
+| --- | --- | --- | --- | --- | --- |
+| `acronym` | required | required | required | required | refused |
+| `system` | required | required | required | required | optional |
+| `name` | required | required | refused | refused | refused |
+| `iri` | optional | optional | optional | refused | optional |
+| `serviceUri` | optional | refused | refused | required | refused |
+| `version` | optional | optional | optional | refused | optional |
+
+Readers and validation refuse a definition whose `system` is not a lowercase token. Write
+`vocabulary.iri` as an absolute IRI. CEDAR checks that the text is a well-formed IRI but accepts a
+relative one, which would identify no vocabulary. CEDAR does not derive a `serviceUri` from the
+acronym, and it preserves a stated one as written.
 
 ### An Entire Ontology
 
@@ -47,17 +71,9 @@ Ontology, so any cell type is permitted.
 | Key | Value | Meaning |
 |-----|-------|---------|
 | `type` | `ontology` | The source is a whole ontology. |
-| `vocabulary.system` | string | Required terminology authority, e.g. `bioportal`. |
-| `vocabulary.acronym` | string | The ontology's acronym, e.g. `CL`. |
-| `vocabulary.name` | string | The ontology's name, e.g. Cell Ontology. |
-| `vocabulary.iri` | IRI | The ontology's canonical, source-independent identity. |
-| `vocabulary.serviceUri` | IRI | Optional ontology service address, written only when stated on the constraint. |
+| `vocabulary` | mapping | [Identifies the ontology](#identifying-a-vocabulary). |
 | `termCount` | nonnegative integer | Number of terms, when known. |
 | `exclusions` | list of IRIs | Optional terms to omit from this ontology on an inline field. Each IRI must be absolute and distinct. A standalone value constraint uses its top-level `exclude` list instead. |
-
-An ontology is identified by its `vocabulary.acronym` and `vocabulary.system` (and canonical `vocabulary.iri`
-when known). Its service address `vocabulary.serviceUri` is optional: CEDAR neither requires nor derives
-one from the acronym, and preserves any stated `vocabulary.serviceUri` verbatim.
 
 ```yaml
 - key: "cell-type"
@@ -65,14 +81,14 @@ one from the acronym, and preserves any stated `vocabulary.serviceUri` verbatim.
   name: "Cell Type"
   datatype: iri
   values:
-  - type: ontology
-    vocabulary:
-      acronym: "CL"
-      system: "bioportal"
-      name: "Cell Ontology"
-      iri: "http://purl.obolibrary.org/obo/cl"
-    links:
-      landingPage: "https://bioportal.bioontology.org/ontologies/CL"
+    - type: ontology
+      vocabulary:
+        acronym: "CL"
+        system: "bioportal"
+        name: "Cell Ontology"
+        iri: "http://purl.obolibrary.org/obo/cl"
+      links:
+        landingPage: "https://bioportal.bioontology.org/ontologies/CL"
 ```
 
 ### A Branch of an Ontology
@@ -83,12 +99,9 @@ branch of Uberon, so the value must be an organ.
 | Key | Value | Meaning |
 |-----|-------|---------|
 | `type` | `branch` | The source is a branch rooted at a term. |
-| `vocabulary.system` | string | Required terminology authority, e.g. `bioportal`. |
-| `vocabulary.acronym` | string | The source ontology's acronym, e.g. `UBERON`. |
-| `vocabulary.name` | string | The source ontology's name, e.g. Uber Anatomy Ontology. |
-| `vocabulary.iri` | IRI | The source ontology's canonical identity. |
 | `termBaseIri` | IRI | The branch root term's identifier. |
 | `termBaseLabel` | string | The branch root term's label, e.g. organ. |
+| `vocabulary` | mapping | [Identifies the ontology](#identifying-a-vocabulary) that contains the branch. |
 | `termMaxDepth` | nonnegative integer | Levels below the root. Omission or `0` means unlimited. |
 | `operator` | string | Optional branch scope: `is-a` *(default: root and descendants)*, `descendant-of` *(descendants without root)*, or `descendant-leaf` *(only leaf descendants with no children)*. |
 
@@ -98,16 +111,16 @@ branch of Uberon, so the value must be an organ.
   name: "Organ"
   datatype: iri
   values:
-  - type: branch
-    termBaseIri: "http://purl.obolibrary.org/obo/UBERON_0000062"
-    termBaseLabel: "organ"
-    vocabulary:
-      acronym: "UBERON"
-      system: "bioportal"
-      name: "Uber Anatomy Ontology"
-      iri: "http://purl.obolibrary.org/obo/uberon"
-    termMaxDepth: 0
-    operator: is-a
+    - type: branch
+      termBaseIri: "http://purl.obolibrary.org/obo/UBERON_0000062"
+      termBaseLabel: "organ"
+      vocabulary:
+        acronym: "UBERON"
+        system: "bioportal"
+        name: "Uber Anatomy Ontology"
+        iri: "http://purl.obolibrary.org/obo/uberon"
+      termMaxDepth: 0
+      operator: is-a
 ```
 
 ### Individual Terms
@@ -135,10 +148,11 @@ values:
       system: bioportal
 ```
 
-In the caDSR example, the form displays **Unknown** and the submitted code is
-`UNK`. The illustrative IRI includes the value domain's public ID (`8500001`),
-the value meaning's public ID (`711`) and the exact code, percent-encoded as needed.
-When the importer groups equivalent meanings into one choice, it uses the lowest
+In the caDSR example, the form displays **Unknown** and the answer is the term's IRI.
+A permissible value in caDSR also has a code, here `UNK`. An entry has no key for that
+code, so the importer makes it the last part of `termIri`. The illustrative IRI
+includes the value domain's public ID (`8500001`), the value meaning's public ID
+(`711`) and the exact code, percent-encoded as needed. When the importer groups equivalent meanings into one choice, it uses the lowest
 numeric meaning ID in that group. The meaning version stays out of the IRI.
 
 `termLabel` gives the preferred label from the list or vocabulary. Use
@@ -148,12 +162,10 @@ it matches the preferred label.
 | Key | Value | Meaning |
 |-----|-------|---------|
 | `type` | `term` | The source is one term. |
-| `vocabulary.system` | string | Required for vocabulary terms, e.g. `bioportal`. |
-| `source` | string | Optional nonblank list provenance. Omit for vocabulary terms. |
-| `vocabulary.acronym` | string | Required for vocabulary terms, e.g. `OBI`. |
-| `vocabulary.iri` | IRI | The source ontology's canonical identity. |
 | `termIri` | IRI | The term's identifier. |
 | `termLabel` | string | The preferred label from the list or vocabulary. |
+| `source` | string | Who supplied a listed answer, as nonblank text. |
+| `vocabulary` | mapping | [Identifies the vocabulary](#identifying-a-vocabulary) of a vocabulary term. |
 | `termDisplayLabel` | string | An optional label specific to this field. |
 
 Here an **Assay Type** field permits exactly three assay classes from the Ontology for
@@ -165,27 +177,27 @@ Biomedical Investigations.
   name: "Assay Type"
   datatype: iri
   values:
-  - type: term
-    termIri: "http://purl.obolibrary.org/obo/OBI_0002564"
-    termLabel: "histopathology assay"
-    vocabulary:
-      acronym: "OBI"
-      system: "bioportal"
-      iri: "http://purl.obolibrary.org/obo/obi"
-  - type: term
-    termIri: "http://purl.obolibrary.org/obo/OBI_0000185"
-    termLabel: "imaging assay"
-    vocabulary:
-      acronym: "OBI"
-      system: "bioportal"
-      iri: "http://purl.obolibrary.org/obo/obi"
-  - type: term
-    termIri: "http://purl.obolibrary.org/obo/OBI_0002119"
-    termLabel: "microscopy assay"
-    vocabulary:
-      acronym: "OBI"
-      system: "bioportal"
-      iri: "http://purl.obolibrary.org/obo/obi"
+    - type: term
+      termIri: "http://purl.obolibrary.org/obo/OBI_0002564"
+      termLabel: "histopathology assay"
+      vocabulary:
+        acronym: "OBI"
+        system: "bioportal"
+        iri: "http://purl.obolibrary.org/obo/obi"
+    - type: term
+      termIri: "http://purl.obolibrary.org/obo/OBI_0000185"
+      termLabel: "imaging assay"
+      vocabulary:
+        acronym: "OBI"
+        system: "bioportal"
+        iri: "http://purl.obolibrary.org/obo/obi"
+    - type: term
+      termIri: "http://purl.obolibrary.org/obo/OBI_0002119"
+      termLabel: "microscopy assay"
+      vocabulary:
+        acronym: "OBI"
+        system: "bioportal"
+        iri: "http://purl.obolibrary.org/obo/obi"
 ```
 
 Here the same field renames one of its terms for the people filling it in, while the term itself is
@@ -212,19 +224,25 @@ terms, their labels, and their place in the hierarchy can change under an alread
 value someone picked last year may be renamed, moved, or obsoleted this year.
 
 Writers omit an unpinned version. To pin an entry, supply a `vocabulary.version`
-mapping with a nonblank `id`. The two other keys are optional. An
-[instance answer](../instances-core.md#vocabulary-provenance) records an
-actual release and cannot use `"latest"`.
+mapping with an `id`. The two other keys are optional. An
+[instance answer](../instances-core.md#vocabulary-provenance) records the release that
+supplied its term with the same three keys, and cannot use `latest`.
 
 | Key | Value | Meaning |
 |-----|-------|---------|
-| `id` | string | The snapshot's content hash — a hash of the extracted ontology. Unique *within* an ontology (snapshots are partitioned by ontology iri, so two ontologies can share a hash), so together with `vocabulary.iri` — the ontology's canonical identity — it pins the constraint to one exact snapshot. |
-| `effectiveDate` | string | When that snapshot was ingested or released. A human-facing label. |
-| `declaredVersion` | string | The version string the source itself declared, when it has one. A human-facing label; not guaranteed unique. |
+| `id` | string | The release's content hash. Unlike the `id` of an artifact or an answer, it is not an IRI. |
+| `effectiveDate` | string | When the release was published or ingested. |
+| `declaredVersion` | string | The version string the source itself declared, when it has one. It is not guaranteed to be unique. |
 
-Only the content-hash `id` — read together with the ontology's `vocabulary.iri` — pins reproducibly;
-`effectiveDate` and `declaredVersion` are provenance labels for people to read. Each example below shows
-one `values` entry with a `vocabulary.version` added; the surrounding field is unchanged from its unpinned form.
+CEDAR's terminology store computes the hash from the content of the release, as a SHA-256 digest
+written in 64 lowercase hexadecimal digits. Copy it exactly, since CEDAR compares the whole string.
+CEDAR finds a pinned release by `system`, `acronym` and `id` together. All three are needed, because
+two vocabularies with the same content have the same hash. A stated `vocabulary.iri` must be the
+vocabulary's own IRI, but CEDAR does not find the release by it. When the store does not hold the
+release, CEDAR reports that the pin cannot be resolved instead of using another release.
+
+The `effectiveDate` and `declaredVersion` play no part in the lookup. They describe the release for
+people who read the definition.
 
 ### An Entire Ontology, Pinned
 
@@ -236,7 +254,7 @@ one `values` entry with a `vocabulary.version` added; the surrounding field is u
     name: "Cell Ontology"
     iri: "http://purl.obolibrary.org/obo/cl"
     version:
-      id: "a1b2c3d4e5f6"
+      id: "49f567df95286cd30bd24d90048d03e3fe200ceca578780dfc7902818f4f82e1"
       effectiveDate: "2026-06-15"
       declaredVersion: "2026-06-15"
 ```
@@ -253,7 +271,7 @@ one `values` entry with a `vocabulary.version` added; the surrounding field is u
     name: "Uber Anatomy Ontology"
     iri: "http://purl.obolibrary.org/obo/uberon"
     version:
-      id: "7a8b9c0d1e2f"
+      id: "952a7dbc97970615d2fa03d5b29f2e95d6353598c49f78b21b9c1cbfd6fa6ac7"
       effectiveDate: "2026-05-30"
       declaredVersion: "2026-05-01"
   termMaxDepth: 0
@@ -272,7 +290,7 @@ Each term entry pins independently, so a field can mix terms from different vers
     system: "bioportal"
     iri: "http://purl.obolibrary.org/obo/obi"
     version:
-      id: "3c4d5e6f7a8b"
+      id: "032584c8e6faf8d3629ac1656717463d3ef72e6e39ab785eb37db38739705a0e"
       effectiveDate: "2026-04-20"
       declaredVersion: "2026-04-20"
 ```
@@ -293,24 +311,24 @@ and bind the fields to it.
   name: "Sample Type"
   datatype: iri
   values:
-  - type: ontology
-    vocabulary:
-      acronym: "CL"
-      system: "bioportal"
-      name: "Cell Ontology"
-      iri: "http://purl.obolibrary.org/obo/cl"
-  - type: term
-    termIri: "http://purl.obolibrary.org/obo/UBERON_0000178"
-    termLabel: "blood"
-    vocabulary:
-      acronym: "UBERON"
-      system: "bioportal"
-  - type: term
-    termIri: "http://purl.obolibrary.org/obo/UBERON_0002481"
-    termLabel: "bone tissue"
-    vocabulary:
-      acronym: "UBERON"
-      system: "bioportal"
+    - type: ontology
+      vocabulary:
+        acronym: "CL"
+        system: "bioportal"
+        name: "Cell Ontology"
+        iri: "http://purl.obolibrary.org/obo/cl"
+    - type: term
+      termIri: "http://purl.obolibrary.org/obo/UBERON_0000178"
+      termLabel: "blood"
+      vocabulary:
+        acronym: "UBERON"
+        system: "bioportal"
+    - type: term
+      termIri: "http://purl.obolibrary.org/obo/UBERON_0002481"
+      termLabel: "bone tissue"
+      vocabulary:
+        acronym: "UBERON"
+        system: "bioportal"
 ```
 
 Here a **Sample Type** field permits any cell type (all of the Cell Ontology) plus the two named
@@ -350,19 +368,19 @@ terms the field admits.
   name: "Specimen"
   datatype: iri
   values:
-  - type: ontology
-    vocabulary:
-      acronym: "SPEC"
-      system: "bioportal"
-      name: "Specimen catalogue"
-      iri: "https://example.org/specimens"
-      serviceUri: "https://example.org/api/specimens"
-    termCount: 120
-    exclusions:
-    - "https://example.org/specimens/retired"
-    links:
-      landingPage: "https://example.org/specimens"
-      icon: "https://example.org/specimens/icon.svg"
+    - type: ontology
+      vocabulary:
+        acronym: "SPEC"
+        system: "bioportal"
+        name: "Specimen catalogue"
+        iri: "https://example.org/specimens"
+        serviceUri: "https://example.org/api/specimens"
+      termCount: 120
+      exclusions:
+        - "https://example.org/specimens/retired"
+      links:
+        landingPage: "https://example.org/specimens"
+        icon: "https://example.org/specimens/icon.svg"
 ```
 
 ## Including Inactive Terms
@@ -370,7 +388,8 @@ terms the field admits.
 By default, controlled-term search and evaluation omit terms their vocabulary marks obsolete or
 retired. Set `includeInactive: true` on the field (or standalone value constraint) to admit
 inactive terms; omitting `includeInactive` or setting it to `false` restricts choices to active
-terms.
+terms. A constraint that refers to another one
+[admits an inactive term only when both allow it](../value-constraints.md#composing-with-references).
 
 ## Actions
 
@@ -382,7 +401,7 @@ removes a term from it. `actions` is a field-level sequence, a sibling of `value
 |-----|-------|----------|---------|
 | `action` | `delete` | required | Remove the term. |
 | `termIri` | IRI | required | The affected term. |
-| `vocabulary` | mapping | vocabulary action | Supply `acronym`, `system` and `serviceUri`. |
+| `vocabulary` | mapping | vocabulary action | [Identifies the vocabulary](#identifying-a-vocabulary) with `acronym`, `system` and `serviceUri`. |
 | `source` | string | optional for a list | Provenance of a listed answer. Defaults to `CEDAR`. |
 | `sourceServiceUri` | URI | listed answer action | Service address retained on the action. |
 
@@ -401,43 +420,38 @@ The other removes the imaging assay using the OBI `vocabulary`.
   name: "Assay"
   datatype: iri
   values:
-  - type: term
-    termIri: "https://example.org/values/other"
-    termLabel: "Other"
-    source: "Study registry"
-  - type: term
-    termIri: "https://example.org/values/unspecified"
-    termLabel: "Unspecified"
-    source: "Study registry"
-  - type: branch
-    termBaseIri: "http://purl.obolibrary.org/obo/OBI_0000070"
-    termBaseLabel: "assay"
-    vocabulary:
-      acronym: "OBI"
-      system: "bioportal"
-      name: "Ontology for Biomedical Investigations"
-    termMaxDepth: 0
+    - type: term
+      termIri: "https://example.org/values/other"
+      termLabel: "Other"
+      source: "Study registry"
+    - type: term
+      termIri: "https://example.org/values/unspecified"
+      termLabel: "Unspecified"
+      source: "Study registry"
+    - type: branch
+      termBaseIri: "http://purl.obolibrary.org/obo/OBI_0000070"
+      termBaseLabel: "assay"
+      vocabulary:
+        acronym: "OBI"
+        system: "bioportal"
+        name: "Ontology for Biomedical Investigations"
+      termMaxDepth: 0
   actions:
-  - action: delete
-    termIri: "https://example.org/values/unspecified"
-    source: "Study registry"
-    sourceServiceUri: "https://example.org/values"
-  - action: delete
-    termIri: "http://purl.obolibrary.org/obo/OBI_0000185"
-    vocabulary:
-      acronym: "OBI"
-      system: "bioportal"
-      serviceUri: "https://data.bioontology.org/ontologies/OBI"
+    - action: delete
+      termIri: "https://example.org/values/unspecified"
+      source: "Study registry"
+      sourceServiceUri: "https://example.org/values"
+    - action: delete
+      termIri: "http://purl.obolibrary.org/obo/OBI_0000185"
+      vocabulary:
+        acronym: "OBI"
+        system: "bioportal"
+        serviceUri: "https://data.bioontology.org/ontologies/OBI"
 ```
 
 Integrated search applies actions **before paging**, removing every occurrence of
 each listed `termIri` across all sources. Deleting a branch root leaves its descendants
 eligible. One action is enough for each term.
-
-Older stored fields can contain `action: move` with an integer `to` position, and they can contain
-several actions for one term. The YAML readers and writers preserve these entries. Integrated
-search ignores a `move` because the position referred to a particular page of search results. Use
-only `delete` when writing new actions.
 
 ## Default Value
 

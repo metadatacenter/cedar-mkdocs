@@ -23,9 +23,7 @@ settings required by the [field type](field-types/index.md) and, for parents wit
 [value constraint](value-constraints.md) requires `type: value-constraint`, `name`, `datatype`,
 and its applicable rules. A template instance requires `type: instance`,
 `name` and `isBasedOn`. A [standalone element instance](instances-core.md#standalone-element-instances)
-can consist of `type: element-instance` alone. Read a schema without
-`modelVersion` in [compact mode](core-structure.md#model-version). Full YAML requires `modelVersion` at the root. Writers also state it on
-every nested schema.
+can consist of `type: element-instance` alone.
 
 A minimal template, of the kind a person might author directly, carries just its structure:
 
@@ -33,14 +31,27 @@ A minimal template, of the kind a person might author directly, carries just its
 type: template
 name: "Study"
 children:
-- key: "study-name"
-  type: text-field
-  name: "Study Name"
-- key: "enrolled"
-  type: numeric-field
-  name: "Enrolled Participants"
-  datatype: xsd:int
+  - key: "study-name"
+    type: text-field
+    name: "Study Name"
+  - key: "enrolled"
+    type: numeric-field
+    name: "Enrolled Participants"
+    datatype: xsd:int
 ```
+
+## Compact Mode
+
+A reader treats a document as full YAML unless the caller selects **compact mode**. Full YAML requires
+`modelVersion` at the root of a schema and a `propertyIri` for each child that needs one. In compact
+mode a reader accepts a schema without either, which is how it reads both minimal and compact YAML.
+A key that the document does state keeps its usual meaning and is checked in the usual way.
+
+Minimal and compact schemas also lack `status` and `version`. The reader then gives the artifact at
+the root of the document `status: draft` and `version: 0.0.1`. Nested fields and elements stay
+without them. Compact YAML therefore does not preserve the standing of a stored artifact. A template
+published as version `2.0.0` becomes a draft at version `0.0.1` when it is written in compact form and
+read back. Use full YAML where the version matters.
 
 ## What a System Supplies
 
@@ -63,29 +74,63 @@ id: "https://repo.metadatacenter.org/templates/7b8977e"
 status: published
 version: 1.0.0
 modelVersion: 1.6.0
-createdBy: "https://metadatacenter.org/users/6d21a88"
 createdOn: "2022-11-30T13:12:40-08:00"
-modifiedBy: "https://metadatacenter.org/users/6d21a88"
+createdBy: "https://metadatacenter.org/users/6d21a88"
 modifiedOn: "2022-12-01T14:25:30-08:00"
+modifiedBy: "https://metadatacenter.org/users/6d21a88"
 children:
-- key: "study-name"
-  type: text-field
-  name: "Study Name"
-  modelVersion: 1.6.0
-  configuration:
-    propertyIri: "https://schema.org/name"
-- key: "enrolled"
-  type: numeric-field
-  name: "Enrolled Participants"
-  modelVersion: 1.6.0
-  datatype: xsd:int
-  configuration:
-    propertyIri: "https://example.org/enrolled"
+  - key: "study-name"
+    type: text-field
+    name: "Study Name"
+    modelVersion: 1.6.0
+    configuration:
+      propertyIri: "https://schema.org/name"
+  - key: "enrolled"
+    type: numeric-field
+    name: "Enrolled Participants"
+    modelVersion: 1.6.0
+    datatype: xsd:int
+    configuration:
+      propertyIri: "https://example.org/enrolled"
 ```
 
 An instance carries its answers and any attribute-value groups under
 `children`. The repository adds the root `id` and provenance.
 Artifact `version` and `status` belong only to schema artifacts.
+
+## Keys With a Default Value
+
+Many keys have a default, and leaving such a key out means the same as stating it. A reader accepts
+both. A writer follows one of three rules, so that two writers produce the same document. It leaves the
+key out when the value is the default, it always writes the key, or it writes the key only when the
+artifact states it. The third rule preserves a choice that an author made explicitly.
+
+| Key | Default | What a writer does with the default |
+| --- | --- | --- |
+| `status` | `draft`, at the document root | Always writes it in full YAML. |
+| `version` | `0.0.1`, at the document root | Always writes it in full YAML. |
+| `datatype` on a `text-field` | `xsd:string` | Leaves it out. |
+| `datatype` on any other inline field that takes it | The [default of the field type](appendices/datatypes.md#the-datatype-of-an-inline-field) | Always writes it. |
+| `required` | `false` | Leaves it out. |
+| `recommended` | `false` | Leaves it out. |
+| `hidden` | `false` | Leaves it out. |
+| `continuePreviousLine` | `false` | Leaves it out. |
+| `multiple` | `false` | Leaves it out. |
+| `minItems` | `0` | Always writes it on a field or element that can have several values. |
+| `maxItems` | No upper bound | Leaves it out. |
+| `overrideLabel` | The child's `name` | Leaves it out. |
+| `overrideDescription` | The child's `description` | Leaves it out. |
+| `selected` | `false` | Writes it when the option states it. |
+| `includeInactive` | `false` | Leaves it out. |
+| `source` on a listed answer | `CEDAR` | Leaves it out. |
+| `termDisplayLabel` | The entry's `termLabel` | Leaves it out. |
+| `termMaxDepth` | `0` | Always writes it. |
+| `operator` | `is-a` | Writes it when the entry states it. |
+| `vocabulary.version` in a definition | `latest` | Leaves it out. |
+
+An absent `timezoneEnabled` is not a default. It leaves the timezone setting of a
+[temporal field](field-types/temporal-field.md#timezone-settings) unspecified, and a writer states
+`true` or `false` only when the field does.
 
 ## Minimal Does Not Name an Artifact; Compact Does
 

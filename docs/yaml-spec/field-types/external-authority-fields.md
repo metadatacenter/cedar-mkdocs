@@ -16,7 +16,8 @@ external registry or authority. Seven types are provided, one per authority.
 All seven use the same structure. The `type` selects the registry.
 An optional `default` supplies a single absolute IRI. In an
 [instance](../instances-core.md#field-values) the selected identifier goes
-under `id`, with an optional `label` and source information.
+under `id`, with an optional `label` and
+[vocabulary provenance](../instances-core.md#vocabulary-provenance).
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|

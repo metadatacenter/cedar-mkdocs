@@ -14,7 +14,7 @@ take `multiple` in its `configuration`.
   type: multi-select-list-field
   name: "Methods"
   values:
-  - label: "PCR"
-  - label: "Sequencing"
-  - label: "Microscopy"
+    - label: "PCR"
+    - label: "Sequencing"
+    - label: "Microscopy"
 ```

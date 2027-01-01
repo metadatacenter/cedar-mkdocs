@@ -14,7 +14,7 @@ rules and count Unicode code points. Only a single-line text field takes `regex`
 - key: "contact-email"
   type: email-field
   name: "Contact Email"
+  default: "team@example.org"
   minLength: 3
   maxLength: 80
-  default: "team@example.org"
 ```

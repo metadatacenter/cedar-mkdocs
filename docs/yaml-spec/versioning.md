@@ -12,9 +12,9 @@ with `isBasedOn`. Individual controlled-term answers can record fill-time vocabu
 ```yaml
 type: template
 name: "Study"
-modelVersion: 1.6.0
 status: published
 version: 2.0.0
+modelVersion: 1.6.0
 previousVersion: "https://repo.metadatacenter.org/templates/7b8977e"
 ```
 
