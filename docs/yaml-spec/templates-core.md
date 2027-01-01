@@ -55,8 +55,8 @@ metadata or runtime-reserved object properties. A reader refuses a field or elem
   `skos:prefLabel`, `skos:altLabel`, or `_annotations`;
 - `__proto__`, `constructor`, or `prototype`.
 
-A key that begins with `$` or contains a period (`.`) is also reserved. A reader opens a template
-or element that has such a child, so that its author can see the key and change it. Validation
+A key that begins with `$` or contains a period (`.`) is also reserved. A reader accepts a
+template or element that has such a child, so that its author can see the key and change it. Validation
 refuses the key, so CEDAR does not store the template or element until it is changed.
 
 Keys such as `type`, `name`, and `children` remain available to an ordinary field or element,

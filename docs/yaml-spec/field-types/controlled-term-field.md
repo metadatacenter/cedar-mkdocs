@@ -13,7 +13,7 @@ to standalone value constraints rather than inline fields.
 
 ## Value Specifications
 
-An inline field needs at least one entry in `values`. A reader opens a field that has none, so that
+An inline field needs at least one entry in `values`. A reader accepts a field that has none, so that
 its author can add one, but validation refuses to store it. An empty sequence is refused on reading.
 
 Use `type: term` for a single choice. Both kinds of choice carry an absolute

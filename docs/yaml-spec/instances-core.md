@@ -342,8 +342,8 @@ supply the template identified by `isBasedOn`. CEDAR uses it to restore omitted 
 slots and the properties of predefined children before validation or
 [RDF export](rdf-mapping.md).
 
-Validation then compares each answer with its field. A reader accepts every answer in this
-table, and validation refuses it.
+Validation then compares each answer with its field. An answer whose shape a reader accepts
+can still have the wrong keys for its field or an invalid value, and validation refuses it.
 
 | Answer | Why validation refuses it |
 | --- | --- |
