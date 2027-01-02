@@ -1,0 +1,900 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "description": "Meta-schema that describes a standalone CEDAR value-constraint definition artifact",
+  "type": "object",
+  "properties": {
+    "@id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "@type": {
+      "type": "string",
+      "format": "uri",
+      "enum": [
+        "https://schema.metadatacenter.org/core/ValueConstraint"
+      ]
+    },
+    "@context": {
+      "$ref": "#/definitions/valueConstraintJSONLDContextFieldContent"
+    },
+    "schema:identifier": {
+      "description": "Schema describing the value constraint's user-defined identifier",
+      "type": "string",
+      "minLength": 1
+    },
+    "schema:name": {
+      "description": "Schema describing the value constraint name",
+      "type": "string",
+      "minLength": 1
+    },
+    "schema:description": {
+      "description": "Schema describing the value constraint description",
+      "type": "string"
+    },
+    "skos:prefLabel": {
+      "description": "Schema describing the preferred label, if any",
+      "type": "string"
+    },
+    "skos:altLabel": {
+      "description": "Schema describing the alternative labels, if any",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "pav:createdOn": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "pav:createdBy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "pav:lastUpdatedOn": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "oslc:modifiedBy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "bibo:status": {
+      "type": "string",
+      "enum": [
+        "bibo:published",
+        "bibo:draft"
+      ]
+    },
+    "pav:version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "pav:previousVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pav:derivedFrom": {
+      "type": "string",
+      "format": "uri"
+    },
+    "schema:schemaVersion": {
+      "type": "string",
+      "enum": [
+        "1.7.0"
+      ]
+    },
+    "_valueConstraints": {
+      "$ref": "#/definitions/valueConstraintContent"
+    },
+    "_annotations": {
+      "$ref": "#/definitions/annotationsContent"
+    }
+  },
+  "required": [
+    "@id",
+    "@type",
+    "@context",
+    "schema:name",
+    "schema:description",
+    "pav:createdOn",
+    "pav:createdBy",
+    "pav:lastUpdatedOn",
+    "oslc:modifiedBy",
+    "schema:schemaVersion",
+    "_valueConstraints"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "valueConstraintContent": {
+      "description": "Typed value-constraint rules for a standalone definition. Field-local settings such as requiredValue, recommendedValue, multipleChoice and defaultValue are excluded.",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/booleanValueConstraintContent"
+        },
+        {
+          "$ref": "#/definitions/durationValueConstraintContent"
+        },
+        {
+          "$ref": "#/definitions/stringValueConstraintContent"
+        },
+        {
+          "$ref": "#/definitions/numericValueConstraintContent"
+        },
+        {
+          "$ref": "#/definitions/temporalValueConstraintContent"
+        },
+        {
+          "$ref": "#/definitions/codedValueConstraintContent"
+        }
+      ]
+    },
+    "stringValueConstraintContent": {
+      "description": "Standalone string value-constraint rules.",
+      "type": "object",
+      "properties": {
+        "datatype": {
+          "type": "string",
+          "enum": [
+            "xsd:string"
+          ]
+        },
+        "minLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "regex": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "datatype"
+      ],
+      "additionalProperties": false
+    },
+    "numericValueConstraintContent": {
+      "description": "Standalone numeric value-constraint rules using YAML rule keys.",
+      "type": "object",
+      "properties": {
+        "datatype": {
+          "type": "string",
+          "enum": [
+            "xsd:decimal",
+            "xsd:long",
+            "xsd:int",
+            "xsd:double",
+            "xsd:float",
+            "xsd:byte",
+            "xsd:short"
+          ]
+        },
+        "minValue": {
+          "type": "number"
+        },
+        "maxValue": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "decimalPlaces": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "datatype"
+      ],
+      "additionalProperties": false
+    },
+    "temporalValueConstraintContent": {
+      "description": "Temporal value domain. Legacy definitions specify only the datatype.",
+      "type": "object",
+      "properties": {
+        "granularity": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute",
+            "second",
+            "decimalSecond"
+          ]
+        },
+        "timezoneEnabled": {
+          "type": "boolean"
+        },
+        "datatype": {
+          "type": "string",
+          "enum": [
+            "xsd:date",
+            "xsd:time",
+            "xsd:dateTime"
+          ]
+        }
+      },
+      "required": [
+        "datatype"
+      ],
+      "additionalProperties": false
+    },
+    "durationValueConstraintContent": {
+      "type": "object",
+      "properties": {
+        "datatype": {
+          "enum": [
+            "xsd:duration",
+            "http://www.w3.org/2001/XMLSchema#duration"
+          ]
+        },
+        "minValue": {
+          "type": "string"
+        },
+        "maxValue": {
+          "type": "string"
+        },
+        "coarsestGranularity": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute",
+            "second",
+            "decimalSecond"
+          ]
+        },
+        "finestGranularity": {
+          "type": "string",
+          "enum": [
+            "year",
+            "month",
+            "day",
+            "hour",
+            "minute",
+            "second",
+            "decimalSecond"
+          ]
+        }
+      },
+      "required": [
+        "datatype"
+      ],
+      "additionalProperties": false
+    },
+    "booleanValueConstraintContent": {
+      "type": "object",
+      "properties": {
+        "datatype": {
+          "enum": [
+            "xsd:boolean",
+            "http://www.w3.org/2001/XMLSchema#boolean"
+          ]
+        }
+      },
+      "required": [
+        "datatype"
+      ],
+      "additionalProperties": false
+    },
+    "codedValueConstraintContent": {
+      "description": "Standalone controlled-term (IRI) value-constraint rules: the union of the values operands, less the union of the exclude operands.",
+      "type": "object",
+      "properties": {
+        "datatype": {
+          "type": "string",
+          "enum": [
+            "iri"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/codedValueConstraintItem"
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/codedValueConstraintItem"
+          }
+        },
+        "includeInactive": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "datatype",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "codedValueConstraintItem": {
+      "description": "A coded value-constraint operand: class, branch, ontology, reference or a one-level intersection.",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/codedClassConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedBranchConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedOntologyConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedReferenceConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedIntersectionConstraintItem"
+        }
+      ]
+    },
+    "codedClassConstraintItem": {
+      "description": "A single controlled-term class entry.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "class"
+          ]
+        },
+        "sourceAcronym": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceIri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sourceSystem": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "termIri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "termType": {
+          "type": "string",
+          "enum": [
+            "class",
+            "value"
+          ]
+        },
+        "termLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "links": {
+          "$ref": "#/definitions/valueConstraintsLinksFieldContent"
+        },
+        "version": {
+          "$ref": "#/definitions/valueConstraintTerminologyVersion"
+        },
+        "termDisplayLabel": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "type",
+        "sourceAcronym",
+        "termIri",
+        "termType",
+        "termLabel"
+      ],
+      "additionalProperties": false
+    },
+    "codedBranchConstraintItem": {
+      "description": "A controlled-term ontology branch entry.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "branch"
+          ]
+        },
+        "sourceAcronym": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceIri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sourceSystem": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "termBaseIri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "termBaseLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "termMaxDepth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "is-a",
+            "descendant-of",
+            "descendant-leaf"
+          ]
+        },
+        "links": {
+          "$ref": "#/definitions/valueConstraintsLinksFieldContent"
+        },
+        "version": {
+          "$ref": "#/definitions/valueConstraintTerminologyVersion"
+        }
+      },
+      "required": [
+        "type",
+        "sourceAcronym",
+        "sourceName",
+        "termBaseIri",
+        "termBaseLabel",
+        "termMaxDepth"
+      ],
+      "additionalProperties": false
+    },
+    "codedOntologyConstraintItem": {
+      "description": "A whole-ontology controlled-term entry.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "ontology"
+          ]
+        },
+        "sourceAcronym": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceUri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sourceIri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sourceSystem": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "links": {
+          "$ref": "#/definitions/valueConstraintsLinksFieldContent"
+        },
+        "version": {
+          "$ref": "#/definitions/valueConstraintTerminologyVersion"
+        },
+        "termCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "sourceAcronym",
+        "sourceName"
+      ],
+      "additionalProperties": false
+    },
+    "codedReferenceConstraintItem": {
+      "description": "An exact published value-constraint revision used as a coded operand, identified by its IRI and version.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "reference"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^\\s/]+(?:/[^\\s]*)?/value-constraints/[^/\\s]+$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "codedIntersectionConstraintItem": {
+      "description": "The terms every listed atomic operand admits. An intersection lists at least two operands and never nests another intersection.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "intersection"
+          ]
+        },
+        "of": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/definitions/codedAtomicConstraintItem"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "of"
+      ],
+      "additionalProperties": false
+    },
+    "codedAtomicConstraintItem": {
+      "description": "An atomic coded operand: class, branch, ontology or reference.",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/codedClassConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedBranchConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedOntologyConstraintItem"
+        },
+        {
+          "$ref": "#/definitions/codedReferenceConstraintItem"
+        }
+      ]
+    },
+    "valueConstraintTerminologyVersion": {
+      "description": "Version pin for a coded value-constraint entry: the string \"latest\" or a version triple {id, effectiveDate, declaredVersion}. Absent means latest.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "latest"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "effectiveDate": {
+              "type": "string"
+            },
+            "declaredVersion": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "valueConstraintsLinksFieldContent": {
+      "description": "Optional public navigation links for any controlled-term constraint. Version remains on the constraint.",
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "landingPage": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^/?#@\\s\\\\]+(?:[/?#][^\\s\\\\]*)?$"
+        },
+        "icon": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[^/?#@\\s\\\\]+(?:[/?#][^\\s\\\\]*)?$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "valueConstraintJSONLDContextFieldContent": {
+      "description": "Schema describing a '@context' field in a standalone value-constraint artifact",
+      "type": "object",
+      "properties": {
+        "xsd": {
+          "type": "string",
+          "format": "uri",
+          "enum": [
+            "http://www.w3.org/2001/XMLSchema#"
+          ]
+        },
+        "pav": {
+          "type": "string",
+          "format": "uri",
+          "enum": [
+            "http://purl.org/pav/"
+          ]
+        },
+        "schema": {
+          "type": "string",
+          "format": "uri",
+          "enum": [
+            "http://schema.org/"
+          ]
+        },
+        "oslc": {
+          "type": "string",
+          "format": "uri",
+          "enum": [
+            "http://open-services.net/ns/core#"
+          ]
+        },
+        "skos": {
+          "type": "string",
+          "format": "uri",
+          "enum": [
+            "http://www.w3.org/2004/02/skos/core#"
+          ]
+        },
+        "bibo": {
+          "type": "string",
+          "format": "uri",
+          "enum": [
+            "http://purl.org/ontology/bibo/"
+          ]
+        },
+        "schema:name": {
+          "$ref": "#/definitions/schemaNameContextFieldContent"
+        },
+        "schema:description": {
+          "$ref": "#/definitions/schemaDescriptionContextFieldContent"
+        },
+        "skos:prefLabel": {
+          "$ref": "#/definitions/skosPrefLabelContextFieldContent"
+        },
+        "skos:altLabel": {
+          "$ref": "#/definitions/skosAltLabelContextFieldContent"
+        },
+        "pav:createdOn": {
+          "$ref": "#/definitions/pavCreatedOnContextFieldContent"
+        },
+        "pav:createdBy": {
+          "$ref": "#/definitions/pavCreatedByContextFieldContent"
+        },
+        "pav:lastUpdatedOn": {
+          "$ref": "#/definitions/pavLastUpdatedOnContextFieldContent"
+        },
+        "oslc:modifiedBy": {
+          "$ref": "#/definitions/oslcModifiedByContextFieldContent"
+        },
+        "@language": {
+          "type": "string",
+          "pattern": "^[a-zA-Z]+(-[a-zA-Z0-9]+)*$"
+        },
+        "_annotations": {
+          "type": "string",
+          "enum": [
+            "@nest"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "xsd",
+        "pav",
+        "schema",
+        "oslc",
+        "skos",
+        "schema:name",
+        "schema:description",
+        "skos:prefLabel",
+        "skos:altLabel",
+        "pav:createdOn",
+        "pav:createdBy",
+        "pav:lastUpdatedOn",
+        "oslc:modifiedBy"
+      ]
+    },
+    "schemaNameContextFieldContent": {
+      "description": "Schema that describes a 'schema:name' field in a @context field",
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "enum": [
+            "xsd:string"
+          ]
+        }
+      },
+      "required": [
+        "@type"
+      ],
+      "additionalProperties": false
+    },
+    "schemaDescriptionContextFieldContent": {
+      "description": "Schema that describes a 'schema:description' field in a @context field",
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "enum": [
+            "xsd:string"
+          ]
+        }
+      },
+      "required": [
+        "@type"
+      ],
+      "additionalProperties": false
+    },
+    "skosPrefLabelContextFieldContent": {
+      "description": "Meta-schema that describes the schema of 'skos:prefLabel' field in a @context field",
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "enum": [
+            "xsd:string"
+          ]
+        }
+      },
+      "required": [
+        "@type"
+      ],
+      "additionalProperties": false
+    },
+    "skosAltLabelContextFieldContent": {
+      "description": "Meta-schema that describes the schema of 'skos:prefLabel' field in a @context field",
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "enum": [
+            "xsd:string"
+          ]
+        }
+      },
+      "required": [
+        "@type"
+      ],
+      "additionalProperties": false
+    },
+    "pavCreatedOnContextFieldContent": {
+      "description": "Schema that describes 'pav:createdOn' field content in a @context",
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "enum": [
+            "xsd:dateTime"
+          ]
+        }
+      },
+      "required": [
+        "@type"
+      ],
+      "additionalProperties": false
+    },
+    "pavCreatedByContextFieldContent": {
+      "description": "Schema that describes 'pav:createdBy' field content in a @context",
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "enum": [
+            "@id"
+          ]
+        }
+      },
+      "required": [
+        "@type"
+      ],
+      "additionalProperties": false
+    },
+    "pavLastUpdatedOnContextFieldContent": {
+      "description": "Schema that describes 'oslc:lastUpdatedOn' field content in a @context",
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "enum": [
+            "xsd:dateTime"
+          ]
+        }
+      },
+      "required": [
+        "@type"
+      ],
+      "additionalProperties": false
+    },
+    "oslcModifiedByContextFieldContent": {
+      "description": "Schema that describes an 'oslc:modifiedBy' field in a @context",
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string",
+          "enum": [
+            "@id"
+          ]
+        }
+      },
+      "required": [
+        "@type"
+      ],
+      "additionalProperties": false
+    },
+    "annotationsContent": {
+      "description": "Schema that describes an _annotations field in an artifact",
+      "type": "object",
+      "patternProperties": {
+        "^.+$": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "@id": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "@value": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

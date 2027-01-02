@@ -27,7 +27,8 @@ at every level. The sequence determines the order on the form.
 
 An element can have `header` and `footer` strings above and below its contents.
 Like a field it can carry a `prefLabel` and a list of `altLabels`. These belong to
-the definition, independently of any label override in a parent.
+the definition, independently of any label override in a parent; writers emit
+`prefLabel` and `altLabels` before provenance, matching fields and value constraints.
 
 ## Instance Type
 
@@ -52,10 +53,9 @@ omit it when the parent uses the defaults.
 
 A repeating element stands for a list of occurrences. `multiple` marks it as repeating, and
 `minItems` and `maxItems` bound how many times it may occur. An absent `minItems` means zero.
-Writers state `minItems` for every repeating element. Both bounds must be
+Writers omit `minItems` when it is zero and omit an unbounded `maxItems`. Both bounds must be
 nonnegative integers. A positive maximum must be at least the minimum.
-Readers treat `maxItems: 0` as unbounded and writers omit it. Omit both
-bounds on a single element.
+Readers treat `maxItems: 0` as unbounded. Omit both bounds on a single element.
 
 | Key | Value | Meaning |
 |-----|-------|---------|
@@ -96,6 +96,5 @@ for this placement, without changing the element itself.
     overrideLabel: "Postal Address"
     overrideDescription: "The mailing address for this site"
     multiple: true
-    minItems: 0
     maxItems: 4
 ```

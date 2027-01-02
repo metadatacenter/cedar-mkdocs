@@ -18,7 +18,7 @@ so it must be a [standalone absolute IRI](../yaml-spec/core-structure.md#standal
 | `branches` | `uri`, `source`, `acronym`, `name`, `maxDepth` | The root term of the branch |
 
 The examples below are excerpts from `_valueConstraints`. They can be combined in the same
-object with `requiredValue`, `actions`, and `defaultValue`. The writer may include empty
+object with `requiredValue` and `defaultValue`. The writer may include empty
 arrays for unused sources. For [YAML export](../yaml-mapping.md#controlled-terms), keep
 `valueSets` empty or omit it. List individual terms in `classes`.
 
@@ -26,9 +26,10 @@ arrays for unused sources. For [YAML export](../yaml-mapping.md#controlled-terms
 
 This field contains a set of ontologies from which controlled terms can be selected.
 Each entry names the ontology by `acronym` and `name`, with optional canonical `iri`,
-`sourceSystem`, `version`, `links`, and integer `numTerms`. The service address `uri` is
-optional. CEDAR preserves the address exactly when supplied. This example accepts
-terms from MEDDRA and RXNORM.
+`sourceSystem`, `version`, `links`, integer `numTerms`, and `exclusions` (a list of distinct
+[standalone absolute IRIs](../yaml-spec/core-structure.md#standalone-absolute-iris) omitted from
+this ontology entry). The service address `uri` is optional and must be a standalone absolute IRI
+when supplied; CEDAR preserves it as written. This example accepts terms from MEDDRA and RXNORM.
 
 ```json
 {
@@ -77,7 +78,7 @@ Here `source` identifies the originating vocabulary (commonly by acronym), `pref
 term's preferred label from that vocabulary, and `label` holds the display label shown in the form
 (supply both even when they are identical). For a listed answer use `"type": "Value"` with its provenance in `source`.
 For an ontology term use `"type": "OntologyClass"` with the vocabulary acronym in
-`source`. The type determines how to check the IRI. See the [example](#actions).
+`source`. The type determines how to check the IRI.
 
 ## Branches
 
@@ -158,62 +159,11 @@ the order of the results.
 
 By default, controlled-term search and validation exclude terms their vocabulary marks
 obsolete or retired. Set `"includeInactive": true` inside `_valueConstraints` to admit
-inactive terms. Use `actions` to exclude individual terms from an inline field.
-Composed `values`, `exclude`, `reference` and `intersection` belong exclusively to
+inactive terms. Use `exclusions` on an `ontologies` entry to exclude individual terms from
+that ontology on an inline field. Composed `values`, `exclude`, `reference` and `intersection`
+belong exclusively to
 [Standalone Value Constraint Artifacts](value-constraints.md#standalone-value-constraint-artifacts)
-and [Bound Fields](value-constraints.md#bound-fields) (bound fields never carry `actions`).
-
-## Actions
-
-Use `_valueConstraints.actions` alongside the source arrays. Each action applies to
-the **combined results** of the field. Here an assay field offers the OBI assay
-branch and the local term "Other", and excludes the imaging
-assay. Compare the
-[same field in YAML](../yaml-spec/field-types/controlled-term-field.md#actions).
-
-```json
-{
-  "classes": [
-    {
-      "uri": "https://example.org/values/other",
-      "source": "CEDAR",
-      "label": "Other",
-      "prefLabel": "Other",
-      "type": "Value"
-    }
-  ],
-  "branches": [
-    {
-      "uri": "http://purl.obolibrary.org/obo/OBI_0000070",
-      "source": "Ontology for Biomedical Investigations",
-      "acronym": "OBI",
-      "name": "assay",
-      "maxDepth": 0
-    }
-  ],
-  "actions": [
-    {
-      "action": "delete",
-      "termUri": "http://purl.obolibrary.org/obo/OBI_0000185",
-      "type": "OntologyClass",
-      "source": "OBI",
-      "sourceUri": "https://data.bioontology.org/ontologies/OBI"
-    }
-  ]
-}
-```
-
-| Key | Meaning |
-| --- | --- |
-| `action` | `delete`, which excludes the named term. |
-| `termUri` | [Standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris) of the individual term. |
-| `type` | `OntologyClass` for an ontology term or `Value` for a local term. |
-| `source`, `sourceUri` | Source acronym and address. Include both for validation even though the Java JSON reader accepts omissions. |
-
-Integrated search applies these actions before splitting results into pages, removing every result
-whose IRI matches a `termUri` across every source (deleting a branch root leaves its descendants
-eligible — for example, "assay", "imaging assay", "Other" becomes "assay", "Other"). List each
-excluded IRI at most once.
+and [Bound Fields](value-constraints.md#bound-fields).
 
 ## Default Term
 

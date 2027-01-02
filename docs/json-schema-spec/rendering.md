@@ -114,8 +114,10 @@ their heading from the field definition and may leave `_content` as `null`. Beca
 determined by the position of page breaks in `order`, the template `_ui` has no separate `pages`
 property.
 
-A `richtext` field stores HTML in `_content`, while an `image` or `youtube` field stores a URL
-there and may specify pixel dimensions as `width` and `height` inside `_size`.
+A `richtext` field stores HTML in `_content`. An `image` field stores a
+[standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris) in `_content`,
+and a `youtube` field stores a YouTube video ID there. Either an `image` or a `youtube` field may
+specify pixel dimensions as `width` and `height` inside `_size`.
 
 ```json
 {
@@ -180,8 +182,8 @@ For example, `name` can be a user-defined attribute or a group key, but `value` 
 Only the immediate parent of a group allows new names. It declares a value schema in
 `additionalProperties` and a string with `format: "uri"` in
 `properties.@context.additionalProperties`. An ancestor with no group of its own stays closed.
-Each value
-has a required string or null `@value` and an optional datatype `@type`.
+Each value has a required string or null `@value` and an optional datatype `@type`
+(`xsd:boolean` is refused inside an attribute-value group; use a `boolean` field for Boolean answers).
 
 ```json
 {

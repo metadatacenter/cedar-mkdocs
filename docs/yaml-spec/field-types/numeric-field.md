@@ -11,10 +11,10 @@ omits `datatype`, bounds, precision, and `unit`.
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
 | `datatype` | numeric datatype token | defaults to `xsd:decimal` | The value's type: `xsd:decimal`, `xsd:int`, `xsd:long`, `xsd:short`, `xsd:byte`, `xsd:float`, or `xsd:double`. |
+| `unit` | string | optional | A unit of measure, as a free-text label (for example `mg`). Writers emit `unit` immediately after `datatype`. |
 | `minValue` | number | optional | Minimum value. |
 | `maxValue` | number | optional | Maximum value. |
 | `decimalPlaces` | integer | optional | Number of decimal places. |
-| `unit` | string | optional | A unit of measure, as a free-text label (for example `mg`). |
 | `default` | number | optional | Default value. |
 
 ```yaml
@@ -30,8 +30,8 @@ omits `datatype`, bounds, precision, and `unit`.
 Both `minValue` and `maxValue` are inclusive, must fit the chosen datatype and precision, and must
 satisfy `minValue` ≤ `maxValue`. `decimalPlaces` is a nonnegative integer limit. For integer
 datatypes it must be zero or absent. Writers state the inline `datatype` explicitly, including the
-default `xsd:decimal`. Leave `unit` out when the number has none. A stored field can have an empty
-one, which CEDAR preserves.
+default `xsd:decimal`. Leave `unit` out when the number has none; readers and validation refuse a
+blank `unit`.
 
 A numeric `default` may be written as a bare number or as a quoted string. In an instance,
 the value is stored as a typed string (such as `value: "42"` with `datatype: xsd:int`), kept

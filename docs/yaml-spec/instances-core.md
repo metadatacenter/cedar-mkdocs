@@ -53,10 +53,10 @@ children:
     label: "eyelid disease"
 ```
 
-An answer uses either `id` or `value`. For a literal, specify the `datatype` or
+An answer uses either `id` or `value`. For a literal, specify a single `datatype` or
 supply a `language` tag for text. A literal cannot have both, because a tagged
 string already has a datatype of its own. Omit the tag when the language is
-unknown. Use one datatype per literal.
+unknown. Readers and validation refuse a sequence under `datatype` on a literal.
 
 An untyped `value` keeps its spelling as text. For example, readers
 preserve `007` as `"007"` and treat an untyped `true` as the text `"true"`.
@@ -76,8 +76,10 @@ investigator:
   label: "Ada Smith"
 ```
 
-Write resource identifiers and classes as absolute IRIs. A resource can state
-one class or a nonempty sequence of distinct classes. The keys `datatype` and
+Write resource identifiers and classes as
+[standalone absolute IRIs](core-structure.md#standalone-absolute-iris). A resource can state
+one class or a nonempty sequence of distinct classes; readers and validation refuse duplicate
+entries in `instanceType`. The keys `datatype` and
 `instanceType` are specific to literals and resources respectively, and only a
 literal can have a `language`. Use `datatype: iri` only in a field or constraint
 definition.
@@ -125,9 +127,10 @@ authority that issues no releases, such as ORCID, ROR or RRID, supplies `system`
 unpinned setting `latest` belongs only in a definition, as do `acronym`, `name` and `serviceUri`.
 Quote the strings inside a `version`. An unquoted `1.40` is a number, and a reader refuses it there.
 
-Write `vocabulary.iri` as an absolute IRI, since a relative one identifies no vocabulary. CEDAR
-checks only that it is a well-formed IRI. It does not check that a `version` has an `iri` beside it,
-or that the release exists. An [RDF export](rdf-mapping.md) leaves out the whole mapping.
+Write `vocabulary.iri` as a [standalone absolute IRI](core-structure.md#standalone-absolute-iris);
+readers and validation refuse a relative IRI or prefixed name. CEDAR does not check that a
+`version` has an `iri` beside it, or that the release exists. An [RDF export](rdf-mapping.md)
+leaves out the whole mapping.
 
 The following instance records vocabulary provenance on a top-level answer and inside a
 repeated element. It also includes an unversioned external authority and a term without
@@ -301,8 +304,8 @@ keys are the [names of its attributes](field-types/attribute-value-field.md#rese
 
 An instance can state the classes it is an instance of, its RDF types. They sit under
 `instanceType`, the same key a template uses for its permitted classes. One class is
-written as a string and several as a list, and each must be a
-[standalone absolute IRI](core-structure.md#standalone-absolute-iris).
+written as a string and several as a list of distinct classes (duplicates are refused),
+and each must be a [standalone absolute IRI](core-structure.md#standalone-absolute-iris).
 
 ```yaml
 type: instance

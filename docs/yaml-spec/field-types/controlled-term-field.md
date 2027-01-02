@@ -4,12 +4,11 @@ A controlled-term field stores the IRI of a selected term. In YAML its `type` is
 `controlled-term-field`. Writers state `datatype: iri` on inline fields.
 Readers infer `iri` when it is omitted.
 
-The permitted terms are declared in a `values` sequence, which `actions` can refine and
-`default` can seed with a starting term. Alternatively, a [bound controlled-term
-field](../value-constraints.md#binding-a-field) binds to a published `datatype: iri` value
-constraint via `constraint` — omitting `datatype`, `values`, and `includeInactive`, and
-carrying no `actions`. Composed operators (`reference`, `intersection`, and `exclude`) belong
-to standalone value constraints rather than inline fields.
+The permitted terms are declared in a `values` sequence, and `default` can seed a starting term.
+Alternatively, a [bound controlled-term field](../value-constraints.md#binding-a-field) binds to a
+published `datatype: iri` value constraint via `constraint` — omitting `datatype`, `values`, and
+`includeInactive`. Composed operators (`reference`, `intersection`, and `exclude`) belong to
+standalone value constraints rather than inline fields.
 
 ## Value Specifications
 
@@ -49,19 +48,19 @@ The kind of entry determines which of these keys its `vocabulary` has. Readers r
 lacks a required key or has one that its entry does not take. An
 [instance answer](../instances-core.md#vocabulary-provenance) uses a smaller set of the same keys.
 
-| Key | `ontology` | `branch` | `term` | [Action](#actions) | Instance answer |
-| --- | --- | --- | --- | --- | --- |
-| `acronym` | required | required | required | required | refused |
-| `system` | required | required | required | required | optional |
-| `name` | required | required | refused | refused | refused |
-| `iri` | optional | optional | optional | refused | optional |
-| `serviceUri` | optional | refused | refused | required | refused |
-| `version` | optional | optional | optional | refused | optional |
+| Key | `ontology` | `branch` | `term` | Instance answer |
+| --- | --- | --- | --- | --- |
+| `acronym` | required | required | required | refused |
+| `system` | required | required | required | optional |
+| `name` | required | required | refused | refused |
+| `iri` | optional | optional | optional | optional |
+| `serviceUri` | optional | refused | refused | refused |
+| `version` | optional | optional | optional | optional |
 
 Readers and validation refuse a `system` that is not a lowercase token, in a definition and in an
-answer. Write `vocabulary.iri` as an absolute IRI. CEDAR checks that the text is a well-formed IRI but accepts a
-relative one, which would identify no vocabulary. CEDAR does not derive a `serviceUri` from the
-acronym, and it preserves a stated one as written.
+answer. `vocabulary.iri` and `vocabulary.serviceUri` must each be a
+[standalone absolute IRI](../core-structure.md#standalone-absolute-iris). CEDAR does not derive a
+`serviceUri` from the acronym, and it preserves a stated one as written.
 
 ### An Entire Ontology
 
@@ -102,7 +101,7 @@ branch of Uberon, so the value must be an organ.
 | `termBaseIri` | [standalone absolute IRI](../core-structure.md#standalone-absolute-iris) | The branch root term's identifier. |
 | `termBaseLabel` | string | The branch root term's label, e.g. organ. |
 | `vocabulary` | mapping | [Identifies the ontology](#identifying-a-vocabulary) that contains the branch. |
-| `termMaxDepth` | nonnegative integer | Levels below the root. Omission or `0` means unlimited. |
+| `termMaxDepth` | nonnegative integer | Levels below the root. Omission or `0` means unlimited. Writers omit `0`. |
 | `operator` | string | Optional branch scope: `is-a` *(default: root and descendants)*, `descendant-of` *(descendants without root)*, or `descendant-leaf` *(only leaf descendants with no children)*. |
 
 ```yaml
@@ -119,7 +118,7 @@ branch of Uberon, so the value must be an organ.
         system: "bioportal"
         name: "Uber Anatomy Ontology"
         iri: "http://purl.obolibrary.org/obo/uberon"
-      termMaxDepth: 0
+      termMaxDepth: 2
       operator: is-a
 ```
 
@@ -272,7 +271,6 @@ people who read the definition.
       id: "952a7dbc97970615d2fa03d5b29f2e95d6353598c49f78b21b9c1cbfd6fa6ac7"
       effectiveDate: "2026-05-30"
       declaredVersion: "2026-05-01"
-  termMaxDepth: 0
 ```
 
 ### Individual Terms, Pinned
@@ -299,9 +297,10 @@ A field permits the union of its entries. For example, the following field offer
 and two additional terms from UBERON. Writers group entries in the order `ontology`, `term`,
 `branch`. Search ranking determines the order of the results.
 
-To remove particular terms from an inline field, use [actions](#actions). To share a list of
-terms across fields, publish a [reusable value constraint](../value-constraints.md#controlled-term-constraints)
-and bind the fields to it.
+To exclude particular terms from an inline ontology, use `exclusions` on that `ontology` entry. To
+share rules or subtract terms across sources, publish a
+[reusable value constraint](../value-constraints.md#controlled-term-constraints) and bind the fields
+to it.
 
 ```yaml
 - key: "sample-type"
@@ -353,7 +352,6 @@ entry can therefore accompany an entry for the whole ontology.
 | Intent | Where to put the rule | What it removes |
 | --- | --- | --- |
 | Omit a term from one inline ontology | `exclusions` on that `ontology` entry | The listed IRIs from that entry alone |
-| Omit a term from all inline sources | [`actions`](#actions) on the field | Each deleted IRI from the combined result |
 | Subtract a set from a reusable definition | [`exclude`](../value-constraints.md#controlled-term-constraints) on the constraint | The union of the listed operands |
 
 This catalogue entry excludes a retired specimen code. A second entry could still supply that code.
@@ -388,108 +386,6 @@ retired. Set `includeInactive: true` on the field (or standalone value constrain
 inactive terms; omitting `includeInactive` or setting it to `false` restricts choices to active
 terms. A constraint that refers to another one
 [admits an inactive term only when both allow it](../value-constraints.md#composing-with-references).
-
-## Actions
-
-The value specifications above are aggregated first — their union, per [Combining
-Specifications](#combining-specifications). `actions` then refines that combined set: an action
-removes a term from it. `actions` is a field-level sequence, a sibling of `values`.
-
-| Key | Value | Presence | Meaning |
-|-----|-------|----------|---------|
-| `action` | `delete` | required | Remove the term. |
-| `termIri` | [standalone absolute IRI](../core-structure.md#standalone-absolute-iris) | required | The affected term. |
-| `vocabulary` | mapping | conditional | Required when the action removes a vocabulary term, and refused otherwise. [Identifies the vocabulary](#identifying-a-vocabulary) with `acronym`, `system` and `serviceUri`. |
-| `source` | string | optional | Who supplied a listed answer. Defaults to `CEDAR`. Refused beside `vocabulary`. |
-| `sourceServiceUri` | URI | conditional | The service address of a listed answer. Required when the action has no `vocabulary`, and refused beside one. |
-
-For an action, use the same system as the field's vocabulary with that acronym.
-JSON actions store only the acronym and service address. If the field has no
-matching vocabulary, only `bioportal` can be recovered. An action cannot distinguish
-two systems with the same acronym on one field.
-
-This field combines the OBI assay branch with two answers from a study registry.
-One action removes a retired registry answer using the list's `sourceServiceUri`.
-The other removes the imaging assay using the OBI `vocabulary`.
-
-```yaml
-- key: "assay"
-  type: controlled-term-field
-  name: "Assay"
-  datatype: iri
-  values:
-    - type: term
-      termIri: "https://example.org/values/other"
-      termLabel: "Other"
-      source: "Study registry"
-    - type: term
-      termIri: "https://example.org/values/unspecified"
-      termLabel: "Unspecified"
-      source: "Study registry"
-    - type: branch
-      termBaseIri: "http://purl.obolibrary.org/obo/OBI_0000070"
-      termBaseLabel: "assay"
-      vocabulary:
-        acronym: "OBI"
-        system: "bioportal"
-        name: "Ontology for Biomedical Investigations"
-      termMaxDepth: 0
-  actions:
-    - action: delete
-      termIri: "https://example.org/values/unspecified"
-      source: "Study registry"
-      sourceServiceUri: "https://example.org/values"
-    - action: delete
-      termIri: "http://purl.obolibrary.org/obo/OBI_0000185"
-      vocabulary:
-        acronym: "OBI"
-        system: "bioportal"
-        serviceUri: "https://data.bioontology.org/ontologies/OBI"
-```
-
-Integrated search applies actions **before paging**, removing every occurrence of
-each listed `termIri` across all sources. Deleting a branch root leaves its descendants
-eligible. One action is enough for each term, and a reader refuses an action that repeats another.
-
-## Settings Kept for Stored Artifacts
-
-Some stored fields carry two settings that CEDAR no longer acts on. CEDAR keeps them, so that
-reading and writing a stored artifact does not change it. They have no effect on the form or on the
-terms that it offers, and an author should not write them.
-
-| Key | Where it appears | Value | What it recorded |
-|-----|------------------|-------|------------------|
-| `action: move` | an entry of `actions` | the word `move` | A change to a term's place in the results. |
-| `to` | an entry with `action: move` | integer | The place that the term moved to. |
-| `valueRecommendation` | `configuration` of a `text-field` or a `controlled-term-field`, or the top level of a standalone one | Boolean | Whether the form suggested answers based on earlier instances. |
-
-An entry with `action: move` identifies its term with the same keys as one with `action: delete`.
-
-This stored field carries both settings. Its action recorded that the liver had been moved to the
-first place in the results, which is numbered 0.
-
-```yaml
-- key: "tissue"
-  type: controlled-term-field
-  name: "Tissue"
-  datatype: iri
-  values:
-    - type: ontology
-      vocabulary:
-        acronym: "UBERON"
-        system: "bioportal"
-        name: "Uber-anatomy ontology"
-  actions:
-    - action: move
-      to: 0
-      termIri: "http://purl.obolibrary.org/obo/UBERON_0002107"
-      vocabulary:
-        acronym: "UBERON"
-        system: "bioportal"
-        serviceUri: "https://data.bioontology.org/ontologies/UBERON"
-  configuration:
-    valueRecommendation: true
-```
 
 ## Default Value
 

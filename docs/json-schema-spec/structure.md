@@ -72,7 +72,8 @@ An unfilled literal is `{"@value": null}`. A language-tagged string carries `@la
 for example `{"@value": "Étude", "@language": "fr"}`. For an untagged string, omit
 `@language` as in the full name above. [RDF conversion](../cedar-model/rdf-serialization.md#when-conversion-fails)
 requires a valid language tag whenever that property is present on a populated string.
-Use either a language or a datatype. A datatype must identify an absolute IRI, such as
+Use either a language or a single datatype (an array under `@type` on a literal is refused).
+A datatype must identify an absolute IRI, such as
 `xsd:string` with the standard `xsd` binding. Omit `rdfs:label` on literals, including
 unanswered ones. A label describes a resource identified by `@id`.
 
@@ -162,10 +163,11 @@ for a complete template instance example.
 
 Use `{}` for an unanswered IRI field. Its value schema omits `required`. An answer with a
 null `@id` is invalid.
-On a populated answer, `@id` names the resource and must be an absolute IRI.
-If present, `@type` names a class and must be a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris), even on
-a field with no answer yet. Supply multiple distinct class IRIs only when the
-field schema accepts an array. A field schema can
+On a populated answer, `@id` names the resource and must be a
+[standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris).
+If present, `@type` names a class and must be a standalone absolute IRI, even on
+a field with no answer yet; duplicate class IRIs in an array are refused. Supply multiple distinct
+class IRIs only when the field schema accepts an array. A field schema can
 [restrict the classes](semantics.md#answer-types) that an answer states.
 The spelling `"@type": "@id"` belongs in a
 [context definition](members.md#instance-contexts). It is invalid on an answer.
@@ -173,9 +175,9 @@ The spelling `"@type": "@id"` belongs in a
 Vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`) requires
 `@id`. These keys have no context mapping and stay in the source during RDF
 export. An answer can have only the keys that its field schema declares, and a field
-schema can declare only the keys shown above. Validation therefore refuses
-`skos:prefLabel` on an answer. The JSON readers and writers preserve it, and YAML has no
-key for it. In any answer, `rdfs:label` and `skos:notation` take a string or null.
+schema can declare only the keys shown above. Both JSON and YAML readers and validation
+refuse `skos:prefLabel` on an answer. In any answer, `rdfs:label` and `skos:notation`
+take a string or null.
 
 ### Standalone and Nested Fields
 

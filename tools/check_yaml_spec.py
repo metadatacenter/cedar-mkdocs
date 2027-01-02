@@ -9,7 +9,6 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "docs/yaml-spec"
 INDEX = SPEC / "appendices/key-index.md"
-# Preserved for old artifacts, outside the current authoring vocabulary.
 # Both libraries share these names with their JSON constraint codecs. Authored YAML
 # nests the corresponding acronym, name, system and IRI under vocabulary.
 JSON_ONLY = {"sourceAcronym", "sourceName", "sourceSystem", "sourceIri"}
@@ -50,7 +49,7 @@ def model_vocabulary(keys, fields):
     # IRI doubles as a datatype and the vocabulary.iri key.
     tokens = {"TEMPLATE", "ELEMENT", "INSTANCE", "ELEMENT_INSTANCE", "DRAFT_STATUS",
               "PUBLISHED_STATUS", "DEFAULT_LIST_SOURCE", "ONTOLOGY", "TERM", "BRANCH", "REFERENCE",
-              "INTERSECTION", "DELETE_ACTION", "MOVE_ACTION"}
+              "INTERSECTION"}
     java_keys = {v for k, v in constants.items() if k not in tokens} - java_fields
     java_keys.update(re.findall(r'VALUE_CONSTRAINTS_(?:EXCLUDE|OF) = "([^"]+)";', model.read_text()))
     check("Java keys vs index", java_keys - JSON_ONLY, keys)
@@ -98,8 +97,6 @@ def collect(node, keys, types, bindings, visited):
                 check_entry(entries, kind.value)
             if "constraint" in entries:
                 bindings.add(kind.value)
-        elif isinstance(entries.get("action"), yaml.ScalarNode):
-            check_entry(entries, "action")
     elif isinstance(node, yaml.SequenceNode):
         for item in node.value:
             collect(item, keys, types, bindings, visited)

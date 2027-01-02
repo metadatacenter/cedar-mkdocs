@@ -37,10 +37,12 @@ satisfy its constraints. See [Validation Architecture](../developer-guide/cedar-
 
 ## String Values
 
-Text fields and text areas may have properties `minLength` and `maxLength` that indicate
-minimum and maximum lengths for strings. Both are nonnegative integers measured in Unicode
-code points. The minimum cannot exceed the maximum. Use `regex` on a single-line text field to specify a
-[regular expression](../yaml-spec/value-constraints.md#regular-expressions). For example, a study code may consist of two capital letters and four digits.
+Text fields, text areas, email fields, and phone-number fields may have properties `minLength`
+and `maxLength` that indicate minimum and maximum lengths for strings. Both are nonnegative
+integers measured in Unicode code points. The minimum cannot exceed the maximum. Use a nonblank
+`regex` on a single-line text field to specify a
+[regular expression](../yaml-spec/value-constraints.md#regular-expressions) (blank `regex` values
+are refused). For example, a study code may consist of two capital letters and four digits.
 
 ```json
 {
@@ -125,7 +127,7 @@ associated units.
   and the stated precision. The minimum cannot exceed the maximum.
 * `decimalPlace` is a nonnegative integer limiting the number of decimal places.
   For integer types, omit it or set it to zero.
-* `unitOfMeasure` is a string. Keep the unit separate from the numeric value.
+* `unitOfMeasure` is a nonblank string (blank values are refused). Keep the unit separate from the numeric value.
 
 The bounds are JSON numbers. Write the numeric default as a string. The Java reader
 can parse a bare number, but the meta-schema requires the string form the writer
@@ -155,8 +157,9 @@ expressed as an XSD 1.1 duration literal. It uses `_ui.inputType: "duration"` an
 * `durationType` is `"xsd:duration"` (the full IRI
   `http://www.w3.org/2001/XMLSchema#duration` is also accepted).
 * `minValue`, `maxValue`, and `defaultValue` are XSD 1.1 duration strings, with
-  `minValue` ≤ `maxValue`. Bounds must be comparable: because a calendar month has no fixed
-  number of days, month/year bounds cannot be compared directly against day/time bounds.
+  `minValue` ≤ `maxValue`. Bounds must be comparable under XSD 1.1 partial order: because a
+  calendar month lasts between 28 and 31 days, `P1M` is comparable to `P27D` (greater) and `P32D`
+  (less), while `P1M` against `P28D` through `P31D` is incomparable and refused.
 * `coarsestGranularity` and `finestGranularity` limit which units may appear, drawn from
   `year`, `month`, `day`, `hour`, `minute`, `second`, and `decimalSecond`.
 
@@ -250,8 +253,8 @@ instance records the actual answer, even if the user accepted the default unchan
 | Radio, checkbox, or list | `selectedByDefault` on the relevant `literals` entries, or an offered label, for example `"defaultValue": "France"` |
 | Controlled term | Object with `termUri` and `rdfs:label`, as in [Controlled Terms](controlled-terms.md#default-term) |
 
-Omit `defaultValue` when there is no default. The reader treats `null` and the empty
-string as absent.
+Omit `defaultValue` when there is no default. Readers and validation refuse `defaultValue: ""`
+(and treat `null` as absent only where omitted).
 
 ## Standalone Value Constraint Artifacts
 
@@ -332,7 +335,7 @@ Because a standalone value constraint is not a JSON Schema and carries no form l
 JSON Schema keys (`$schema`, `type`, `title`, `description`, `properties`, `required`,
 `additionalProperties`), UI and binding keys (`_ui`, `_valueConstraintRef`, `@nest`), and
 field-local keys (`requiredValue`, `recommendedValue`, `multipleChoice`, `defaultValue`,
-`literals`, `actions`).
+`literals`).
 
 `@context` must define the prefixes `xsd`, `pav`, `schema`, `oslc`, and `skos`, along with typed
 metadata terms for `schema:name`, `schema:description`, `skos:prefLabel`, `skos:altLabel`,
@@ -382,7 +385,7 @@ Each item in `values` or `exclude` is one of five operand types:
 | `"branch"` | `sourceAcronym`, `sourceName`, `termBaseIri`, `termBaseLabel`, `termMaxDepth` (`>= 0`, `0` = unlimited), optional `operator` (`"is-a"`, `"descendant-of"`, or `"descendant-leaf"`, valid only on `branch`), `sourceIri`, `sourceSystem`, `version`, `links` | Terms in an ontology branch. |
 | `"ontology"` | `sourceAcronym`, `sourceName`, optional `sourceUri`, `sourceIri`, `sourceSystem`, `version`, `links`, `termCount` | All terms in a vocabulary. |
 | `"reference"` | `id` *(absolute `/value-constraints/<id>` IRI)*, `version` *(exact non-zero published `major.minor.patch`)* | All terms admitted by another `"datatype": "iri"` value constraint. |
-| `"intersection"` | `of` *(array of at least two atomic operands: `class`, `branch`, `ontology`, or `reference`)* | Only terms admitted by every operand in `of`. Valid in `values` and `exclude`; never nests inside another intersection. |
+| `"intersection"` | `of` *(array of at least two distinct atomic operands: `class`, `branch`, `ontology`, or `reference`)* | Only terms admitted by every operand in `of`. Valid in `values` and `exclude`; never nests inside another intersection, and duplicate operands are refused. |
 
 For [YAML interchange](../yaml-mapping.md#standalone-value-constraints-and-bound-fields),
 `"termType": "value"` identifies a listed answer and `"termType": "class"` identifies
@@ -523,7 +526,7 @@ Every bound field follows three structural rules:
   declaring `"1.7.0"` where no binding exists is rejected.
 * **Clean separation of keys:** The bound field keeps its own `requiredValue`, `recommendedValue`,
   and `defaultValue` alongside the materialized rules, and never carries rule keys of another
-  family, `literals`, or `actions`.
+  family or `literals`.
 
 ### Literal Bound Field Excerpt
 

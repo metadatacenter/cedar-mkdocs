@@ -116,7 +116,7 @@ artifact states it. The third rule preserves a choice that an author made explic
 | `hidden` | `false` | Leaves it out. |
 | `continuePreviousLine` | `false` | Leaves it out. |
 | `multiple` | `false` | Leaves it out. |
-| `minItems` | `0` | Always writes it on a field or element that can have several values. |
+| `minItems` | `0` | Leaves it out. |
 | `maxItems` | No upper bound | Leaves it out. |
 | `overrideLabel` | The child's `name` | Leaves it out. |
 | `overrideDescription` | The child's `description` | Leaves it out. |
@@ -124,9 +124,10 @@ artifact states it. The third rule preserves a choice that an author made explic
 | `includeInactive` | `false` | Leaves it out. |
 | `source` on a listed answer | `CEDAR` | Leaves it out. |
 | `termDisplayLabel` | The entry's `termLabel` | Leaves it out. |
-| `termMaxDepth` | `0` | Always writes it. |
+| `termMaxDepth` | `0` | Leaves it out. |
 | `operator` | `is-a` | Writes it when the entry states it. |
 | `vocabulary.version` in a definition | `latest` | Leaves it out. |
+| `content` on a static field | `""` (empty) | Leaves it out. |
 
 An absent `timezoneEnabled` is not a default. It leaves the timezone setting of a
 [temporal field](field-types/temporal-field.md#timezone-settings) unspecified, and a writer states

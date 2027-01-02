@@ -67,7 +67,7 @@ cases where `value: null` carries information.
 ## Scalar Style
 
 The examples use plain strings for structural values whose vocabulary CEDAR controls,
-including `type`, `modelVersion`, `status`, `version`, `datatype`, `action`, `granularity`, `coarsestGranularity`,
+including `type`, `modelVersion`, `status`, `version`, `datatype`, `granularity`, `coarsestGranularity`,
 `finestGranularity`, `operator` and `inputTimeFormat`. A structural value must
 belong to the [vocabulary for its key](appendices/controlled-vocabularies.md).
 Both `version` and `modelVersion` have the three-part form `N.N.N`.
@@ -115,11 +115,10 @@ has a more specific identifier rule that also applies to references to it.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
-| `id` | IRI | conditional | The artifact's own identifier. Present when the artifact has been assigned one. |
+| `id` | [standalone absolute IRI](#standalone-absolute-iris) | conditional | The artifact's own identifier. Present when the artifact has been assigned one. |
 
-A nested schema can carry a temporary relative `id` during authoring. The
-repository replaces it on write. Its `configuration.propertyIri`, when
-supplied, must already be a [standalone absolute IRI](#standalone-absolute-iris).
+Every assigned `id` — at the document root or on a nested schema or element occurrence — must be a
+[standalone absolute IRI](#standalone-absolute-iris). Omit `id` before the repository assigns one.
 
 Full YAML preserves assigned identifiers at every depth. Compact YAML keeps the
 document root's identity and omits nested schema and element occurrence identifiers.
@@ -128,38 +127,32 @@ It keeps IRIs that are answers, such as a selected term's `id`. See
 
 ## Standalone Absolute IRIs
 
-An artifact identifies each property, class and term that it uses by an IRI. Other systems read
-that IRI without the artifact around it, so it has to be complete in itself. A **standalone absolute
-IRI** is one that is written in full. `https://schema.org/name` is an example. The short form
-`schema:name` is a prefixed name, and it says nothing to a reader who does not know what `schema`
-stands for.
+Every IRI in CEDAR is written in full, in definitions and in instances alike. A **standalone
+absolute IRI** is complete in itself (`https://schema.org/name`), rather than a relative reference
+or a prefixed name (`schema:name`) that depends on an external prefix table.
 
-CEDAR requires a standalone absolute IRI in each of these positions, in a definition and in an
-instance. The [mapping to JSON Schema](../yaml-mapping.md) gives the JSON counterpart of each key,
-where the same rule applies.
-
-| Key | What the IRI identifies |
-|-----|-------------------------|
-| `propertyIri` | The property that a child or a [named attribute](field-types/attribute-value-field.md#in-an-instance) maps to. |
-| `instanceType` | A class that a template, an element or a [field](fields-core.md#answer-type) permits, or that an instance, an element or an answer states. |
-| `termIri` | A single term. |
-| `termBaseIri` | The term at the root of a branch. |
-| `id` under `default` | The default term of a controlled-term field. |
-| each entry of `exclusions` | A term that an ontology entry leaves out. |
-| each key under `annotations` | The property that an [annotation](annotations.md) states. |
+CEDAR enforces standalone absolute IRIs in every IRI position — including root and nested `id`,
+`isBasedOn`, `derivedFrom`, `previousVersion`, `createdBy`, `modifiedBy`, `propertyIri`,
+`instanceType`, `termIri`, `termBaseIri`, `exclusions`, `default` IRIs (on controlled-term, link,
+and external-authority fields), `vocabulary.iri`, `vocabulary.serviceUri`, `constraint.id`,
+`reference.id`, `static-image` `content`, answer `id`, and annotation keys and IRI values. The
+[mapping to JSON Schema](../yaml-mapping.md) gives the JSON counterpart of each key, where the same
+rule applies.
 
 The form of the IRI decides whether CEDAR accepts it. An `http` or `https` IRI needs a host name.
 With any other scheme, the IRI is accepted when a slash follows the colon, as in
 `ftp://example.org/terms/1`. CEDAR also accepts a URN such as `urn:example:review`, and an IRI with the
 usual form of the `mailto`, `did`, `doi`, `tag`, `tel` or `data` scheme, such as `doi:10.1000/182`.
-Anything else of the form `prefix:name` is refused, both when a document is read and when it is
-validated. CEDAR does not expand a prefix that it recognizes, because the artifact does not state
-what the prefix means. An editor may still open a document that contains such a name, so that its
-author can replace the name with an IRI. The document cannot be saved until that is done.
+Anything else of the form `prefix:name` or any relative reference is refused, both when a document is
+read and when it is validated. CEDAR does not expand a prefix that it recognizes, because the
+artifact does not state what the prefix means. An editor may still open a stored document that
+contains a prefixed name so its author can replace it with a full IRI, but the document cannot be
+saved until that is done.
 
-The `id` of an answer is the value that someone entered or selected, and it can be any absolute
-IRI. In a definition, a `datatype` takes one of the [names that CEDAR defines](appendices/controlled-vocabularies.md),
-such as `xsd:date`.
+Non-IRI fields are unaffected: a `datatype` takes one of the
+[names that CEDAR defines](appendices/controlled-vocabularies.md) such as `xsd:date`,
+`vocabulary.version.id` is a release content hash, and `static-youtube-video` `content` is a
+YouTube video ID.
 
 ## Field Types
 

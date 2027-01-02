@@ -31,8 +31,8 @@ a `configuration` block for its parent-relative settings, such as `required` and
 
 Lengths count Unicode code points. Both bounds are nonnegative and the minimum
 cannot exceed the maximum. The same length rules apply to a [text area](text-area-field.md).
-Leave `regex` out when there is no pattern. A stored field can have an empty one, which CEDAR
-preserves and treats as no restriction.
+Leave `regex` out when there is no pattern and leave `default` out when there is none; readers
+and validation refuse a blank `regex` or an empty string `default`.
 To share text length and pattern rules across templates, a `text-field` can bind to a published
 `xsd:string` [value constraint](../value-constraints.md#binding-a-field) using `constraint`,
 omitting `datatype`, `minLength`, `maxLength`, and `regex` on the field.

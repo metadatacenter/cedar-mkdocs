@@ -7,8 +7,6 @@ structural key can have different meanings depending on its parent.
 | Key | Defined in |
 |-----|-----------|
 | `acronym` | [Vocabulary](../field-types/controlled-term-field.md#identifying-a-vocabulary) |
-| `action` | [Controlled Term Field](../field-types/controlled-term-field.md#actions) |
-| `actions` | [Controlled Term Field](../field-types/controlled-term-field.md#actions) |
 | `altLabels` | [Fields](../fields-core.md#semantic-labels), [Elements](../elements-core.md), [Reusable Value Constraints](../value-constraints.md#structure-and-metadata) |
 | `annotations` | [Annotations](../annotations.md) — each key must be a [standalone absolute IRI](../core-structure.md#standalone-absolute-iris). Use `value` for text or `id` for an absolute IRI. |
 | `children` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md), [Instances: Core Structure](../instances-core.md), [Attribute-Value Field](../field-types/attribute-value-field.md#in-an-instance) |
@@ -72,7 +70,6 @@ structural key can have different meanings depending on its parent.
 | `selected` | [Radio Field](../field-types/radio-field.md), [Single-Select List Field](../field-types/single-select-list-field.md), [Checkbox Field](../field-types/checkbox-field.md), [Multi-Select List Field](../field-types/multi-select-list-field.md) |
 | `serviceUri` | [Vocabulary](../field-types/controlled-term-field.md#identifying-a-vocabulary) |
 | `source` | [Listed Answers](../field-types/controlled-term-field.md#individual-terms) |
-| `sourceServiceUri` | [List Actions](../field-types/controlled-term-field.md#actions) |
 | `status` | [Versioning and Status](../versioning.md) |
 | `system` | [Vocabulary](../field-types/controlled-term-field.md#identifying-a-vocabulary), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `termBaseIri` | [Controlled Term Field](../field-types/controlled-term-field.md) |
@@ -83,11 +80,9 @@ structural key can have different meanings depending on its parent.
 | `termLabel` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termMaxDepth` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `timezoneEnabled` | [Temporal Field](../field-types/temporal-field.md), [Reusable Value Constraints](../value-constraints.md) |
-| `to` | [Settings Kept for Stored Artifacts](../field-types/controlled-term-field.md#settings-kept-for-stored-artifacts) |
 | `type` | [Core Artifact Structure](../core-structure.md#the-type-discriminator), [Value Specifications](../field-types/controlled-term-field.md#value-specifications), [Constraint Operands](../value-constraints.md#operands), [Nested Elements](../instances-core.md#nested-elements) |
 | `unit` | [Numeric Field](../field-types/numeric-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `value` | [Instances: Core Structure](../instances-core.md#field-values), [Annotations](../annotations.md) |
-| `valueRecommendation` | [Settings Kept for Stored Artifacts](../field-types/controlled-term-field.md#settings-kept-for-stored-artifacts) |
 | `values` | [Literal Choices](../field-types/index.md#literal-choices-and-defaults), [Controlled Term Field](../field-types/controlled-term-field.md), [Reusable Value Constraints](../value-constraints.md#controlled-term-constraints) |
 | `version` | [Versioning and Status](../versioning.md), [Reusable Value Constraints](../value-constraints.md), [Vocabulary](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `vocabulary` | [Controlled Term Field](../field-types/controlled-term-field.md#identifying-a-vocabulary), [Constraint Operands](../value-constraints.md#operands), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |

@@ -31,5 +31,3 @@ uses `id`.
 `reference` (standalone coded value constraints), `intersection` (standalone coded value constraints).
 
 **Branch `operator`**: `is-a`, `descendant-of`, `descendant-leaf`.
-
-**`action`**: `delete`.

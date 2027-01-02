@@ -147,13 +147,12 @@ children:
     datatype: iri
     values:
       - type: branch
+        termBaseIri: "http://purl.obolibrary.org/obo/UBERON_0000062"
+        termBaseLabel: "organ"
         vocabulary:
           acronym: "UBERON"
           system: "bioportal"
           name: "Uber Anatomy Ontology"
-        termBaseIri: "http://purl.obolibrary.org/obo/UBERON_0000062"
-        termBaseLabel: "organ"
-        termMaxDepth: 0
   - key: "assay-type"
     type: controlled-term-field
     name: "Assay Type"
@@ -161,23 +160,23 @@ children:
     datatype: iri
     values:
       - type: term
-        vocabulary:
-          acronym: "OBI"
-          system: "bioportal"
         termIri: "http://purl.obolibrary.org/obo/OBI_0002564"
         termLabel: "histopathology assay"
-      - type: term
         vocabulary:
           acronym: "OBI"
           system: "bioportal"
+      - type: term
         termIri: "http://purl.obolibrary.org/obo/OBI_0000185"
         termLabel: "imaging assay"
-      - type: term
         vocabulary:
           acronym: "OBI"
           system: "bioportal"
+      - type: term
         termIri: "http://purl.obolibrary.org/obo/OBI_0002119"
         termLabel: "microscopy assay"
+        vocabulary:
+          acronym: "OBI"
+          system: "bioportal"
 ```
 
 The first two children collect text. The next three use `values` to select an

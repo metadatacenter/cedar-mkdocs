@@ -14,7 +14,7 @@ under `_valueConstraints`:
 |---|---|---|
 | Base values (`values`) | Term picker table | Individual terms, ontology branches (with depth and `operator`), whole ontologies, or references to published value constraints. |
 | Referenced value constraints | **Reference value constraint…** | Includes every term admitted by an exact published revision `{ id, version }` of another controlled-term (`iri`) value constraint. |
-| Intersection groups (`allOf`) | **Add intersection group…** | One-level group of at least two operands (terms, branches, ontologies, or references); admits only terms admitted by **every** member of the group. |
+| Intersection groups (`of`) | **Add intersection group…** | One-level group of at least two distinct operands (terms, branches, ontologies, or references); admits only terms admitted by **every** member of the group. |
 | Top-level exclusions (`exclude`) | Collapsible **Exclude** section | Removes terms, branches, ontologies, references, or intersection groups from the admitted set. |
 
 The **Exclude** list applies to the combined results from every source. A standalone

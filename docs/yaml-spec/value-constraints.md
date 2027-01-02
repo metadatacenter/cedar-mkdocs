@@ -62,8 +62,8 @@ A value constraint says only *which answers are valid*, never how a particular f
 repeats, or defaults a field. A bound field retains its own `default` and
 presentation settings, including `inputTimeFormat` for a temporal field.
 A parent still sets requirements, repetition and display overrides in
-`configuration`. Only inline controlled-term fields can carry `actions`.
-Literal option lists belong to [choice fields](field-types/index.md#literal-choices-and-defaults).
+`configuration`. Literal option lists belong to
+[choice fields](field-types/index.md#literal-choices-and-defaults).
 
 ## Literal Value Constraints
 
@@ -224,10 +224,9 @@ admits.
 | `exclude` | nonempty sequence of unique operands | optional | Operands subtracted from the admitted set. Omit when empty. |
 | `includeInactive` | boolean | optional | When `true`, admits terms marked obsolete or retired by their source. Defaults to `false`, omitted when `false`, and forbidden on non-`iri` datatypes. |
 
-List each operand once in `values` and once in `exclude`. Readers and validation refuse a repeated
-operand, including one that differs only by
-[stating a default](field-types/controlled-term-field.md#repeated-entries). The members of an
-`intersection` can repeat.
+List each operand once in `values`, once in `exclude`, and once inside an `intersection`'s `of`
+list. Readers and validation refuse a repeated operand in any of those lists, including one that
+differs only by [stating a default](field-types/controlled-term-field.md#repeated-entries).
 
 ### Operands
 
@@ -293,12 +292,13 @@ constraint admits. An inactive term that it leaves out is therefore not removed.
 ### Moving an Inline Rule Into a Standalone Constraint
 
 An inline field and a standalone constraint write the same `ontology`, `branch` and `term` entries,
-but their JSON Schema stores them differently, and they remove terms in different ways. An inline
+but their JSON Schema stores them differently, and they exclude terms in different ways. An inline
 field writes one `values` list in YAML. Its JSON Schema stores three lists, one for each kind of entry,
 and the JSON readers refuse a `values` or `exclude` list on a field that is not bound. An inline field
-removes terms with `actions`, and the YAML readers refuse `exclude` on it. A standalone constraint
-writes `values` and `exclude` as two ordered lists in both forms. Those lists can also hold references
-and intersections. CEDAR keeps both ways of storing entries, so existing fields stay valid as they are.
+excludes individual terms via `exclusions` on an `ontology` entry, and the YAML readers refuse
+`exclude` on it. A standalone constraint writes `values` and `exclude` as two ordered lists in both
+forms. Those lists can also hold references and intersections. CEDAR keeps both ways of storing
+entries, so existing fields stay valid as they are.
 
 To share an inline rule, convert each of its parts.
 
@@ -306,7 +306,6 @@ To share an inline rule, convert each of its parts.
 | --- | --- | --- |
 | Entries in `values` | The same entries in `values`, in any order. A standalone constraint keeps the order. An inline field keeps it only among entries of one kind. | Yes. The order does not affect which terms are admitted. |
 | `exclusions` on an `ontology` | A `term` entry in `exclude` for each IRI. | Only when no other entry admits those terms. `exclusions` removes a term from one ontology, and `exclude` removes it from the whole union. |
-| `action: delete` | A `term` entry in `exclude` with the action's `termIri` and no `vocabulary`. Supply a `termLabel`, which an action does not store. | Yes. Both remove the term from the whole union. |
 | `includeInactive` | The same key. | Yes. |
 
 When another entry does admit an excluded term, a reference keeps the conversion exact. Publish the
@@ -364,7 +363,6 @@ values:
             id: "a3886e618ec1a8e1671e26e05e0854e36b4ff0de08633cd497df0fe6909e8aee"
             effectiveDate: "2026-07-01"
             declaredVersion: "2026-07-01"
-        termMaxDepth: 0
         operator: descendant-of
       - type: reference
         id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000004"
@@ -408,38 +406,38 @@ control** constraint above:
 type: controlled-term-field
 name: "Cell type"
 description: "Observed epithelial cell or control."
-constraint:
-  id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000020"
-  version: 1.0.0
 status: draft
 version: 0.0.1
 modelVersion: 1.7.0
+constraint:
+  id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000020"
+  version: 1.0.0
 ```
 
-Literal fields bind in the same way and still own field-local settings such as `default`:
+Literal fields bind in the same way and still own field-local settings such as `default` (writers emit `constraint` after artifact metadata and before `default`):
 
 ```yaml
 type: duration-field
 name: "Procedure duration"
 description: "Time from the start to the end of the procedure."
-constraint:
-  id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000042"
-  version: 1.2.2
 status: draft
 version: 0.0.1
 modelVersion: 1.7.0
+constraint:
+  id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000042"
+  version: 1.2.2
 ```
 
 ```yaml
 type: boolean-field
 name: "Consent recorded"
 description: "Was informed consent recorded for this specimen?"
-constraint:
-  id: "https://repo.metadatacenter.org/value-constraints/50000000-0000-4000-8000-000000000042"
-  version: 1.0.0
 status: draft
 version: 0.0.1
 modelVersion: 1.7.0
+constraint:
+  id: "https://repo.metadatacenter.org/value-constraints/50000000-0000-4000-8000-000000000042"
+  version: 1.0.0
 default: true
 ```
 
@@ -464,7 +462,7 @@ and it identifies one revision. The `version` is that revision's exact published
 
 A bound field takes its rules from the constraint and states none of its own. A reader refuses a
 `constraint` beside `datatype` or beside any of the keys `minLength`, `maxLength`, `regex`, `unit`,
-`minValue`, `maxValue`, `decimalPlaces`, `values`, `exclude`, `includeInactive`, `actions`,
+`minValue`, `maxValue`, `decimalPlaces`, `values`, `exclude`, `includeInactive`,
 `coarsestGranularity` and `finestGranularity`.
 
 A bound temporal field keeps `inputTimeFormat`. It states `granularity` and `timezoneEnabled` only
@@ -487,19 +485,19 @@ children:
   - key: "temperature"
     type: numeric-field
     name: "Body temperature"
+    modelVersion: 1.7.0
     constraint:
       id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000011"
       version: 1.0.0
-    modelVersion: 1.7.0
     configuration:
       propertyIri: "https://example.org/temperature"
   - key: "observed-at"
     type: temporal-field
     name: "Time of observation"
+    modelVersion: 1.7.0
     constraint:
       id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000012"
       version: 1.0.0
-    modelVersion: 1.7.0
     inputTimeFormat: 24h
     configuration:
       propertyIri: "https://example.org/observedAt"
@@ -522,10 +520,10 @@ children:
   - key: "code"
     type: text-field
     name: "Specimen code"
+    modelVersion: 1.7.0
     constraint:
       id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000010"
       version: 1.0.0
-    modelVersion: 1.7.0
     configuration:
       required: true
       propertyIri: "https://example.org/specimenCode"

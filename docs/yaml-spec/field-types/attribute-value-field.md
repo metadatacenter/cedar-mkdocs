@@ -7,7 +7,7 @@ properties are not known when the template is designed. In YAML its `type` is
 
 The definition takes no type-specific keys, since the attribute names are not known until
 the instance is filled in. The group is inherently repeatable, so its `configuration`
-cannot take `multiple`. Use `minItems: 0`, and optionally set `maxItems`. An optional
+cannot take `multiple`. Its `minItems` is `0` (omitted by writers), and `maxItems` is optional. An optional
 `propertyIri` on the group is separate from the property IRIs assigned to its individual
 attributes.
 
@@ -44,9 +44,10 @@ children:
 CEDAR writes the groups after the other children and leaves out a group that has no attributes. A
 reader accepts them in any order.
 
-An attribute is always a literal. Its text is the `value`, and it can also state a `language` or a
-`datatype`. A reader refuses an attribute with an `id`. To record a web address, write it as the
-`value` with `datatype: xsd:anyURI`.
+An attribute is always a literal string. Its text is the `value`, and it can also state a `language`
+or a `datatype`. A reader refuses an attribute with an `id`, and readers and validation refuse
+`datatype: xsd:boolean` inside an attribute-value group (use a [`boolean-field`](boolean-field.md)
+for Boolean answers). To record a web address, write it as the `value` with `datatype: xsd:anyURI`.
 
 Every stored attribute needs a property mapping at the level where it
 appears. In this record, `Batch Number` uses `https://example.org/batchNumber`

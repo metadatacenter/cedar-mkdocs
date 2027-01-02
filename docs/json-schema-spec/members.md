@@ -131,17 +131,17 @@ The [YAML representation](../yaml-mapping.md) puts a declared child's mapping in
 ## Downloadable Meta-Schemas
 
 These files are the Draft 4 inputs to the validator at revision
-[`68e04ec`](https://github.com/metadatacenter/cedar-model-validation-library/tree/68e04ec/src/main/resources).
-The [manifest](schemas/68e04ec/manifest.json) gives the full revision and SHA-256
+[`40f78a7`](https://github.com/metadatacenter/cedar-model-validation-library/tree/40f78a7/src/main/resources).
+The [manifest](schemas/40f78a7/manifest.json) gives the full revision and SHA-256
 digest of each file. The revision identifies these validation rules independently
 of an artifact's `schema:schemaVersion`.
 
 | Check | Meta-schema |
 | --- | --- |
-| Container | [Template](schemas/68e04ec/template-meta-schema.json) or [element](schemas/68e04ec/element-meta-schema.json) |
-| Field | [Literal](schemas/68e04ec/literal-field-meta-schema.json), [IRI](schemas/68e04ec/iri-field-meta-schema.json) or [static](schemas/68e04ec/static-field-meta-schema.json) |
-| Repeated field, including an attribute-value group | [Multi-instance field](schemas/68e04ec/multi-instance-field-meta-schema.json) |
-| Reusable constraint | [Standalone value constraint](schemas/68e04ec/value-constraint-meta-schema.json) |
+| Container | [Template](schemas/40f78a7/template-meta-schema.json) or [element](schemas/40f78a7/element-meta-schema.json) |
+| Field | [Literal](schemas/40f78a7/literal-field-meta-schema.json), [IRI](schemas/40f78a7/iri-field-meta-schema.json) or [static](schemas/40f78a7/static-field-meta-schema.json) |
+| Repeated field, including an attribute-value group | [Multi-instance field](schemas/40f78a7/multi-instance-field-meta-schema.json) |
+| Reusable constraint | [Standalone value constraint](schemas/40f78a7/value-constraint-meta-schema.json) |
 
 To check an instance, use the actual template or element as its schema.
 Enable format checks and apply the [model validation rules](../developer-guide/cedar-artifact-validation-architecture.md)

@@ -220,7 +220,7 @@ definition. See [Artifact Structure](json-schema-spec/structure.md) and
 | `configuration.recommended` | Child `_valueConstraints.recommendedValue` | Answer recommendation flag (inside `items` when repeating). |
 | `configuration.hidden` | Child `_ui.hidden` | Written at top level on a standalone YAML field. |
 | `configuration.continuePreviousLine` | Child `_ui.continuePreviousLine` | Written at top level on a standalone YAML field; omitted on static fields. |
-| `content` | Static field `_ui._content` | HTML for rich text, or URL for image and YouTube static fields. |
+| `content` | Static field `_ui._content` | HTML for rich text, standalone absolute IRI for `static-image`, or YouTube video ID for `static-youtube-video`. Omitted in YAML when empty. |
 | `configuration.width`, `configuration.height` | Static field `_ui._size.width`, `_ui._size.height` | Display dimensions in pixels; written at top level on a standalone YAML image or YouTube field. |
 
 A standalone field definition in YAML has no parent and therefore carries no `configuration`
@@ -262,7 +262,7 @@ types.
 | `attribute-value-field` | `attribute-value` | Array of attribute names with parent `additionalProperties`; no `_valueConstraints`. |
 | `static-rich-text` | `richtext` | Static field with HTML in `_ui._content`. |
 | `static-image` | `image` | Static field with image URL in `_ui._content` and optional `_ui._size`. |
-| `static-youtube-video` | `youtube` | Static field with video URL in `_ui._content` and optional `_ui._size`. |
+| `static-youtube-video` | `youtube` | Static field with YouTube video ID in `_ui._content` and optional `_ui._size`. |
 | `static-section-break` | `section-break` | Static divider within a page. |
 | `static-page-break` | `page-break` | Static divider starting a new page. |
 
@@ -416,35 +416,17 @@ maps to this entry inside `_valueConstraints` in JSON:
 }
 ```
 
-### Actions, Defaults, and Answers
-
-A delete action applies to the combined results. An ontology's `exclusions`
-apply only to that entry. Compare [Actions in YAML](yaml-spec/field-types/controlled-term-field.md#actions) and
-[Actions in JSON](json-schema-spec/controlled-terms.md#actions). Actions follow the same rule as terms.
+### Defaults and Answers
 
 | Concept | YAML | JSON |
 | --- | --- | --- |
-| Result actions list | `actions` | `_valueConstraints.actions` |
-| Exclude a term | `action: delete` | `"action": "delete"` |
-| Excluded term IRI | `termIri` | `termUri` |
-| Action source | `vocabulary.acronym` or `source` | `source` |
-| Action system | `vocabulary.system` | Derived from the matching field vocabulary. An unmatched acronym uses `bioportal`. JSON actions have no system property. |
-| Action source address | `vocabulary.serviceUri` or `sourceServiceUri` for a list | `sourceUri` |
-| Action target kind | Presence of `vocabulary` | `type` (`OntologyClass` or `Value`) |
 | Default term | `default` (`id`, `label`) | `_valueConstraints.defaultValue` (`termUri`, `rdfs:label`) |
 | Selected term in an instance | `id`, `label`, optional `notation` | `@id`, `rdfs:label`, optional `skos:notation` |
 | System that supplied a selected term | `vocabulary.system` | `sourceSystem` beside `@id` |
 | Vocabulary that supplied a selected term | `vocabulary.iri` | `sourceIri` beside `@id` |
 | Release that supplied a selected term | `vocabulary.version` | `version` beside `@id` |
 
-A JSON answer can also carry a term's preferred label under `skos:prefLabel`. No field definition
-permits the property on its answers, so validation refuses it. YAML has no key for it, and writers
-leave it out.
-
-Two JSON settings have no effect in CEDAR, and both forms keep them for stored artifacts. An action
-with `"action": "move"` and its `to` become `action: move` and `to`. The switch
-`_ui.valueRecommendationEnabled` becomes
-[`valueRecommendation`](yaml-spec/field-types/controlled-term-field.md#settings-kept-for-stored-artifacts).
+Both JSON and YAML readers and validation refuse `skos:prefLabel` (`prefLabel`) on an instance answer.
 
 ## Standalone Value Constraints and Bound Fields
 
@@ -478,7 +460,7 @@ A vocabulary term maps to `type: "class"` with `termType: "class"`. JSON keeps
 | Standalone rule keys | Top-level keys (`datatype`, `minLength`, `unit`, `decimalPlaces`, `granularity`, `timezoneEnabled`, etc.) | Identical keys inside `_valueConstraints` | Same key names in both formats. |
 | Composed controlled-term rules | Top-level `values`, optional `exclude`, optional `includeInactive` | `_valueConstraints.values`, optional `exclude`, optional `includeInactive` | YAML `term` maps to JSON `class`. Other operand types retain their names. |
 | Bound field reference | `constraint: { id, version }` (shared rules omitted) | `_valueConstraintRef: { id, version }` plus materialized `_valueConstraints` | The field keeps its own `required`, `recommended`, repetition, and `default`. |
-| Bound controlled-term projection | Omitted in YAML; projected on conversion | Flat rules project into `ontologies`, `branches`, `classes`, and `valueSets: []`; composed rules project into `values` and optional `exclude` | Bound fields never carry `actions`. |
+| Bound controlled-term projection | Omitted in YAML; projected on conversion | Flat rules project into `ontologies`, `branches`, `classes`, and `valueSets: []`; composed rules project into `values` and optional `exclude` | |
 | Embedded reference snapshot | Omitted in YAML; resolved on conversion | `resolved: { includeInactive, values, exclude? }` on every `reference` operand | Expanded recursively on bound-field JSON snapshots (up to depth 32 and 256 distinct references). |
 
 Compare a bound duration field in YAML:
@@ -487,10 +469,10 @@ Compare a bound duration field in YAML:
 type: duration-field
 name: "Procedure duration"
 description: "Time from the start to the end of the procedure."
+modelVersion: 1.7.0
 constraint:
   id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000042"
   version: 1.2.2
-modelVersion: 1.7.0
 ```
 
 with the materialized `_valueConstraintRef` and `_valueConstraints` in JSON Schema:
@@ -530,7 +512,7 @@ declared child directly as a property on the parent object and pairs each level 
 | Declared child answers | `children.<key>` | Direct property `<key>` on the instance or element | Repeating fields and elements are lists/arrays in both formats. |
 | Literal answer | `value`, optional `datatype`, optional `language` | `@value`, optional `@type`, optional `@language` | String for text, numeric, temporal, and duration; native boolean for `xsd:boolean`. |
 | Unanswered field | Omitted except for [cleared Booleans](yaml-spec/field-types/boolean-field.md) and values with a label or notation | `{"@value": null}` (keeping `@type` when typed) or `{}` for IRI fields | Restored from the template or element schema when converting YAML to JSON. |
-| IRI or controlled-term answer | `id`, optional `instanceType`, optional `label`, `notation`, `prefLabel` | `@id`, optional `@type`, optional `rdfs:label`, `skos:notation`, `skos:prefLabel` | `instanceType` states RDF class(es) on resource answers. No field schema can permit `skos:prefLabel` on an answer, so validation refuses `prefLabel` there. |
+| IRI or controlled-term answer | `id`, optional `instanceType`, optional `label`, `notation` | `@id`, optional `@type`, optional `rdfs:label`, `skos:notation` | `instanceType` states distinct RDF class(es) on resource answers. Readers and validation refuse `prefLabel` (`skos:prefLabel`) on an answer. |
 | Fill-time vocabulary provenance | `vocabulary` with `system`, `iri` and `version` (`id`, `effectiveDate`, `declaredVersion`) | `sourceSystem`, `sourceIri` and `version` directly on the IRI value object | Valid only alongside `@id`; unmapped in `@context` and omitted from RDF. See [Controlled-Term Provenance in JSON-LD](json-schema-spec/semantics.md#controlled-term-provenance-in-json-ld). |
 | Nested element occurrence | Entry under `children.<key>` with its own `children` or `type: element-instance` | Object with `@context`, `@id`, optional `@type`, and child properties | Full YAML preserves an empty occurrence's `id`. Compact YAML omits nested IDs. See [Nested Elements](yaml-spec/instances-core.md#nested-elements). |
 | Attribute-value group | `children.<key>`, a mapping of attribute names to answers | Array of attribute names under `<key>`, sibling value objects, and `@context` entries | Both forms keep a named attribute's `propertyIri` when present, even if its answer is empty. See [Attribute-Value Fields](json-schema-spec/rendering.md#attribute-value-fields). |

@@ -20,14 +20,14 @@ Five types are available.
 
 The three types that display something carry it in `content`. What `content` holds depends
 on the type. A `static-rich-text` field stores its formatted text, written as HTML. A
-`static-image` field stores the image's URL. A `static-youtube-video` field stores the
-video's URL. A section or page break takes its heading from `name`.
-Both break types can omit `content`. The libraries preserve a supplied
-content string on either kind of break.
+`static-image` field stores the image's [standalone absolute IRI](../core-structure.md#standalone-absolute-iris).
+A `static-youtube-video` field stores the YouTube video ID (not a full URL). A section or page
+break takes its heading from `name`. Both break types can omit `content`, and writers omit
+empty `content` on every static field.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
-| `content` | string | optional | The formatted text, image URL, or video URL to display. |
+| `content` | string | optional | The formatted text, image IRI, or YouTube video ID to display. Omitted when empty. |
 
 ```yaml
 - key: "intro"
@@ -47,7 +47,7 @@ and start the next page after the video.
 - key: "demonstration"
   type: static-youtube-video
   name: "Demonstration"
-  content: "https://www.youtube.com/embed/EXAMPLE1234"
+  content: "EXAMPLE1234"
 - key: "results"
   type: static-page-break
   name: "Results"

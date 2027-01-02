@@ -66,7 +66,7 @@ attribute-value group has a minimum of zero.
 Only a repeating or inherently multi-valued field takes bounds. Both bounds
 are nonnegative integers and a positive maximum must be at least the minimum.
 Readers treat `maxItems: 0` as unbounded. Writers omit an unbounded maximum
-and always state the minimum, including zero.
+and omit `minItems` when it is zero.
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|

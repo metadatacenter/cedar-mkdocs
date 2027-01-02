@@ -75,10 +75,10 @@ the [terminology sources](controlled-terms.md).
 | Filled answer | `{"@value": "assay"}` | `{"@id": "http://purl.obolibrary.org/obo/OBI_0000070", "rdfs:label": "assay"}` |
 | Empty answer | `{"@value": null}` | `{}` |
 
-The Java reader recognizes a controlled-term field when any of the four grouped source arrays
-is nonempty, when a bound snapshot carries composed `values` or `exclude`, or when the value
-schema declares `@id` without `@value`. This last test preserves the field's kind even if it
-has no sources yet.
+The Java reader recognizes a controlled-term field when any of the three grouped source arrays
+(`ontologies`, `classes`, `branches`) is nonempty, when a bound snapshot carries composed `values`
+or `exclude`, or when the value schema declares `@id` without `@value`. This last test preserves
+the field's kind even if it has no sources yet.
 
 ## Attribute-Value and Static Fields
 
@@ -88,8 +88,8 @@ has no sources yet.
 | `page-break` | Start a new page | Static field |
 | `section-break` | Start a section | Static field |
 | `richtext` | Display formatted text | Static field with HTML in `_ui._content` |
-| `image` | Display an image | Static field with the image URL in `_ui._content` |
-| `youtube` | Embed a video | Static field with the video URL in `_ui._content` |
+| `image` | Display an image | Static field with the image IRI in `_ui._content` |
+| `youtube` | Embed a video | Static field with the YouTube video ID in `_ui._content` |
 
 These fields have no `_valueConstraints`. A static field has no instance value.
 An attribute-value field changes what the enclosing schema allows. Both are described
