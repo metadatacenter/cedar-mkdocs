@@ -10,7 +10,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "docs/yaml-spec"
 INDEX = SPEC / "appendices/key-index.md"
 # Preserved for old artifacts, outside the current authoring vocabulary.
-LEGACY = {"to", "valueRecommendation"}
 # Both libraries share these names with their JSON constraint codecs. Authored YAML
 # nests the corresponding acronym, name, system and IRI under vocabulary.
 JSON_ONLY = {"sourceAcronym", "sourceName", "sourceSystem", "sourceIri"}
@@ -41,7 +40,7 @@ def model_vocabulary(keys, fields):
     ts_types = set(re.findall(r"^\s*\w+: '([^']+)',",
                               (ts / "types/wrapped-types/YamlArtifactType.ts").read_text(), re.M))
     # resolved belongs to a materialized reference snapshot, never to authored YAML.
-    check("TypeScript keys vs index", ts_keys - LEGACY - JSON_ONLY - {"resolved"}, keys)
+    check("TypeScript keys vs index", ts_keys - JSON_ONLY - {"resolved"}, keys)
     check("TypeScript artifact types", ts_types, ARTIFACTS | fields)
 
     constants = dict(re.findall(r'public static final String (\w+) = "([^"]+)";',
@@ -54,7 +53,7 @@ def model_vocabulary(keys, fields):
               "INTERSECTION", "DELETE_ACTION", "MOVE_ACTION"}
     java_keys = {v for k, v in constants.items() if k not in tokens} - java_fields
     java_keys.update(re.findall(r'VALUE_CONSTRAINTS_(?:EXCLUDE|OF) = "([^"]+)";', model.read_text()))
-    check("Java keys vs index", java_keys - LEGACY - JSON_ONLY, keys)
+    check("Java keys vs index", java_keys - JSON_ONLY, keys)
 
 
 def check_entry(entries, kind):

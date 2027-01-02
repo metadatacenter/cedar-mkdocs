@@ -465,6 +465,32 @@ terms that it offers, and an author should not write them.
 
 An entry with `action: move` identifies its term with the same keys as one with `action: delete`.
 
+This stored field carries both settings. Its action recorded that the liver had been moved to the
+first place in the results, which is numbered 0.
+
+```yaml
+- key: "tissue"
+  type: controlled-term-field
+  name: "Tissue"
+  datatype: iri
+  values:
+    - type: ontology
+      vocabulary:
+        acronym: "UBERON"
+        system: "bioportal"
+        name: "Uber-anatomy ontology"
+  actions:
+    - action: move
+      to: 0
+      termIri: "http://purl.obolibrary.org/obo/UBERON_0002107"
+      vocabulary:
+        acronym: "UBERON"
+        system: "bioportal"
+        serviceUri: "https://data.bioontology.org/ontologies/UBERON"
+  configuration:
+    valueRecommendation: true
+```
+
 ## Default Value
 
 A controlled-term default names a term by its IRI and label.
