@@ -39,7 +39,7 @@ structural key can have different meanings depending on its parent.
 | `identifier` | [Core Artifact Structure](../core-structure.md#descriptive-keys) |
 | `includeInactive` | [Controlled Term Field](../field-types/controlled-term-field.md#including-inactive-terms), [Reusable Value Constraints](../value-constraints.md#controlled-term-constraints) |
 | `inputTimeFormat` | [Temporal Field](../field-types/temporal-field.md) |
-| `instanceType` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md), [Instances: Core Structure](../instances-core.md#instance-types) |
+| `instanceType` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md), [Fields: Core Structure](../fields-core.md#answer-type), [Instances: Core Structure](../instances-core.md#instance-types) |
 | `iri` | [Vocabulary](../field-types/controlled-term-field.md#identifying-a-vocabulary), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `isBasedOn` | [Instances: Core Structure](../instances-core.md) |
 | `key` | [Templates: Core Structure](../templates-core.md), [Reserved Child Keys](../templates-core.md#reserved-child-keys), [Fields: Core Structure](../fields-core.md) |

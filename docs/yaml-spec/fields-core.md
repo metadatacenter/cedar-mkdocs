@@ -150,6 +150,78 @@ default: "Study register"
 hidden: true
 ```
 
+## Answer Type
+
+A field can say what kind of thing its answers are. A field that asks for an investigator can
+state that each answer is a person, by naming a class from a shared vocabulary. A program that
+reads the metadata can then treat the answers as people without interpreting the field's name.
+
+The key is `instanceType`, which a [template](templates-core.md#instance-type) and an
+[element](elements-core.md#instance-type) use for the classes of their instances. On a field it
+lists the classes of an answer. It sits among the field's own keys and outside `configuration`,
+so the class stays with the field wherever the field is reused.
+
+```yaml
+- key: "investigator"
+  type: link-field
+  name: "Investigator"
+  instanceType: "https://schema.org/Person"
+```
+
+| Key | Value | Presence | Meaning |
+|-----|-------|----------|---------|
+| `instanceType` | [standalone absolute IRI](core-structure.md#standalone-absolute-iris), or a nonempty sequence of distinct ones | optional | The classes that an answer to the field may state. |
+
+An answer can state its class, and stating it is optional. How the answer states it depends on
+whether the answer is a resource or text. A link, an external identifier or a controlled term
+identifies a resource with `id`, and the class sits beside it under `instanceType`.
+
+```yaml
+investigator:
+  instanceType: "https://schema.org/Person"
+  id: "https://example.org/people/1"
+  label: "Ada Smith"
+```
+
+Text is a literal, and RDF gives a literal a datatype where it gives a resource a class. A field
+that collects text names its class with the same key. This field states that each answer is a
+tissue.
+
+```yaml
+- key: "tissue"
+  type: text-field
+  name: "Tissue"
+  instanceType: "http://purl.obolibrary.org/obo/UBERON_0000479"
+```
+
+An answer to it carries the class under `datatype`, the key that types a literal.
+
+```yaml
+tissue:
+  datatype: "http://purl.obolibrary.org/obo/UBERON_0000479"
+  value: "liver"
+```
+
+Validation compares the class that an answer states with the classes that its field names, and
+it refuses an answer that states any other. A text answer to such a field states one of the
+field's classes or no datatype at all. When a field names several classes, an answer states any
+one of them, and a resource can state several as a list. CEDAR does not check that the answer
+belongs to the class. The class describes the answers and does not limit them. A field limits
+its answers with `values` and its other constraints.
+
+The field types whose answers are text or a resource take the key. They are the text, text area,
+email and phone number fields, the four fields that offer literal choices, the link field, the
+external authority fields and the controlled-term field. An answer to a numeric, temporal,
+duration or Boolean field already states the field's XSD datatype, so those fields cannot name a
+class. A static field collects no answer, and the author of an instance names each attribute of
+an attribute-value group.
+
+An unanswered field states no class. An instance in YAML
+[leaves the field out](instances-core.md#unanswered-fields), and the field definition continues
+to name the class. In the [RDF reading](rdf-mapping.md) of an instance, the class of a resource
+becomes an `rdf:type` statement about that resource, and the class of a text answer becomes the
+datatype of its literal.
+
 ## Semantic Labels
 
 Any field may carry semantic labels, independent of its type:

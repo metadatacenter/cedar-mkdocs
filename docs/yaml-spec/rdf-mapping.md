@@ -9,6 +9,7 @@ Two keys carry the semantics that make this possible.
 
 - **`instanceType`** on a template or element lists the permitted classes. On an instance
   or element occurrence it states the actual classes, each giving an `rdf:type` triple.
+  A field can list the [classes of its answers](fields-core.md#answer-type) with the same key.
 - **`propertyIri`** in a child's `configuration` supplies the predicate linking
   the parent to the answer or element. Each [named attribute](field-types/attribute-value-field.md#in-an-instance)
   supplies its own predicate. Static fields contribute no answers.

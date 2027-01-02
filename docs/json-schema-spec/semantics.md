@@ -146,6 +146,37 @@ first alternative. Without a restriction both enumerations are omitted.
 A restriction on the permitted types applies when `@type` is present. The writer requires
 `@context` and `@id` on an occurrence and leaves `@type` optional.
 
+### Answer Types
+
+A field schema can restrict the `@type` of its answers in the same way, which lets a field say
+what kind of thing each answer is. Its `properties` → `@type` takes the `oneOf` form shown for a
+template, with the permitted IRIs in both enumerations. The
+[YAML form](../yaml-spec/fields-core.md#answer-type) writes the list as the field's `instanceType`.
+
+The meaning of the IRI follows from the answer. On an [IRI value](structure.md#iri-values) it is
+the class of the resource that `@id` identifies.
+
+```json
+{
+  "@id": "https://example.org/people/1",
+  "rdfs:label": "Ada Smith",
+  "@type": "https://schema.org/Person"
+}
+```
+
+On a [literal](structure.md#literal-values), JSON-LD reads `@type` as the datatype, so the class
+stands where a datatype such as `xsd:string` would.
+
+```json
+{ "@value": "liver", "@type": "http://purl.obolibrary.org/obo/UBERON_0000479" }
+```
+
+The restriction applies when `@type` is present, and an answer can leave `@type` out. An editor
+can also write the field's class on an answer slot that nobody has filled. An IRI field then
+holds `{"@type": "https://schema.org/Person"}`, and a literal field holds `"@value": null` beside
+the class. Numeric, temporal, duration and Boolean fields require their XSD datatype in `@type`,
+so their schemas take no such restriction.
+
 ## Additional Artifact Metadata
 
 In some cases, users need to attach additional metadata to their artifacts. Examples

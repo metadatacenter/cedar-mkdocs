@@ -82,6 +82,10 @@ one class or a nonempty sequence of distinct classes. The keys `datatype` and
 literal can have a `language`. Use `datatype: iri` only in a field or constraint
 definition.
 
+A field definition can [name the classes of its answers](fields-core.md#answer-type). A resource
+then states one of those classes under `instanceType`, and a text answer carries its class under
+`datatype`.
+
 A controlled-term answer can also carry `notation`, the term's short code or accession within its
 vocabulary.
 
@@ -174,9 +178,15 @@ children:
 ## Unanswered Fields
 
 Both full and compact YAML omit a template-defined field with no value,
-identifier, label or notation. A datatype alone cannot keep the entry.
+identifier, label or notation. A datatype or a class alone cannot keep the entry,
+because each describes an answer and the field has none.
 Omit `children` when it has no entries. Readers refuse `{}`, `[]` and
 an ordinary `value: null` as placeholders.
+
+A stored record can hold a class with no answer. An earlier CEDAR editor wrote the
+[class that a field names for its answers](fields-core.md#answer-type) on every answer slot of a
+form, including the slots that nobody filled. YAML leaves such an entry out, and the field
+definition continues to name the class.
 
 Some entries still carry information when the answer is empty.
 
@@ -360,12 +370,14 @@ can still have the wrong keys for its field or an invalid value, and validation 
 | `{value: "https://example.org/1"}` for a link field | The field takes an `id`. |
 | `{id: "https://example.org/1"}` for a text field | The field takes a `value`. |
 | `{id: "people/1"}` | An identifier must be an absolute IRI. |
+| `{id: "https://example.org/people/1", instanceType: "https://schema.org/Place"}` for a field whose `instanceType` is `https://schema.org/Person` | The answer states a class that its field does not name. |
 | `{value: "blue", label: "Blue"}` | A literal has no label. |
 | `{label: "eyelid disease"}` for a controlled-term field | A label needs the `id` of its term. |
 | `{value: "Titre", language: "in French"}` | The text is not a language tag. |
 
 A text field and a named attribute have no datatype of their own, so validation accepts any
-datatype there that is an absolute IRI.
+datatype there that is an absolute IRI. A text field that
+[names classes for its answers](fields-core.md#answer-type) accepts only those classes.
 
 A malformed typed value can prevent a save. An unanswered required field
 or a well-formed number outside its declared range produces a warning on

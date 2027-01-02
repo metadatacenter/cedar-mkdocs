@@ -141,7 +141,7 @@ where the same rule applies.
 | Key | What the IRI identifies |
 |-----|-------------------------|
 | `propertyIri` | The property that a child or a [named attribute](field-types/attribute-value-field.md#in-an-instance) maps to. |
-| `instanceType` | A class that a template or an element permits, or that an instance, an element or an answer states. |
+| `instanceType` | A class that a template, an element or a [field](fields-core.md#answer-type) permits, or that an instance, an element or an answer states. |
 | `termIri` | A single term. |
 | `termBaseIri` | The term at the root of a branch. |
 | `id` under `default` | The default term of a controlled-term field. |
@@ -156,7 +156,7 @@ validated. CEDAR does not expand a prefix that it recognizes, because the artifa
 what the prefix means.
 
 The `id` of an answer is the value that someone entered or selected, and it can be any absolute
-IRI. A `datatype` takes one of the [names that CEDAR defines](appendices/controlled-vocabularies.md),
+IRI. In a definition, a `datatype` takes one of the [names that CEDAR defines](appendices/controlled-vocabularies.md),
 such as `xsd:date`.
 
 ## Field Types

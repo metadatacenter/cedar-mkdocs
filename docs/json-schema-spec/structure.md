@@ -165,7 +165,9 @@ null `@id` is invalid.
 On a populated answer, `@id` names the resource and must be an absolute IRI.
 If present, `@type` names a class and must be a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris), even on
 a field with no answer yet. Supply multiple distinct class IRIs only when the
-field schema accepts an array. The spelling `"@type": "@id"` belongs in a
+field schema accepts an array. A field schema can
+[restrict the classes](semantics.md#answer-types) that an answer states.
+The spelling `"@type": "@id"` belongs in a
 [context definition](members.md#instance-contexts). It is invalid on an answer.
 
 Vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`) requires

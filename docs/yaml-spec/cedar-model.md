@@ -28,6 +28,10 @@ a required format, a fixed list of options, a default. Those rules can live inli
 field, or the field can bind to a published [value constraint](value-constraints.md) shared
 across templates. A field can also be marked as required, or as recommended but not mandatory.
 
+A field can also say what kind of thing its answers are, by naming a class from a shared
+vocabulary. A field that asks for a tissue can state that each answer is a tissue, and a program
+that reads the metadata can rely on that statement without interpreting the field's name.
+
 ## Elements
 
 An element is a named group of elements and fields. It packages a recurring cluster

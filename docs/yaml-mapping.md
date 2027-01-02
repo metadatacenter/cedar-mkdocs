@@ -208,7 +208,7 @@ definition. See [Artifact Structure](json-schema-spec/structure.md) and
 | `children` (each with `key`) | `properties.<key>` and `_ui.order` | `_ui.order` records display order; `properties` holds each child schema by key. |
 | `header` | `_ui.header` | Optional form header on a template or element. |
 | `footer` | `_ui.footer` | Optional form footer on a template or element. |
-| `instanceType` | `properties.@type` | Permitted RDF classes, encoded as a `oneOf` with `enum` on templates and elements. See [Instance Types](json-schema-spec/semantics.md#instance-types). |
+| `instanceType` | `properties.@type` | Permitted RDF classes, encoded as a `oneOf` with `enum`. A template or an element lists the classes of its instances, and a field lists the [classes of its answers](yaml-spec/fields-core.md#answer-type). See [Instance Types](json-schema-spec/semantics.md#instance-types). |
 | `prefLabel` | `skos:prefLabel` | Preferred semantic label on a field, element, or standalone value constraint. |
 | `altLabels` | `skos:altLabel` | Alternate semantic labels on a field, element, or standalone value constraint. |
 | `configuration.propertyIri` | `properties.@context.properties.<key>.enum` | A single-entry `enum` binds the key to a [standalone absolute IRI](yaml-spec/core-structure.md#standalone-absolute-iris). [Full YAML](yaml-spec/templates-core.md#child-property-bindings) requires the binding on ordinary child fields and elements. See [Property Mappings](json-schema-spec/semantics.md#property-mappings). |
