@@ -105,7 +105,7 @@ takes in the RDF reading of an instance; see [Mapping to RDF](rdf-mapping.md).
 
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
-| `propertyIri` | absolute IRI | conditional | Required in [full YAML](templates-core.md#child-property-bindings) for each input field except an attribute-value group. Refused on a static field. |
+| `propertyIri` | [standalone absolute IRI](core-structure.md#standalone-absolute-iris) | conditional | Required in [full YAML](templates-core.md#child-property-bindings) for each input field except an attribute-value group. Refused on a static field. |
 
 ### Presentation
 

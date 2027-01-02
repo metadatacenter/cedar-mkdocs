@@ -29,7 +29,7 @@ element has its own sequence.
 
 The `key` locates a child within its parent. The `propertyIri` gives that
 relationship a meaning outside the form. In full YAML, give each child
-element and input field an absolute IRI at `configuration.propertyIri`.
+element and input field a [standalone absolute IRI](core-structure.md#standalone-absolute-iris) at `configuration.propertyIri`.
 The rule applies at every depth, including inside a repeating element.
 
 Two kinds of field are exceptions. A static field has no answer to bind, so it

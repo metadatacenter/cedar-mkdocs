@@ -601,7 +601,7 @@ string `"0904"`, preserving the leading zero. The organization is a resource
 identified by `https://example.org/org/7`. The [YAML representation](../yaml-spec/annotations.md)
 uses the same two property IRIs.
 
-Each annotation key must be a standalone absolute IRI accepted by CEDAR, independent
+Each annotation key must be a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris), independent
 of any prefixes declared in the context. Its value is a single object containing
 either a string `@value` or an absolute IRI in `@id`.
 
@@ -905,7 +905,7 @@ mapping in another occurrence.
 | Metadata on a literal | A literal cannot be the subject of a triple. A populated `rdfs:label` prevents conversion even where the field schema permits it. A null literal may retain only `@type` or `@language` alongside `@value`. |
 | Invalid datatype | A literal can have at most one datatype. |
 | Invalid language | A language tag such as `fr-CA` applies only to a string without an explicit datatype. An untagged string omits `@language`. A null tag on a populated string is invalid. |
-| Invalid annotation | The containing object needs its own `@nest` mapping. Each annotation key must be a standalone absolute IRI accepted by CEDAR. |
+| Invalid annotation | The containing object needs its own `@nest` mapping. Each annotation key must be a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris). |
 | Unsupported JSON-LD construct | The converter rejects `@index`, text direction (`@direction`), and JSON literals (`@json`). |
 | Named graph | N-Quads preserves graph names. Turtle cannot represent them. |
 

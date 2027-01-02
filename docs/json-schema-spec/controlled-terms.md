@@ -8,7 +8,8 @@ applies exclusions to the result. To share the same rules across fields, bind a
 A controlled-term field uses `"_ui": {"inputType": "textfield"}` and the
 [IRI value schema](structure.md#iri-values). Each source is an object in an array
 under `_valueConstraints`. The following table lists the keys the Java reader expects
-on each entry. Every `uri` is an absolute IRI.
+on each entry. Every `uri` is an absolute IRI. Under `classes` and `branches` it identifies a term,
+so it must be a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris).
 
 | Array | Required entry keys | What `uri` identifies |
 | --- | --- | --- |
@@ -205,7 +206,7 @@ assay. Compare the
 | Key | Meaning |
 | --- | --- |
 | `action` | `delete`, which excludes the named term. |
-| `termUri` | Absolute IRI of the individual term. |
+| `termUri` | [Standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris) of the individual term. |
 | `type` | `OntologyClass` for an ontology term or `Value` for a local term. |
 | `source`, `sourceUri` | Source acronym and address. Include both for validation even though the Java JSON reader accepts omissions. |
 
@@ -217,7 +218,8 @@ excluded IRI at most once.
 ## Default Term
 
 For the Assay Type field with two explicit classes, the default can be the imaging
-assay. A controlled-term default contains `termUri` and a nonempty `rdfs:label`.
+assay. A controlled-term default contains a nonempty `rdfs:label` and a `termUri`
+that is a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris).
 
 ```json
 {

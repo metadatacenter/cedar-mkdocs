@@ -109,8 +109,8 @@ description and language, along with any alternate ways of asking the same quest
 **Version** tabs show its identifier, dates and history.
 
 The **Annotations** tab records facts about the field itself. Each
-[annotation key](../yaml-spec/annotations.md) must be a standalone absolute IRI
-accepted by CEDAR. For example, use `https://example.org/review` as the key and
+[annotation key](../yaml-spec/annotations.md) must be a
+[standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris). For example, use `https://example.org/review` as the key and
 `Checked` as the text value. To link to a protocol, use `https://example.org/protocol`
 as the key and the protocol's own IRI as the value.
 

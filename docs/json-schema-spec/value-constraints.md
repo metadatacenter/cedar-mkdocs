@@ -325,7 +325,7 @@ artifact identity, provenance, versioning, annotations, and `_valueConstraints`:
 | Provenance *(required)* | `pav:createdOn`, `pav:createdBy`, `pav:lastUpdatedOn`, `oslc:modifiedBy` | Same provenance properties as other schema artifacts. |
 | Rules *(required)* | `_valueConstraints` | Closed object beginning with `datatype`. |
 | Optional metadata | `schema:identifier`, `skos:prefLabel`, `skos:altLabel`, `pav:version`, `bibo:status`, `pav:previousVersion`, `pav:derivedFrom` | Standalone readers default `pav:version` (`major.minor.patch`) to `"0.0.1"` and `bibo:status` (`"bibo:draft"` or `"bibo:published"`) to `"bibo:draft"`. |
-| Optional [annotations](semantics.md#annotations) | `_annotations` | Each key must be a standalone absolute IRI accepted by CEDAR. Its value is an object with just `@value` for text or `@id` for an absolute IRI. |
+| Optional [annotations](semantics.md#annotations) | `_annotations` | Each key must be a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris). Its value is an object with just `@value` for text or `@id` for an absolute IRI. |
 
 Because a standalone value constraint is not a JSON Schema and carries no form layout, it omits
 JSON Schema keys (`$schema`, `type`, `title`, `description`, `properties`, `required`,

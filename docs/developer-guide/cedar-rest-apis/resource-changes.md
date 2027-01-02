@@ -49,7 +49,7 @@ The open-state body is separate from the name/description body; mixing them is r
 
 The DOI route takes a request body with one member, `doi`. In the stored artifact,
 each [annotation key](../../json-schema-spec/semantics.md#annotations) must be a
-standalone absolute IRI accepted by CEDAR. The DOI property is `https://datacite.com/doi`.
+[standalone absolute IRI](../../yaml-spec/core-structure.md#standalone-absolute-iris). The DOI property is `https://datacite.com/doi`.
 Its value is a link (`@id`). An annotation with a text value uses `@value`.
 This excerpt shows the annotation and its mapping in the artifact.
 

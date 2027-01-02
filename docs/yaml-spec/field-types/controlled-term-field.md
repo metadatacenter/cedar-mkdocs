@@ -16,7 +16,7 @@ to standalone value constraints rather than inline fields.
 An inline field needs at least one entry in `values`. A reader accepts a field that has none, so that
 its author can add one, but validation refuses to store it. An empty sequence is refused on reading.
 
-An entry with `type: term` offers a single term. It has an absolute `termIri` and a `termLabel`, and
+An entry with `type: term` offers a single term. It has a `termIri` and a `termLabel`, and
 it takes one of two forms.
 
 - A **vocabulary term** has a `vocabulary`. CEDAR checks the term against the vocabulary that the
@@ -99,7 +99,7 @@ branch of Uberon, so the value must be an organ.
 | Key | Value | Meaning |
 |-----|-------|---------|
 | `type` | `branch` | The source is a branch rooted at a term. |
-| `termBaseIri` | IRI | The branch root term's identifier. |
+| `termBaseIri` | [standalone absolute IRI](../core-structure.md#standalone-absolute-iris) | The branch root term's identifier. |
 | `termBaseLabel` | string | The branch root term's label, e.g. organ. |
 | `vocabulary` | mapping | [Identifies the ontology](#identifying-a-vocabulary) that contains the branch. |
 | `termMaxDepth` | nonnegative integer | Levels below the root. Omission or `0` means unlimited. |
@@ -162,7 +162,7 @@ it matches the preferred label.
 | Key | Value | Meaning |
 |-----|-------|---------|
 | `type` | `term` | The source is one term. |
-| `termIri` | IRI | The term's identifier. |
+| `termIri` | [standalone absolute IRI](../core-structure.md#standalone-absolute-iris) | The term's identifier. |
 | `termLabel` | string | The preferred label from the list or vocabulary. |
 | `source` | string | Who supplied a listed answer, as nonblank text. |
 | `vocabulary` | mapping | [Identifies the vocabulary](#identifying-a-vocabulary) of a vocabulary term. |
@@ -400,7 +400,7 @@ removes a term from it. `actions` is a field-level sequence, a sibling of `value
 | Key | Value | Presence | Meaning |
 |-----|-------|----------|---------|
 | `action` | `delete` | required | Remove the term. |
-| `termIri` | IRI | required | The affected term. |
+| `termIri` | [standalone absolute IRI](../core-structure.md#standalone-absolute-iris) | required | The affected term. |
 | `vocabulary` | mapping | vocabulary action | [Identifies the vocabulary](#identifying-a-vocabulary) with `acronym`, `system` and `serviceUri`. |
 | `source` | string | optional for a list | Provenance of a listed answer. Defaults to `CEDAR`. |
 | `sourceServiceUri` | URI | listed answer action | Service address retained on the action. |
@@ -459,7 +459,7 @@ A controlled-term default names a term by its IRI and label.
 
 | Key | Value | Meaning |
 |-----|-------|---------|
-| `id` | IRI | The default term's IRI. |
+| `id` | [standalone absolute IRI](../core-structure.md#standalone-absolute-iris) | The default term's IRI. |
 | `label` | string | The default term's label. |
 
 ```yaml

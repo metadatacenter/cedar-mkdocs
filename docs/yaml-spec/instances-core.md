@@ -290,7 +290,8 @@ keys are the [names of its attributes](field-types/attribute-value-field.md#rese
 
 An instance can state the classes it is an instance of, its RDF types. They sit under
 `instanceType`, the same key a template uses for its permitted classes. One class is
-written as a string and several as a list, and each must be an absolute IRI.
+written as a string and several as a list, and each must be a
+[standalone absolute IRI](core-structure.md#standalone-absolute-iris).
 
 ```yaml
 type: instance

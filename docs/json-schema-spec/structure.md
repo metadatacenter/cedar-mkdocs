@@ -163,7 +163,7 @@ for a complete template instance example.
 Use `{}` for an unanswered IRI field. Its value schema omits `required`. An answer with a
 null `@id` is invalid.
 On a populated answer, `@id` names the resource and must be an absolute IRI.
-If present, `@type` names a class and must also be an absolute IRI, even on
+If present, `@type` names a class and must be a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris), even on
 a field with no answer yet. Supply multiple distinct class IRIs only when the
 field schema accepts an array. The spelling `"@type": "@id"` belongs in a
 [context definition](members.md#instance-contexts). It is invalid on an answer.
@@ -261,7 +261,7 @@ to which they conform. Template instances must also include provenance fields.
 In the [Study template](examples/study.json), `properties` contains a schema for each of
 the required keys below, plus optional definitions for `@type`, `pav:derivedFrom`, and
 `_annotations`. Within an instance's [`_annotations`](semantics.md#annotations),
-each key must be a standalone absolute IRI accepted by CEDAR. The corresponding
+each key must be a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris). The corresponding
 value gives text with `@value` or an absolute IRI with `@id`.
 
 ```json

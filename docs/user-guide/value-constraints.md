@@ -50,7 +50,7 @@ setting that needs attention. Warnings appear separately and do not block saving
 a different constraint type after entering rules, CEDAR asks before clearing what you have entered.
 
 The **Annotations** tab records facts about the constraint. Each annotation key must
-be a standalone absolute IRI accepted by CEDAR. The value can be text or an absolute
+be a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris). The value can be text or an absolute
 IRI. For example, to say which protocol specifies the accession code format, use
 `https://example.org/protocol` as the key and `https://example.org/protocols/SP`
 as the value. The [YAML example](../yaml-spec/value-constraints.md) shows how CEDAR

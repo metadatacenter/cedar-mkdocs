@@ -66,8 +66,8 @@ parent display overrides belong to the template or element that places it.
 Those placement controls therefore appear in CED, not in CEFD.
 
 An [annotation](../json-schema-spec/semantics.md#annotations) describes the field
-wherever it is used. Each annotation key must be a standalone absolute IRI
-accepted by CEDAR. For example, the key `https://example.org/review` can take
+wherever it is used. Each annotation key must be a
+[standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris). For example, the key `https://example.org/review` can take
 the text value `Checked`. An annotation that links to a resource takes its
 absolute IRI as the value.
 

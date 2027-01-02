@@ -75,8 +75,8 @@ Not every identifier in a document names a top-level CEDAR resource:
 |---|---|
 | A controlled-term value | The selected term’s IRI. Its label is display text, not its identity. |
 | An external-authority value | A record named by an ORCID, ROR, DOI, or another supported external identifier. |
-| A property IRI in `@context` | The meaning of a field or attribute in the linked-data representation. It is distinct from the field definition's own `@id`. |
-| An [annotation key](../json-schema-spec/semantics.md#annotations) | A property of the artifact itself. Each key must be a standalone absolute IRI accepted by CEDAR. |
+| A property IRI in `@context` | The meaning of a field or attribute in the linked-data representation. It is a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris), distinct from the field definition's own `@id`. |
+| An [annotation key](../json-schema-spec/semantics.md#annotations) | A property of the artifact itself. Each key must be a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris). |
 | An IRI in an annotation value | The resource the annotation links to. An annotation can also have a text value. |
 | An element occurrence's `@id` | A particular group of answers within an instance. Server-assigned identifiers commonly use `template-element-instances/<uuid>`. |
 | A provenance user IRI | The user who created or modified the artifact, commonly under `https://metadatacenter.org/users/<uuid>`. |

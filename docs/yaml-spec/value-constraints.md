@@ -52,8 +52,8 @@ A few envelope rules distinguish value constraints from templates, elements, and
   new version of a constraint has a new `id`. Minimal YAML omits it before repository assignment.
 - **Lifecycle defaults (`version`, `status`):** When omitted on a standalone YAML document,
   readers default to `0.0.1` and `draft`.
-- Each key under [`annotations`](annotations.md) must be a standalone absolute IRI
-  accepted by CEDAR. Its value contains either `value` for text or `id` for an
+- Each key under [`annotations`](annotations.md) must be a
+  [standalone absolute IRI](core-structure.md#standalone-absolute-iris). Its value contains either `value` for text or `id` for an
   absolute IRI, as in the protocol link above.
 
 ### What Belongs on the Field Instead
@@ -252,13 +252,13 @@ each kind takes the following keys.
 | `ontology` | `vocabulary` | required | Identifies the ontology. |
 | `ontology` | `termCount` | optional | Number of terms, as a nonnegative integer. |
 | `ontology` | `links` | optional | Links to a landing page and an icon. |
-| `branch` | `termBaseIri` | required | The IRI of the term at the root of the branch. |
+| `branch` | `termBaseIri` | required | The [standalone absolute IRI](core-structure.md#standalone-absolute-iris) of the term at the root of the branch. |
 | `branch` | `termBaseLabel` | required | The label of that term. |
 | `branch` | `vocabulary` | required | Identifies the ontology that contains the branch. |
 | `branch` | `termMaxDepth` | optional | Levels below the root, as a nonnegative integer. Omission or `0` means unlimited. |
 | `branch` | `operator` | optional | The [scope of the branch](field-types/controlled-term-field.md#a-branch-of-an-ontology): `is-a`, `descendant-of` or `descendant-leaf`. |
 | `branch` | `links` | optional | Links to a landing page and an icon. |
-| `term` | `termIri` | required | The term's IRI. |
+| `term` | `termIri` | required | The term's [standalone absolute IRI](core-structure.md#standalone-absolute-iris). |
 | `term` | `termLabel` | required | The term's preferred label. |
 | `term` | `source` | optional | Who supplied a listed answer. Refused beside `vocabulary`. |
 | `term` | `vocabulary` | optional | Identifies the vocabulary in which CEDAR verifies the term. Without it, the term is a listed answer. |

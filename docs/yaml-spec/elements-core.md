@@ -65,14 +65,14 @@ bounds on a single element.
 
 ### Property Binding
 
-A nested element requires an absolute `configuration.propertyIri` in
+A nested element requires `configuration.propertyIri` in
 [full YAML](templates-core.md#child-property-bindings). It supplies the
 predicate that links the parent to each occurrence in [RDF](rdf-mapping.md).
 A standalone element has no parent and carries no `configuration` of its own.
 
 | Key | Value | Meaning |
 |-----|-------|---------|
-| `propertyIri` | IRI | The property the element binds to in an instance. |
+| `propertyIri` | [standalone absolute IRI](core-structure.md#standalone-absolute-iris) | The property the element binds to in an instance. |
 
 ### Presentation
 

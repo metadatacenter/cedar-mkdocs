@@ -97,7 +97,8 @@ property relating a study to its principal investigators.
 }
 ```
 
-Each child mapping uses a single-entry `enum` with an absolute property IRI. The writer
+Each child mapping uses a single-entry `enum` whose property IRI is a
+[standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris). The writer
 adds the mapped ordinary child keys to the context's own `required` array. The instance
 therefore contains the following assignments alongside the standard context entries.
 
@@ -119,7 +120,7 @@ label changed.
 ## Instance Types
 
 Template and element instances can also contain an optional `@type` field, which can
-contain one or more IRIs that provide type information for the associated instance.
+contain one or more [standalone absolute IRIs](../yaml-spec/core-structure.md#standalone-absolute-iris) that provide type information for the associated instance.
 For example, the Study template has type `https://schema.metadatacenter.org/core/Template`.
 Its instances can have type `https://example.org/Study`.
 
@@ -156,7 +157,7 @@ identifier of the organization responsible for the artifact.
 An annotation records a fact about the object that carries it. A template, element,
 field, standalone [value constraint](value-constraints.md#standalone-value-constraint-artifacts),
 template instance, or element instance can carry an `_annotations` object.
-Each annotation key must be a **standalone absolute IRI accepted by CEDAR**.
+Each annotation key must be a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris).
 It identifies the property in full, independently of the prefixes in `@context`.
 
 The following excerpt records a protocol number as text and links to the

@@ -33,7 +33,7 @@ serialized output.
 
 The object follows CEDAR's
 [JSON Schema value-constraint specification](../json-schema-spec/value-constraints.md#standalone-value-constraint-artifacts).
-Each key in `_annotations` must be a standalone absolute IRI accepted by CEDAR.
+Each key in `_annotations` must be a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris).
 The value contains either `@value` for text or `@id` for an absolute IRI.
 An annotated constraint includes `"_annotations": "@nest"` in its `@context`.
 

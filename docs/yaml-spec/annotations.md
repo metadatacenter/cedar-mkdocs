@@ -2,7 +2,7 @@
 
 An annotation records an extra fact about an artifact. A lab might record a protocol
 number and link to the organization that issued it. Each key under `annotations` must
-be a **standalone absolute IRI accepted by CEDAR**. It identifies the property in
+be a [standalone absolute IRI](core-structure.md#standalone-absolute-iris). It identifies the property in
 full, independently of any base address or prefix definitions.
 
 ```yaml
@@ -21,9 +21,7 @@ Each property takes a mapping with exactly one of the following entries.
 | `id` | absolute IRI | A link. Here the IRI identifies the organization. |
 
 In the second entry, `https://example.org/organization` identifies the relationship
-and `https://example.org/org/7` identifies its target. A full HTTP or
-HTTPS IRI with a host name is a convenient choice for a key. CEDAR also accepts
-keys such as `urn:example:review`.
+and `https://example.org/org/7` identifies its target.
 
 Use `annotations` on any CEDAR artifact: a template, element definition, field,
 standalone [value constraint](value-constraints.md), template instance, or element

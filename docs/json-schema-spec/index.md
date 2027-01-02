@@ -112,7 +112,7 @@ then validate the instance against the template that it names.
 | Template field | A specification for an atomic piece of metadata or a static part of the form. |
 | Value constraint | A standalone, versioned rule definition (`https://schema.metadatacenter.org/core/ValueConstraint`) that compatible fields can bind to at an exact published revision. |
 | Template instance | Metadata recorded for a particular resource using a template. |
-| Annotation | A fact about an artifact. Each annotation key must be a standalone absolute IRI accepted by CEDAR. Its value is text or an absolute IRI. |
+| Annotation | A fact about an artifact. Each annotation key must be a [standalone absolute IRI](../yaml-spec/core-structure.md#standalone-absolute-iris). Its value is text or an absolute IRI. |
 | URI | Uniform Resource Identifier. JSON Schema uses the format name `uri`. |
 | IRI | Internationalized Resource Identifier. CEDAR uses IRIs for artifacts, properties, classes, and other resources. |
 

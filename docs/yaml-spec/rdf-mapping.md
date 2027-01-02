@@ -18,12 +18,12 @@ controlled term or link contributes its IRI, a plain or typed value contributes 
 nested element contributes a linked resource with its own type and its own triples.
 
 An [annotation](annotations.md) supplies its own predicate. Each annotation key
-must be a standalone absolute IRI accepted by CEDAR. A text value (`value`)
+must be a [standalone absolute IRI](core-structure.md#standalone-absolute-iris). A text value (`value`)
 becomes a literal, and an IRI value (`id`) becomes a link. The
 [study example](../cedar-model/rdf-serialization.md#annotations-on-a-record)
 shows both kinds of statement about a record.
 
-Use absolute IRIs for classes and properties. The
+Classes and properties are [standalone absolute IRIs](core-structure.md#standalone-absolute-iris) as well. The
 mapping is only as useful as the terms chosen. They should be real, resolvable classes and
 properties from shared vocabularies, whether general (such as `schema.org`) or domain-specific
 (such as an OBO ontology), so the resulting graph joins other data that uses the same terms.

@@ -178,7 +178,7 @@ see [Core Artifact Structure](yaml-spec/core-structure.md) and
 | `createdOn` | `pav:createdOn` | Creation ISO-8601 timestamp, or `null` in JSON when unassigned. |
 | `modifiedBy` | `oslc:modifiedBy` | Last modifier user IRI, or `null` in JSON when unassigned. |
 | `modifiedOn` | `pav:lastUpdatedOn` | Last modification ISO-8601 timestamp, or `null` in JSON when unassigned. |
-| `annotations` | `_annotations` | On definitions, template instances, and [element occurrences](yaml-spec/annotations.md#element-occurrences) (including standalone element instances). Each annotation key is a standalone absolute IRI. |
+| `annotations` | `_annotations` | On definitions, template instances, and [element occurrences](yaml-spec/annotations.md#element-occurrences) (including standalone element instances). Each annotation key is a [standalone absolute IRI](yaml-spec/core-structure.md#standalone-absolute-iris). |
 
 The [YAML](yaml-spec/annotations.md) and [JSON](json-schema-spec/semantics.md#annotations)
 examples use the same property IRIs for both annotations. The protocol number
@@ -211,7 +211,7 @@ definition. See [Artifact Structure](json-schema-spec/structure.md) and
 | `instanceType` | `properties.@type` | Permitted RDF classes, encoded as a `oneOf` with `enum` on templates and elements. See [Instance Types](json-schema-spec/semantics.md#instance-types). |
 | `prefLabel` | `skos:prefLabel` | Preferred semantic label on a field, element, or standalone value constraint. |
 | `altLabels` | `skos:altLabel` | Alternate semantic labels on a field, element, or standalone value constraint. |
-| `configuration.propertyIri` | `properties.@context.properties.<key>.enum` | A single-entry `enum` binds the key to an absolute IRI. [Full YAML](yaml-spec/templates-core.md#child-property-bindings) requires the binding on ordinary child fields and elements. See [Property Mappings](json-schema-spec/semantics.md#property-mappings). |
+| `configuration.propertyIri` | `properties.@context.properties.<key>.enum` | A single-entry `enum` binds the key to a [standalone absolute IRI](yaml-spec/core-structure.md#standalone-absolute-iris). [Full YAML](yaml-spec/templates-core.md#child-property-bindings) requires the binding on ordinary child fields and elements. See [Property Mappings](json-schema-spec/semantics.md#property-mappings). |
 | `configuration.overrideLabel` | Parent `_ui.propertyLabels.<key>` | Parent-specific display label for the child. |
 | `configuration.overrideDescription` | Parent `_ui.propertyDescriptions.<key>` | Parent-specific display description for the child. |
 | `configuration.multiple` | Array wrapper (`"type": "array"`, child under `items`) | Omitted in YAML on inherently multi-valued fields (checkbox, multi-select list, attribute-value). |

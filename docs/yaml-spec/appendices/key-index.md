@@ -10,7 +10,7 @@ structural key can have different meanings depending on its parent.
 | `action` | [Controlled Term Field](../field-types/controlled-term-field.md#actions) |
 | `actions` | [Controlled Term Field](../field-types/controlled-term-field.md#actions) |
 | `altLabels` | [Fields](../fields-core.md#semantic-labels), [Elements](../elements-core.md), [Reusable Value Constraints](../value-constraints.md#structure-and-metadata) |
-| `annotations` | [Annotations](../annotations.md) — each key must be a standalone absolute IRI accepted by CEDAR. Use `value` for text or `id` for an absolute IRI. |
+| `annotations` | [Annotations](../annotations.md) — each key must be a [standalone absolute IRI](../core-structure.md#standalone-absolute-iris). Use `value` for text or `id` for an absolute IRI. |
 | `children` | [Templates: Core Structure](../templates-core.md), [Elements: Core Structure](../elements-core.md), [Instances: Core Structure](../instances-core.md), [Attribute-Value Field](../field-types/attribute-value-field.md#in-an-instance) |
 | `coarsestGranularity` | [Duration Field](../field-types/duration-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `configuration` | [Fields: Core Structure](../fields-core.md) |

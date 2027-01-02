@@ -119,12 +119,45 @@ has a more specific identifier rule that also applies to references to it.
 
 A nested schema can carry a temporary relative `id` during authoring. The
 repository replaces it on write. Its `configuration.propertyIri`, when
-supplied, must already be absolute.
+supplied, must already be a [standalone absolute IRI](#standalone-absolute-iris).
 
 Full YAML preserves assigned identifiers at every depth. Compact YAML keeps the
 document root's identity and omits nested schema and element occurrence identifiers.
 It keeps IRIs that are answers, such as a selected term's `id`. See
 [Minimal, Compact, and Full Serializations](minimal-and-full.md).
+
+## Standalone Absolute IRIs
+
+An artifact identifies each property, class and term that it uses by an IRI. Other systems read
+that IRI without the artifact around it, so it has to be complete in itself. A **standalone absolute
+IRI** is one that is written in full. `https://schema.org/name` is an example. The short form
+`schema:name` is a prefixed name, and it says nothing to a reader who does not know what `schema`
+stands for.
+
+CEDAR requires a standalone absolute IRI in each of these positions, in a definition and in an
+instance. The [mapping to JSON Schema](../yaml-mapping.md) gives the JSON counterpart of each key,
+where the same rule applies.
+
+| Key | What the IRI identifies |
+|-----|-------------------------|
+| `propertyIri` | The property that a child or a [named attribute](field-types/attribute-value-field.md#in-an-instance) maps to. |
+| `instanceType` | A class that a template or an element permits, or that an instance, an element or an answer states. |
+| `termIri` | A single term. |
+| `termBaseIri` | The term at the root of a branch. |
+| `id` under `default` | The default term of a controlled-term field. |
+| each key under `annotations` | The property that an [annotation](annotations.md) states. |
+
+The form of the IRI decides whether CEDAR accepts it. An `http` or `https` IRI needs a host name.
+With any other scheme, the IRI is accepted when a slash follows the colon, as in
+`ftp://example.org/terms/1`. CEDAR also accepts a URN such as `urn:example:review`, and an IRI with the
+usual form of the `mailto`, `did`, `doi`, `tag`, `tel` or `data` scheme, such as `doi:10.1000/182`.
+Anything else of the form `prefix:name` is refused, both when a document is read and when it is
+validated. CEDAR does not expand a prefix that it recognizes, because the artifact does not state
+what the prefix means.
+
+The `id` of an answer is the value that someone entered or selected, and it can be any absolute
+IRI. A `datatype` takes one of the [names that CEDAR defines](appendices/controlled-vocabularies.md),
+such as `xsd:date`.
 
 ## Field Types
 
@@ -185,7 +218,7 @@ refused.
 
 An instance uses the template's child keys under `children`, and the author's attribute names inside
 each attribute-value group. Under [`annotations`](annotations.md), each key must be a
-standalone absolute IRI accepted by CEDAR. It names the property whose value is text or a link.
+[standalone absolute IRI](#standalone-absolute-iris). It names the property whose value is text or a link.
 
 A reader without the template cannot say whether an instance has a child or a group by a given
 name. Validate the instance against its template to check that each group exists and owns its

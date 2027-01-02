@@ -47,7 +47,8 @@ reader accepts them in any order.
 Every stored attribute needs a property mapping at the level where it
 appears. In this record, `Batch Number` uses `https://example.org/batchNumber`
 as its predicate. A normal save can assign the missing IRI for a new
-attribute such as `Freezer ID`. Supply an absolute `propertyIri` explicitly
+attribute such as `Freezer ID`. Supply `propertyIri` explicitly as a
+[standalone absolute IRI](../core-structure.md#standalone-absolute-iris)
 for direct RDF export or a verbatim write. The group's own mapping cannot
 serve as a substitute.
 
@@ -96,4 +97,4 @@ the key of any other child, so a group may be called `type` or `name`.
 
 An attribute name such as `Shelf` is a label whose RDF predicate is bound separately via
 `propertyIri`. Under `annotations`, by contrast, each key supplies the property IRI directly
-and must be a standalone absolute IRI accepted by CEDAR.
+and must be a [standalone absolute IRI](../core-structure.md#standalone-absolute-iris), as `propertyIri` must be.
