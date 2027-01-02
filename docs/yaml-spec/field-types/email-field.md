@@ -1,6 +1,6 @@
 # Email Field
 
-A `email-field` collects an email address as text. A default supplies an
+An `email-field` collects an email address as text. A default supplies an
 initial answer. Optional length limits follow the [text field](text-field.md)
 rules and count Unicode code points. Only a single-line text field takes `regex`.
 

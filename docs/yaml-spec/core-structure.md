@@ -145,6 +145,7 @@ where the same rule applies.
 | `termIri` | A single term. |
 | `termBaseIri` | The term at the root of a branch. |
 | `id` under `default` | The default term of a controlled-term field. |
+| each entry of `exclusions` | A term that an ontology entry leaves out. |
 | each key under `annotations` | The property that an [annotation](annotations.md) states. |
 
 The form of the IRI decides whether CEDAR accepts it. An `http` or `https` IRI needs a host name.
@@ -153,7 +154,8 @@ With any other scheme, the IRI is accepted when a slash follows the colon, as in
 usual form of the `mailto`, `did`, `doi`, `tag`, `tel` or `data` scheme, such as `doi:10.1000/182`.
 Anything else of the form `prefix:name` is refused, both when a document is read and when it is
 validated. CEDAR does not expand a prefix that it recognizes, because the artifact does not state
-what the prefix means.
+what the prefix means. An editor may still open a document that contains such a name, so that its
+author can replace the name with an IRI. The document cannot be saved until that is done.
 
 The `id` of an answer is the value that someone entered or selected, and it can be any absolute
 IRI. In a definition, a `datatype` takes one of the [names that CEDAR defines](appendices/controlled-vocabularies.md),

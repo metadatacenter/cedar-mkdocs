@@ -396,10 +396,10 @@ includeInactive: true
 
 ## Binding a Field
 
-In YAML, binding a field to a published value constraint is concise: replace `datatype` and any
-inline rules with a `constraint` block naming the target `id` and published `version`. The field
-keeps everything specific to its own role in the template — its `name`, `description`, `prefLabel`,
-`altLabels`, `default`, `configuration`, and presentation keys.
+A field binds to a published value constraint through a `constraint` mapping, which identifies the
+constraint by its `id` and published `version`. The mapping takes the place of `datatype` and of any
+inline rules. The field keeps everything specific to its own role in the template, which is its `name`,
+`description`, `prefLabel`, `altLabels`, `default`, `configuration` and presentation keys.
 
 Here a controlled-term field binds to version `1.0.0` of the **Approved epithelial cells and
 control** constraint above:
@@ -411,6 +411,8 @@ description: "Observed epithelial cell or control."
 constraint:
   id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000020"
   version: 1.0.0
+status: draft
+version: 0.0.1
 modelVersion: 1.7.0
 ```
 
@@ -423,6 +425,8 @@ description: "Time from the start to the end of the procedure."
 constraint:
   id: "https://repo.metadatacenter.org/value-constraints/10000000-0000-4000-8000-000000000042"
   version: 1.2.2
+status: draft
+version: 0.0.1
 modelVersion: 1.7.0
 ```
 
@@ -433,6 +437,8 @@ description: "Was informed consent recorded for this specimen?"
 constraint:
   id: "https://repo.metadatacenter.org/value-constraints/50000000-0000-4000-8000-000000000042"
   version: 1.0.0
+status: draft
+version: 0.0.1
 modelVersion: 1.7.0
 default: true
 ```
@@ -452,18 +458,17 @@ Other field types — `text-area-field`, literal choice fields, link and contact
 external-authority fields, attribute-value fields, and static fields — cannot bind to a
 standalone value constraint.
 
-A bound field follows three strict authoring rules:
+The `constraint` mapping takes two keys. The `id` is the constraint's `/value-constraints/<id>` IRI,
+and it identifies one revision. The `version` is that revision's exact published version, in the form
+`major.minor.patch` and other than `0.0.0`. CEDAR refuses a mismatch when it resolves the binding.
 
-- **`constraint` takes only `id` and `version`:** `id` is the constraint's
-  `/value-constraints/<id>` IRI, and `version` is its exact non-zero published `major.minor.patch`
-  version. The `id` identifies one revision, and `version` must equal that revision's version. A
-  mismatch is refused when the binding is resolved.
-- **No inline rule mixing:** A bound field must omit `datatype` and every shared rule key
-  (`minLength`, `maxLength`, `regex`, `unit`, `minValue`, `maxValue`, `decimalPlaces`, `values`,
-  `exclude`, `includeInactive`, `actions`, `coarsestGranularity`, `finestGranularity`). Mixing
-  inline rules with `constraint` is refused.
-- **Temporal fields** keep `inputTimeFormat` on the field. Specify `granularity` and
-  `timezoneEnabled` on the field only when the constraint defines just the datatype.
+A bound field takes its rules from the constraint and states none of its own. A reader refuses a
+`constraint` beside `datatype` or beside any of the keys `minLength`, `maxLength`, `regex`, `unit`,
+`minValue`, `maxValue`, `decimalPlaces`, `values`, `exclude`, `includeInactive`, `actions`,
+`coarsestGranularity` and `finestGranularity`.
+
+A bound temporal field keeps `inputTimeFormat`. It states `granularity` and `timezoneEnabled` only
+when the constraint defines no more than the datatype.
 
 ### A Reading and Its Timestamp
 
@@ -475,6 +480,8 @@ display the clock.
 ```yaml
 type: element
 name: "Temperature reading"
+status: draft
+version: 0.0.1
 modelVersion: 1.7.0
 children:
   - key: "temperature"
@@ -508,6 +515,8 @@ binding because this is a full schema.
 ```yaml
 type: template
 name: "Specimen registration"
+status: draft
+version: 0.0.1
 modelVersion: 1.7.0
 children:
   - key: "code"
@@ -530,21 +539,19 @@ children:
 
 ### Resolution, Model Version, and Retention
 
-**Unresolved bindings and validation.** Reading a bound field from YAML produces an
-*unresolved* binding holding only `constraint: { id, version }`. You can inspect that model and
-write it back to YAML without contacting a repository. When validating instances or resolving
-constraints at runtime, CEDAR resolves each binding against the exact published revision named by
-`id` and `version`, along with any referenced controlled-term constraints.
+A bound field in YAML holds only the `id` and `version` of its constraint, so reading it produces a
+binding without the rules. Such a field can be inspected and written back to YAML without contacting a
+repository. To validate an instance, CEDAR resolves each binding against the exact published revision
+that it identifies, along with any controlled-term constraints to which that revision refers.
 
-**Model version (`1.7.0`).** Every bound field — and every enclosing element or template that
-contains one — declares `modelVersion: 1.7.0` in full YAML. Unbound sibling fields and elements
-without bindings stay at `1.6.0`, and declaring `1.7.0` on a field, element, or template with no
-bindings is rejected.
+In full YAML, every bound field states `modelVersion: 1.7.0`, and so does every element or template
+that contains one. Fields and elements without a binding stay at `1.6.0`. A reader refuses `1.7.0` on
+a field, element or template that has no binding.
 
-**Pinned revisions and retention.** Publishing a newer version of a value constraint leaves
-existing bindings pinned to the version they name until an author explicitly upgrades or detaches
-them. Updating a persisted schema cannot silently strip a retained field's binding; detaching or
-rebinding requires an explicit operation.
+Publishing a newer version of a value constraint leaves existing bindings on the version that they
+state, until an author upgrades or detaches them. An update to a stored template or element cannot
+remove the binding of a field that it keeps. Detaching the field or binding it to another version
+is a separate operation.
 
 ## Minimal, Compact, and Full Forms
 

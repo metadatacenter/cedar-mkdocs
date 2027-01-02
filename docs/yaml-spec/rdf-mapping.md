@@ -38,6 +38,8 @@ declares an `instanceType` for itself and its element, and a `propertyIri` for e
 type: template
 name: "Study"
 id: "https://repo.metadatacenter.org/templates/7b8977e"
+status: draft
+version: 0.0.1
 modelVersion: 1.6.0
 instanceType: "https://schema.org/MedicalStudy"
 children:
@@ -52,6 +54,15 @@ children:
     name: "Condition"
     modelVersion: 1.6.0
     datatype: iri
+    values:
+      - type: branch
+        termBaseIri: "http://purl.obolibrary.org/obo/DOID_4"
+        termBaseLabel: "disease"
+        vocabulary:
+          acronym: "DOID"
+          system: "bioportal"
+          name: "Human Disease Ontology"
+        termMaxDepth: 0
     configuration:
       propertyIri: "https://schema.org/healthCondition"
   - key: "contributor"

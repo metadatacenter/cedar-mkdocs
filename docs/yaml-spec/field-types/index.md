@@ -50,12 +50,12 @@ CEDAR does not store a field that repeats a label or selects more options than i
 The [JSON Schema form](../../json-schema-spec/value-constraints.md#literal-choices) follows the
 same rules.
 
-A string `default` must match an offered label. Both formats retain it as a fallback.
-If any option is marked `selected: true`, the editor uses the selected options.
-For example, if the fallback is `Phase I` and `Phase II` is selected, the editor
-starts with `Phase II`. When editing the field definition, the template designer
-asks the author to resolve a conflicting fallback before saving. Prefer one
-mechanism when authoring a new field.
+A field can also state its initial answer with a string `default`, which must match an offered label.
+Prefer one mechanism when authoring a new field. A radio field or a single-select list that uses both
+must name the same option twice. CEDAR refuses one whose `default` is `Phase I` while `Phase II` has
+`selected: true`, because the field would then have two initial answers. Checkboxes and multi-select
+lists can state a `default` beside other selected options. The editor starts with the selected options
+and uses the `default` when none is selected.
 
 A choice field can omit `values` while its options are undecided. The field can be read and stored,
 although it offers nothing to choose. An empty sequence is refused, as every

@@ -45,3 +45,7 @@ default datatype.
 Writers leave the datatype out of a `text-field` and state it on the other five. A
 [bound field](../value-constraints.md#binding-a-field) has the datatype of its value constraint and
 cannot state one. No other field type takes the key. A standalone value constraint always requires it.
+
+A numeric, temporal, duration or Boolean answer must state the datatype of its field. The `xsd:string`
+of a `text-field` describes the field and does not restrict its answers, so a text answer that states
+another datatype is [still valid](../instances-core.md#validating-an-instance).

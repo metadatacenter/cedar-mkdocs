@@ -8,16 +8,17 @@ the system must preserve the artifact's meaning and agree on the rules it must
 satisfy. Validation is therefore a responsibility shared across CEDAR, from
 authoring a specification to storing the metadata collected with it.
 
-The [CEDAR model](../yaml-spec/cedar-model.md) defines four kinds of artifact.
+The [CEDAR model](../yaml-spec/cedar-model.md) defines five kinds of artifact.
 [Fields](../yaml-spec/fields-core.md) define individual values and their
 constraints, such as a numeric range or a controlled vocabulary.
 [Elements](../yaml-spec/elements-core.md) group fields and other elements into
 reusable structures. [Templates](../yaml-spec/templates-core.md) assemble those
-structures into complete metadata specifications. These three are **schema
-artifacts**: they describe what can be recorded. An
-[instance](../yaml-spec/instances-core.md) holds the metadata recorded against a
-template, including the identifiers that give controlled terms and external
-references their meaning.
+structures into complete metadata specifications.
+[Value constraints](../yaml-spec/value-constraints.md) hold rules that several
+fields can share. These four are **schema artifacts**, which describe what can be
+recorded. An [instance](../yaml-spec/instances-core.md) holds the metadata
+recorded against a template, including the identifiers that give controlled terms
+and external references their meaning.
 
 The model supports [JSON Schema definitions and JSON-LD instances](../json-schema-spec/index.md), as well
 as a [YAML representation](../yaml-spec/index.md) of the same artifacts. A

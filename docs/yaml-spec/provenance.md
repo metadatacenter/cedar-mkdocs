@@ -8,6 +8,8 @@ Compact YAML omits these keys.
 ```yaml
 type: template
 name: "Study"
+status: draft
+version: 0.0.1
 modelVersion: 1.6.0
 createdOn: "2022-11-30T13:12:40-08:00"
 createdBy: "https://metadatacenter.org/users/6d21a88"
@@ -48,6 +50,8 @@ not carry `derivedFrom`.
 ```yaml
 type: template
 name: "Follow-up study"
+status: draft
+version: 0.0.1
 modelVersion: 1.6.0
 derivedFrom: "https://repo.metadatacenter.org/templates/7b8977e"
 ```

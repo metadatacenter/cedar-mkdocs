@@ -333,8 +333,8 @@ The JSON `valueSets` array must be absent or empty. It has no YAML counterpart.
 Every YAML `vocabulary` requires a nonblank `system` and `acronym`. For a JSON
 constraint without `sourceSystem`, CEDAR writes `system: bioportal` in YAML.
 Converting that YAML back to JSON makes the existing optional `sourceSystem`
-explicit. Direct JSON reads and writes preserve the omission. The system in a
-definition is a lowercase token in both forms.
+explicit. Direct JSON reads and writes preserve the omission. The system is a
+lowercase token in both forms, in a definition and in an answer.
 
 **Versions.** `vocabulary.version` pins a vocabulary in a definition and records a
 release in an instance. A binding or reference names a revision with `version`. Each
@@ -432,10 +432,19 @@ apply only to that entry. Compare [Actions in YAML](yaml-spec/field-types/contro
 | Action source address | `vocabulary.serviceUri` or `sourceServiceUri` for a list | `sourceUri` |
 | Action target kind | Presence of `vocabulary` | `type` (`OntologyClass` or `Value`) |
 | Default term | `default` (`id`, `label`) | `_valueConstraints.defaultValue` (`termUri`, `rdfs:label`) |
-| Selected term in an instance | `id`, `label`, optional `notation`, `prefLabel` | `@id`, `rdfs:label`, optional `skos:notation`, `skos:prefLabel` |
+| Selected term in an instance | `id`, `label`, optional `notation` | `@id`, `rdfs:label`, optional `skos:notation` |
 | System that supplied a selected term | `vocabulary.system` | `sourceSystem` beside `@id` |
 | Vocabulary that supplied a selected term | `vocabulary.iri` | `sourceIri` beside `@id` |
 | Release that supplied a selected term | `vocabulary.version` | `version` beside `@id` |
+
+A JSON answer can also carry a term's preferred label under `skos:prefLabel`. No field definition
+permits the property on its answers, so validation refuses it. YAML has no key for it, and writers
+leave it out.
+
+Two JSON settings have no effect in CEDAR, and both forms keep them for stored artifacts. An action
+with `"action": "move"` and its `to` become `action: move` and `to`. The switch
+`_ui.valueRecommendationEnabled` becomes
+[`valueRecommendation`](yaml-spec/field-types/controlled-term-field.md#settings-kept-for-stored-artifacts).
 
 ## Standalone Value Constraints and Bound Fields
 

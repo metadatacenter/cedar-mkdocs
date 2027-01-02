@@ -174,8 +174,8 @@ Vocabulary provenance (`sourceSystem`, `sourceIri`, and `version`) requires
 `@id`. These keys have no context mapping and stay in the source during RDF
 export. An answer can have only the keys that its field schema declares, and a field
 schema can declare only the keys shown above. Validation therefore refuses
-`skos:prefLabel` on an answer, although the readers and writers preserve it. In any
-answer, `rdfs:label` and `skos:notation` take a string or null.
+`skos:prefLabel` on an answer. The JSON readers and writers preserve it, and YAML has no
+key for it. In any answer, `rdfs:label` and `skos:notation` take a string or null.
 
 ### Standalone and Nested Fields
 

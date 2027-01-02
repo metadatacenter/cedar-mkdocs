@@ -145,6 +145,8 @@ initial value. When the field becomes a child, `hidden` moves into
 ```yaml
 type: text-field
 name: "Record source"
+status: draft
+version: 0.0.1
 modelVersion: 1.6.0
 default: "Study register"
 hidden: true

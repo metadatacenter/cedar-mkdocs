@@ -6,6 +6,8 @@ Use `boolean-field` for a true/false choice.
 type: boolean-field
 name: "Consent recorded"
 description: "Was informed consent recorded for this specimen?"
+status: draft
+version: 0.0.1
 modelVersion: 1.6.0
 datatype: xsd:boolean
 default: true

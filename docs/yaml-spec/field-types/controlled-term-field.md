@@ -58,8 +58,8 @@ lacks a required key or has one that its entry does not take. An
 | `serviceUri` | optional | refused | refused | required | refused |
 | `version` | optional | optional | optional | refused | optional |
 
-Readers and validation refuse a definition whose `system` is not a lowercase token. Write
-`vocabulary.iri` as an absolute IRI. CEDAR checks that the text is a well-formed IRI but accepts a
+Readers and validation refuse a `system` that is not a lowercase token, in a definition and in an
+answer. Write `vocabulary.iri` as an absolute IRI. CEDAR checks that the text is a well-formed IRI but accepts a
 relative one, which would identify no vocabulary. CEDAR does not derive a `serviceUri` from the
 acronym, and it preserves a stated one as written.
 
@@ -73,7 +73,7 @@ Ontology, so any cell type is permitted.
 | `type` | `ontology` | The source is a whole ontology. |
 | `vocabulary` | mapping | [Identifies the ontology](#identifying-a-vocabulary). |
 | `termCount` | nonnegative integer | Number of terms, when known. |
-| `exclusions` | list of IRIs | Optional terms to omit from this ontology on an inline field. Each IRI must be absolute and distinct. A standalone value constraint uses its top-level `exclude` list instead. |
+| `exclusions` | list of [standalone absolute IRIs](../core-structure.md#standalone-absolute-iris) | Optional terms to omit from this ontology on an inline field. Each IRI must be distinct. A standalone value constraint uses its top-level `exclude` list instead. |
 
 ```yaml
 - key: "cell-type"
@@ -130,30 +130,28 @@ caDSR permissible value. Only the last answer needs the Cell Ontology.
 
 ```yaml
 type: controlled-term-field
-name: Cell Type
+name: "Cell Type"
 datatype: iri
 values:
   - type: term
-    termIri: https://example.org/answers/other
-    termLabel: Other
+    termIri: "https://example.org/answers/other"
+    termLabel: "Other"
   - type: term
-    termIri: https://repo.metadatacenter.org/cadsr/value-domains/8500001/meanings/711/code=UNK
-    termLabel: Unknown
-    source: caDSR
+    termIri: "https://repo.metadatacenter.org/cadsr/value-domains/8500001/meanings/711/code=UNK"
+    termLabel: "Unknown"
+    source: "caDSR"
   - type: term
-    termIri: http://purl.obolibrary.org/obo/CL_0000540
-    termLabel: neuron
+    termIri: "http://purl.obolibrary.org/obo/CL_0000540"
+    termLabel: "neuron"
     vocabulary:
-      acronym: CL
-      system: bioportal
+      acronym: "CL"
+      system: "bioportal"
 ```
 
 In the caDSR example, the form displays **Unknown** and the answer is the term's IRI.
-A permissible value in caDSR also has a code, here `UNK`. An entry has no key for that
-code, so the importer makes it the last part of `termIri`. The illustrative IRI
-includes the value domain's public ID (`8500001`), the value meaning's public ID
-(`711`) and the exact code, percent-encoded as needed. When the importer groups equivalent meanings into one choice, it uses the lowest
-numeric meaning ID in that group. The meaning version stays out of the IRI.
+A permissible value in caDSR also has a code, here `UNK`. An entry has no key for the code that a
+list assigns to an answer. A list that needs its codes can make each one part of the `termIri`, as
+this IRI does.
 
 `termLabel` gives the preferred label from the list or vocabulary. Use
 `termDisplayLabel` for different wording on the form. Writers omit it when
@@ -401,9 +399,9 @@ removes a term from it. `actions` is a field-level sequence, a sibling of `value
 |-----|-------|----------|---------|
 | `action` | `delete` | required | Remove the term. |
 | `termIri` | [standalone absolute IRI](../core-structure.md#standalone-absolute-iris) | required | The affected term. |
-| `vocabulary` | mapping | vocabulary action | [Identifies the vocabulary](#identifying-a-vocabulary) with `acronym`, `system` and `serviceUri`. |
-| `source` | string | optional for a list | Provenance of a listed answer. Defaults to `CEDAR`. |
-| `sourceServiceUri` | URI | listed answer action | Service address retained on the action. |
+| `vocabulary` | mapping | conditional | Required when the action removes a vocabulary term, and refused otherwise. [Identifies the vocabulary](#identifying-a-vocabulary) with `acronym`, `system` and `serviceUri`. |
+| `source` | string | optional | Who supplied a listed answer. Defaults to `CEDAR`. Refused beside `vocabulary`. |
+| `sourceServiceUri` | URI | conditional | The service address of a listed answer. Required when the action has no `vocabulary`, and refused beside one. |
 
 For an action, use the same system as the field's vocabulary with that acronym.
 JSON actions store only the acronym and service address. If the field has no
@@ -451,7 +449,21 @@ The other removes the imaging assay using the OBI `vocabulary`.
 
 Integrated search applies actions **before paging**, removing every occurrence of
 each listed `termIri` across all sources. Deleting a branch root leaves its descendants
-eligible. One action is enough for each term.
+eligible. One action is enough for each term, and a reader refuses an action that repeats another.
+
+## Settings Kept for Stored Artifacts
+
+Some stored fields carry two settings that CEDAR no longer acts on. CEDAR keeps them, so that
+reading and writing a stored artifact does not change it. They have no effect on the form or on the
+terms that it offers, and an author should not write them.
+
+| Key | Where it appears | Value | What it recorded |
+|-----|------------------|-------|------------------|
+| `action: move` | an entry of `actions` | the word `move` | A change to a term's place in the results. |
+| `to` | an entry with `action: move` | integer | The place that the term moved to. |
+| `valueRecommendation` | `configuration` of a `text-field` or a `controlled-term-field`, or the top level of a standalone one | Boolean | Whether the form suggested answers based on earlier instances. |
+
+An entry with `action: move` identifies its term with the same keys as one with `action: delete`.
 
 ## Default Value
 

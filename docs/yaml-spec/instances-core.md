@@ -96,10 +96,9 @@ disease:
   notation: "DOID:530"
 ```
 
-Readers and writers also handle `prefLabel` on an answer, the name that the vocabulary prefers for the
-term. Leave it out of an instance. No field definition can permit the key on its answers, so
-validation refuses an answer that has it. The preferred name belongs in the field definition, where
-[`termLabel`](field-types/controlled-term-field.md#individual-terms) records it.
+The name that the vocabulary prefers for a term belongs in the field definition, where
+[`termLabel`](field-types/controlled-term-field.md#individual-terms) records it. An answer has no key
+for that name, and a reader refuses `prefLabel` there.
 
 ### Vocabulary Provenance
 
@@ -111,14 +110,16 @@ that supplied the chosen term when the form was filled in. Full and compact YAML
 
 | Key | Value | Presence | Meaning |
 | --- | --- | --- | --- |
-| `system` | nonempty string | optional | The service or registry that supplied the term, such as `bioportal`, `orcid` or `ror`. |
+| `system` | lowercase token | optional | The service or registry that supplied the term, such as `bioportal`, `orcid` or `ror`. |
 | `iri` | IRI | optional | The canonical IRI of the vocabulary or authority. |
 | `version` | mapping | optional | The vocabulary release that supplied the term. |
 | `version.id` | string | required in `version` | The [content hash](field-types/controlled-term-field.md#pinning-a-version) of the release. It is not an IRI. |
 | `version.effectiveDate` | string | optional | The date on which the release was published or ingested. |
 | `version.declaredVersion` | string | optional | The version that the vocabulary declares for itself. |
 
-A `vocabulary` needs at least one of its three keys, and only an answer with an `id` can have one. An
+A `vocabulary` needs at least one of its three keys, and only an answer with an `id` can have one. Its
+`system` has the same form as in a definition. It begins with a letter and contains only lowercase
+letters, digits and hyphens. An
 authority that issues no releases, such as ORCID, ROR or RRID, supplies `system` and `iri` without a
 `version`. A `version` is always a mapping, because an answer records the release that was used. The
 unpinned setting `latest` belongs only in a definition, as do `acronym`, `name` and `serviceUri`.
@@ -365,7 +366,7 @@ can still have the wrong keys for its field or an invalid value, and validation 
 | Answer | Why validation refuses it |
 | --- | --- |
 | `{value: "42", datatype: xsd:integer}` for a field with `datatype: xsd:int` | The answer must state the field's own datatype. |
-| `{value: "42"}` for a numeric field | A number, date, time or duration must state its datatype. |
+| `{value: "42"}` for a numeric field | A number, Boolean, date, time or duration must state its datatype. |
 | `{value: "2020-13-45", datatype: xsd:date}` | The text is not a value of its datatype. |
 | `{value: "https://example.org/1"}` for a link field | The field takes an `id`. |
 | `{id: "https://example.org/1"}` for a text field | The field takes a `value`. |
@@ -375,8 +376,9 @@ can still have the wrong keys for its field or an invalid value, and validation 
 | `{label: "eyelid disease"}` for a controlled-term field | A label needs the `id` of its term. |
 | `{value: "Titre", language: "in French"}` | The text is not a language tag. |
 
-A text field and a named attribute have no datatype of their own, so validation accepts any
-datatype there that is an absolute IRI. A text field that
+The `datatype` of a [text field](appendices/datatypes.md#the-datatype-of-an-inline-field) does not
+restrict its answers, and a named attribute has no definition that could. Validation accepts any
+datatype on either one, provided that it is an absolute IRI. A text field that
 [names classes for its answers](fields-core.md#answer-type) accepts only those classes.
 
 A malformed typed value can prevent a save. An unanswered required field

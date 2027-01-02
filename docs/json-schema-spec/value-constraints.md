@@ -81,8 +81,9 @@ label in `@value`. For example, choosing France and Germany yields
 `[{"@value": "France"}, {"@value": "Germany"}]`.
 
 Each label must be unique within the field, because the label identifies the answer. At most
-one option of a radio field or a single-select list can have `selectedByDefault: true`. The
-validator refuses a field that breaks either rule.
+one option of a radio field or a single-select list can have `selectedByDefault: true`. Such a field
+can also state its initial answer with a string `defaultValue`, which must be the label of the selected
+option when one is selected. The validator refuses a field that breaks any of these rules.
 
 | Input type | `multipleChoice` | Shape when placed in a parent |
 | --- | --- | --- |
@@ -246,7 +247,7 @@ instance records the actual answer, even if the user accepted the default unchan
 | Temporal | String at the chosen granularity, for example `"defaultValue": "1999-12"` |
 | Boolean | JSON boolean, for example `"defaultValue": true` or `"defaultValue": false` |
 | Link or external authority | Absolute IRI string, for example `"defaultValue": "https://example.org/"` |
-| Radio, checkbox, or list | `selectedByDefault` on the relevant `literals` entries |
+| Radio, checkbox, or list | `selectedByDefault` on the relevant `literals` entries, or an offered label, for example `"defaultValue": "France"` |
 | Controlled term | Object with `termUri` and `rdfs:label`, as in [Controlled Terms](controlled-terms.md#default-term) |
 
 Omit `defaultValue` when there is no default. The reader treats `null` and the empty

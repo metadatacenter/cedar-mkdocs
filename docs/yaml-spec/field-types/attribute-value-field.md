@@ -44,6 +44,10 @@ children:
 CEDAR writes the groups after the other children and leaves out a group that has no attributes. A
 reader accepts them in any order.
 
+An attribute is always a literal. Its text is the `value`, and it can also state a `language` or a
+`datatype`. A reader refuses an attribute with an `id`. To record a web address, write it as the
+`value` with `datatype: xsd:anyURI`.
+
 Every stored attribute needs a property mapping at the level where it
 appears. In this record, `Batch Number` uses `https://example.org/batchNumber`
 as its predicate. A normal save can assign the missing IRI for a new
@@ -81,8 +85,8 @@ A group shares `children` with answers and nested elements. A reader tells them 
 mapping has, so an attribute cannot take a key that an answer or a nested element can have. CEDAR
 refuses an attribute with one of these names:
 
-- `value`, `id`, `label`, `notation`, `prefLabel`, `language`, `datatype`, `instanceType` and
-  `vocabulary`, which describe an answer;
+- `value`, `id`, `label`, `notation`, `language`, `datatype`, `instanceType` and `vocabulary`, which
+  describe an answer;
 - `type`, `children` and `annotations`, which describe a nested element.
 
 The comparison is exact and case-sensitive, so `Language` and `Value` are allowed. The rule applies to

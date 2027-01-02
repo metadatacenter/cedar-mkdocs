@@ -74,9 +74,9 @@ current revision, the error body's `parameters.currentETag` reports its tag. Do 
 that newer tag to the body you had already prepared: retrieve the current representation, reconcile
 the other client's change with yours, and then retry using the ETag that accompanied that body.
 
-Representation-specific tags such as `"7-yaml"`, `"7-yaml-compact-v2"`, `"7-json"`, `"7-rdf-nquad"`,
-or `"7-resource-record"` distinguish byte-different renderings of the same stored revision. They are
-valid `If-Match` values. A valid tag identifies the revision. To replace an
+Representation-specific tags such as `"7-yaml-v2"`, `"7-yaml-compact-v3"`, `"7-json"`,
+`"7-rdf-nquad"`, or `"7-resource-record"` distinguish byte-different renderings of the same stored
+revision. They are valid `If-Match` values. A valid tag identifies the revision. To replace an
 artifact, edit a [full representation](working-with-artifacts.md#retrieve-an-artifact)
 and use the tag returned with that read.
 Weak validators such as `W/"7"` do not satisfy CEDAR's write precondition.

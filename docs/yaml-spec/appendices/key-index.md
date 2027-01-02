@@ -63,7 +63,7 @@ structural key can have different meanings depending on its parent.
 | `operator` | [Controlled Term Field](../field-types/controlled-term-field.md#a-branch-of-an-ontology), [Reusable Value Constraints](../value-constraints.md#operands) |
 | `overrideDescription` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
 | `overrideLabel` | [Fields: Core Structure](../fields-core.md), [Elements: Core Structure](../elements-core.md#element-configuration) |
-| `prefLabel` | [Fields](../fields-core.md#semantic-labels), [Elements](../elements-core.md), [Reusable Value Constraints](../value-constraints.md#structure-and-metadata), [Instances: Core Structure](../instances-core.md#field-values) |
+| `prefLabel` | [Fields](../fields-core.md#semantic-labels), [Elements](../elements-core.md), [Reusable Value Constraints](../value-constraints.md#structure-and-metadata) |
 | `previousVersion` | [Versioning and Status](../versioning.md) |
 | `propertyIri` | [Child Property Bindings](../templates-core.md#child-property-bindings), [Fields](../fields-core.md#property-binding), [Elements: Core Structure](../elements-core.md#element-configuration), [Named Attributes](../field-types/attribute-value-field.md#in-an-instance) |
 | `recommended` | [Fields: Core Structure](../fields-core.md) |
@@ -83,9 +83,11 @@ structural key can have different meanings depending on its parent.
 | `termLabel` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `termMaxDepth` | [Controlled Term Field](../field-types/controlled-term-field.md) |
 | `timezoneEnabled` | [Temporal Field](../field-types/temporal-field.md), [Reusable Value Constraints](../value-constraints.md) |
+| `to` | [Settings Kept for Stored Artifacts](../field-types/controlled-term-field.md#settings-kept-for-stored-artifacts) |
 | `type` | [Core Artifact Structure](../core-structure.md#the-type-discriminator), [Value Specifications](../field-types/controlled-term-field.md#value-specifications), [Constraint Operands](../value-constraints.md#operands), [Nested Elements](../instances-core.md#nested-elements) |
 | `unit` | [Numeric Field](../field-types/numeric-field.md), [Reusable Value Constraints](../value-constraints.md) |
 | `value` | [Instances: Core Structure](../instances-core.md#field-values), [Annotations](../annotations.md) |
+| `valueRecommendation` | [Settings Kept for Stored Artifacts](../field-types/controlled-term-field.md#settings-kept-for-stored-artifacts) |
 | `values` | [Literal Choices](../field-types/index.md#literal-choices-and-defaults), [Controlled Term Field](../field-types/controlled-term-field.md), [Reusable Value Constraints](../value-constraints.md#controlled-term-constraints) |
 | `version` | [Versioning and Status](../versioning.md), [Reusable Value Constraints](../value-constraints.md), [Vocabulary](../field-types/controlled-term-field.md#pinning-a-version), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
 | `vocabulary` | [Controlled Term Field](../field-types/controlled-term-field.md#identifying-a-vocabulary), [Constraint Operands](../value-constraints.md#operands), [Instances: Core Structure](../instances-core.md#vocabulary-provenance) |
